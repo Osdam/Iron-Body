@@ -1,0 +1,460 @@
+DESPLIEGUE DEL COMPILADOR 6 (PT-17, segunda corrección del turno de planes) · 23-11-2026 · SOLO BACKEND
+==========================================================================================================
+Producción: API cabc4138 → 5f4a44a427fe40f1566c48c75c9a17c5bbe2b584 · CRM 744dfc2 (sin cambio)
+Guion: /root/deploy-cierre-lote.sh (sha256 db4bc1f5…), dentro de tmux · «LOTE DESPLEGADO SIN DESVÍOS», código 0
+Respaldo: /var/backups/ironbody/cierre-lote-20261123-173719
+Vuelta atrás (no se usó; desde las 20:10 UTC producción sirve el compilador 7, que va encima):
+  bash /root/deploy-cierre-lote.sh cabc4138 5f4a44a4 /root/cierre-pt-17b/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-173719
+Sin migraciones, sin configuración, sin rutas, sin n8n en ejecución, sin CRM.
+
+Este fichero se armó el 23-11 a las 20:30 UTC con las salidas guardadas durante el despliegue; hasta entonces
+estaban solo en una carpeta temporal de la sesión. Marcas: [C] comprobado ejecutando · [L] leído.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T17:34:24.558Z (UTC), literal:
+  | Claude, autorizo el despliegue controlado del compilador 6, commit 5f4a44a427fe40f1566c48c75c9a17c5bbe2b584, exclusivamente del backend, siguiendo el procedimiento de seguridad utilizado en las unidades anteriores.
+  | 
+  | Condiciones obligatorias:
+  | 
+  | 1. Ejecuta las comprobaciones previas del servidor y del motor comercial. Si alguna falla, detén el despliegue.
+  | 2. Verifica el commit, las diferencias y el respaldo de reversión antes de modificar producción.
+  | 3. No realices migraciones ni cambios de configuración.
+  | 4. Despliega únicamente el alcance autorizado.
+  | 5. Verifica en producción que Legacy y los clientes actuales siguen usando el asesor anterior, que n8n funciona y que las publicaciones existentes permanecen intactas.
+  | 6. Comprueba que el compilador 6 está activo y que la regla especial de 320 caracteres permanece restringida al Studio elegible.
+  | 7. Si se detecta una regresión crítica, ejecuta el procedimiento de reversión documentado y comunica el resultado.
+  | 8. Entrega el hash desplegado, las comprobaciones realizadas y cualquier incidencia.
+  | 
+  | NO autorizo todavía:
+  | - Publicar la versión 4.
+  | - Activar ULTRON Studio para más clientes.
+  | - Ejecutar nuevas pruebas de laboratorio con consumo de API.
+  | - Cambiar reglas comerciales o precios.
+  | - Desplegar las unidades 4, 5, 6 o 7.
+  | 
+  | Después del despliegue, detente y solicita mi autorización para la medición de aceptación de PT-17.
+
+  ── mensaje del propietario, 2026-11-23T17:29:28.411Z (UTC), literal:
+  | Claude, autorizo realizar el commit LOCAL del compilador 6, exclusivamente con los cambios aprobados de PT-17.
+  | 
+  | Antes del commit, verifica que los 54 archivos preparados correspondan al alcance revisado, sin incluir secretos, cambios ajenos ni archivos temporales.
+  | 
+  | Conserva el resultado de la batería completa y documenta los dos fallos conocidos, las 676 pruebas omitidas y los riesgos no bloqueantes.
+  | 
+  | Realiza el commit local y entrégame:
+  | 1. Hash exacto del commit.
+  | 2. Rama y archivos incluidos.
+  | 3. Estado limpio o pendiente del árbol de trabajo.
+  | 4. Procedimiento de despliegue controlado y reversión.
+  | 5. Confirmación de que Legacy y los clientes actuales no cambiarán por el despliegue, indicando las condiciones que lo garantizan.
+  | 
+  | PROHIBIDO por ahora: push, merge, deploy, publicación de la versión 4 o nuevas ejecuciones del laboratorio.
+  | 
+  | Después del commit, detente y solicita mi autorización para el siguiente paso.
+
+  ── mensaje del propietario, 2026-11-23T17:56:18.905Z (UTC), literal:
+  | Claude, autorizo avanzar con la medición de aceptación del compilador 6 para PT-17.
+  | 
+  | Quiero cerrar esta etapa correctamente y sin repetir trabajo innecesario.
+  | 
+  | 1. Prepara las 20 muestras del turno de planes utilizando la versión 4 y los escenarios E-001 a E-005.
+  | 2. Crea mediante la cuenta técnica el escenario de consulta combinada y prepara sus 5 muestras, sin crear duplicados innecesarios.
+  | 3. Antes de consumir API, verifica el presupuesto disponible y el coste estimado de todas las ejecuciones. Respeta estrictamente el límite diario de US$2; no lo aumentes ni lo eludas. Si no alcanza, detén las ejecuciones pendientes e infórmame.
+  | 4. Conserva todos los umbrales de aceptación aprobados, sin relajarlos.
+  | 5. Analiza las respuestas reales del LLM, sus borradores, los rechazos del revisor, las respuestas de respaldo y la longitud final.
+  | 6. Si puedes ejecutar las pruebas autorizadas por los mecanismos existentes, hazlo. Si requieren interacción manual con el CRM, dame las instrucciones exactas sin pedirme repetir las pruebas ya realizadas.
+  | 7. No repitas la simulación de los 11 escenarios.
+  | 8. No publiques la versión 4, no amplíes el canario ni realices cambios de código o despliegues adicionales.
+  | 
+  | Al finalizar, dame un veredicto objetivo de APROBADO o NO APROBADO, acompañado de la evidencia y los umbrales alcanzados.
+  | 
+  | Nuestro objetivo es cerrar PT-17 y continuar con las unidades restantes, no abrir otra investigación general.
+
+[1] CRONOLOGÍA (UTC, 23-11-2026)
+  17:29  el propietario autoriza el commit local del compilador 6 ([0], segundo literal)
+  17:30  commit local 5f4a44a4 (rama cierre/planes-c6, 54 ficheros: 9 de app, 31 de pruebas y fixtures, 9 de n8n/, 5 documentos)
+         Batería completa y revisión independiente: 09-bateria-completa-compilador-6.txt y
+         09-revision-independiente-compilador-6.md, en esta misma carpeta
+  17:34  el propietario autoriza el despliegue, con ocho condiciones ([0], primer literal)
+  17:35–17:37  sonda del motor y comprobaciones previas: todas en verde (17:36:21); ningún trabajo en espera
+  17:37:19–17:38  despliegue: respaldo → código → cachés → queue:restart → comprobaciones del guion
+  17:38–17:40  comprobaciones posteriores: la regla del tope de lista solo se activa en el flujo elegible (10 de 10
+         casos); la canaria, en Legacy (compiler_changed); un cliente real, en Legacy (out_of_scope); 5 publicaciones
+  17:53:41  lectura de vigilancia a los 15 minutos: 14 workers en RUNNING, 0 production.ERROR, 0 respuestas 5xx,
+         0 respuestas 429, ningún trabajo en espera
+  17:56  el propietario autoriza la medición de aceptación ([0], tercer literal)
+  17:58–18:07  medición con la cuenta técnica: 25 muestras, unos US$ 0,81 (el día quedó en US$ 1,6005 del tope de 2)
+
+[2] RESULTADO DE LA MEDICIÓN DE ACEPTACIÓN: NO APROBADO
+  14 de 20 respuestas escritas por el modelo con lista válida (umbral: 17) · 0 de 20 válidas al primer borrador
+  (umbral: 12) · consulta combinada 0 de 5 (umbral: 4) · longitudes ≤ 315 · 6 respaldos.
+  Detalle: 10-medicion-de-aceptacion-compilador-6.txt. Causa demostrada y corrección: el compilador 7
+  (11-despliegue-del-compilador-7.txt).
+
+[3] COMPROBACIONES PREVIAS
+    (c6-previas.txt, 2294 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local)
+       ✓ origin/main sigue en cabc4138 (lo que sirve producción)
+       ✓ la rama cierre/planes-c6 es el commit autorizado 5f4a44a4
+       ✓ su padre es cabc4138: avance rápido de un commit
+       ✓ árbol local limpio
+       lista: 54 ficheros · fuera de docs: 49 (app 9 · pruebas 31 · n8n 9)
+       ✓ sin migraciones, configuración, rutas, bootstrap ni dependencias
+       ✓ nada fuera de app, pruebas, documentos y n8n versionado
+       llaves de llamadas y envíos en el código del commit: public const SENDS_ENABLED_IN_CODE = false; public const CALLS_ENABLED_IN_CODE = false; 
+       ✓ llamadas y envíos automáticos, cerrados en el código
+       sha256 de la lista: 74f8861d45090dfb0364bb377de2a14bd2b5681ba363d3c0ea1365aac439f042
+    [2] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: cabc4138f13cc398651b110d20a63ca42f17249a
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       disco libre en /var: 165G
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve cabc4138
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       production.ERROR desde 2026-11-23 05:17:07 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 05:17:07 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       [1] compilador desplegado: 5 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 2eb9be6f5d3e6b50
+       a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+       a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+       [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+       versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ las publicaciones verifican
+    
+    COMPROBACIONES PREVIAS: TODAS EN VERDE · 17:36:21 UTC
+
+[4] --SOLO-COMPROBAR Y DESPLIEGUE (salida del guion)
+    (c6-guion.txt, 4837 bytes, literal)
+    == deploy-cierre-lote.sh · 2026-11-23T17:37:13Z · modo comprobar · PREVIO=cabc4138 · NUEVO=5f4a44a4 · lista /root/cierre-pt-17b/lista.txt
+       declaraciones: migraciones — · config — · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción cabc4138 limpia · origin/main 5f4a44a4 · 1 commit(s) · 54 ficheros = la lista: 9 de backend/app · 0 de config · 0 de routes · 0 migración(es) · 0 de bootstrap · 31 de tests · 5 de docs · 9 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en cabc4138 y en 5f4a44a4; los dos ficheros sin cambios
+          5f4a44a4 fix(ultron): turno de planes sin frase fija y tope de lista de 320 en el Studio (PT-17b, compilador 6)
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       pendientes frente a origin/main: ninguna (el lote no migra)
+       route:list: 1046 rutas · schedule:list: 53 tareas
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → código → cachés (sin config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+    
+    == deploy-cierre-lote.sh · 2026-11-23T17:37:17Z · modo despliegue · PREVIO=cabc4138 · NUEVO=5f4a44a4 · lista /root/cierre-pt-17b/lista.txt
+       declaraciones: migraciones — · config — · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción cabc4138 limpia · origin/main 5f4a44a4 · 1 commit(s) · 54 ficheros = la lista: 9 de backend/app · 0 de config · 0 de routes · 0 migración(es) · 0 de bootstrap · 31 de tests · 5 de docs · 9 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en cabc4138 y en 5f4a44a4; los dos ficheros sin cambios
+          5f4a44a4 fix(ultron): turno de planes sin frase fija y tope de lista de 320 en el Studio (PT-17b, compilador 6)
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       pendientes frente a origin/main: ninguna (el lote no migra)
+       route:list: 1046 rutas · schedule:list: 53 tareas
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → código → cachés (sin config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    1. respaldo /var/backups/ironbody/cierre-lote-20261123-173719 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 0 definición(es) de partida y 0 esquema(s) de tabla, el guion y SHA256SUMS (11 ficheros)
+    2. código → cachés:
+    C. código: HEAD=5f4a44a4 (merge --ff-only, umask 022) · www-data lee los 53 ficheros del merge
+    K. cachés: configuración sin regenerar · rutas sin regenerar (como www-data, umask 077) · www-data 600 / www-data 600
+    3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+    4. sin credenciales: admin/voice/status → 401 (esperado 401)
+       migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 0 de 0
+       schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+       route:list: 1046 → 1046 rutas · diferencia [] (declarada: 0 línea(s))
+       production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+       producción sirve 5f4a44a4 · respaldo /var/backups/ironbody/cierre-lote-20261123-173719 · registro /var/backups/ironbody/cierre-lote-20261123-173719/registro.log
+       VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+       vuelta atrás: bash /root/deploy-cierre-lote.sh cabc4138 5f4a44a4 /root/cierre-pt-17b/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-173719
+    LOTE DESPLEGADO SIN DESVÍOS
+    CÓDIGO DE SALIDA DEL GUION: 0
+
+[5] COMPROBACIONES POSTERIORES
+    (c6-posteriores.txt, 8833 bytes, literal)
+    ── la regla del tope de lista con el código desplegado ──
+    compilador desplegado: 6
+      bien Legacy (sin sello) con lista y dos marcadores → sin tope de lista (esperado sin tope de lista)
+      bien Studio con sello del compilador 5, tope 200, lista y dos marcadores → sin tope de lista (esperado sin tope de lista)
+      bien Studio sin sello de compilador, tope 200, lista y dos marcadores → sin tope de lista (esperado sin tope de lista)
+      bien Studio, compilador 6, tope 200, SIN lista ofrecida → sin tope de lista (esperado sin tope de lista)
+      bien Studio, compilador 6, tope 200, lista ofrecida pero respuesta sin marcadores → sin tope de lista (esperado sin tope de lista)
+      bien Studio, compilador 6, tope 200, lista y UN solo marcador → sin tope de lista (esperado sin tope de lista)
+      bien Studio, compilador 6, tope 160, lista y dos marcadores → 320 (esperado 320)
+      bien Studio, compilador 6, tope 200, lista y dos marcadores → 320 (esperado 320)
+      bien Studio, compilador 6, tope de base (sin n), lista y dos marcadores → 320 (esperado 320)
+      bien Studio, compilador 6, tope 480, lista y dos marcadores → 480 (esperado 480)
+    LA REGLA SOLO SE ACTIVA EN EL FLUJO ELEGIBLE: 10 de 10 casos bien
+    
+    ── lo que el motor ofrece y las publicaciones ──
+    [1] compilador desplegado: 6 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 962902aba8923e22
+        strategist        30121 bytes · sha256 00524410f40531eb · tope de longitud: no · registro: no · texto de la lista de planes: sí
+        composer          29891 bytes · sha256 65b54d719675868a · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic            17417 bytes · sha256 f4f041d32c4ca0b6 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        composer_retry    27669 bytes · sha256 db1ba6bc9219d006 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic_retry      17069 bytes · sha256 9508e42ee7920b39 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    [2] llave de prompts: canary · lo que decide ofrecería ahora:
+        a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+        a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+        a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+        versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+    transacción de solo lectura deshecha; no se ha escrito nada
+    
+    ── las puertas internas que usa n8n ──
+      17:38:57 UTC · CON el secreto · GET  marketing/ai/doctor          → 200 (esperado 200) · tope 120 · quedan 119 · el asesor (decide, commit…)
+      17:38:57 UTC · CON el secreto · POST automation/notify-member     → 422 (esperado 422) · tope 600 · quedan 599 · las notificaciones a socios
+      17:38:57 UTC · CON el secreto · GET  marketing/context/999999999  → 404 (esperado 404) · tope 120 · quedan 119 · el tercer grupo (send-message, followups, context)
+      RESULTADO: con el secreto, los tres grupos pasan la puerta y el limitador y llegan a su controlador, con su tope de siempre
+    
+    ── estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 17:38:59 UTC
+      sirve: 5f4a44a427fe40f1566c48c75c9a17c5bbe2b584 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 17:37:19 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 17:37:19 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 351 · último lote: 144 · la última: 2026_11_22_100001_add_engine_to_ultron_studio_lab_run_cases
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=37 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             94
+        ultron_studio_lab_run_cases                          168
+        ultron_studio_lab_runs                               37
+        ultron_studio_lab_scenarios                          16
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 85d8ae1623a5731b…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 6
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×3
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×3
+        POST /api/internal/automation/notify-member 200 ×110
+        POST /api/internal/automation/notify-member 422 ×3
+        POST /api/internal/automation/wellness-run 200 ×3
+        POST /api/internal/automation/wellness-run 499 ×2
+
+[6] VIGILANCIA A LOS 15 MINUTOS (17:53:41 UTC)
+    (c6-vigilancia.txt, 5383 bytes, literal)
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 17:53:41 UTC
+      sirve: 5f4a44a427fe40f1566c48c75c9a17c5bbe2b584 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 17:37:19 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 17:37:19 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 351 · último lote: 144 · la última: 2026_11_22_100001_add_engine_to_ultron_studio_lab_run_cases
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=37 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             94
+        ultron_studio_lab_run_cases                          168
+        ultron_studio_lab_runs                               37
+        ultron_studio_lab_scenarios                          16
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 85d8ae1623a5731b…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 6
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×3
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×3
+        POST /api/internal/automation/notify-member 200 ×110
+        POST /api/internal/automation/notify-member 422 ×3
+        POST /api/internal/automation/wellness-run 200 ×3
+        POST /api/internal/automation/wellness-run 499 ×2
+
+[7] ESTADO GENERAL ANTES
+    (c6-estado-antes.txt, 5383 bytes, literal)
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 17:36:14 UTC
+      sirve: cabc4138f13cc398651b110d20a63ca42f17249a · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 05:17:07 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 05:17:07 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 351 · último lote: 144 · la última: 2026_11_22_100001_add_engine_to_ultron_studio_lab_run_cases
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=37 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             94
+        ultron_studio_lab_run_cases                          168
+        ultron_studio_lab_runs                               37
+        ultron_studio_lab_scenarios                          16
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 fff79746d0de5ffe…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 5
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×2
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×2
+        POST /api/internal/automation/notify-member 200 ×110
+        POST /api/internal/automation/notify-member 422 ×2
+        POST /api/internal/automation/wellness-run 200 ×3
+        POST /api/internal/automation/wellness-run 499 ×2

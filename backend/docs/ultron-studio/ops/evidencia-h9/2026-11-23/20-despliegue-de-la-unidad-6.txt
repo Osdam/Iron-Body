@@ -1,0 +1,807 @@
+DESPLIEGUE DE LA UNIDAD 6 (LA VOZ: LOTE 3 + PT-14) · 23-11-2026 · SOLO BACKEND · DOS MIGRACIONES · NINGUNA LLAMADA
+================================================================================================================
+Producción: API 1a45a9a2 → 1a64ed08c955409a654eede304e9946730d75d07 · CRM 744dfc2 (sin cambio) · origin/main = 1a64ed08
+Guion: /root/deploy-cierre-lote.sh (sha256 db4bc1f5…), dentro de tmux, con
+  --migraciones=/root/cierre-lote-3/migraciones.txt --orden=migracion-primero --config=/root/cierre-lote-3/config.txt
+Resultado: «LOTE DESPLEGADO SIN DESVÍOS», código de salida 0.
+Respaldo del guion: /var/backups/ironbody/cierre-lote-20261123-223616 (código, cachés, declaraciones, la definición del
+  disparador y el esquema de las tablas tocadas).
+Respaldo de DATOS añadido por el lead: /root/cierre-lote-3/datos-plans-voice_calls-antes-20261123-223515.sql (600 de
+  root; pg_dump de plans y voice_calls: 26 y 0 filas). Copia completa diaria de la base: la de las 08:16 UTC de hoy.
+Vuelta atrás (dentro de tmux; no se ha usado):
+  bash /root/deploy-cierre-lote.sh 1a45a9a2 1a64ed08 /root/cierre-lote-3/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-223616
+  Repone el código y las cachés, y devuelve el disparador a su definición del respaldo. Las dos columnas nuevas de
+  plans se conservan (el código anterior no las ve).
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T22:29:17.848Z (UTC), literal:
+  | Claude, autorizo el despliegue controlado de la UNIDAD 6, commit 1a64ed08, exclusivamente del backend, incluyendo sus dos migraciones y los controles de seguridad aprobados.
+  | 
+  | Condiciones:
+  | 1. Ejecuta las comprobaciones previas, respalda producción y confirma el estado de la base de datos.
+  | 2. Verifica que las migraciones afecten únicamente las estructuras autorizadas.
+  | 3. Despliega y comprueba la integridad de planes, permisos, CRM, WhatsApp, pagos, Factus, n8n y Legacy.
+  | 4. Conserva la nueva restricción de modificación de planes para Super Admin. No concedas permisos adicionales.
+  | 5. Mantén Twilio Voice y las llamadas salientes y entrantes desactivadas. No realices llamadas reales todavía.
+  | 6. Completa la vigilancia posterior, documenta la evidencia y revierte ante una regresión crítica.
+  | 
+  | CONTINUIDAD:
+  | Cuando la unidad 6 quede verificada, entrégame los pasos concretos para configurar Twilio Voice y ElevenLabs, con las autorizaciones A0–A3 necesarias para la primera llamada saliente de Sofía.
+  | 
+  | Prepara también la corrección mínima propuesta para la contradicción de la unidad 7: queremos que ULTRON pueda presentar todos los planes y responder otra pregunta en el mismo mensaje. No implementes ni despliegues esa corrección todavía.
+  | 
+  | No publiques la versión 4 ni consumas API del laboratorio hoy. No actives campañas ni llamadas.
+  | 
+  | Necesito que continúes con todas las verificaciones autorizadas y me entregues únicamente las decisiones pendientes.
+
+[1] CRONOLOGÍA (UTC, 23-11-2026)
+  22:34:32–22:34:59  comprobaciones previas: 35 en verde, 0 en rojo ([7])
+  22:35:05–22:35:15  línea base de solo lectura (base de datos y huellas, pagos, HTTP) y respaldo de datos ([8])
+  22:35:4x  git push origin despliegue/u6-voz:main (avance rápido 1a45a9a2..1a64ed08, sin forzar)
+  22:36:08  --solo-comprobar del guion: en verde, nada tocado ([9])
+  22:36:16–22:37:05  despliegue: respaldo → migraciones (las dos, al primer intento) → código → cachés → reinicio de
+                     los 14 procesos de cola → comprobaciones del guion ([9])
+  22:37:20–22:37:47  comprobaciones posteriores ([10] a [13])
+  22:52:28 y 22:54:34  lecturas de vigilancia ([14] y [15])
+
+[2] LAS CONDICIONES DEL PROPIETARIO, UNA POR UNA [C]
+  1. Previas, respaldo y estado de la base: 35 previas en verde; respaldo del guion y respaldo de datos de las dos
+     tablas; PostgreSQL 14.24 sin recuperación en curso, sin esperas de bloqueo ni bloqueos de escritura sobre plans,
+     admins o voice_calls, último lote de migraciones 145.
+  2. Las migraciones tocaron SOLO lo autorizado. La foto del esquema entero (260 tablas, 257 funciones, 223
+     disparadores) antes y después difiere en 10 líneas, todas declaradas:
+       - plans: 34 → 36 columnas (commercial_text_by y commercial_sale_by, bigint, nulas) y sus dos llaves foráneas a
+         las cuentas del CRM, validadas, con «al borrar, null»;
+       - voice_calls: cambia la definición del disparador vc_status_forward (admite ambiguous → failed_to_start);
+         su función no cambia;
+       - migraciones registradas: 352 → 354 (lotes 146 y 147).
+     Ninguna tabla, índice, función, secuencia, tipo ni privilegio más. Los datos de los 26 planes, columna a columna
+     (sin contar las dos nuevas), tienen la misma huella antes, después y a los 15 minutos.
+  3. Integridad:
+     - Planes: 26, misma huella de datos y de precios (b1df8d5b2f35, suma 5 458 007,00); 0 planes modificados y 0
+       autorías escritas desde el despliegue. La aplicación puede escribir las dos columnas nuevas (condición de la
+       revisión de seguridad de PT-14).
+     - Permisos: la tabla de permisos por rol (142 filas), la de roles (10) y las 15 cuentas del CRM tienen la misma
+       huella antes, después y a los 15 minutos. 0 filas para la llave nueva: nadie la ha concedido.
+     - CRM: la portada y su paquete (main-ZYL6K3FA.js) no cambian; 273 respuestas 2xx del CRM en 18 minutos.
+     - WhatsApp: el webhook responde como antes (403 a la verificación sin parámetros); 7 entregas de Meta desde el
+       despliegue, las 7 procesadas; ninguna sin procesar en 24 h.
+     - Pagos: Pricing V2 apagado; tasas iguales; 2 cobros reales registrados a las 22:48 UTC, después del despliegue,
+       los dos «paid» (20 en el día); 195 respuestas 2xx de caja, cobros y facturación.
+     - Factus: las facturas por estado, iguales tras el despliegue; a los 15 minutos, 2 pendientes más (las de esos
+       dos cobros) y el registro de Factus al día (22:48:58).
+     - n8n: las tres puertas internas, con sus códigos y topes de siempre.
+     - Legacy y Studio: la canaria recibe el asesor anterior (compiler_changed) y un cliente real queda fuera de
+       alcance, igual que antes; 5 publicaciones que verifican; compilador 7.
+     - Rutas 1052 → 1052; programador 53 → 53 tareas.
+  4. La restricción de los planes queda como se diseñó, y no se concedió nada:
+     - con el código desplegado, la regla da lo esperado en 8 casos sintéticos (cambiar solo el precio no pide la
+       llave; cambiar nombre o beneficios de un plan a la venta, ponerlo a la venta o crearlo vendible sí la piden);
+     - entre las cuentas ACTIVAS, la llave la tienen las 4 de Super Admin y nadie más: Administrativo (1 activa),
+       Recepción (2) y las dos de QA, no. Sin sesión, falla cerrado.
+  5. La voz sigue apagada: llamadas cerradas en el código (CALLS_ENABLED_IN_CODE = false); salientes y entrantes
+     apagadas; Twilio Voice sin configurar; cupo 0 y presupuesto 0; la clave nueva del número compartido, false; 0
+     llamadas, 0 frenos y 0 publicaciones de voz. El estado de la voz según su mando es idéntico antes y después
+     (solo cambia el commit). No se ha llamado a Twilio ni a ElevenLabs, ni se ha configurado nada en ellos.
+  6. Vigilancia: dos lecturas (16 y 18 minutos después): 14 procesos en marcha, 0 errores, 0 respuestas 5xx, 0
+     respuestas 429, 0 trabajos fallidos, colas vacías. No hubo regresión: la vuelta atrás no se usó.
+
+[3] LO QUE APARECIÓ EN LA VIGILANCIA Y SU EXPLICACIÓN [C]
+  - 27 respuestas 4xx: 22 son las sondas del lead sin credenciales, 2 las de las puertas internas y 3 de la operación
+    normal y ajenas a la unidad (una verificación del lector de ingreso y un fin de clase, con 422; y un 499 de la app
+    de socios, que cerró la conexión: esa ruta dio 225 respuestas 200 en el día).
+  - 2 avisos «billing.emission_blocked» a las 22:45: son los dos de siempre, que se repiten cada seis horas (04:30,
+    10:30, 16:45 y 22:45) por dos solicitudes de factura antiguas retenidas por la barrera de producción. No tienen
+    relación con el despliegue ni con los cobros nuevos. El fichero que los escribe no cambia en esta unidad.
+  - 2 líneas en el registro de voz: las conciliaciones programadas de las 22:40 y las 22:50 (6 por hora, todo el día).
+  - Mi sonda decía «tareas programadas de voz (antes 5)» y leyó 4. La anotación «5» era un error mío: el programador
+    tenía 4 órdenes «voice:» antes (programador-antes.json del respaldo) y tiene 4 después; el guion compara la lista
+    entera (53 → 53, sin diferencias).
+  - En la primera lectura, la línea «voz y telefonía · 2xx: 1» era GET /api/admin/electronic-invoices/config (la
+    palabra «invoices» contiene «voice»). Corregida la agrupación, no hay ninguna petición real a rutas de voz.
+
+[4] LO QUE NO SE HA VERIFICADO
+  - Una edición real de un plan desde el CRM después del despliegue (por un Super Admin, que debe poder, o por la
+    cuenta de Administrativo, que debe recibir el rechazo): nadie editó planes en la ventana y el lead no edita planes
+    ni entra con cuentas ajenas. Lo cubren las pruebas de la unidad y la regla comprobada con el código desplegado.
+  - Nada de la voz en funcionamiento: no hay llamadas, y no las habrá sin A0 a A3.
+  - No se repitió la batería completa (orden del propietario).
+
+[5] HALLAZGOS PARA LA PRIMERA LLAMADA (detalle en 21-primera-llamada-pasos-y-autorizaciones.md)
+  - La guía vigente es la que entró con este commit (538 líneas; enmienda 20 y PT-04), no la de la rama de
+    documentación (430): el origen es el número empresarial …5483 en la cuenta principal de Twilio, sin subcuenta
+    (decisión del propietario del 22-11). El lead había resumido la versión anterior en la evidencia 16 y en el
+    documento de seguimiento: corregido en los dos.
+  - El guion de lotes se niega con las llamadas abiertas en el código: la unidad 7 va antes de A1.
+  - En el servidor no existe /root/smoke-run-h8.sh, que la guía usa tras publicar la voz.
+
+[6] AVANCE
+  avance.py: «Sofía dice los beneficios de los planes» 0,50 → 0,70 · «Robustez de la llamada» 0,50 → 0,70 ·
+  «Origen de las salientes: el número empresarial compartido (código, mandos, seguridad)» 0,50 → 0,60 (el código está
+  desplegado y verificado; los mandos actualizados no están instalados: esperan A0).
+
+[7] COMPROBACIONES PREVIAS (35 en verde, 0 en rojo)
+    (e-previas.txt, 5107 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local) · 22:34:32 UTC
+       ✓ origin/main está en 1a45a9a2 (la unidad 5, lo que sirve producción)
+       ✓ la rama despliegue/u6-voz es el commit preparado 1a64ed08
+       ✓ su primer padre es 1a45a9a2: subirlo sería un avance rápido de main
+       ✓ su segundo padre es la punta revisada de la voz (e610d035)
+       lista: 304 ficheros · fuera de docs: 77 (app 38 · config 1 · rutas 0 · migraciones 2 · bootstrap 0 · pruebas 35 · otros 1)
+       ✓ fuera de docs/: exactamente los 77 ficheros declarados de la unidad
+       ✓ dos migraciones nuevas, las declaradas
+       ✓ ninguna migración existente modificada ni borrada
+       ✓ sin rutas nuevas ni cambios de arranque: no cambia el programador
+       ✓ sin cambios de dependencias
+       ✓ ningún fichero de producto de WhatsApp, el asesor, el Inbox, n8n, OTP, pagos ni facturación
+       llaves de llamadas y envíos en el código del commit: public const SENDS_ENABLED_IN_CODE = false; public const CALLS_ENABLED_IN_CODE = false; 
+       ✓ llamadas y envíos automáticos, CERRADOS en el código del commit
+       ✓ los 41 ficheros de producto son byte a byte los de la integración definitiva ya revisada (4e53f04a)
+       ✓ el guion del commit es el revisado (db4bc1f5…)
+       ✓ declaraciones del lote 3 extraídas del commit (config, migraciones, fuera-de-docs) e iguales a las de la documentación
+       sha256 de la lista: 0ec34692f0d8282ab53f6861f9392ea75875851781b9fbf8f83ea4e39b630f6b
+    [2] EXPRESIONES REGULARES DE LA UNIDAD EN EL MOTOR DEL SERVIDOR (PCRE más antiguo que el local)
+       local:    ficheros: 41 · expresiones: 40 · no compilan: 0 HUELLA 0f84bfdebae2775b código de salida: 0  (PCRE 10.47 2025-10-21)
+       servidor: ficheros: 41 · expresiones: 40 · no compilan: 0 HUELLA 0f84bfdebae2775b código de salida: 0 sintaxis PHP del servidor: 0 ficheros con error PCRE del servidor: 10.39 2021-10-29 carpeta temporal retirada 
+       ✓ los ficheros de la unidad compilan en el PHP del servidor y sus expresiones, igual que en local
+    [3] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: 1a45a9a218683ae1ba858cc3214a095d632f55f3
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       en marcha desde: 2026-11-23 19:19:05
+       migrador: presente
+       carpeta de la unidad: (fin)
+       disco: 15% usado, 165G libres
+       copia diaria de la base: 2026-11-23 08:16 51519255 bytes
+       unidades fallidas: 0
+       hora: 22:34:45
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve 1a45a9a2 (la unidad 5)
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       ✓ sin reinicios nuevos desde las 19:19 UTC
+       ✓ el migrador con el rol dueño está instalado
+       ✓ ningún servicio fallido
+       ✓ hay copia completa reciente de la base
+       ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (2234 UTC)
+       production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+       a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+       [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+       versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ ningún trabajo en espera
+       ✓ las publicaciones verifican
+    [4] LA VOZ Y LOS PLANES, ANTES (solo lectura; sin llamar a ningún proveedor)
+       VOICE_NUMBER_SHARED_WITH_MESSAGING en el entorno: ausente (lo esperado)
+       columnas de autoría en plans (las añade la migración de PT-14): ausentes (lo esperado)
+       migraciones de la unidad ya registradas: 0
+       llamadas en la base (la migración de la transición no revisa filas): 0 · en estado «ambiguous»: 0
+       ✓ la clave del número compartido no existe en el entorno (lo que exige el guion)
+       ✓ las dos columnas de plans no existen todavía
+       ✓ ninguna de las dos migraciones está registrada
+       código desplegado: HEAD 1a45a9a · constante de llamadas: cerrada
+       salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+       entrantes: no · cupo/día 0
+       ✓ en producción las llamadas están cerradas en el código
+       ✓ salientes y entrantes, apagadas
+    [5] LA BASE DE DATOS, ANTES (solo lectura)
+       foto del esquema: 4069 líneas · tablas 260 · funciones 257 · disparadores 223 · columnas de plans 34 · migraciones registradas: 352 · lote máximo: 145
+       ✓ foto del esquema tomada sin errores
+       ✓ último lote de migraciones: 145 (el esperado)
+    
+    COMPROBACIONES PREVIAS DE LA UNIDAD 6: TODAS EN VERDE · 22:34:59 UTC
+
+[8] LÍNEA BASE DE SOLO LECTURA Y RESPALDO DE DATOS, ANTES
+    (e-antes.txt, 4038 bytes, literal)
+    ── la base de datos y las huellas ──
+    servidor: PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) · en recuperación: false · arrancado: 2026-11-23 19:19:26 UTC
+    tamaño de la base: 1142 MB
+    sesiones: 19 · activas: 1 · en transacción sin actividad: 0 · la más antigua así (s): 0
+    esperas de bloqueo ahora: 0
+    bloqueos de escritura sobre plans, admins o voice_calls ahora: 0
+    bloqueos mortales acumulados: 0 · conflictos: 0
+    dueño de plans: iron · dueño de voice_calls: iron
+    filas: plans 26 · admins 15 · voice_calls 0 · role_permissions 142
+    HUELLA de los datos de plans (todas sus columnas menos las dos nuevas): 22c6f8e68e6359867604a1d827c0fd16
+    HUELLA de las cuentas del CRM (id, rol y estado): 3602f3da16ab340d188caabce1256102
+    cuentas del CRM por rol y estado: Administrador/inactive=1 · Administrativo/active=1 · Administrativo/inactive=1 · QA ULTRON - Revisor/active=1 · QA de Ultron Studio/active=1 · Recepción/active=2 · Recepción/inactive=2 · Super Admin/active=4 · Super Admin/inactive=2
+    HUELLA de la tabla admin_roles: 10 filas · 004031b35c2b0fa905f09da1cb579148
+    HUELLA de la tabla role_permissions: 142 filas · 1b58d2d9c54d33a2f52ff2c29e995a8c
+    HUELLA de la tabla trainer_roles: 27 filas · fd5e1de607f5b388ba78afa58a672624
+    migraciones registradas: 352 · lote máximo: 145
+    
+    ── pagos, precios, Wompi y Factus ──
+    2026-11-23 22:35:08 UTC
+    billing.pricing.v2_enabled = false
+    billing.pricing.tax_on_top = false
+    billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+    PaymentController.php desplegado: sha256 826974821f773983… · lleva la salida temprana de PT-16: sí
+    planes por modo de precio: legacy_inclusive=26
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+    cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+    cobros de hoy por estado: paid=18
+    facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 22:30:04
+    rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+    trabajos en espera y fallidos de hoy: 0 · 0
+    FIN (solo lectura)
+    
+    ── desde fuera, sin credenciales ──
+    # tomada a las 22:35:30 UTC
+    ── la API, sin credenciales, desde fuera ──
+       GET   /up (salud de la aplicación) → 200
+       GET   /api/admin/plans/stats (resumen de planes del CRM, sin sesión) → 401
+       GET   /api/plans/features (funciones de los planes, sin sesión) → 401
+       PUT   /api/plans/1 (editar un plan, sin sesión y sin datos) → 401
+       POST  /api/plans (crear un plan, sin sesión y sin datos) → 401
+       POST  /api/plans/1/reactivate (reactivar un plan, sin sesión) → 401
+       GET   /api/payments (cobros del CRM, sin sesión) → 401
+       POST  /api/payments (registrar un cobro, sin sesión y sin datos) → 401
+       GET   /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401
+       GET   /api/webhooks/meta (verificación de Meta, sin parámetros) → 403
+       GET   /api/admin/voice/status (estado de la voz, sin sesión) → 401
+    ── el CRM y la web (la portada y el nombre de su paquete principal) ──
+       https://ironbodyneiva.cloud/ → 200 · paquete: main-ZYL6K3FA.js · huella de la portada: 04c3e144ef3e
+       https://web.ironbodyneiva.cloud/ → 200 · paquete: - · huella de la portada: 7fa6bde797ba
+    
+    ── respaldo de datos de plans y voice_calls ──
+    código de pg_dump: 0
+    fichero: /root/cierre-lote-3/datos-plans-voice_calls-antes-20261123-223515.sql · 39739 bytes · permisos 600 · de root · sha256 a371d64deebff41d…
+    filas de plans en el respaldo: 26 · de voice_calls: 0
+    termina bien: 1 (1 = sí)
+    filas de plans en la base ahora: 26
+    copia completa diaria más reciente: 2026-11-23 08:16:02 · 51519255 bytes
+
+[9] --SOLO-COMPROBAR Y DESPLIEGUE (salida del guion)
+    (e-guion.txt, 11311 bytes, literal)
+    == deploy-cierre-lote.sh · 2026-11-23T22:36:09Z · modo comprobar · PREVIO=1a45a9a2 · NUEVO=1a64ed08 · lista /root/cierre-lote-3/lista.txt
+       declaraciones: migraciones /root/cierre-lote-3/migraciones.txt (orden migracion-primero) · config /root/cierre-lote-3/config.txt · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción 1a45a9a2 limpia · origin/main 1a64ed08 · 48 commit(s) · 304 ficheros = la lista: 38 de backend/app · 1 de config · 0 de routes · 2 migración(es) · 0 de bootstrap · 35 de tests · 227 de docs · 1 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en 1a45a9a2 y en 1a64ed08; los dos ficheros sin cambios
+          1a64ed08 merge(cierre): unidad 6 · la voz (lote 3 + PT-14), sobre la unidad 5
+          e610d035 docs(voz, planes): PT-14 tras sus revisiones: la rectificación del diseño, la condición del runbook y un to
+          90653164 fix(voz, planes): PT-14, bloqueante B-1 de seguridad: dos autorías separadas, quién escribió y quién puso 
+          748f17ab feat(voz, planes): PT-14, las dos protecciones de lo que Sofía dice de los planes (servidor)
+          c3304671 docs(ultron-studio): PT-14, el diseño del arquitecto (permiso de nombre y beneficios + catálogo publicado co
+          b1f66c32 docs(voice): el runbook de la primera llamada dice cuántas autorizaciones hacen falta: cuatro (A0 a A3)
+          8dd65ce5 docs(cierre): informe de devops de PT-04 (B-1, B-2 y B-3 de la revisión de los mandos de la voz)
+          ed454310 docs(voice): runbook de la primera llamada con B-1, B-2, B-3 y las condiciones del veredicto de security (PT-0
+          0a1e5c28 ops(voice): numero-compartido off apaga las salientes en la misma escritura si están encendidas (B-1, PT-04)
+          b461c205 Merge branch cierre/ops-lotes-2: el guion de despliegue por lotes corregido y las declaraciones del lote 3
+          41fad5a0 Merge branch feat/ultron-studio-h9: el lote 2 y la corrección del turno de planes, ya desplegados, entran en 
+          67988eb6 docs(ultron-studio): informe del backend de voz (4), los no bloqueantes N-1, N-7 y N-8 cerrados y N-5 devuelto
+          … y 36 commit(s) más
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       migración 2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_f · transicion voice_calls vc_status_forward ambiguous>failed_to_start · esquema [1 true voice_forbid 6 false] = antes · vuelta: deshacer
+       migración 2026_11_23_100001_add_commercial_text_author_to_plans_table · columna plans commercial_sale_by bigint · esquema [0 - - -] = antes · vuelta: conservar
+       pendientes frente a origin/main: [2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_fail_to_start 2026_11_23_100001_add_commercial_text_author_to_plans_table] = las declaradas · cerrojos de otras sesiones sobre ['voice_calls','plans']: 0 · transacciones de más de 30 s: 0
+       /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+       AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+       route:list: 1052 rutas · schedule:list: 53 tareas
+       banderas declaradas, hoy en la caché: voice.number.shared_with_messaging ausente
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → migraciones → código → cachés (config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+    
+    ════ despliegue ════
+    == deploy-cierre-lote.sh · 2026-11-23T22:36:13Z · modo despliegue · PREVIO=1a45a9a2 · NUEVO=1a64ed08 · lista /root/cierre-lote-3/lista.txt
+       declaraciones: migraciones /root/cierre-lote-3/migraciones.txt (orden migracion-primero) · config /root/cierre-lote-3/config.txt · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción 1a45a9a2 limpia · origin/main 1a64ed08 · 48 commit(s) · 304 ficheros = la lista: 38 de backend/app · 1 de config · 0 de routes · 2 migración(es) · 0 de bootstrap · 35 de tests · 227 de docs · 1 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en 1a45a9a2 y en 1a64ed08; los dos ficheros sin cambios
+          1a64ed08 merge(cierre): unidad 6 · la voz (lote 3 + PT-14), sobre la unidad 5
+          e610d035 docs(voz, planes): PT-14 tras sus revisiones: la rectificación del diseño, la condición del runbook y un to
+          90653164 fix(voz, planes): PT-14, bloqueante B-1 de seguridad: dos autorías separadas, quién escribió y quién puso 
+          748f17ab feat(voz, planes): PT-14, las dos protecciones de lo que Sofía dice de los planes (servidor)
+          c3304671 docs(ultron-studio): PT-14, el diseño del arquitecto (permiso de nombre y beneficios + catálogo publicado co
+          b1f66c32 docs(voice): el runbook de la primera llamada dice cuántas autorizaciones hacen falta: cuatro (A0 a A3)
+          8dd65ce5 docs(cierre): informe de devops de PT-04 (B-1, B-2 y B-3 de la revisión de los mandos de la voz)
+          ed454310 docs(voice): runbook de la primera llamada con B-1, B-2, B-3 y las condiciones del veredicto de security (PT-0
+          0a1e5c28 ops(voice): numero-compartido off apaga las salientes en la misma escritura si están encendidas (B-1, PT-04)
+          b461c205 Merge branch cierre/ops-lotes-2: el guion de despliegue por lotes corregido y las declaraciones del lote 3
+          41fad5a0 Merge branch feat/ultron-studio-h9: el lote 2 y la corrección del turno de planes, ya desplegados, entran en 
+          67988eb6 docs(ultron-studio): informe del backend de voz (4), los no bloqueantes N-1, N-7 y N-8 cerrados y N-5 devuelto
+          … y 36 commit(s) más
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       migración 2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_f · transicion voice_calls vc_status_forward ambiguous>failed_to_start · esquema [1 true voice_forbid 6 false] = antes · vuelta: deshacer
+       migración 2026_11_23_100001_add_commercial_text_author_to_plans_table · columna plans commercial_sale_by bigint · esquema [0 - - -] = antes · vuelta: conservar
+       pendientes frente a origin/main: [2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_fail_to_start 2026_11_23_100001_add_commercial_text_author_to_plans_table] = las declaradas · cerrojos de otras sesiones sobre ['voice_calls','plans']: 0 · transacciones de más de 30 s: 0
+       /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+       AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+       route:list: 1052 rutas · schedule:list: 53 tareas
+       banderas declaradas, hoy en la caché: voice.number.shared_with_messaging ausente
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → migraciones → código → cachés (config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    1. respaldo /var/backups/ironbody/cierre-lote-20261123-223616 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 2 definición(es) de partida y 2 esquema(s) de tabla, el guion y SHA256SUMS (19 ficheros)
+    2. migraciones → código → cachés:
+    M. migraciones (una a una, con ironbody-migrate --path: el rol dueño, lock_timeout 5 s):
+          2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_fail_to_start  18.43ms DONE
+          config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+       2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_f: aplicada (intento 1) · esquema [1 true voice_forbid 6 true] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261123-223616/0-2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_fail_to_start/2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_fail_to_start.php (9b6ee3460700…)
+          2026_11_23_100001_add_commercial_text_author_to_plans_table ... 13.52ms DONE
+          config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+       2026_11_23_100001_add_commercial_text_author_to_plans_table: aplicada (intento 1) · esquema [1 bigint null -] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261123-223616/1-2026_11_23_100001_add_commercial_text_author_to_plans_table/2026_11_23_100001_add_commercial_text_author_to_plans_table.php (07e8f242f0dc…)
+       caché de configuración: la regeneró ironbody-migrate y es la misma que la del respaldo
+    C. código: HEAD=1a64ed08 (merge --ff-only, umask 022) · www-data lee los 304 ficheros del merge
+    K. cachés: config:cache · rutas sin regenerar (como www-data, umask 077) · www-data 600 / www-data 600
+    3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+    4. sin credenciales: admin/voice/status → 401 (esperado 401)
+       migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 2 de 2
+       esquema de 2026_11_22_100002_allow_unstarted_ambiguous_voice_calls_to_f: [1 true voice_forbid 6 true] = despues
+       esquema de 2026_11_23_100001_add_commercial_text_author_to_plans_table: [1 bigint null -] = despues
+       schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+       route:list: 1052 → 1052 rutas · diferencia [] (declarada: 0 línea(s))
+       banderas en la caché de configuración: voice.number.shared_with_messaging false
+       production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+       producción sirve 1a64ed08 · respaldo /var/backups/ironbody/cierre-lote-20261123-223616 · registro /var/backups/ironbody/cierre-lote-20261123-223616/registro.log
+       VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+       vuelta atrás: bash /root/deploy-cierre-lote.sh 1a45a9a2 1a64ed08 /root/cierre-lote-3/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-223616
+    LOTE DESPLEGADO SIN DESVÍOS
+    CÓDIGO DE SALIDA DEL GUION: 0
+
+[10] EL ESQUEMA: LO ÚNICO QUE CAMBIA
+    (e-esquema.txt, 2014 bytes, literal)
+    ── diferencias de la foto del esquema (antes → después) ──
+    678c678
+    < columnas plans = 34
+    ---
+    > columnas plans = 36
+    2483a2484,2485
+    > restriccion plans_commercial_sale_by_foreign en plans (f)
+    > restriccion plans_commercial_text_by_foreign en plans (f)
+    3551c3553
+    < migraciones registradas: 352 · lote máximo: 145
+    ---
+    > migraciones registradas: 354 · lote máximo: 147
+    3757c3759
+    < definicion del disparador vc_status_forward en voice_calls = 70e567441b993d3cd016f4c4e4ca701b
+    ---
+    > definicion del disparador vc_status_forward en voice_calls = 74a00fb3f0aa6ab60470e88892d28f7f
+    4065a4068,4069
+    > columna de plans: commercial_text_by bigint null
+    > columna de plans: commercial_sale_by bigint null
+    
+    ── la base y las huellas, después ──
+    servidor: PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) · en recuperación: false · arrancado: 2026-11-23 19:19:26 UTC
+    tamaño de la base: 1142 MB
+    sesiones: 19 · activas: 1 · en transacción sin actividad: 0 · la más antigua así (s): 0
+    esperas de bloqueo ahora: 0
+    bloqueos de escritura sobre plans, admins o voice_calls ahora: 0
+    bloqueos mortales acumulados: 0 · conflictos: 0
+    dueño de plans: iron · dueño de voice_calls: iron
+    filas: plans 26 · admins 15 · voice_calls 0 · role_permissions 142
+    HUELLA de los datos de plans (todas sus columnas menos las dos nuevas): 22c6f8e68e6359867604a1d827c0fd16
+    HUELLA de las cuentas del CRM (id, rol y estado): 3602f3da16ab340d188caabce1256102
+    cuentas del CRM por rol y estado: Administrador/inactive=1 · Administrativo/active=1 · Administrativo/inactive=1 · QA ULTRON - Revisor/active=1 · QA de Ultron Studio/active=1 · Recepción/active=2 · Recepción/inactive=2 · Super Admin/active=4 · Super Admin/inactive=2
+    HUELLA de la tabla admin_roles: 10 filas · 004031b35c2b0fa905f09da1cb579148
+    HUELLA de la tabla role_permissions: 142 filas · 1b58d2d9c54d33a2f52ff2c29e995a8c
+    HUELLA de la tabla trainer_roles: 27 filas · fd5e1de607f5b388ba78afa58a672624
+    migraciones registradas: 354 · lote máximo: 147
+
+[11] LLAMADAS, MIGRACIONES, COLUMNAS Y LA LLAVE DE LOS PLANES, DESPUÉS
+    (e-planes.txt, 4084 bytes, literal)
+    [0] 2026-11-23 22:37:31 UTC
+    [1] Las llamadas siguen cerradas
+      VoiceCallPolicy::CALLS_ENABLED_IN_CODE = false · OutreachSendGate::SENDS_ENABLED_IN_CODE = false
+      voice.outbound.enabled = false · voice.inbound.enabled = false · voice.twilio.enabled = false · voice.limits.daily_budget_usd = '0' · voice.inbound.daily_cap = 0
+      voice.number.shared_with_messaging = false (la clave nueva; tiene que ser false)
+      llamadas, frenos, contactos y publicaciones de voz en la base: llamadas 0 · frenos 0 · contactos 0 · publicaciones 0
+    [2] Las migraciones
+      registradas: allow_unstarted_ambiguous_voice_calls_to_fail_to_start (lote 146) · add_commercial_text_author_to_plans_table (lote 147)
+      columnas nuevas de plans: commercial_sale_by bigint null · la aplicación puede escribirla: sí | commercial_text_by bigint null · la aplicación puede escribirla: sí
+      sus llaves foráneas: plans_commercial_sale_by_foreign → admins · al borrar n · validada sí | plans_commercial_text_by_foreign → admins · al borrar n · validada sí
+      autorías ya escritas en los planes (deben ser 0: nadie ha editado todavía): 0
+      precios de los planes (huella; antes b1df8d5b2f35): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    [3] La llave nueva de los planes: quién la tiene (por rol; no se ha concedido a nadie)
+      filas en role_permissions para plans.commercial_text: 0
+      rol «Administrador» · cuentas activas 0 · edita planes: sí · tiene la llave del texto comercial: no
+      rol «Administrativo» · cuentas activas 1 · edita planes: sí · tiene la llave del texto comercial: no
+      rol «QA ULTRON - Revisor» · cuentas activas 1 · edita planes: no · tiene la llave del texto comercial: no
+      rol «QA de Ultron Studio» · cuentas activas 1 · edita planes: no · tiene la llave del texto comercial: no
+      rol «Recepción» · cuentas activas 2 · edita planes: no · tiene la llave del texto comercial: no
+      rol «Super Admin» · cuentas activas 4 · edita planes: sí · tiene la llave del texto comercial: SÍ
+    [4] El resto sigue igual
+      rutas registradas (antes 1052): 1052
+      tareas programadas de voz (antes 5): 4
+      WhatsApp: entregas de Meta de hoy sin procesar: 0
+      avisos a socios sin enviar de las últimas 24 h: 0
+      colas: trabajos en espera y fallidos de la última hora: 0 · 0
+      pagos: Pricing V2 y cobros de hoy: v2_enabled=false · cobros 18
+    FIN (solo lectura)
+    
+    ── la regla y quién tiene la llave, con el código desplegado ──
+    [0] 2026-11-23 22:37:33 UTC · llave: plans.commercial_text
+    [1] La regla, con el código desplegado (casos sintéticos; null = no pide la llave)
+      ✓ cambiar solo el precio de un plan a la venta (mismo texto) → NULL (esperado NULL)
+      ✓ cambiar los beneficios de un plan a la venta → 'text_changed' (esperado 'text_changed')
+      ✓ cambiar el nombre de un plan a la venta → 'text_changed' (esperado 'text_changed')
+      ✓ poner a la venta un plan que no lo estaba → 'becomes_sellable' (esperado 'becomes_sellable')
+      ✓ crear un plan directamente a la venta → 'becomes_sellable' (esperado 'becomes_sellable')
+      ✓ crear un plan que NO queda a la venta → NULL (esperado NULL)
+      ✓ cambiar el texto de un plan que no está ni queda a la venta → NULL (esperado NULL)
+      ✓ retirar de la venta un plan → NULL (esperado NULL)
+      RESULTADO: los 8 casos dan lo esperado
+    [2] Quién tiene la llave entre las cuentas ACTIVAS (allowedFor, la misma función que usa el controlador)
+      rol «Administrativo» · cuentas activas 1 · con la llave 0 · sin la llave 1
+      rol «QA ULTRON - Revisor» · cuentas activas 1 · con la llave 0 · sin la llave 1
+      rol «QA de Ultron Studio» · cuentas activas 1 · con la llave 0 · sin la llave 1
+      rol «Recepción» · cuentas activas 2 · con la llave 0 · sin la llave 2
+      rol «Super Admin» · cuentas activas 4 · con la llave 4 · sin la llave 0
+      sin sesión (el token compartido): NULL (falla cerrado si no es true)
+    [3] Lo que el CRM recibe de cada plan
+      planes: 26 · con alguna autoría escrita: 0 (0 = nadie ha editado desde el despliegue)
+    FIN (solo lectura)
+
+[12] LA VOZ, DESPUÉS
+    (e-voz.txt, 3126 bytes, literal)
+    ── estado según el mando de la voz, después ──
+    == estado de la voz (configuración efectiva del proceso CLI, la misma caché que el web; sin valores de secretos)
+       código desplegado: HEAD 1a64ed0 · constante de llamadas: cerrada
+       salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+       entrantes: no · cupo/día 0
+       laboratorio hablado: sí · driver elevenlabs · presupuesto/día 3.00 US$ · por sesión 1.00 US$ · 300 s · 5 sesiones/día
+       monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:not_configured,elevenlabs:ELEVENLABS_VERIFIED)
+       piezas no secretas: VOICE_WEBHOOK_BASE_URL https://api.ironbodyneiva.cloud · ELEVENLABS_AGENT_PHONE_NUMBER_ID — · TWILIO_VOICE_FROM — · TWILIO_VOICE_ACCOUNT_SID —
+       referencias (ids, no secretos): herramientas kamkGnyTO6r2B9cO3EzP · iniciación uLQzXuYqc3n8loCO3uZA · webhook post-llamada 8782487b46c14b00835a53d9a02deb42
+       secretos (solo presencia): ELEVENLABS_API_KEY presente · ELEVENLABS_WEBHOOK_SECRET presente · ELEVENLABS_TOOL_SECRET presente · ELEVENLABS_INITIATION_SECRET presente · TWILIO_VOICE_API_KEY_SID falta · TWILIO_VOICE_API_KEY_SECRET falta · TWILIO_VOICE_SIGNING_TOKEN falta
+       número de voz igual a uno de WhatsApp: no · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+       el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): sin declarar (se trata como «admite»)
+       reserva por saliente (VoiceCostGuard): 0.6105 US$ a un móvil sin transferencia · 1.1220 US$ a un fijo con transferencia
+       contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+       voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=no subcuenta=no whatsapp=no proveedor=ELEVENLABS_VERIFIED
+       hechos de consultar_horarios (huellas, nunca el texto): sede: 31 bytes, sha256 f219af8ac5fd… · horario: 150 bytes, sha256 d2aa16e9f9cf… · líneas en el fichero: VOICE_FACTS_SITE 1, VOICE_FACTS_HOURS 1 · la herramienta los dice: sí (bash /root/h8-voice-scope.sh hechos …)
+       programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+       workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+       fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+       integrations-doctor confirma la expectativa del monitor del H7: sí
+    
+    ── voice:doctor, después ──
+    ── Voz · ElevenLabs · doctor ──
+    Estado     : ELEVENLABS_UNVERIFIED
+    Proveedor  : elevenlabs
+    Bandera    : encendida (ELEVENLABS_ENABLED)
+    Región     : default
+    Faltan     : ninguna
+    Llamadas   : cerradas en el código (la constante de VoiceCallPolicy): ni salientes ni entrantes autorizadas.
+    
+    Bandera encendida y piezas completas, sin verificar. voice:doctor --verify hace un GET de solo lectura al agente.
+    código de voice:doctor: 0
+
+[13] PAGOS, FACTUS, HTTP, LEGACY, n8n Y ESTADO GENERAL, DESPUÉS
+    (e-resto.txt, 10415 bytes, literal)
+    ── pagos, precios, Wompi y Factus, después ──
+    2026-11-23 22:37:24 UTC
+    billing.pricing.v2_enabled = false
+    billing.pricing.tax_on_top = false
+    billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+    PaymentController.php desplegado: sha256 826974821f773983… · lleva la salida temprana de PT-16: sí
+    planes por modo de precio: legacy_inclusive=26
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+    cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+    cobros de hoy por estado: paid=18
+    facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 22:30:04
+    rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+    trabajos en espera y fallidos de hoy: 0 · 0
+    FIN (solo lectura)
+    
+    ── desde fuera, después ──
+    # tomada a las 22:37:24 UTC
+    ── la API, sin credenciales, desde fuera ──
+       GET   /up (salud de la aplicación) → 200
+       GET   /api/admin/plans/stats (resumen de planes del CRM, sin sesión) → 401
+       GET   /api/plans/features (funciones de los planes, sin sesión) → 401
+       PUT   /api/plans/1 (editar un plan, sin sesión y sin datos) → 401
+       POST  /api/plans (crear un plan, sin sesión y sin datos) → 401
+       POST  /api/plans/1/reactivate (reactivar un plan, sin sesión) → 401
+       GET   /api/payments (cobros del CRM, sin sesión) → 401
+       POST  /api/payments (registrar un cobro, sin sesión y sin datos) → 401
+       GET   /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401
+       GET   /api/webhooks/meta (verificación de Meta, sin parámetros) → 403
+       GET   /api/admin/voice/status (estado de la voz, sin sesión) → 401
+    ── el CRM y la web (la portada y el nombre de su paquete principal) ──
+       https://ironbodyneiva.cloud/ → 200 · paquete: main-ZYL6K3FA.js · huella de la portada: 04c3e144ef3e
+       https://web.ironbodyneiva.cloud/ → 200 · paquete: - · huella de la portada: 7fa6bde797ba
+    
+    ── lo que el motor ofrece y las publicaciones ──
+    [1] compilador desplegado: 7 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 200019e4a89013b9
+        strategist        30532 bytes · sha256 1717096111723f2c · tope de longitud: no · registro: no · texto de la lista de planes: sí
+        composer          29891 bytes · sha256 65b54d719675868a · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic            17417 bytes · sha256 f4f041d32c4ca0b6 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        composer_retry    27669 bytes · sha256 db1ba6bc9219d006 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic_retry      17069 bytes · sha256 9508e42ee7920b39 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    [2] llave de prompts: canary · lo que decide ofrecería ahora:
+        a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+        a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+        a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+        versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+    transacción de solo lectura deshecha; no se ha escrito nada
+    
+    ── las puertas internas que usa n8n ──
+      22:37:42 UTC · CON el secreto · GET  marketing/ai/doctor          → 200 (esperado 200) · tope 120 · quedan 119 · el asesor (decide, commit…)
+      22:37:42 UTC · CON el secreto · POST automation/notify-member     → 422 (esperado 422) · tope 600 · quedan 599 · las notificaciones a socios
+      22:37:42 UTC · CON el secreto · GET  marketing/context/999999999  → 404 (esperado 404) · tope 120 · quedan 119 · el tercer grupo (send-message, followups, context)
+      RESULTADO: con el secreto, los tres grupos pasan la puerta y el limitador y llegan a su controlador, con su tope de siempre
+    
+    ── estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 22:37:43 UTC
+      sirve: 1a64ed08c955409a654eede304e9946730d75d07 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 354 · último lote: 147 · la última: 2026_11_23_100001_add_commercial_text_author_to_plans_table
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=42 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             105
+        ultron_studio_lab_run_cases                          193
+        ultron_studio_lab_runs                               42
+        ultron_studio_lab_scenarios                          17
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 e87808f75f67d5c2…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×7
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×7
+        POST /api/internal/automation/notify-member 200 ×12441
+        POST /api/internal/automation/notify-member 422 ×7
+        POST /api/internal/automation/wellness-run 200 ×4
+        POST /api/internal/automation/wellness-run 499 ×2
+        POST /api/internal/automation/wellness-run 504 ×1
+    
+    ── comparaciones antes/después ──
+    [COMPARACIONES ANTES/DESPUÉS]
+       ✓ bd: igual antes y después (sin contar horas, sesiones, tamaño ni el recuento de migraciones)
+       ✓ pagos: igual antes y después (sin contar horas, sesiones, tamaño ni el recuento de migraciones)
+       ✓ http: igual antes y después (sin contar horas, sesiones, tamaño ni el recuento de migraciones)
+    ######## fin de la fase «despues» · 22:37:47 UTC
+
+[14] VIGILANCIA A LOS 16 MINUTOS (22:52:28 UTC)
+    (e-vig1.txt, 6605 bytes, literal)
+    VIGILANCIA DE LA UNIDAD 6 · lectura de las 22:52:28 UTC (despliegue: 22:36:16–22:37:05 UTC)
+      sirve: 1a64ed08c955409a654eede304e9946730d75d07 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+      production.ERROR desde 2026-11-23 22:36:16 UTC: 0 · 5xx: 0 · 429: 0
+      failed_jobs desde 2026-11-23 22:36:16 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+      ultron-studio:publication-check → salida 0
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+    hora: 2026-11-23 22:52:36 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:16:09 · tmux: 0
+    respuestas desde el despliegue, por grupo de rutas:
+           253 CRM (api/admin) · 2xx
+             1 WhatsApp (webhooks/meta) · 2xx
+             1 WhatsApp (webhooks/meta) · 4xx
+           554 app de socios y resto · 2xx
+             1 app de socios y resto · 4xx
+             1 asesor (internal/marketing) · 2xx
+             1 asesor (internal/marketing) · 4xx
+             1 avisos (internal/automation) · 4xx
+            26 otras · 2xx
+           170 pagos, caja y facturación · 2xx
+             3 pagos, caja y facturación · 4xx
+             3 planes (plans) · 2xx
+             5 planes (plans) · 4xx
+             1 voz y telefonía · 2xx
+             3 voz y telefonía · 4xx
+    respuestas 5xx desde el despliegue: 0 · 429: 0
+    las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+       22:36:16 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:02 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:24 GET /api/admin/plans/stats 401 · curl (sonda del lead)
+       22:37:25 GET /api/plans/features 401 · curl (sonda del lead)
+       22:37:25 POST /api/plans 401 · curl (sonda del lead)
+       22:37:25 PUT /api/plans/{n}/ 401 · curl (sonda del lead)
+       22:37:26 GET /api/payments 401 · curl (sonda del lead)
+       22:37:26 POST /api/payments 401 · curl (sonda del lead)
+       22:37:26 POST /api/plans/{n}/reactivate 401 · curl (sonda del lead)
+       22:37:27 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:27 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+       22:37:27 GET /api/webhooks/meta 403 · curl (sonda del lead)
+       22:37:42 GET /api/internal/marketing/context/{n}/ 404 · otro cliente
+       22:37:42 POST /api/internal/automation/notify-member 422 · otro cliente
+       22:44:09 GET /api/member/realtime 499 · otro cliente
+    planes: 26 · con autoría escrita desde el despliegue: 0 · modificados desde el despliegue: 0
+    voz: llamadas 0 · frenos 0 · publicaciones de voz 0
+    pagos registrados desde el despliegue: 2 · el último: 22:48:58
+    entregas de Meta desde el despliegue: 1 · sin procesar: 0
+    trabajos en espera: 0 · fallidos desde el despliegue: 0
+    eventos de avisos sin enviar de hoy: 0
+    auditoría: cambios de planes registrados desde el despliegue: 0
+    avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+             2 production.WARNING: billing.emission_blocked 
+       (fin)
+    registro de voz desde el despliegue (líneas, sin contenido): 2
+    ── la base y las huellas a los 15 minutos (comparadas con las de antes) ──
+    servidor: PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) · en recuperación: false · arrancado: 2026-11-23 19:19:26 UTC
+    sesiones: 18 · activas: 1 · en transacción sin actividad: 0 · la más antigua así (s): 0
+    esperas de bloqueo ahora: 0
+    filas: plans 26 · admins 15 · voice_calls 0 · role_permissions 142
+    HUELLA de los datos de plans (todas sus columnas menos las dos nuevas): 22c6f8e68e6359867604a1d827c0fd16
+    HUELLA de las cuentas del CRM (id, rol y estado): 3602f3da16ab340d188caabce1256102
+    HUELLA de la tabla admin_roles: 10 filas · 004031b35c2b0fa905f09da1cb579148
+    HUELLA de la tabla role_permissions: 142 filas · 1b58d2d9c54d33a2f52ff2c29e995a8c
+    HUELLA de la tabla trainer_roles: 27 filas · fd5e1de607f5b388ba78afa58a672624
+    migraciones registradas: 354 · lote máximo: 147
+       ✓ planes, permisos y cuentas: las mismas huellas que antes del despliegue
+    ── pagos, precios y Factus a los 15 minutos ──
+    billing.pricing.v2_enabled = false
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    cobros registrados hoy (día de Bogotá) y el último: 20 · el último a las 22:48:58 UTC
+    cobros de hoy por estado: paid=20
+    facturas electrónicas por estado: pending=1648 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 22:48:58 · 2026-11-23 22:48:58
+    ── la voz y la llave de los planes a los 15 minutos ──
+      VoiceCallPolicy::CALLS_ENABLED_IN_CODE = false · OutreachSendGate::SENDS_ENABLED_IN_CODE = false
+      voice.outbound.enabled = false · voice.inbound.enabled = false · voice.twilio.enabled = false · voice.limits.daily_budget_usd = '0' · voice.inbound.daily_cap = 0
+      voice.number.shared_with_messaging = false (la clave nueva; tiene que ser false)
+      llamadas, frenos, contactos y publicaciones de voz en la base: llamadas 0 · frenos 0 · contactos 0 · publicaciones 0
+      registradas: allow_unstarted_ambiguous_voice_calls_to_fail_to_start (lote 146) · add_commercial_text_author_to_plans_table (lote 147)
+      autorías ya escritas en los planes (deben ser 0: nadie ha editado todavía): 0
+      rol «Administrador» · cuentas activas 0 · edita planes: sí · tiene la llave del texto comercial: no
+      rol «Administrativo» · cuentas activas 1 · edita planes: sí · tiene la llave del texto comercial: no
+      rol «QA ULTRON - Revisor» · cuentas activas 1 · edita planes: no · tiene la llave del texto comercial: no
+      rol «QA de Ultron Studio» · cuentas activas 1 · edita planes: no · tiene la llave del texto comercial: no
+      rol «Recepción» · cuentas activas 2 · edita planes: no · tiene la llave del texto comercial: no
+      rol «Super Admin» · cuentas activas 4 · edita planes: sí · tiene la llave del texto comercial: SÍ
+      rutas registradas (antes 1052): 1052
+      tareas programadas con órdenes voice: (antes 4, según programador-antes.json del respaldo): 4
+      WhatsApp: entregas de Meta de hoy sin procesar: 0
+      colas: trabajos en espera y fallidos de la última hora: 0 · 0
+    ── desde fuera ──
+       ✓ las 11 sondas de la API y las dos portadas responden igual que antes del despliegue
+    fin de la vigilancia: 22:52:47 UTC
+
+[15] SEGUNDA LECTURA (22:54:34 UTC) Y ACLARACIONES
+    (e-vig2.txt, 4970 bytes, literal)
+    ── segunda lectura del tráfico (22:54:34 UTC), con la agrupación de rutas corregida ──
+    hora: 2026-11-23 22:54:34 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:18:08 · tmux: 0
+    respuestas desde el despliegue, por grupo de rutas:
+           273 CRM (api/admin) · 2xx
+             7 WhatsApp (webhooks/meta) · 2xx
+             2 WhatsApp (webhooks/meta) · 4xx
+             3 acceso y OTP · 2xx
+           643 app de socios y resto · 2xx
+             3 app de socios y resto · 4xx
+             1 asesor (internal/marketing) · 2xx
+             1 asesor (internal/marketing) · 4xx
+             1 avisos (internal/automation) · 4xx
+            29 otras · 2xx
+           195 pagos, caja y facturación · 2xx
+             6 pagos, caja y facturación · 4xx
+             3 planes (plans) · 2xx
+            10 planes (plans) · 4xx
+             4 voz y telefonía · 4xx
+    respuestas 5xx desde el despliegue: 0 · 429: 0
+    las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+       22:36:16 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:02 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:24 GET /api/admin/plans/stats 401 · curl (sonda del lead)
+       22:37:25 GET /api/plans/features 401 · curl (sonda del lead)
+       22:37:25 POST /api/plans 401 · curl (sonda del lead)
+       22:37:25 PUT /api/plans/{n}/ 401 · curl (sonda del lead)
+       22:37:26 GET /api/payments 401 · curl (sonda del lead)
+       22:37:26 POST /api/payments 401 · curl (sonda del lead)
+       22:37:26 POST /api/plans/{n}/reactivate 401 · curl (sonda del lead)
+       22:37:27 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:37:27 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+       22:37:27 GET /api/webhooks/meta 403 · curl (sonda del lead)
+       22:37:42 GET /api/internal/marketing/context/{n}/ 404 · otro cliente
+       22:37:42 POST /api/internal/automation/notify-member 422 · otro cliente
+       22:44:09 GET /api/member/realtime 499 · otro cliente
+       22:52:43 GET /api/admin/plans/stats 401 · curl (sonda del lead)
+       22:52:43 GET /api/plans/features 401 · curl (sonda del lead)
+       22:52:43 PUT /api/plans/{n}/ 401 · curl (sonda del lead)
+       22:52:44 GET /api/payments 401 · curl (sonda del lead)
+       22:52:44 POST /api/kiosk/verify 422 · otro cliente
+       22:52:44 POST /api/plans 401 · curl (sonda del lead)
+       22:52:44 POST /api/plans/{n}/reactivate 401 · curl (sonda del lead)
+       22:52:45 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+       22:52:45 GET /api/webhooks/meta 403 · curl (sonda del lead)
+       22:52:45 POST /api/payments 401 · curl (sonda del lead)
+       22:52:46 GET /api/admin/voice/status 401 · curl (sonda del lead)
+       22:53:11 POST /api/trainer/classes/{n}/end 422 · otro cliente
+    planes: 26 · con autoría escrita desde el despliegue: 0 · modificados desde el despliegue: 0
+    voz: llamadas 0 · frenos 0 · publicaciones de voz 0
+    pagos registrados desde el despliegue: 2 · el último: 22:48:58
+    entregas de Meta desde el despliegue: 7 · sin procesar: 0
+    trabajos en espera: 0 · fallidos desde el despliegue: 0
+    eventos de avisos sin enviar de hoy: 0
+    auditoría: cambios de planes registrados desde el despliegue: 0
+    avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+             2 production.WARNING: billing.emission_blocked 
+       (fin)
+    registro de voz desde el despliegue (líneas, sin contenido): 2
+    
+    ── aclaraciones (solo lectura) ──
+    [1] billing.emission_blocked en el registro de la aplicación, hoy (UTC), por tramo:
+       antes de la unidad 5 (hasta 21:59:39): 6
+       entre la unidad 5 y la 6 (21:59:39–22:36:16): 0
+       después de la unidad 6 (desde 22:36:16): 2
+       cobros de hoy antes de las 21:59:39 UTC (para comparar): 18
+       motivo que dan los avisos (solo la clave «reason», sin más datos): 
+    [2] el registro de voz de hoy: líneas por hora (UTC) y sus mensajes (solo la clave del mensaje)
+          6 00       6 01       6 02       6 03       6 04       6 05       6 06       6 07       6 08       7 09       6 10       6 11       6 12       6 13       6 14       6 15       6 16       6 17       6 18       6 19       6 20       6 21       6 22 
+       mensajes de hoy:     138 voice.reconcile       1 voice.rate_limits.pruned 
+       las dos de después del despliegue: [2026-11-23 22:40:04] production.INFO: voice.reconcile |[2026-11-23 22:50:05] production.INFO: voice.reconcile |
+    [3] respuestas 499 de /api/member/realtime hoy: antes del despliegue 0 · después 1
+    [4] peticiones 2xx a rutas de planes y de voz desde el despliegue (método, ruta sin identificadores, código):
+          1    22:42:09 GET /api/admin/electronic-invoices/config 200
+          1    22:42:11 GET /api/plans 200
+          1    22:42:11 OPTIONS /api/plans 204
+          1    22:47:41 GET /api/plans 200
+    [5] escrituras (POST, PUT, PATCH, DELETE) a rutas de planes desde el despliegue, con cualquier código:       6 401 (las 401 son las sondas del lead)

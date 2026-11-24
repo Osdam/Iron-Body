@@ -1,0 +1,721 @@
+COMPROBACIÓN FOCALIZADA ANTES DE LA UNIDAD 4 · 23-11-2026, 20:55–21:12 UTC · TODO DE SOLO LECTURA
+==================================================================================================
+Dos hallazgos del despliegue del compilador 7: los dos reinicios del servidor (19:17–19:19 UTC) y el 504 de
+wellness-run. Más dos confirmaciones pedidas por el propietario sobre la unidad 4. Nada de producción se modificó:
+las lecturas de la base van con la sesión en solo lectura y no se imprimen textos, teléfonos, nombres ni IP.
+RESULTADO: SIN BLOQUEANTES. No hay incidente activo, no hay mensajes perdidos y nada compromete el despliegue.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T20:53:27.470Z (UTC), literal:
+  | Claude, vamos a continuar el cierre operativo de ULTRON Studio FULL. Necesito terminar los despliegues pendientes sin abrir nuevos ciclos innecesarios.
+  | 
+  | El compilador 7 quedó desplegado. Ahora quiero avanzar con la unidad 4, commit 3caa1ba9.
+  | 
+  | ANTES de solicitar su despliegue, realiza una comprobación focalizada y de solo lectura de estos dos hallazgos:
+  | 
+  | 1. Investiga los dos reinicios inesperados del servidor entre las 19:17 y 19:19 UTC. Identifica la causa con los registros disponibles, comprueba el estado actual y verifica si hubo mensajes entrantes de WhatsApp sin procesar o recuperar.
+  | 
+  | 2. Examina el error 504 de wellness-run y confirma si corresponde exclusivamente a esa tarea de n8n, si el reintento se completa correctamente y si afecta alguna operación comercial.
+  | 
+  | No repitas auditorías generales ni baterías completas que ya pasaron. Utiliza la evidencia y los registros existentes.
+  | 
+  | Si hay un incidente activo, pérdida de mensajes sin resolver o un problema que comprometa el siguiente despliegue, detente y preséntame el bloqueante.
+  | 
+  | Si no hay bloqueantes, entrégame una conclusión concreta y prepara la solicitud de autorización para desplegar la unidad 4 con su migración y plan de reversión.
+  | 
+  | Confirma también que la ausencia del texto legal deja las autorizaciones bloqueadas de forma segura y que la funcionalidad de quejas no genera mensajes automáticos.
+  | 
+  | Después seguiremos secuencialmente con las unidades 5 y 6, sin esperar la aceptación de PT-17, porque son independientes.
+  | 
+  | No despliegues la unidad 4 sin mi autorización.
+  | 
+  | No publiques la versión 4 de Studio ni consumas más API del laboratorio hoy.
+  | 
+  | Nuestro objetivo es cerrar el proyecto y dejarlo listo para entrega, sin alterar lo que ya funciona.
+
+[1] LOS DOS REINICIOS
+  Qué pasó [C]:
+  - Corte 1: el servidor atendió su última petición a las 19:17:47 UTC y arrancó de nuevo a las 19:18:13.
+  - Corte 2: a los 14 segundos de ese arranque (19:18:27–28) volvió a cortarse; arrancó a las 19:19:13 y los
+    servicios quedaron arriba entre las 19:19:26 y las 19:19:30. Sin servicio: 1 minuto y 40 segundos.
+  Causa: los dos cortes vinieron de FUERA del sistema operativo (la capa de virtualización del proveedor). No se
+  puede saber desde dentro si fue una incidencia o mantenimiento del proveedor o un reinicio forzado desde su panel.
+  Lo que lo demuestra [C]:
+  - Ningún apagado ordenado: en los últimos 20 minutos del arranque anterior hay 165 líneas de registro y ninguna de
+    parada de servicios; el arranque de 14 segundos acaba a media puesta en marcha. PostgreSQL arrancó las dos veces
+    con «database system was interrupted … not properly shut down; automatic recovery in progress».
+  - Nadie lo ordenó: 0 accesos por SSH entre las 18:50 y el corte; ninguna orden de reinicio; ninguna regla permite
+    a la aplicación reiniciar el servidor.
+  - No fue una actualización: sin reinicio automático configurado; ningún paquete instalado el 22 ni el 23.
+  - No fue una tarea programada: cron.hourly vacío; sin tareas @reboot, de «at» ni apagados programados.
+  - No fue el vigilante: no hay dispositivo watchdog y el de systemd está apagado.
+  - El hipervisor no pidió apagar: su agente no registró ningún apagado, suspensión ni congelación; su última orden
+    antes del corte fue una lectura de memoria a las 18:46:51 (telemetría de rutina del proveedor, unas 52 al día).
+  - No fue la carga: la oleada de avisos de las 19:00 había TERMINADO 24 segundos antes (último envío 19:17:23); la
+    misma oleada corrió el 21 y el 22 sin incidencia; sin volcados de fallo; 13 GB de memoria disponibles.
+  Lo que no se pudo ver: el historial de CPU y memoria de ese minuto (sysstat no recoge datos) y el registro del
+  proveedor. Antecedente: en wtmp hay otro arranque sin apagado previo el 03-06-2026.
+  Estado actual [C]: sistema «running», 0 unidades fallidas, 14 workers, nginx, PHP-FPM, PostgreSQL, docker y cron
+  activos desde las 19:19; n8n y su base en marcha; disco sin errores y en lectura-escritura; 15 % de disco usado.
+  La base se recuperó sola las dos veces sin errores.
+
+[2] MENSAJES DE WHATSAPP [C]
+  - Meta entregó 22 mensajes entre las 18:30 y las 20:30 UTC: los 22 procesados. En todo el día, 120 entregas, las
+    120 respondidas con 200 y ninguna sin procesar. Ningún 5xx en el webhook.
+  - La última entrega antes del corte fue a las 18:55:41 y la primera después, a las 19:19:35; sus números son
+    consecutivos (no falta ninguna fila). Entre medias Meta no intentó entregar nada que haya llegado después con
+    retraso: de 21 entregas con mensajes entre las 19:00 y las 20:30, ninguna llegó más de 4 segundos tarde.
+    Conclusión: durante el minuto y 40 segundos sin servicio no escribió nadie; no hay nada que recuperar.
+  - Ningún trabajo quedó atascado ni falló: colas vacías, 0 trabajos fallidos desde las 19:00, 0 turnos del asesor
+    pendientes, 0 incidentes del vigía de turnos, freno del asesor sin accionar.
+  - Avisos a socios: la oleada de las 19:00 se envió entera (4 144 de 4 144) antes del corte; 0 eventos sin enviar.
+  - Para que no se malinterprete: 12 mensajes de dos conversaciones (n.º 123 y n.º 943) llegaron entre las 19:19 y
+    las 19:37 y no tienen respuesta registrada en el CRM. No es efecto del reinicio: es lo de todos los días. El CRM
+    casi no registra salientes (ayer, 12 de las 14 conversaciones que escribieron tampoco tienen saliente) y el
+    asesor automático solo atiende la conversación canaria. Si el personal respondió desde el teléfono, el servidor
+    no lo ve.
+
+[3] EL 504 DE wellness-run
+  - Es exclusivo de esa tarea [C]: en dos días, los únicos 504 de todo el servidor (2) son de
+    POST /api/internal/automation/wellness-run; no hay ningún 502 ni 503. Los demás 499 son desconexiones sueltas
+    del navegador en pantallas del CRM.
+  - Causa [C+L]: la ruta envía los avisos de bienestar DENTRO de la propia petición (unos 290 avisos, uno tras otro)
+    y tarda unos 72 segundos; n8n y nginx cortan a los 60. A las 20:00 creó avisos desde las 20:00:13 hasta las
+    20:01:25, es decir, siguió trabajando 12 segundos después del 504 de las 20:01:13.
+  - El trabajo se completa y el reintento responde bien [C]: 6 de 6 primeras llamadas cortadas van seguidas de un 200
+    entre 11 y 30 segundos después. Pasadas de hoy: 288 avisos enviados a las 12:00, 293 a las 16:00 y 288 a las
+    20:00. Avisos duplicados hoy: 0 (la llave «socio + día + franja» es única en la base).
+  - No afecta a ninguna operación comercial [C]: durante la pasada de las 20:00 el CRM respondió 321 peticiones bien
+    y 3 con un 4xx normal; la app, 44 bien; el webhook de Meta, 5 de 5; PHP-FPM sin saturación. No toca WhatsApp,
+    cobros ni el asesor: son avisos de la app a los socios.
+  - Queda como deuda menor, documentada: funciona porque PHP termina aunque el cliente corte y porque n8n reintenta.
+
+[4] HALLAZGO NUEVO, AJENO A LA UNIDAD 4: LAS OLEADAS DE AVISOS COMPARTEN COLA CON EL ASESOR
+  Todos los días hay tres oleadas de unos 4 100 eventos de avisos a socios: a las 18:30 UTC (13:30 en Bogotá,
+  daily.compliance_missing), a las 19:00 (14:00, workout.missed) y a las 20:00 (15:00, nutrition.missing). Cada una
+  tarda unos 16 minutos en vaciarse por la cola «commercial» (2 workers): el último evento espera unos 980 s [C].
+  Por esa misma cola va el aviso que arranca el turno del asesor de WhatsApp (SendUltronEventToN8n) [L]. Un turno
+  que entrara durante una oleada esperaría hasta 16 minutos antes de empezar.
+  Hoy no afecta a nadie [C]: el asesor solo atiende la conversación canaria y sus 21 turnos de los últimos 14 días
+  esperaron 13 s de mediana y 17 s como máximo (ninguno coincidió con una oleada). Los pagos no pasan por esa cola:
+  el webhook de Wompi aplica el pago en la misma petición [L].
+  SÍ hay que resolverlo antes de abrir el asesor a más conversaciones. No se toca ahora: se anota.
+
+[5] LAS DOS CONFIRMACIONES SOBRE LA UNIDAD 4
+  a) Sin texto legal, las autorizaciones quedan bloqueadas de forma segura.
+     - Código [L]: registrar comprueba el texto legal en su primera línea y confirmar, antes de escribir; sin texto
+       responden 409 «consent_legal_text_missing» y no guardan nada. Un texto vacío, sin versión o mal codificado
+       cuenta como ausente.
+     - Prueba de la unidad, ejecutada sobre el commit [C]: «Sin texto legal pedir y confirmar dan 409 y no escriben
+       pero rechazar y retirar sí».
+     - Producción [C]: el entorno no define ninguna clave OUTREACH_CONSENT_*. Además el guion de despliegue exige que
+       los seis valores del texto legal sean nulos tras desplegar; si no, vuelve atrás solo.
+  b) Registrar una queja no genera ningún mensaje automático.
+     - Sonda ejecutada sobre el commit [C] (temporal, borrada después; copia en la evidencia): con las banderas de
+       producción, registrar una queja escribe un único hecho «complaint_created» y nada más: 0 peticiones HTTP (ni
+       Meta, ni n8n, ni avisos push), 0 correos, 0 notificaciones, 0 trabajos en cola y ninguna fila en mensajes,
+       eventos de automatización, avisos a socios, turnos del asesor ni trabajos de la automatización comercial.
+       Con el motor comercial encendido solo se encolaría su evaluación interna.
+     - Producción [C]: commercial.enabled = false (nadie evalúa el hecho), commercial.autonomy_enabled = false, los
+       envíos de la automatización están cerrados por una constante del código y esta corre en modo sombra con 0
+       trabajos.
+     - Lo que sí hace una queja: frena 30 días el contacto comercial y de cobranza con esa persona. Prueba de la
+       unidad [C]: «Tras registrarla la escalera niega comercial y cobranza y el servicio no cambia».
+
+[6] RIESGO RESIDUAL PARA EL DESPLIEGUE Y CÓMO QUEDA CUBIERTO
+  La causa de los cortes es externa y no está identificada: otro corte puede ocurrir en cualquier momento, con o sin
+  despliegue. El despliegue dura alrededor de un minuto. Si un corte cayera dentro:
+  - durante la migración: corre dentro de una transacción (PostgreSQL la deshace entera al recuperarse) [L];
+  - después de la migración y antes del código: queda una tabla vacía que el código anterior ignora;
+  - en cualquier caso, el guion deja respaldo y la vuelta atrás repone código y cachés, y borra la tabla solo si
+    está vacía.
+  Se desplegará fuera de las oleadas (13:30–13:47, 14:00–14:17 y 15:00–15:17 en Bogotá) y fuera de los minutos de
+  bienestar (7:00, 11:00, 15:00 y 19:00 en Bogotá).
+
+[7] REINICIOS: REGISTROS DEL SISTEMA Y ESTADO ACTUAL
+    (inc-reinicios.txt, 13370 bytes, literal)
+    == [1] ahora: 2026-11-23 20:57:06 UTC · en marcha desde 2026-11-23 19:19:05 · kernel 5.15.0-204-generic · 4 CPU · 15988 MB de memoria, 13374 MB disponibles
+    == [2] arranques conocidos (los 6 últimos)
+        -2 2026-11-17 13:45:06 → 2026-11-23 19:17:03
+        -1 2026-11-23 19:18:13 → 2026-11-23 19:18:27
+        0 2026-11-23 19:19:13 → 2026-11-23 20:57:05
+    == [3] kernel de cada arranque
+        arranque -2: 
+        arranque -1: Linux version 5.15.0-204-generic
+        arranque 0: Linux version 5.15.0-204-generic
+    == [4] final del arranque largo (-2): las últimas 30 líneas
+    2026-11-23T19:15:01+0000 srv1728633 CRON[893233]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+    2026-11-23T19:15:01+0000 srv1728633 CRON[893232]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+    2026-11-23T19:15:01+0000 srv1728633 CRON[893234]: (root) CMD (cd /var/www/api/backend && sudo -u www-data /usr/bin/php artisan schedule:run >> /var/www/api/backend/storage/logs/schedule.log 2>&1)
+    2026-11-23T19:15:01+0000 srv1728633 CRON[893235]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+    2026-11-23T19:15:01+0000 srv1728633 CRON[893232]: pam_unix(cron:session): session closed for user root
+    2026-11-23T19:15:01+0000 srv1728633 sudo[893236]:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run
+    2026-11-23T19:15:01+0000 srv1728633 sudo[893236]: pam_unix(sudo:session): session opened for user www-data(uid=33) by (uid=0)
+    2026-11-23T19:15:07+0000 srv1728633 sudo[893236]: pam_unix(sudo:session): session closed for user www-data
+    2026-11-23T19:15:07+0000 srv1728633 CRON[893233]: pam_unix(cron:session): session closed for user root
+    2026-11-23T19:16:01+0000 srv1728633 CRON[894216]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+    2026-11-23T19:16:01+0000 srv1728633 CRON[894217]: (root) CMD (cd /var/www/api/backend && sudo -u www-data /usr/bin/php artisan schedule:run >> /var/www/api/backend/storage/logs/schedule.log 2>&1)
+    2026-11-23T19:16:01+0000 srv1728633 sudo[894218]:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run
+    2026-11-23T19:16:01+0000 srv1728633 sudo[894218]: pam_unix(sudo:session): session opened for user www-data(uid=33) by (uid=0)
+    2026-11-23T19:16:02+0000 srv1728633 sudo[894218]: pam_unix(sudo:session): session closed for user www-data
+    2026-11-23T19:16:02+0000 srv1728633 CRON[894216]: pam_unix(cron:session): session closed for user root
+    2026-11-23T19:16:24+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:24,714 INFO exited: ironbody-commercial_00 (exit status 0; expected)
+    2026-11-23T19:16:24+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:24,919 INFO spawned: 'ironbody-commercial_00' with pid 894649
+    2026-11-23T19:16:30+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:30,796 INFO success: ironbody-commercial_00 entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+    2026-11-23T19:16:47+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:47,611 INFO exited: ironbody-commercial_01 (exit status 0; expected)
+    2026-11-23T19:16:47+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:47,966 INFO spawned: 'ironbody-commercial_01' with pid 895034
+    2026-11-23T19:16:53+0000 srv1728633 supervisord[679]: 2026-11-23 19:16:53,062 INFO success: ironbody-commercial_01 entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+    2026-11-23T19:17:02+0000 srv1728633 CRON[895216]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+    2026-11-23T19:17:02+0000 srv1728633 CRON[895217]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+    2026-11-23T19:17:02+0000 srv1728633 CRON[895220]: (root) CMD (cd /var/www/api/backend && sudo -u www-data /usr/bin/php artisan schedule:run >> /var/www/api/backend/storage/logs/schedule.log 2>&1)
+    2026-11-23T19:17:02+0000 srv1728633 CRON[895221]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+    2026-11-23T19:17:02+0000 srv1728633 CRON[895216]: pam_unix(cron:session): session closed for user root
+    2026-11-23T19:17:02+0000 srv1728633 sudo[895222]:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run
+    2026-11-23T19:17:02+0000 srv1728633 sudo[895222]: pam_unix(sudo:session): session opened for user www-data(uid=33) by (uid=0)
+    2026-11-23T19:17:03+0000 srv1728633 sudo[895222]: pam_unix(sudo:session): session closed for user www-data
+    2026-11-23T19:17:03+0000 srv1728633 CRON[895217]: pam_unix(cron:session): session closed for user root
+    == [5] en los últimos 20 minutos del arranque -2: señales de apagado ordenado, de fallo o de actualización
+        (líneas del arranque -2 en esos 20 minutos: 165 · con «Stopping»: 0 · con «Stopped»: 0)
+    == [6] el arranque de 14 segundos (-1): 1187 líneas · con «Stopping»: 0 · últimas 6:
+    2026-11-23T19:18:27+0000 srv1728633 dockerd[709]: time="2026-11-23T19:18:27.907263202Z" level=info msg="Restoring containers: start."
+    2026-11-23T19:18:27+0000 srv1728633 dockerd[709]: time="2026-11-23T19:18:27.946676295Z" level=error msg="error unmounting container" container=3990041a8e0c4ac89117344380047135ff4b2
+    2026-11-23T19:18:27+0000 srv1728633 dockerd[709]: time="2026-11-23T19:18:27.947850649Z" level=error msg="error unmounting container" container=392ea160e21f0c12dbd091c951bfaf2a1ad3a
+    2026-11-23T19:18:27+0000 srv1728633 dockerd[709]: time="2026-11-23T19:18:27.949237086Z" level=error msg="error unmounting container" container=f26035f2912cb4cb82ac5bc129e118294610e
+    2026-11-23T19:18:27+0000 srv1728633 dockerd[709]: time="2026-11-23T19:18:27.954670062Z" level=error msg="error unmounting container" container=baebb721d1cebdff9793abd41934fe960f4de
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: var-lib-docker-rootfs-overlayfs-baebb721d1cebdff9793abd41934fe960f4ded7c67bc973cc9d1adfd02f3fe83.mount: Deactivated successfully.
+        lo que el kernel anotó al arrancar sobre el disco y el apagado anterior:
+    2026-11-23T19:18:13+0000 srv1728633 kernel: RAS: Correctable Errors collector initialized.
+    2026-11-23T19:18:13+0000 srv1728633 kernel: raid6: using avx512x2 recovery algorithm
+    2026-11-23T19:18:13+0000 srv1728633 kernel: EXT4-fs (sda1): mounted filesystem with ordered data mode. Opts: (null). Quota mode: none.
+    2026-11-23T19:18:13+0000 srv1728633 systemd[1]: Created slice Slice /system/systemd-fsck.
+    2026-11-23T19:18:13+0000 srv1728633 systemd[1]: Listening on fsck to fsckd communication Socket.
+    2026-11-23T19:18:13+0000 srv1728633 systemd[1]: Listening on Journal Audit Socket.
+    2026-11-23T19:18:13+0000 srv1728633 systemd[1]: Listening on Journal Socket (/dev/log).
+    2026-11-23T19:18:13+0000 srv1728633 systemd[1]: Listening on Journal Socket.
+    == [7] el arranque actual (0): recuperación del disco y servicios
+    2026-11-23T19:19:13+0000 srv1728633 kernel: raid6: using avx512x2 recovery algorithm
+    2026-11-23T19:19:13+0000 srv1728633 kernel: EXT4-fs (sda1): mounted filesystem with ordered data mode. Opts: (null). Quota mode: none.
+    2026-11-23T19:19:13+0000 srv1728633 systemd[1]: Created slice Slice /system/systemd-fsck.
+    2026-11-23T19:19:13+0000 srv1728633 systemd[1]: Listening on fsck to fsckd communication Socket.
+    2026-11-23T19:19:13+0000 srv1728633 kernel: EXT4-fs (sda1): re-mounted. Opts: discard,errors=remount-ro. Quota mode: none.
+    2026-11-23T19:19:13+0000 srv1728633 systemd[1]: Created slice Slice /system/systemd-fsck.
+    2026-11-23T19:19:13+0000 srv1728633 systemd[1]: Listening on fsck to fsckd communication Socket.
+    2026-11-23T19:19:14+0000 srv1728633 systemd-fsck[516]: fsck.fat 4.2 (2021-01-31)
+    2026-11-23T19:19:14+0000 srv1728633 systemd-fsck[516]: There are differences between boot sector and its backup.
+    == [8] actualizaciones automáticas
+        reinicio automático configurado: 
+        (si la línea de arriba está vacía, no hay ninguna directiva activa: el valor por defecto es NO reiniciar)
+        últimas del registro de actualizaciones automáticas:
+    2026-11-23 06:34:20,340 INFO Initial whitelist (not strict): 
+    2026-11-23 06:34:24,481 INFO No packages found that can be upgraded unattended and no pending auto-removals
+    2026-11-23 08:12:43,586 INFO Starting unattended upgrades script
+    2026-11-23 08:12:43,587 INFO Allowed origins are: o=Ubuntu,a=jammy, o=Ubuntu,a=jammy-security, o=UbuntuESMApps,a=jammy-apps-security, o=UbuntuESM,a=jammy-infra-security
+    2026-11-23 08:12:43,588 INFO Initial blacklist: 
+    2026-11-23 08:12:43,588 INFO Initial whitelist (not strict): 
+        registro de apagado de actualizaciones automáticas (últimas 4):
+        paquetes instalados o actualizados el 22 y 23-11 (apt history):
+        kernels instalados: 5.15.0-198-generic 5.15.0-204-generic  · reinicio pendiente: no
+    == [9] quién entró o dio órdenes de administración entre las 18:50 y las 19:25 UTC (auth.log; IP enmascaradas)
+    Nov 23 19:14:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:15:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:16:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:17:02 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:20:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:21:02 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:22:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:23:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:24:02 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:25:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:26:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:27:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:28:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+    Nov 23 19:29:01 srv1728633 sudo:     root : PWD=/var/www/api/backend ; USER=www-data ; COMMAND=/usr/bin/php artisan schedule:run…
+        (entradas de cron excluidas)
+    == [10] agente del proveedor y apagado pedido desde fuera
+    2026-11-23T18:35:33+0000 srv1728633 qemu-ga[665]: info: guest-exec-status called, pid: 867037
+    2026-11-23T18:35:33+0000 srv1728633 qemu-ga[665]: info: guest-exec-status called, pid: 867037
+    2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-open called, filepath: /proc/meminfo, mode: r
+    2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-open, handle: 3726
+    2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-close called, handle: 3726
+        qemu-guest-agent: active
+    -- No entries --
+    == [11] volcados de fallo: 0 en /var/crash · pstore: 0
+    == [12] estado actual de los servicios
+        sistema: running · unidades fallidas: 0 
+        nginx: active (desde 2026-11-23 19:19:26)
+        php8.3-fpm: active (desde 2026-11-23 19:19:27)
+        postgresql: active (desde 2026-11-23 19:19:29)
+        redis-server: inactive (desde  )
+        supervisor: active (desde 2026-11-23 19:19:26)
+        docker: active (desde 2026-11-23 19:19:30)
+        cron: active (desde 2026-11-23 19:19:26)
+        ssh: active (desde 2026-11-23 19:19:26)
+        workers:      14 RUNNING 
+        contenedores: hermes-guard=Up 2 hours (healthy) hermes-sales=Up 2 hours (healthy) n8n-n8n-1=Up 2 hours n8n-postgres-1=Up 2 hours 
+        disco /: 15% usado, 165G libres · inodos: 3% · carga: 0.14 0.18 0.26 · memoria de intercambio usada: 0 MB
+    == [13] PostgreSQL: cómo arrancó tras el corte
+    2026-11-23 19:18:27.215 UTC [704] LOG:  database system was interrupted; last known up at 2026-11-23 19:16:21 UTC
+    2026-11-23 19:18:27.725 UTC [704] LOG:  database system was not properly shut down; automatic recovery in progress
+    2026-11-23 19:18:27.729 UTC [704] LOG:  redo starts at A/8CBB5760
+    2026-11-23 19:18:27.931 UTC [704] LOG:  invalid record length at A/8E7F9288: wanted 24, got 0
+    2026-11-23 19:18:27.931 UTC [704] LOG:  redo done at A/8E7F9260 system usage: CPU: user: 0.04 s, system: 0.13 s, elapsed: 0.20 s
+    2026-11-23 19:19:26.946 UTC [702] LOG:  database system was interrupted; last known up at 2026-11-23 19:18:28 UTC
+    2026-11-23 19:19:27.274 UTC [702] LOG:  database system was not properly shut down; automatic recovery in progress
+    2026-11-23 19:19:27.278 UTC [702] LOG:  redo starts at A/8E7F9300
+    2026-11-23 19:19:27.280 UTC [702] LOG:  invalid record length at A/8E814308: wanted 24, got 0
+    2026-11-23 19:19:27.280 UTC [702] LOG:  redo done at A/8E8142D0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+    2026-11-23 19:19:27.303 UTC [688] LOG:  database system is ready to accept connections
+    == [14] presión de memoria antes del corte (últimas muestras de sar o de vmstat, si existen)
+    
+    -- No entries --
+    FIN (solo lectura)
+
+[8] REINICIOS: ¿LOS PUDO PROVOCAR ALGO INTERNO?
+    (inc-reinicios-2.txt, 7185 bytes, literal)
+    == [1] el agente del hipervisor (qemu-ga), hoy: qué órdenes recibió, por tipo
+        238 guest-exec-status called
+         55 guest-file-open called
+         55 guest-file-close called
+         48 guest-exec called
+         15 guest-ping called
+        apagados, suspensiones o congelaciones pedidos por el hipervisor hoy: 0
+        órdenes ejecutadas por el hipervisor dentro del servidor (guest-exec), por día de los últimos 7:
+         20 2026-11-17      52 2026-11-18      52 2026-11-19      52 2026-11-20      52 2026-11-21      52 2026-11-22      48 2026-11-23 
+        líneas del agente entre las 18:30 y las 19:30 UTC:
+          1 2026-11-23T18:35:33+0000 srv1728633 qemu-ga[665]: info: guest-exec called: "timeout -s TERM -k 3660 3600 sh -c ps -eo vsz,rss,%cpu,time,etimes,pid,command --sort=
+          2 2026-11-23T18:35:33+0000 srv1728633 qemu-ga[665]: info: guest-exec-status called, pid: 867037
+          1 2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-open called, filepath: /proc/meminfo, mode: r
+          1 2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-open, handle: n
+          1 2026-11-23T18:46:51+0000 srv1728633 qemu-ga[665]: info: guest-file-close called, handle: n
+          1 -- Boot fac26e1e3ba642a39972eb8b6d681d56 --
+          1 2026-11-23T19:18:26+0000 srv1728633 systemd[1]: Started QEMU Guest Agent.
+          1 -- Boot ae9e5999a92545d2b12ba64aa71332b5 --
+          1 2026-11-23T19:19:26+0000 srv1728633 systemd[1]: Started QEMU Guest Agent.
+          1 2026-11-23T19:21:00+0000 srv1728633 qemu-ga[619]: info: guest-exec called: "timeout -s TERM -k 3660 3600 sh -c if [ "$(sha256sum /usr/local/sbin/.hstgr-telemetry 
+          7 2026-11-23T19:21:00+0000 srv1728633 qemu-ga[619]: info: guest-exec-status called, pid: 2342
+    == [2] el vigilante (watchdog) del hipervisor y de systemd
+        dispositivo:  · systemd RuntimeWatchdog: 0 · RebootWatchdog: 10min
+    ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+        máquina: DMI: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+        hipervisor: Hypervisor detected: KVM · CPU:  AMD EPYC 9354P 32-Core Processor
+        DMI del arranque de 14 s (-1): DMI: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+    == [3] tareas programadas del sistema que corrían a esa hora
+        /etc/crontab (línea horaria): 17 * * * * root cd / && run-parts --report /etc/cron.hourly
+        /etc/cron.hourly: (fin de la lista)
+        /etc/cron.d: certbot docker-builder-prune e2scrub_all monarx-update php sysstat 
+        crontab de root (órdenes, sin comentarios):
+          * * * * * cd /var/www/api/backend && sudo -u www-data /usr/bin/php artisan schedule:run >> /var/www/api/backend/storage/logs/schedule.log 2>&1
+        otros usuarios con crontab: root 
+        entradas @reboot en cualquier crontab: 0
+        trabajos de «at» pendientes: 0 · apagados programados: 0
+    == [4] ¿alguna regla permite a la aplicación reiniciar el servidor? (sudoers; solo órdenes)
+          ubuntu ALL=(ALL) NOPASSWD:ALL
+        reglas que nombran reboot, shutdown, poweroff o systemctl: 0
+    == [5] ficheros de configuración o guiones cambiados hoy entre las 17:00 y las 19:20 UTC (fuera de registros y cachés)
+          /root/cierre-pt-17b/lista.txt
+          /root/cierre-pt-17b/lanzar.sh
+          /root/cierre-pt-17b/fuera-de-docs.txt
+          /opt/hermes/guard-data/skills/.bundled_manifest
+          /opt/hermes/guard-data/gateway.pid
+          /opt/hermes/guard-data/state.db-shm
+          /opt/hermes/guard-data/gateway.lock
+          /opt/hermes/guard-data/state/gateway.lifecycle.json
+          /opt/hermes/guard-data/gateway_state.json
+          /opt/hermes/guard-data/response_store.db-shm
+          /opt/hermes/guard-data/state.db-wal
+          /opt/hermes/guard-data/logs/gateways/default/current
+          /opt/hermes/guard-data/logs/gateways/default/lock
+          /opt/hermes/guard-data/logs/gateways/default/state
+          /opt/hermes/sales-data/skills/.bundled_manifest
+          /opt/hermes/sales-data/gateway.pid
+          /opt/hermes/sales-data/state.db-shm
+          /opt/hermes/sales-data/gateway.lock
+          /opt/hermes/sales-data/state/gateway.lifecycle.json
+          /opt/hermes/sales-data/gateway_state.json
+          (fin de la lista)
+    == [6] las últimas 14 líneas del arranque de 14 segundos, sin las de docker
+    2026-11-23T19:18:27+0000 srv1728633 containerd[633]: time="2026-11-23T19:18:27.331805157Z" level=info msg="loading plugin" id=io.containerd.ttrpc.v1.otelttrpc type=io.con
+    2026-11-23T19:18:27+0000 srv1728633 containerd[633]: time="2026-11-23T19:18:27.331821477Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.healthcheck type=io.co
+    2026-11-23T19:18:27+0000 srv1728633 containerd[633]: time="2026-11-23T19:18:27.332751679Z" level=info msg=serving... address=/run/containerd/containerd.sock.ttrpc
+    2026-11-23T19:18:27+0000 srv1728633 containerd[633]: time="2026-11-23T19:18:27.332831309Z" level=info msg=serving... address=/run/containerd/containerd.sock
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: Started containerd container runtime.
+    2026-11-23T19:18:27+0000 srv1728633 containerd[633]: time="2026-11-23T19:18:27.333661519Z" level=info msg="containerd successfully booted in 0.145437s"
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: Starting Docker Application Container Engine...
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: Started The PHP 8.3 FastCGI Process Manager.
+    2026-11-23T19:18:27+0000 srv1728633 monarx-agent[632]: agent_id: 70e816014f1ec15cb2c07e741320b1a7fe136532fb4715bb22f0f36aa7e5391f
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: Started Monarx Agent - Security Scanner.
+    2026-11-23T19:18:27+0000 srv1728633 audit[752]: AVC apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=752 comm="apparmor_parser"
+    2026-11-23T19:18:27+0000 srv1728633 kernel: kauditd_printk_skb: 11 callbacks suppressed
+    2026-11-23T19:18:27+0000 srv1728633 kernel: audit: type=1400 audit(1795461507.870:23): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-defaul
+    2026-11-23T19:18:27+0000 srv1728633 systemd[1]: var-lib-docker-rootfs-overlayfs-baebb721d1cebdff9793abd41934fe960f4ded7c67bc973cc9d1adfd02f3fe83.mount: Deactivated succes
+    == [7] accesos por SSH del día (solo hora y usuario; IP enmascaradas)
+    17 h: 30 · 18 h: 5 · 00 h: 1 · 01 h: 27 · 20 h: 41 · 02 h: 59 · 21 h: 1 · 12 h: 2 · 03 h: 1 · 13 h: 2 · 04 h: 7 · 14 h: 2 · 05 h: 50 · 15 h: 2 · 16 h: 3 · 
+        entre las 18:50 y las 19:17:03 UTC: 0 accesos
+    == [8] ¿hubo otros cortes bruscos antes? (arranques sin apagado previo en wtmp)
+           reboot system boot 5.15.0-204-gener Nov 23 19:19:13 2026
+           reboot system boot 5.15.0-204-gener Nov 23 19:18:13 2026
+           reboot system boot 5.15.0-198-gener Oct 16 20:13:45 2026
+           shutdown system down 5.15.0-179-gener Oct 16 19:42:44 2026
+           reboot system boot 5.15.0-179-gener Jun 3 16:16:02 2026
+           shutdown system down 5.15.0-177-gener Jun 3 16:15:52 2026
+           reboot system boot 5.15.0-177-gener Jun 3 13:31:34 2026
+           reboot system boot 5.15.0-173-gener May 12 11:55:46 2026
+    == [9] estado del disco tras dos cortes: errores de ext4 desde el arranque actual: 0 · sistema de ficheros en solo lectura: no
+    FIN (solo lectura)
+
+[9] WHATSAPP ALREDEDOR DE LOS CORTES
+    (inc-whatsapp.txt, 4425 bytes, literal)
+    [0] 2026-11-23 21:00:43 UTC · zona de la aplicación: UTC · hora de la base: 2026-11-23 21:00:43.476829+00 · caché: database · cola: database · sesión: database
+    [1] Lo que entregó Meta (meta_webhook_events), de 18:30 a 20:30 UTC
+      entregas por estado: processed=22 (con 22 mensajes)
+      entregas de TODO el día que no están en «processed»: ninguna
+      última entrega antes del primer corte y primera después del segundo: antes: #10450 a las 18:55:41 (processed) · después: #10451 a las 19:19:35 (processed) · ids consecutivos: sí
+      entregas por minuto de 19:05 a 19:35 UTC (minuto=entregas/mensajes): 19:19=2/2 19:21=2/2 19:25=5/5 19:26=2/2
+    [2] Mensajes de clientes que Meta entregó con retraso (escritos durante los cortes y recibidos después)
+      entregas con mensajes de 19:00 a 20:30: hora en que el cliente escribió → hora en que llegó al servidor: 21 entregas con mensajes; con más de 60 s de retraso: 0
+          #10451 escrito 19:19:33 → llegó 19:19:35 (2 s) processed, procesado 19:19:35 [ESCRITO DURANTE EL CORTE]
+          #10452 escrito 19:19:46 → llegó 19:19:47 (1 s) processed, procesado 19:19:47
+          #10453 escrito 19:21:11 → llegó 19:21:13 (2 s) processed, procesado 19:21:14
+          #10454 escrito 19:21:13 → llegó 19:21:16 (3 s) processed, procesado 19:21:16
+          #10455 escrito 19:25:12 → llegó 19:25:14 (2 s) processed, procesado 19:25:15
+          #10456 escrito 19:25:14 → llegó 19:25:18 (4 s) processed, procesado 19:25:18
+          #10457 escrito 19:25:31 → llegó 19:25:32 (1 s) processed, procesado 19:25:33
+          #10458 escrito 19:25:36 → llegó 19:25:37 (1 s) processed, procesado 19:25:37
+          #10459 escrito 19:25:42 → llegó 19:25:44 (2 s) processed, procesado 19:25:44
+          #10460 escrito 19:26:00 → llegó 19:26:01 (1 s) processed, procesado 19:26:02
+          #10461 escrito 19:26:02 → llegó 19:26:04 (2 s) processed, procesado 19:26:04
+    [3] Mensajes entrantes guardados y su respuesta (marketing_messages), de 18:45 a 20:15 UTC
+      entrantes por tramo: antes (18:45–19:17): 1 · después (19:19:30–20:15): 20
+      cada entrante de 19:00 a 19:45: evento del asesor, desenlace y siguiente saliente en su conversación: 12 entrantes
+          msg 8750 conv 123 19:19:35 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8751 conv 943 19:19:47 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8752 conv 943 19:21:14 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8753 conv 943 19:21:16 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8754 conv 943 19:25:15 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8755 conv 943 19:25:18 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8756 conv 943 19:25:33 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8757 conv 943 19:25:37 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8758 conv 943 19:25:44 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8759 conv 943 19:26:02 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8760 conv 943 19:26:04 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+          msg 8761 conv 943 19:37:52 · IA sí · evento ninguno · acción ninguna · siguiente saliente ninguno
+      salientes creados de 19:00 a 19:45, por remitente y estado: ninguno
+      salientes de hoy sin entregar a Meta (pendientes o con reintento programado): ninguno
+    [4] El asesor: eventos de turno de 18:45 a 20:15 UTC y lo que vio el vigía
+      eventos «mensaje recibido» por estado y desenlace: ninguno
+      eventos todavía en «pending» de todo el día: 0
+      incidentes del vigía de turnos (ultron.turn.*) tocados hoy: NO SE PUDO LEER (QueryException: SQLSTATE[42703]: Undefined column: 7 ERROR: column "status" does not exist LINE 1: select kind, status, updated_at as visto, 1 as n from incide... ^ (Connection)
+      freno de ULTRON: frenos sin soltar: 0 · filas en total: 2
+    [5] Colas y trabajos
+      trabajos en espera ahora, por cola: ninguno
+      trabajos fallidos desde las 19:00 UTC: 0
+      los fallidos que hay en total (cola y fecha): commercial 2026-09-17 02:08:12 · commercial 2026-09-17 02:00:30
+    FIN (solo lectura)
+
+[10] QUIÉN CONTESTA NORMALMENTE Y LO QUE VIO EL VIGÍA
+    (inc-bandeja.txt, 2432 bytes, literal)
+    [0] 2026-11-23 21:08:03 UTC · asesor (ULTRON) encendido: true
+    [1] Mensajes por día y remitente (últimos 4 días): quién contesta normalmente
+      por día: 19-11: inbound/lead=23 · 20-11: inbound/lead=119, outbound/ai=1 · 21-11: inbound/lead=74 · 22-11: inbound/lead=66, outbound/ai=7 · 23-11: inbound/lead=106
+      hoy por hora UTC (entrantes / salientes de persona / salientes de IA / del sistema): 03h=2/0/0/0 04h=3/0/0/0 08h=1/0/0/0 11h=5/0/0/0 12h=3/0/0/0 13h=5/0/0/0 14h=39/0/0/0 15h=6/0/0/0 16h=9/0/0/0 17h=8/0/0/0 18h=1/0/0/0 19h=15/0/0/0 20h=8/0/0/0 21h=1/0/0/0
+    [2] Las dos conversaciones que escribieron justo después del reinicio
+      conversación 123: estado open · IA de la conversación sí · atendida por persona no · asignada no · sin leer 187 · creada 2026-09-17 04:09 · entrantes 187 (desde el reinicio 1), salientes 0 · último entrante 11-23 19:19:35 · último saliente nunca
+      conversación 943: estado open · IA de la conversación sí · atendida por persona no · asignada no · sin leer 11 · creada 2026-11-23 19:19 · entrantes 11 (desde el reinicio 11), salientes 0 · último entrante 11-23 19:37:52 · último saliente nunca
+      conversaciones con entrantes de hoy y sin ningún saliente posterior (todas las horas): 21 conversaciones: #936 (5 mensajes, 03:14–15:02) · #263 (24 mensajes, 04:41–20:52) · #937 (1 mensajes, 08:05–08:05) · #469 (2 mensajes, 11:54–11:54) · #747 (3 mensajes, 11:54–11:54) · #200 (3 mensajes, 13:35–13:36) · #140 (9 mensajes, 14:14–14:45) · #772 (19 mensajes, 14:14–14:59) · #938 (5 mensajes, 14:31–16:09) · #279 (4 mensajes, 14:31–14:35) · #913 (2 mensajes, 14:51–14:51) · #826 (1 mensajes, 15:19–15:19) · #921 (1 mensajes, 15:51–15:51) · #939 (2 mensajes, 16:58–17:41) · #940 (4 mensajes, 17:23–17:26) · #941 (1 mensajes, 17:24–17:24) · #942 (1 mensajes, 17:31–17:31) · #123 (1 mensajes, 19:19–19:19) · #943 (11 mensajes, 19:19–19:37) · #944 (6 mensajes, 19:56–20:04) · #723 (1 mensajes, 21:07–21:07)
+      conversaciones con entrantes de AYER y sin ningún saliente posterior (para comparar): 12 de 14 que escribieron
+    [3] El vigía de turnos y los trabajos del agente
+      incidentes ultron.turn.* tocados hoy: tabla incident_events: 0 · de cualquier clase tocados desde las 19:00 UTC: 
+      conversación canaria: configurada: sí · entrantes de la conversación 931 desde las 19:00 UTC: 0
+    FIN (solo lectura)
+
+[11] TRÁFICO, WEBHOOK DE META Y wellness-run EN EL REGISTRO DE ACCESO
+    (inc-trafico.txt, 5070 bytes, literal)
+    == [1] peticiones a la API por tramo de 5 minutos, de 18:00 a 20:30 UTC (todas / internas de n8n / webhook de Meta)
+       18:00  todas=414  internas=0  meta=0  5xx=0
+       18:05  todas=425  internas=0  meta=0  5xx=0
+       18:10  todas=369  internas=0  meta=0  5xx=0
+       18:15  todas=380  internas=0  meta=0  5xx=0
+       18:20  todas=448  internas=0  meta=0  5xx=0
+       18:25  todas=351  internas=0  meta=0  5xx=0
+       18:30  todas=2697  internas=1183  meta=0  5xx=0
+       18:35  todas=2634  internas=1202  meta=0  5xx=0
+       18:40  todas=2672  internas=1200  meta=0  5xx=0
+       18:45  todas=1461  internas=457  meta=0  5xx=0
+       18:50  todas=305  internas=0  meta=0  5xx=0
+       18:55  todas=310  internas=0  meta=1  5xx=0
+       19:00  todas=2734  internas=1171  meta=0  5xx=0
+       19:05  todas=2764  internas=1203  meta=0  5xx=0
+       19:10  todas=2724  internas=1198  meta=0  5xx=0
+       19:15  todas=1523  internas=572  meta=2  5xx=0
+       19:20  todas=317  internas=0  meta=2  5xx=0
+       19:25  todas=222  internas=0  meta=7  5xx=0
+       19:30  todas=230  internas=0  meta=0  5xx=0
+       19:35  todas=183  internas=0  meta=1  5xx=0
+       19:40  todas=207  internas=0  meta=0  5xx=0
+       19:45  todas=226  internas=0  meta=0  5xx=0
+       19:50  todas=179  internas=0  meta=0  5xx=0
+       19:55  todas=127  internas=0  meta=3  5xx=0
+       20:00  todas=2440  internas=1174  meta=3  5xx=1
+       20:05  todas=2509  internas=1202  meta=2  5xx=0
+       20:10  todas=2498  internas=1204  meta=0  5xx=0
+       20:15  todas=1232  internas=570  meta=0  5xx=0
+       20:20  todas=420  internas=0  meta=1  5xx=0
+       20:25  todas=72  internas=0  meta=0  5xx=0
+       20:30  todas=165  internas=0  meta=0  5xx=0
+       
+    == [2] los dos últimos minutos antes del primer corte (19:15:30–19:17:59): rutas más llamadas y sus estados
+        457 "POST /webhook/iron-body-automation 200
+        457 "POST /api/internal/automation/notify-member 200
+         47 "GET /api/users 200
+         28 "GET /api/admin/stream-ticket 200
+         19 "GET /api/admin/notifications/stream 200
+         16 "GET /api/admin/notifications/unread-count 200
+         13 "GET /api/admin/receivables/people 200
+          8 "GET /api/attendances 200
+       última línea anterior al corte: 23/Nov/2026:19:17:47 · primera posterior: 23/Nov/2026:19:18:28 200
+    == [3] internas de n8n por ruta y estado, de 18:00 a 19:17:30 (la oleada anterior al corte)
+       8186 /api/internal/automation/notify-member 200
+       por tramo de 10 minutos: 17:30=3 18:30=2385 18:40=1657 19:00=2374 19:10=1770 
+    == [4] internas de n8n después del reinicio, de 19:19 a 20:00, por tramo de 10 minutos: (fin)
+    == [5] webhook de Meta entre las 19:10 y las 19:25: hora y estado
+       19:19:35 POST 200
+       19:19:47 POST 200
+       19:21:13 POST 200
+       19:21:16 POST 200
+       en todo el día, por estado: 200=120 
+    == [6] wellness-run: todas las llamadas de ayer y hoy (hora y estado)
+    22-02:46:13→499  22-02:46:24→200  22-12:01:13→200  22-16:01:13→499  22-16:01:24→200  22-20:01:13→504  22-20:01:28→200  23-00:01:13→499  23-00:01:43→200  23-01:50:42→401  23-02:46:10→200  23-12:01:13→499  23-12:01:24→200  23-16:01:13→499  23-16:01:29→200  23-20:01:13→504  23-20:01:28→200  
+    == [7] ¿solo esa ruta agota el tiempo? respuestas 499, 502, 503 y 504 de ayer y hoy, por ruta
+          5 499 /api/internal/automation/wellness-run
+          3 499 /api/attendances
+          2 504 /api/internal/automation/wellness-run
+          1 499 /api/admin/stream-ticket
+          1 499 /api/admin/reports/summary
+          1 499 /api/admin/reports/exports
+          1 499 /api/admin/notifications/unread-count
+          1 499 /api/admin/memberships/stream
+          1 499 /api/admin/earnings/stream
+          1 499 /api/admin/caja/stats
+    == [8] las llamadas de n8n a notify-member (el aviso al socio), ayer y hoy, por estado: 200=25137 401=1 422=6 
+       durante las pasadas de bienestar de hoy (minutos :00 a :20 de las 12, 16 y 20 h), por estado: 200=4145 422=1 
+    == [9] el asesor y el CRM durante la pasada de las 20:00 (20:00–20:20): estados por grupo de rutas
+           321 CRM (api/admin) 2xx
+             3 CRM (api/admin) 4xx
+            44 app y resto de la API 2xx
+             1 asesor (internal/marketing) 2xx
+             1 asesor (internal/marketing) 4xx
+          4146 automatización (internal/automation) 2xx
+             1 automatización (internal/automation) 4xx
+             1 automatización (internal/automation) 5xx
+          4156 otras 2xx
+             5 webhooks 2xx
+    == [10] PHP-FPM: avisos de saturación de hoy: 1 · últimas: [23-Nov-2026 19:19:33] WARNING: [pool www] seems busy (you may need to increase pm.start_servers, or pm.min/max_spare_servers), spawning 8 c;
+       límites de tiempo: nginx fastcgi_read_timeout=(vacío = 60 s por defecto) · PHP max_execution_time=0 (CLI) · FPM request_terminate_timeout=(vacío = sin límite)
+    == [11] registro de la aplicación entre las 19:14 y las 19:25 y entre las 20:00 y las 20:03 (nivel y mensaje, sin datos)
+          1 [2026-11-23 19:16:00] production.WARNING: FCM: envío no exitoso 
+          1 [2026-11-23 20:00:15] production.WARNING: trainer_task.create_from_event.failed 
+          1 [2026-11-23 20:00:42] production.WARNING: FCM: envío no exitoso 
+    FIN (solo lectura)
+
+[12] LAS OLEADAS DE AVISOS Y LA COLA COMPARTIDA
+    (inc-oleadas.txt, 3610 bytes, literal)
+    [0] 2026-11-23 21:06:49 UTC · bienestar: enabled=true · orquestador=n8n · tiempo de espera hacia n8n=10 s
+    [1] Eventos de automatización de hoy (automation_events), por media hora y tipo
+      columnas: id, event_type, member_id, payload_json, status, idempotency_key, attempts, last_error, processed_at, created_at, updated_at
+      por media hora (UTC) y tipo, con más de 50: 09:00 membership.expiring/sent=57 · 17:00 workout.not_started_today/sent=52 · 18:30 daily.compliance_missing/sent=4042 · 19:00 workout.missed/sent=4144 · 20:00 nutrition.missing/sent=4145
+      oleada creada entre 18:25 y 18:50: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4042 eventos de 1 tipo(s) · creados de 18:30:03 a 18:31:36 · enviados de 18:30:04 a 18:46:53 · enviados 4042, en otro estado 0 · espera mediana 456 s, máxima 917 s · intentos máx. 1
+      oleada creada entre 18:55 y 19:20: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4144 eventos de 1 tipo(s) · creados de 19:00:06 a 19:01:03 · enviados de 19:00:07 a 19:17:23 · enviados 4144, en otro estado 0 · espera mediana 487 s, máxima 980 s · intentos máx. 1
+      oleada creada entre 19:55 y 20:25: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4145 eventos de 1 tipo(s) · creados de 20:00:06 a 20:01:05 · enviados de 20:00:07 a 20:17:23 · enviados 4145, en otro estado 0 · espera mediana 489 s, máxima 978 s · intentos máx. 1
+      eventos de hoy que NO están en «sent», por tipo y estado: ninguno
+      los últimos de la oleada de las 19:00 (creados desde las 19:16): estado y hora de envío: ninguno creado en ese tramo
+      eventos creados antes del corte (19:17:47) y enviados después del reinicio (19:19:27): 0
+    [2] Avisos a socios de hoy (notification_dispatches)
+      columnas: id, member_id, category, supplement_kind, template_key, title, body, action_route, idempotency_key, status, reason, tokens_targeted, tokens_delivered, campaign_id, sent_at, created_at, updated_at, slot, selection_reason
+      por media hora, categoría y estado (más de 50): 00:00 nutrition/sent/-=171 · 02:30 recovery/sent/-=231 · 12:00 motivation/sent/-=130 · 12:00 hydration/sent/-=124 · 16:00 nutrition/sent/-=199 · 16:00 hydration/sent/-=51 · 20:00 recovery/sent/-=166 · 20:00 motivation/sent/-=84
+      llaves de idempotencia repetidas hoy (avisos duplicados): 0
+      índice único sobre la llave de idempotencia: notification_dispatches_idempotency_key_unique
+      pasada de bienestar de las 20:00: avisos «wellness:» creados entre 20:00 y 20:03, por estado y motivo: sent/-=288 (de 20:00:13 a 20:01:25) · suppressed/weekly_limit=4 (de 20:00:17 a 20:01:10) · failed/invalid_token=1 (de 20:00:42 a 20:00:42)
+      pasadas de bienestar de las 12:00 y las 16:00: avisos «wellness:» creados en sus tres primeros minutos: 12 h sent/-=288 (de 12:00:14 a 12:01:22) · 12 h suppressed/weekly_limit=6 (de 12:00:17 a 12:01:08) · 16 h sent/-=293 (de 16:00:13 a 16:01:27) · 16 h suppressed/weekly_limit=5 (de 16:00:16 a 16:01:12)
+    [3] ¿Esperó detrás algún trabajo comercial? El turno del asesor (marketing_automation_events), últimos 14 días
+      eventos enviados: espera entre creación y envío: 21 eventos · mediana 13 s · percentil 95 16 s · máxima 17 s
+      los cinco con más espera (fecha, hora y segundos): 11-22 14:05:27 → 17 s · 11-22 16:49:13 → 16 s · 11-12 21:54:00 → 16 s · 11-22 14:11:17 → 16 s · 11-11 23:37:13 → 15 s
+      último turno del asesor emitido: 2026-11-22 17:06:37
+    [4] Pagos en línea (Wompi) de hoy
+      tablas: wompi_payment_sources
+    FIN (solo lectura)
+
+[13] BANDERAS DE PRODUCCIÓN DEL MOTOR COMERCIAL
+    (u4-banderas-comercial.txt, 1044 bytes, literal)
+    [0] 2026-11-23 21:09:35 UTC · sirve 
+    [1] Motor comercial
+      commercial.enabled (evaluar el siguiente paso): false
+      commercial.events_enabled (registrar hechos): true
+      commercial.autonomy_enabled (actuar solo): false
+      áreas: 
+    [2] Automatización comercial (H9) y envíos
+      OutreachSendGate::SENDS_ENABLED_IN_CODE = false
+      OutreachSendGate::CALLS_ENABLED_IN_CODE = no existe la constante
+      outreach.mode: 'shadow' · outreach.enabled: true · outreach.send.enabled: sin definir
+      automation.enabled (eventos a n8n): true
+    [3] Quejas que YA existen en producción (las registra hoy el observador de la IA)
+      hechos comerciales con «complaint» en el nombre, por tipo: ninguno
+      hechos comerciales de los últimos 7 días, por tipo (los 8 más frecuentes): renewal_window_opened=118 · invoice_requested=100 · membership_expired=100 · membership_activated=65 · inactivity_detected=57 · attendance_milestone=57 · lead_created=44 · first_checkin=32
+      trabajos de la automatización comercial (outreach_jobs) en total: 0
+    FIN (solo lectura)
+
+[14] SONDA: REGISTRAR UNA QUEJA NO ENVÍA NI ENCOLA NADA
+    (u4-sonda-queja-todo.txt, 5684 bytes, literal)
+    sobre 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · 21:10:39 UTC · sonda temporal (se borra al terminar)
+    PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+    
+    Runtime:       PHP 8.3.33
+    Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/phpunit.xml
+    
+    ..                                                                  2 / 2 (100%)
+    
+    Time: 00:01.509, Memory: 80.50 MB
+    
+    Zz Sonda Temporal Queja No Envia Nada (Tests\Feature\Outreach\Run\ZzSondaTemporalQuejaNoEnviaNada)
+     ✔ Registrar una queja no envia ni encola ningun mensaje with data set "como en producción (motor comercial apagado)"
+     ✔ Registrar una queja no envia ni encola ningun mensaje with data set "con el motor comercial encendido"
+    
+    OK (2 tests, 22 assertions)
+    ── las dos pruebas de la unidad que fijan el bloqueo sin texto legal y el freno de la queja ──
+    Time: 00:01.453, Memory: 89.00 MB
+    
+    Outreach Complaints Api (Tests\Feature\Outreach\Run\OutreachComplaintsApi)
+     ✔ Con el registro de hechos apagado 409 y no escribe
+     ✔ Tras registrarla la escalera niega comercial y cobranza y el servicio no cambia
+    
+    Outreach Consents Api (Tests\Feature\Outreach\Run\OutreachConsentsApi)
+     ✔ Sin texto legal pedir y confirmar dan 409 y no escriben pero rechazar y retirar si
+    
+    OK (3 tests, 42 assertions)
+    
+    ── la sonda (fichero temporal, ya borrado del árbol) ──
+    <?php
+    
+    namespace Tests\Feature\Outreach\Run;
+    
+    use App\Jobs\Commercial\EvaluateCommercialSubject;
+    use App\Models\Admin;
+    use App\Models\AdminRole;
+    use App\Models\RolePermission;
+    use App\Services\Outreach\Run\OutreachAccess;
+    use App\Support\Access\RolePermissionPolicy;
+    use Illuminate\Foundation\Testing\RefreshDatabase;
+    use Illuminate\Support\Carbon;
+    use Illuminate\Support\Facades\Cache;
+    use Illuminate\Support\Facades\DB;
+    use Illuminate\Support\Facades\Http;
+    use Illuminate\Support\Facades\Mail;
+    use Illuminate\Support\Facades\Notification;
+    use Illuminate\Support\Facades\Queue;
+    use Illuminate\Support\Str;
+    use PHPUnit\Framework\Attributes\DataProvider;
+    use Tests\Feature\Outreach\Run\Support\RunWorld;
+    use Tests\TestCase;
+    
+    /**
+     * SONDA TEMPORAL DEL LEAD (23-11-2026). No forma parte del producto ni de la batería: se ejecuta una vez y se borra.
+     * Pregunta del propietario: ¿registrar una queja genera algún mensaje automático? Con las banderas de producción
+     * (`commercial.events_enabled` true, `commercial.enabled` false) y, para comparar, con el motor comercial encendido.
+     */
+    class ZzSondaTemporalQuejaNoEnviaNadaTest extends TestCase
+    {
+        use RefreshDatabase;
+        use RunWorld;
+    
+        protected function setUp(): void
+        {
+            parent::setUp();
+            Carbon::setTestNow(Carbon::parse('2026-11-17 15:00:00', 'UTC'));
+            $this->usuariosDesde(870001);
+        }
+    
+        protected function tearDown(): void
+        {
+            Carbon::setTestNow();
+            parent::tearDown();
+        }
+    
+        /** @return array<string, array{0: bool}> */
+        public static function motores(): array
+        {
+            return ['como en producción (motor comercial apagado)' => [false], 'con el motor comercial encendido' => [true]];
+        }
+    
+        #[DataProvider('motores')]
+        public function test_registrar_una_queja_no_envia_ni_encola_ningun_mensaje(bool $motor): void
+        {
+            config(['commercial.events_enabled' => true, 'commercial.enabled' => $motor, 'commercial.autonomy_enabled' => false]);
+            Http::fake();
+            Queue::fake();
+            Mail::fake();
+            Notification::fake();
+    
+            $rol = 'sonda-'.Str::random(6);
+            AdminRole::firstOrCreate(['name' => $rol], ['is_system' => false]);
+            foreach ([OutreachAccess::COMPLAINTS_RECORD, 'members.view', 'marketing.view'] as $llave) {
+                RolePermission::query()->updateOrCreate(['role' => $rol, 'permission' => $llave], ['granted' => true]);
+            }
+            Cache::forget('crm.role_permissions.v1');
+            app(RolePermissionPolicy::class)->flush();
+            $admin = Admin::create(['name' => 'Sonda', 'email' => 'sonda-'.uniqid().'@q18.test', 'password' => 'secret-password', 'role' => $rol, 'status' => 'active']);
+            $sesion = $this->actingAsAdmin($admin);
+    
+            $s = $this->socio();
+            $lead = $this->lead(['member_id' => $s['member'], 'phone' => '3009990001']);
+            $tablas = ['marketing_messages', 'automation_events', 'notification_dispatches', 'marketing_automation_events', 'outreach_jobs'];
+            $antes = [];
+            foreach ($tablas as $t) {
+                $antes[$t] = DB::table($t)->count();
+            }
+    
+            $this->postJson('/api/admin/commercial-automation/complaints', [
+                'clientRequestId' => (string) Str::uuid(), 'personType' => 'lead', 'personId' => $lead, 'channel' => 'phone', 'category' => 'attention',
+            ], $sesion)->assertCreated();
+    
+            // Lo único que queda escrito: el hecho de la queja.
+            $this->assertSame(1, DB::table('commercial_events')->where('event', 'complaint_created')->count());
+            foreach ($tablas as $t) {
+                $this->assertSame($antes[$t], DB::table($t)->count(), "registrar una queja no escribe en {$t}");
+            }
+            // Nada sale: ni HTTP (Meta, n8n, FCM), ni correo, ni notificaciones.
+            Http::assertNothingSent();
+            Mail::assertNothingSent();
+            Notification::assertNothingSent();
+            // Y en la cola: nada con el motor apagado; con él encendido, solo la evaluación interna del motor comercial.
+            if ($motor) {
+                $encolados = collect(Queue::pushedJobs())->keys()->all();
+                $this->assertSame([EvaluateCommercialSubject::class], $encolados, 'con el motor encendido solo se encola su evaluación interna');
+            } else {
+                Queue::assertNothingPushed();
+            }
+        }
+    }
+
+[15] ÚLTIMA LECTURA ANTES DE PEDIR LA AUTORIZACIÓN
+    (u4-previa-final.txt, 1658 bytes, literal)
+    [0] 2026-11-23 21:11:27 UTC
+    [1] Oleadas de eventos de automatización de los últimos 3 días (medias horas UTC con más de 500 eventos)
+      21-11 18:30 UTC · daily.compliance_missing · 4091 eventos · el último esperó 955 s en la cola
+      21-11 19:00 UTC · workout.missed · 4140 eventos · el último esperó 985 s en la cola
+      21-11 20:00 UTC · nutrition.missing · 4141 eventos · el último esperó 985 s en la cola
+      22-11 18:30 UTC · daily.compliance_missing · 4112 eventos · el último esperó 956 s en la cola
+      22-11 19:00 UTC · workout.missed · 4141 eventos · el último esperó 985 s en la cola
+      22-11 20:00 UTC · nutrition.missing · 4142 eventos · el último esperó 980 s en la cola
+      23-11 18:30 UTC · daily.compliance_missing · 4042 eventos · el último esperó 917 s en la cola
+      23-11 19:00 UTC · workout.missed · 4144 eventos · el último esperó 980 s en la cola
+      23-11 20:00 UTC · nutrition.missing · 4145 eventos · el último esperó 978 s en la cola
+    [2] El texto legal de las autorizaciones en el entorno de producción (solo nombres de clave)
+      claves OUTREACH_CONSENT_* o del tope de quejas presentes en .env: ninguna
+      configuración outreach_consents cargada hoy: no (el fichero llega con la unidad)
+    [3] Estado ahora
+      trabajos en espera: 0 · fallidos desde las 19:00 UTC: 0
+      entregas de Meta sin procesar de hoy: 0 · eventos de automatización de hoy sin enviar: 0
+      tabla outreach_consents: ausente · migraciones registradas, último lote: 144
+    FIN (solo lectura)
+      sirve f4a868eb · production.ERROR desde las 20:09:27 UTC: 0 · 5xx en el acceso desde entonces: 0 · en marcha desde 2026-11-23 19:19:05

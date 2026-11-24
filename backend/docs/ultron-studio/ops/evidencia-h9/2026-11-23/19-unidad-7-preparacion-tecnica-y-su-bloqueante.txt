@@ -1,0 +1,241 @@
+UNIDAD 7 DEL CIERRE OPERATIVO (PT-15) · PREPARACIÓN TÉCNICA LOCAL DEL 23-11-2026 · NO DESPLEGABLE TAL COMO ESTÁ
+================================================================================================================
+Rama LOCAL despliegue/u7-pt15, punta c4459afb5cfe1d75004fa1bd0a73c8cd1d5cd9f7 (fusión 3a0914ec + la prueba de PT-12).
+Sin subir, sin autorización de despliegue y sin tocar producción. Es trabajo local para saber cómo encaja la unidad
+sobre lo que ya se desplegó el 23-11.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T21:55:52.129Z (UTC), literal:
+  | CLAUDE — CONTINUIDAD OPERATIVA DE UNIDADES 5 Y 6
+  | 
+  | Nuestro objetivo es completar hoy la mayor cantidad posible de despliegues pendientes de ULTRON Studio FULL.
+  | 
+  | Continúa trabajando de forma secuencial, sin detenerte innecesariamente entre tareas ya autorizadas.
+  | 
+  | UNIDAD 5:
+  | 1. Termina su despliegue previamente autorizado.
+  | 2. Verifica pagos, Factus, Wompi, Legacy y estabilidad del backend.
+  | 3. Completa la vigilancia y registra evidencias.
+  | 4. Si todo está correcto, continúa inmediatamente con la unidad 6.
+  | 
+  | UNIDAD 6 — SOFÍA VOICE:
+  | 1. Retoma el commit preparado 1a64ed08.
+  | 2. Verifica el alcance exacto, las pruebas realizadas y las 174 pruebas omitidas por PostgreSQL.
+  | 3. Comprueba la seguridad, los permisos y las integraciones de Twilio y ElevenLabs.
+  | 4. Verifica que desplegar el código no active llamadas automáticamente ni altere la atención actual de WhatsApp.
+  | 5. Revisa el cambio de permisos para modificar planes comerciales. No concedas permisos adicionales sin aprobación.
+  | 6. Prepara las comprobaciones previas, respaldo, despliegue controlado y reversión.
+  | 7. Si no existen bloqueantes, presenta una única solicitud concreta para autorizar el despliegue de la unidad 6.
+  | 
+  | IMPORTANTE:
+  | No despliegues la unidad 6 sin mi autorización específica.
+  | No realices llamadas reales, importes números ni actives voz comercial sin autorización.
+  | No configures servicios externos por tu cuenta.
+  | 
+  | CONTINUIDAD:
+  | Mientras se preparan las autorizaciones externas, avanza con la documentación y preparación técnica de la unidad 7, sin desplegarla.
+  | 
+  | No abras desarrollos nuevos ni repitas pruebas completas innecesariamente.
+  | 
+  | Supervisa cualquier proceso que inicies y recoge sus resultados.
+  | 
+  | Quiero cerrar las unidades 5 y 6 lo antes posible y avanzar hacia la entrega del jueves 26 de noviembre.
+  | 
+  | Entrégame solamente las decisiones que realmente necesiten mi autorización. Todo el trabajo técnico permitido debe continuar sin interrumpirse.
+
+[1] QUÉ SE HIZO [C]
+  - despliegue/u6-voz 1a64ed08 + cierre/planes-condiciones a994b050. Un único choque, en un documento
+    (ULTRON_STUDIO_H5_CONTRACT.md): las dos ramas añadieron enmiendas al final. Se conservaron todas.
+  - Los cuatro ficheros de producto de la unidad (AppServiceProvider, CommercialTurnPolicy, config/automation.php y
+    routes/marketing.php) quedan byte a byte como en su rama revisada.
+  - Se trajo la prueba de PT-12 (cherry-pick -x 14a99e69: UltronRecorridoWhatsappSimuladoTest).
+
+[2] BLOQUEANTE DE ESTA UNIDAD: SU REGLA C-1 CHOCA CON EL TURNO DE PLANES DE LOS COMPILADORES 6 Y 7 [C]
+  Tanda del motor del asesor, sus instrucciones, la paridad del laboratorio y las guardas, sobre la punta de la unidad:
+  9 223 pruebas; 1 error y 6 fallos. Uno es el esperado (la puerta de diff, que pasa al subir a main). Los otros seis
+  son el mismo hecho, visto desde seis pruebas del compilador 7:
+  - La regla C-1 de PT-15 (escrita el 22-11) dice que una petición de la lista de planes vale solo si la frase acaba
+    ahí, o si le sigue una pregunta de precio. Con ella, «¿Qué planes tienen y abren los domingos?» deja de recibir la
+    lista del servidor.
+  - Los compiladores 6 y 7 (aprobados y desplegados el 23-11) y sus umbrales de aceptación parten de lo contrario: esa
+    consulta combinada recibe la lista y el modelo contesta las dos partes. Es el escenario E-006 de la medición.
+  - Con las dos cosas juntas: «decide» ya no ofrece la lista para esa consulta; el commit rechaza con 422 los
+    borradores reales que sí la traen; y la comprobación del borrador los marca con «plans_overview/no_list».
+  Pruebas que lo enseñan: UltronPt17cEstrategiaDeListaFlowTest (2), StudioLabEnginePt17cBorradoresRealesTest (3) y
+  UltronPromptCompiler7Test::test_n10 (20 ofertas de lista donde espera 24).
+  CONSECUENCIA: la unidad 7 no se puede desplegar tal como está sin deshacer, para la consulta combinada, lo que se
+  aprobó y se va a medir en PT-17. Decide el propietario cuál de las dos reglas manda. Las salidas posibles, todas
+  con trabajo de desarrollo y revisión que hoy no está autorizado:
+   a) ajustar C-1 para que una petición de la lista seguida de OTRA pregunta completa siga valiendo, y que solo deje
+      de valer cuando lo que sigue es una característica («¿qué planes tienen sauna?»);
+   b) dejar C-1 como está y cambiar el criterio de la consulta combinada de PT-17 (la contesta el modelo sin lista);
+   c) desplegar de la unidad 7 solo la parte del cupo propio de «ai/check», que no toca esta regla.
+
+[3] OTROS DOS DETALLES DE INTEGRACIÓN [C]
+  - Dos enmiendas del contrato del H5 llevan el mismo número, A4-6: la del compilador 6 (PT-17b) y la de PT-15. El
+    guion del repositorio que resolvía este choque se niega, con razón (exige cada título una sola vez). Se resolvió
+    conservando las dos y con una nota que las distingue; no se renumeró para no tocar comentarios de ficheros de
+    producto ya revisados.
+  - La declaración de la unidad (ops/cierre-lotes/pt-15/fuera-de-docs.txt) tiene 9 ficheros y no incluye la prueba de
+    PT-12, que la matriz sí asigna a esta unidad: con ella son 10. Hay que decidir si la prueba entra y, si entra,
+    actualizar la declaración antes de desplegar (el guion exige la lista exacta).
+
+[4] LO QUE SÍ PASA [C]
+  Las pruebas propias de la unidad (LimitadoresInternosTest, InternalSecretAuthoritySurfaceTest,
+  UltronA4RegistroYPanoramaTest, CommercialTurnPolicyPanoramaTest y la de PT-12) y el resto de las 9 223, incluida la
+  paridad del laboratorio con el motor.
+
+[5] LA FUSIÓN LOCAL
+    (u7-fusion-salida.txt, 2228 bytes, literal)
+    rama despliegue/u7-pt15 · punta c4459afb5cfe1d75004fa1bd0a73c8cd1d5cd9f7 · sin subir
+    c4459afb test(ultron-studio): PT-12, los cinco recorridos de la directiva en simulado: la prueba del turno de WhatsApp de punta a punta, la evidencia 
+    3a0914ec merge(cierre): unidad 7 · PT-15, las condiciones previas a ampliar WhatsApp, sobre la unidad 6 (preparación técnica)
+    1a64ed08 merge(cierre): unidad 6 · la voz (lote 3 + PT-14), sobre la unidad 5
+    frente a la unidad 6 (1a64ed08): 19 ficheros, fuera de docs:
+    backend/app/Providers/AppServiceProvider.php
+    backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    backend/config/automation.php
+    backend/routes/marketing.php
+    backend/tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php
+    backend/tests/Feature/Marketing/LimitadoresInternosTest.php
+    backend/tests/Feature/Marketing/UltronA4RegistroYPanoramaTest.php
+    backend/tests/Feature/Marketing/UltronRecorridoWhatsappSimuladoTest.php
+    backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyPanoramaTest.php
+    backend/tests/fixtures/ultron-a4/legacy-c1.json
+    títulos de las enmiendas del contrato tras resolver:
+    ## Enmienda A4-1 (lead, 13-11-2026 04:50 UTC): el commit CUMPLE el tope de longitud de la versión publicada y responde a planes y precios (c
+    ## Enmienda A4-2 (lead, 19-11-2026 04:10 UTC): el commit COMPRUEBA el tono publicado, los respaldos salen de usted y a quien pregunta por lo
+    ## Enmienda A4-3 (lead, 22-11-2026, 02:33 UTC): «regenerar antes de sustituir». La IA es el generador principal; el servidor comprueba el bo
+    ## Enmienda A4-4 (lead, 22-11-2026, 16:15 UTC): la corrección mínima del turno de planes tras la tercera prueba real (PT-01 del control de c
+    ## Enmienda A4-5 (22-11-2026; PT-17 del control de cierre): las instrucciones firmadas del turno de planes (compilador 5)
+    ## Enmienda A4-6 (23-11-2026; PT-17b del control de cierre): el turno de planes a la primera (compilador 6) y el tope de la lista en Laravel
+    ## Enmienda A4-7 (23-11-2026; PT-17c del control de cierre): la estrategia del turno de planes, coherente con la lista (compilador 7)
+    ## Enmienda A4-6 (22-11-2026; PT-15 del control de cierre): las dos condiciones previas a ampliar WhatsApp más allá de la conversación canar
+
+[6] PRUEBAS SOBRE LA PUNTA DE LA UNIDAD 7
+    (pruebas-u7.txt, 6266 bytes, literal)
+    inicio: 22:11:21 UTC · rama despliegue/u7-pt15 · HEAD c4459afb5cfe1d75004fa1bd0a73c8cd1d5cd9f7 · cambios sin confirmar: 0
+    ............................................................. 9150 / 9223 ( 99%)
+    .........................................................
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    .F 9211 / 9223 ( 99%)
+    
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    ............                                                  9223 / 9223 (100%)
+    
+    Time: 04:23.003, Memory: 719.00 MB
+    
+    There was 1 error:
+    
+    1) Tests\Feature\Marketing\UltronPt17cEstrategiaDeListaFlowTest::test_decide_ofrece_la_lista_permite_answer_y_da_al_estratega_el_texto_del_7
+    ErrorException: Undefined array key "plans_overview"
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php:258
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Marketing/UltronPt17cEstrategiaDeListaFlowTest.php:136
+    
+    --
+    
+    There were 6 failures:
+    
+    1) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompiler7Test::test_n10_la_estrategia_que_prescribe_es_coherente_con_la_lista_y_la_admiten_los_contratos
+    las cuatro intenciones del panorama, con los seis textos
+    Failed asserting that 20 is identical to 24.
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler7Test.php:768
+    
+    2) Tests\Feature\Marketing\UltronPt17cEstrategiaDeListaFlowTest::test_commit_acepta_la_combinada_lista_y_horario_de_los_cinco_segundos_borradores_reales
+    Expected response status code [200] but received 422.
+    Failed asserting that 422 is identical to 200.
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:16
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Marketing/UltronPt17cEstrategiaDeListaFlowTest.php:180
+    
+    3) Tests\Unit\UltronStudio\StudioLabEnginePt17cBorradoresRealesTest::test_r1_la_consulta_combinada_lista_y_horario_de_los_cinco_segundos_borradores_reales
+    a la combinada el servidor le ofrece la lista
+    Failed asserting that two arrays are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -Array &0 [
+    -    0 => 3,
+    -    1 => 4,
+    -    2 => 8,
+    -]
+    +Array &0 []
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php:181
+    
+    4) Tests\Unit\UltronStudio\StudioLabEnginePt17cBorradoresRealesTest::test_r2_los_primeros_borradores_reales_siguen_dando_sus_codigos_y_uno_con_la_lista_valida_pasa
+    38/174/E-006: los mismos códigos que en producción
+    Failed asserting that two arrays are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+     Array &0 [
+    -    0 => 'plans_overview/missing',
+    -    1 => 'length_over_cap',
+    +    0 => 'length_over_cap',
+     ]
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php:217
+    
+    5) Tests\Unit\UltronStudio\StudioLabEnginePt17cBorradoresRealesTest::test_r3_los_14_finales_reales_y_los_5_segundos_de_la_combinada_pasan_todas_las_comprobaciones
+    38/174/E-006: ai/check sin defecto
+    Failed asserting that two arrays are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+     Array &0 [
+    -    0 => true,
+    -    1 => Array &1 [],
+    +    0 => false,
+    +    1 => Array &1 [
+    +        0 => Array &2 [
+    +            'code' => 'plans_overview',
+    +            'detail' => 'no_list',
+    +            'issue' => 'relevance',
+    +        ],
+    +        1 => Array &3 [
+    +            'code' => 'length_over_cap',
+    +            'detail' => null,
+    +            'issue' => 'progressive_disclosure',
+    +        ],
+    +    ],
+     ]
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php:250
+    
+    6) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    backend/config/automation.php
+    backend/routes/marketing.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    +backend/config/automation.php
+    +backend/routes/marketing.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+    
+    ERRORS!
+    Tests: 9223, Assertions: 273167, Errors: 1, Failures: 6, Skipped: 1.
+    código de salida: 2
+    fin: 22:15:45 UTC

@@ -1,0 +1,272 @@
+UNIDAD 4 DEL CIERRE OPERATIVO (LOTE 4: AUTORIZACIONES DE CONTACTO Y QUEJAS) · PREPARADA EL 23-11-2026 · SIN DESPLEGAR
+======================================================================================================================
+Commit preparado: 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · rama LOCAL despliegue/u4-lote4 · SIN SUBIR
+  = origin/main f4a868eb (lo que sirve producción) + integracion/consent ba4b143e, fusión sin choques
+Nada de producción se ha tocado para prepararla: todas las lecturas del servidor son de solo lectura.
+No se despliega sin la autorización del propietario PARA ESTA UNIDAD (lleva una migración).
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T20:06:12.188Z (UTC), literal:
+  | Claude, autorizo el despliegue controlado del compilador 7, commit f4a868ebe656e546306ecd9b31b088fc48489d77, exclusivamente del backend.
+  | 
+  | Antes de desplegar:
+  | - Verifica puntualmente el ajuste final del estratega realizado después de la revisión independiente.
+  | - Comprueba el commit, las condiciones de seguridad y el respaldo de reversión.
+  | - Si encuentras un bloqueante real, detén el despliegue y notifícamelo.
+  | 
+  | Si las comprobaciones pasan:
+  | 1. Realiza el despliegue controlado con el procedimiento utilizado para el compilador 6.
+  | 2. Verifica Legacy, n8n, el compilador activo, las publicaciones y los errores del servidor.
+  | 3. Ejecuta la vigilancia posterior y recupera sus resultados.
+  | 4. Documenta la evidencia del despliegue.
+  | 5. Cuando termine correctamente, prepara la unidad 4 para mi autorización, sin desplegarla todavía.
+  | 
+  | Quiero continuidad operativa: no detengas la secuencia para solicitar nuevas instrucciones cuando el siguiente trabajo ya esté autorizado. Si necesitas ejecutar un proceso independiente, supervisa su finalización y recupera el resultado.
+  | 
+  | Mantén las restricciones:
+  | - No publicar la versión 4.
+  | - No consumir API del laboratorio todavía.
+  | - No activar Studio para clientes reales.
+  | - No modificar precios ni funcionalidades adicionales.
+  | - No desplegar las unidades 4, 5 o 6 sin autorización.
+  | 
+  | Documenta como limitación pendiente la consulta combinada de lista y recomendación. No la declares solucionada.
+  | 
+  | Al finalizar, entrégame el estado del compilador 7 y la preparación de la unidad 4, con las decisiones que realmente requieran mi autorización.
+  | 
+  | Nuestro objetivo es completar los despliegues y cerrar la entrega de Iron Body sin ampliar innecesariamente el proyecto.
+
+[1] QUÉ ES
+  El personal puede registrar, confirmar, retirar y rechazar autorizaciones de contacto por WhatsApp, y registrar
+  quejas, desde el CRM. La automatización comercial las respeta: una retirada o una queja frenan el contacto.
+  - 6 rutas de administración nuevas (api/admin/commercial-automation/consents… y …/complaints): 1046 → 1052.
+  - 1 migración: la tabla outreach_consents, nueva, de solo inserción (la aplicación no puede modificar ni borrar
+    sus filas), con sus funciones y disparadores. No toca ninguna tabla existente.
+  - Configuración nueva: el texto legal por finalidad (hoy vacío) y el tope de quejas por cuenta y día (20).
+  - 4 llaves de permiso nuevas, que NO llegan por defecto a ningún rol: solo las tienen las cuentas Super Admin.
+  - 80 ficheros; 69 fuera de docs: 31 de app, 2 de config, 1 de rutas, 1 migración, bootstrap/app.php, 32 de pruebas,
+    .env.example. Exactamente los declarados en ops/cierre-lotes/lote-4/fuera-de-docs.txt [C].
+
+[2] QUÉ CAMBIA EN PRODUCCIÓN AL DESPLEGARLA, CON LO LEÍDO HOY [C, solo lectura; salidas en [6] y [7]]
+  - Autorizaciones: registrar y confirmar responden 409 (no hay texto legal) y no guardan nada. Retirar y rechazar
+    funcionan. Solo para quien tenga las llaves: hoy, las 4 cuentas Super Admin activas (hay 6; 2 están inactivas y
+    una cuenta inactiva no las tiene).
+  - Quejas: registrar una queja FUNCIONA desde el primer momento, porque commercial.events_enabled está en true en
+    producción. El repaso de seguridad lo suponía apagado («inerte»): con él encendido, lo único que deja de ser
+    inerte es esto, y solo para quien tenga la llave. Una queja registrada frena el contacto: el lado seguro.
+  - El observador de las quejas que detecta la IA escribe las mismas filas que hoy [C, sonda del revisor].
+  - Lo que la unidad endurece a propósito no tiene hoy a quién aplicarse: la bandeja asistida tiene 0 trabajos, hay 0
+    estrategias publicadas y 0 plantillas de mensaje.
+  - El CRM desplegado (744dfc2) ya trae las pantallas («Autorizaciones de contacto», «Registrar queja»); las enseña a
+    quien tenga las llaves.
+  - Envíos y llamadas: cerrados en el código (SENDS_ENABLED_IN_CODE y CALLS_ENABLED_IN_CODE en false). Esta unidad no
+    envía ningún mensaje.
+
+[3] COMPROBACIONES
+  - Fusión sin choques; 67 de los 69 ficheros son byte a byte los de la punta revisada (ba4b143e); los otros dos
+    (.env.example y bootstrap/app.php) son la fusión automática con lo que producción ya tiene. En bootstrap/app.php
+    solo se añade el montaje de routes/commercial-automation.php [C].
+  - Ningún fichero coincide con los que tocaron los compiladores 6 y 7: el ensayo de la cadena del 23-11 (comprobar,
+    desplegar, volver atrás y desplegar otra vez, en el banco con PostgreSQL) sigue valiendo para el producto [C].
+  - Batería completa (20:17–20:39 UTC, sobre el árbol 524201e6, con la fusión aún sin confirmar): 19 642 pruebas,
+    697 924 aserciones, 688 omitidas, 3 fallos. Dos son los previstos: la prueba histórica de pagos (la corrige la
+    unidad 5) y la puerta de diff del H9, que nombra los tres ficheros comerciales del lote y pasa al subir a main.
+    El tercero era un efecto de medir con la fusión sin confirmar: la puerta de diff del WhatsApp de hoy compara el
+    árbol de trabajo con HEAD. Repetidas sobre el commit las tres pruebas que consultan a git (38 casos): pasa, y solo
+    queda la puerta del H9 con sus tres ficheros [C, salida en [8]].
+  - Lo que NO se ha hecho: --solo-comprobar del guion en el servidor (exige que el commit esté en origin/main, y subirlo
+    es ya el primer paso del despliegue); las pruebas que solo corren en PostgreSQL no se repitieron hoy (corrieron en
+    el ensayo de la cadena y en las revisiones del lote).
+
+[4] REVISIONES DEL LOTE (anteriores a esta fusión; informes en plans/informes-cierre/)
+  - Seguridad de API (informe-apisec-lote4.md): desplegar, APTO CON CONDICIONES operativas, 0 bloqueantes. Condiciones:
+    migrar como dueño con el rol iron_app ya creado (existe [C]) y queue:restart después (lo hace el guion).
+  - Revisión final (informe-reviewer-lote4.md): APROBADO, 0 bloqueantes; su única condición (usar las declaraciones
+    corregidas) está cumplida: las de main, la fusión y la rama de documentación son idénticas [C].
+  - PT-18, el identificador del socio (informe-apisec-ids.md, informe-reviewer-ids.md): corregido y revisado.
+
+[5] DECISIONES DEL PROPIETARIO
+  Para DESPLEGAR: autorizar esta unidad sobre el commit 3caa1ba9, migración incluida.
+  Para que el personal la USE (no hacen falta para desplegar):
+  a) El texto legal de cada finalidad (comercial, cobranza, servicio), con su asesoría. Sin él no se puede registrar
+     ninguna autorización.
+  b) C-4: los «cuatro ojos» de confirmar una autorización se exigen por CUENTA, no por persona: quien pueda crear
+     cuentas podría crearse una segunda y confirmarse a sí mismo. El repaso de seguridad pide que lo acepte por escrito
+     o que la llave de confirmar no llegue a quien reparte cuentas.
+  c) A quién se dan las cuatro llaves. Nunca al rol Entrenador: la ruta de quejas no aplica el alcance del entrenador.
+  Vuelta atrás: el guion repone el código y las cachés; la tabla la borra solo si está vacía.
+
+[6] PRODUCCIÓN ANTES DE LA UNIDAD (solo lectura, 20:19 UTC)
+    (u4-estado-previo.txt, 2036 bytes, literal)
+    [0] 2026-11-23 20:19:22 UTC · usuario de la base: iron_app · sesión en solo lectura: on
+    [1] La tabla y las funciones que crea la migración (esperado: ausentes)
+      tabla outreach_consents: ausente
+      funciones outreach_consent_*: 0
+      migración ya registrada: 0
+      último lote de migraciones: 144
+    [2] Los roles de la base (la migración exige que exista el de la aplicación)
+      roles: iron, iron_app
+      dueño de outreach_jobs: iron
+    [3] Banderas de las que depende el uso (no cambian con el despliegue)
+      commercial.events_enabled (sin ella, registrar y descartar quejas dan 409): true
+      outreach_consents (configuración; el fichero llega con la unidad): ausente
+      outreach.complaints (clave nueva): NULL
+    [4] Llaves commercial_automation.* ya repartidas a roles (la unidad no reparte ninguna)
+      columnas de role_permissions: id, role, permission, granted, updated_by, updated_by_name, created_at, updated_at
+      filas con llaves commercial_automation.*: Administrativo → commercial_automation.assisted_work · Administrativo → commercial_automation.release · Administrativo → commercial_automation.simulate_real · Administrativo → commercial_automation.stop · Administrativo → commercial_automation.timeline_view · Administrativo → commercial_automation.view
+      de las cuatro llaves nuevas, ya repartidas: NO SE PUDO LEER (ErrorException: Undefined variable $uno)
+    [5] La bandeja asistida: trabajos vivos que la unidad retendría de más (WhatsApp comercial sin autorización conocida y todo WhatsApp de cobranza)
+      trabajos asistidos, en vivo, iniciados: 0
+      trabajos de la automatización por canal, modo y estado: ninguno
+      inscripciones por estado: ninguna
+      estrategias publicadas del Studio: 0
+    [6] Plantillas de mensaje del Studio (la unidad endurece SOLO la creación de plantillas nuevas)
+      plantillas existentes: 0
+    [7] Rutas y código
+      rutas registradas: 1046
+      rutas admin/commercial-automation/(consents|complaints): 0
+      envíos y llamadas cerrados en el código: SENDS_ENABLED_IN_CODE=false
+    FIN (solo lectura)
+
+[7] LLAVES DE PERMISO YA REPARTIDAS Y CUENTAS SUPER ADMIN (solo lectura)
+    (u4-llaves-y-cuentas.txt, 635 bytes, literal)
+      Administrativo (6): assisted_work, release, simulate_real, stop, timeline_view, view
+      de las cuatro llaves nuevas, ya repartidas a algún rol: 0
+      roles con alguna fila en role_permissions: Administrador, Administrativo, QA ULTRON - Revisor, QA de Ultron Studio, Recepción, ZZ-Verificacion-Roles-UI
+      cuentas del CRM por rol: Administrador=1 · Administrativo=2 · QA ULTRON - Revisor=1 · QA de Ultron Studio=1 · Recepción=4 · Super Admin=6
+    FIN (solo lectura)
+    
+    ── cuentas Super Admin por estado ──
+      columnas de estado en admins: status
+      Super Admin en total: 6
+      por status: active=4 · inactive=2
+    FIN (solo lectura)
+
+[8] LAS PRUEBAS QUE CONSULTAN A GIT, SOBRE EL COMMIT DE FUSIÓN
+    (u4-puertas-de-git.txt, 1048 bytes, literal)
+    sobre 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · 20:42:04 UTC
+    Time: 00:04.427, Memory: 103.00 MB
+    
+    There was 1 failure:
+    
+    1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Observers/Commercial/ComplaintCommercialEmitter.php
+    backend/app/Observers/Commercial/MarketingAiActionCommercialObserver.php
+    backend/app/Services/Commercial/CommercialVocabulary.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Observers/Commercial/ComplaintCommercialEmitter.php
+    +backend/app/Observers/Commercial/MarketingAiActionCommercialObserver.php
+    +backend/app/Services/Commercial/CommercialVocabulary.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+    
+    FAILURES!
+    Tests: 38, Assertions: 3098, Failures: 1.
+
+[9] COMPROBACIÓN DE LA PREPARACIÓN Y ÓRDENES PENDIENTES DE AUTORIZACIÓN
+    (u4-comprobacion-final.txt, 1580 bytes, literal)
+    comprobado: 2026-11-23 20:42:03 UTC
+    P (lo que sirve producción y origin/main): f4a868ebe656e546306ecd9b31b088fc48489d77
+    N (despliegue/u4-lote4, LOCAL, sin subir):  3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb
+    padres de N: f4a868eb (main) y ba4b143e (integracion/consent) · árbol 524201e6e854c7cfd953b9104dbe9ef799c7f870
+    P es antepasado de N: el push sería un avance rápido de main
+    N en el remoto: 0 ramas (0 = no se ha subido) · origin/main: f4a868eb
+    fuera de docs/: lo de la unidad, EXACTO (69 ficheros de 80)
+    guion en N: sha256 db4bc1f5d856da8d… (esperado db4bc1f5d856da8d…)
+    declaraciones en N (lote-4/): config.txt fuera-de-docs.txt migraciones.txt rutas.txt 
+    migraciones que añade: 2026_11_22_100001_create_outreach_consents_table.php 
+    migraciones que modifica o borra: 0
+    llaves en el código de N: public const SENDS_ENABLED_IN_CODE = false; public const CALLS_ENABLED_IN_CODE = false; 
+    composer.json y composer.lock cambian: 0
+    árbol de trabajo: rama despliegue/u4-lote4 · cambios con seguimiento sin confirmar: 0
+    
+    ÓRDENES PARA CUANDO EL PROPIETARIO AUTORICE (no ejecutadas):
+      git push origin despliegue/u4-lote4:main                      # sola, en su propia orden
+      (preparación del §5 quater con U=lote-4: lista y declaraciones a /root/cierre-lote-4/)
+      bash /root/deploy-cierre-lote.sh f4a868eb 3caa1ba9 /root/cierre-lote-4/lista.txt \
+        --migraciones=/root/cierre-lote-4/migraciones.txt --orden=migracion-primero \
+        --config=/root/cierre-lote-4/config.txt --rutas=/root/cierre-lote-4/rutas.txt --solo-comprobar   # y después, sin esa bandera, en tmux
+
+[10] BATERÍA COMPLETA (resumen de PHPUnit)
+    (bateria-u4.txt, 4399 bytes, literal)
+    inicio: 20:17:32 UTC · rama despliegue/u4-lote4 · HEAD f4a868eb · fusión en curso con ba4b143e · índice: 80 ficheros · sin indexar: 0 · árbol del índice: 524201e6e854c7cfd953b9104dbe9ef799c7f870
+    ....SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS 18821 / 19642 ( 95%)
+    SSSSSSSS.SSS............................................... 18880 / 19642 ( 96%)
+    ....................................SSSS................... 18939 / 19642 ( 96%)
+    ........................................................... 18998 / 19642 ( 96%)
+    ........................................................... 19057 / 19642 ( 97%)
+    ..............................................SSSSSSSSSSSSS 19116 / 19642 ( 97%)
+    SSSSSSSSSSSSS.............................................. 19175 / 19642 ( 97%)
+    ........................................................... 19234 / 19642 ( 97%)
+    ........................................................... 19293 / 19642 ( 98%)
+    ........................................................... 19352 / 19642 ( 98%)
+    ........................................................... 19411 / 19642 ( 98%)
+    ........................................................... 19470 / 19642 ( 99%)
+    ........................................................... 19529 / 19642 ( 99%)
+    ........................................................... 19588 / 19642 ( 99%)
+    ......................................................      19642 / 19642 (100%)
+    
+    Time: 21:58.071, Memory: 2.04 GB
+    
+    There were 3 failures:
+    
+    1) Tests\Feature\Billing\PricingV2SalesAndPaymentsTest::test_manual_payment_uses_backend_quote
+    Expected response status code [201] but received 422.
+    Failed asserting that 422 is identical to 201.
+    
+    The following errors occurred during the last request:
+    
+    {
+        "message": "El plan «Mensual» cuesta 80.000 y el cobro es de 95.200. Ajusta el importe o justifica el cambio con amount_override y override_reason.",
+        "errors": {
+            "amount": [
+                "El plan «Mensual» cuesta 80.000 y el cobro es de 95.200. Ajusta el importe o justifica el cambio con amount_override y override_reason."
+            ]
+        }
+    }
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:26
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Billing/PricingV2SalesAndPaymentsTest.php:212
+    
+    2) Tests\Feature\UltronStudio\MetaTemplates\MetaTemplateRoutesTest::test_la_puerta_de_diff_del_whatsapp_de_hoy_esta_vacia
+    El WhatsApp de hoy (webhook, outbox, despachador, puerta, su DTO, Meta) se tocó frente al commit desplegado:
+    backend/app/Services/Outreach/Run/Channels/WhatsappTemplateChannel.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Services/Outreach/Run/Channels/WhatsappTemplateChannel.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/MetaTemplates/MetaTemplateRoutesTest.php:388
+    
+    3) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Observers/Commercial/ComplaintCommercialEmitter.php
+    backend/app/Observers/Commercial/MarketingAiActionCommercialObserver.php
+    backend/app/Services/Commercial/CommercialVocabulary.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Observers/Commercial/ComplaintCommercialEmitter.php
+    +backend/app/Observers/Commercial/MarketingAiActionCommercialObserver.php
+    +backend/app/Services/Commercial/CommercialVocabulary.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+    
+    FAILURES!
+    Tests: 19642, Assertions: 697924, Failures: 3, PHPUnit Deprecations: 8, Skipped: 688.
+    código de salida: 1
+    árbol del índice al terminar: 524201e6e854c7cfd953b9104dbe9ef799c7f870 · sin indexar: 0
+    fin: 20:39:32 UTC

@@ -1,0 +1,253 @@
+UNIDAD 5 DEL CIERRE OPERATIVO (PT-16: EL COBRO MANUAL CON PRICING V2) · PREPARADA EL 23-11-2026 · SIN DESPLEGAR
+================================================================================================================
+Commit preparado: 1a45a9a218683ae1ba858cc3214a095d632f55f3 · rama LOCAL despliegue/u5-pt16 · SIN SUBIR
+  = origin/main 3caa1ba9 (lo que sirve producción, con la unidad 4) + cierre/pagos-guarda-iva e1c2af3c, sin choques
+No se despliega sin la autorización del propietario PARA ESTA UNIDAD. Nada de producción se ha tocado para prepararla.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23, hacia las 21:19 UTC (llegó durante las comprobaciones previas de la unidad 4), literal:
+  | CLAUDE — OPERACIÓN DE CIERRE INTENSIVO DE IRON BODY WORKOUT
+  | 
+  | OBJETIVO PRINCIPAL
+  | 
+  | Necesitamos dejar ULTRON Studio FULL y sus integraciones lo más cerca posible del cierre operativo completo HOY, lunes 23 de noviembre de 2026.
+  | 
+  | El viernes 27 debo presentar Iron Body Workout al cliente. La preparación técnica y las pruebas de demostración deben estar listas a más tardar el jueves 26.
+  | 
+  | No quiero seguir abriendo investigaciones, rediseños ni desarrollos innecesarios.
+  | 
+  | MODO DE TRABAJO: EJECUCIÓN CONTINUA Y SECUENCIAL
+  | 
+  | A partir de ahora actúa como coordinador técnico del cierre.
+  | 
+  | 1. Consulta el estado real del proyecto y continúa desde el último punto confirmado.
+  | 2. Divide el trabajo en unidades pequeñas y verificables.
+  | 3. Ejecuta todas las tareas que ya estén autorizadas sin pedirme nuevamente permiso.
+  | 4. Cuando termines una tarea, pasa automáticamente a la siguiente que esté autorizada.
+  | 5. Si lanzas una batería en segundo plano, supervisa su finalización, recupera los resultados y continúa.
+  | 6. Si no hay agentes activos, utiliza el agente principal para seguir con las tareas pendientes.
+  | 7. No abras agentes paralelos innecesarios; considera que mi Mac dispone de 8 GB de RAM.
+  | 8. No declares una tarea terminada sin evidencia.
+  | 9. Si encuentras un bloqueante, documenta su causa, detén la operación afectada y continúa con otras tareas independientes que sean seguras.
+  | 10. No te detengas simplemente porque terminó un agente o una prueba.
+  | 
+  | ORDEN DE PRIORIDAD
+  | 
+  | UNIDAD 4:
+  | Completa el despliegue previamente autorizado, su migración, verificaciones, vigilancia y documentación. Si ya terminó, comprueba el resultado y continúa.
+  | 
+  | UNIDAD 5:
+  | Prepara PT-16, verifica el alcance y ejecuta sus pruebas. Confirma que no modifica los precios, impuestos ni Factus. Presenta la solicitud exacta de autorización de despliegue. Una vez autorizado, despliega, vigila y documenta.
+  | 
+  | UNIDAD 6:
+  | Prepara el cierre operativo de Sofía Voice con Twilio y ElevenLabs. Verifica credenciales, permisos, configuración, llamadas salientes, límites y controles de seguridad. Identifica las acciones que requieren mi intervención o autorización y solicítalas concretamente. No realices llamadas reales ni actives voz comercial sin aprobación.
+  | 
+  | PT-17:
+  | Conserva el compilador 7 desplegado. Prepara la medición de aceptación para cuando exista presupuesto disponible. No publiques la versión 4 sin cumplir los umbrales y obtener mi autorización.
+  | 
+  | UNIDAD 7:
+  | Prepara la expansión controlada. Incluye la congestión de la cola de avisos, los controles comerciales, las aprobaciones de Meta y la observación requerida. No amplíes clientes ni omitas el periodo de observación.
+  | 
+  | DOCUMENTACIÓN:
+  | Actualiza las evidencias, la matriz de cierre, el estado de las integraciones y los procedimientos de reversión. No realices commits ni push documentales fuera de las autorizaciones existentes.
+  | 
+  | RESTRICCIONES INNEGOCIABLES
+  | 
+  | - No saltarse comprobaciones críticas en rojo.
+  | - No desplegar unidades todavía no autorizadas.
+  | - No introducir funcionalidades adicionales.
+  | - No modificar precios ni impuestos.
+  | - No superar límites de presupuesto de API.
+  | - No publicar Studio ni ampliar el canario sin autorización.
+  | - No modificar producción fuera del alcance aprobado.
+  | - No declarar el proyecto al 100 % sin cumplir la aceptación.
+  | - No repetir baterías completas salvo necesidad técnica demostrada.
+  | 
+  | COMUNICACIÓN
+  | 
+  | Mantén un registro concreto con:
+  | - Unidad terminada.
+  | - Commit desplegado.
+  | - Pruebas y verificaciones.
+  | - Estado de producción.
+  | - Bloqueantes reales.
+  | - Siguiente acción.
+  | 
+  | Cuando necesites mi aprobación, presenta una única decisión concreta, con alcance y riesgo. Una vez que responda, continúa con el siguiente trabajo autorizado sin volver a detenerte innecesariamente.
+  | 
+  | FINALIDAD
+  | 
+  | Quiero maximizar el avance de hoy y dejar el jueves únicamente para la validación final, documentación y preparación de la demostración.
+  | 
+  | No busques una puntuación artificial del 100 %. Buscamos un sistema estable, profesional, seguro y realmente entregable.
+  | 
+  | Empieza ahora desde el estado actual de la unidad 4 y continúa secuencialmente con todo lo autorizado.
+
+[1] QUÉ CAMBIA, ENTERO
+  Dos ficheros, exactamente los declarados en ops/cierre-lotes/pt-16/fuera-de-docs.txt [C]:
+  - app/Http/Controllers/Api/PaymentController.php: en assertAmountMatchesPlan(), cuatro líneas de código (y seis de
+    comentario): si billing.pricing.v2_enabled está encendido, esa regla no corre, porque la comparación estricta ya
+    la hace applyAuthoritativePricing() contra el importe que cotiza el servidor. Con V2 apagado, nada cambia.
+  - tests/baseline-failures.txt: pierde la línea del fallo que esto corrige (queda vacío).
+  Sin migraciones, sin configuración, sin rutas, sin dependencias, sin n8n, sin CRM.
+
+[2] NO MODIFICA PRECIOS, IMPUESTOS NI FACTUS
+  - No toca ningún plan, precio, tasa ni ajuste: es una comprobación de un importe, no un cálculo [L, el diff entero
+    está en [7]].
+  - No toca ningún fichero de facturación electrónica ni de Factus [C, el diff son esos dos ficheros].
+  - En producción la línea nueva ni siquiera se ejecuta hoy [C, leído a las 21:27 UTC]: Pricing V2 está APAGADO; el IVA
+    adicional sobre el precio base, apagado; la decisión tributaria, confirmada; la guarda de conciliación antes de
+    Factus, encendida. Los 26 planes están en precio con impuesto incluido (legacy_inclusive) y 25 llevan la tasa
+    «Exento»; ninguno usa IVA adicional.
+  - Qué cambiaría el día que el propietario encienda Pricing V2 (decisión suya, aparte): el cobro manual de un plan con
+    IVA adicional dejaría de ser rechazado por una regla que comparaba con el precio sin impuesto. El importe correcto
+    lo sigue fijando el servidor.
+
+[3] PRUEBAS, SOBRE EL COMMIT [C]
+  - Las de la unidad (PricingV2SalesAndPaymentsTest): 13 de 13, incluida «Manual payment uses backend quote», que era
+    el único fallo tolerado de la batería, y «Manual payment rejects incoherent amount without override».
+  - La tanda de cobros, caja, precios, facturación, Factus, Wompi, planes y las guardas que consultan a git (carpetas
+    Billing, Payments, Caja, Wompi, Plans y Unit/Billing enteras, más 14 ficheros): 1 665 pruebas, 31 561 aserciones,
+    0 fallos, 10 omitidas, 1 min 22 s.
+  - NO se repitió la batería completa: el propietario pidió no repetirla sin necesidad demostrada. La última completa
+    es la de la unidad 4 (3caa1ba9: 19 642 pruebas). Esta unidad solo añade esos dos ficheros encima.
+  - Revisión independiente anterior (22-11): aprobado, 0 bloqueantes; 2 240 casos comparados con la regla anterior y 0
+    discrepancias con V2 apagado.
+
+[4] DESPLIEGUE Y VUELTA ATRÁS (cuando el propietario lo autorice)
+  Solo código, sin banderas: git push origin despliegue/u5-pt16:main; lista a /root/cierre-pt-16/; --solo-comprobar;
+  despliegue en tmux; antes y después, config:show billing.pricing.v2_enabled (debe seguir apagado); vigilancia.
+  Vuelta atrás: el guion repone el código de 3caa1ba9. No hay datos que deshacer: la unidad no escribe nada.
+  Riesgo: mínimo. Toca el controlador de cobros, pero la rama nueva no se alcanza con V2 apagado.
+
+[5] HALLAZGOS YA DOCUMENTADOS DEL NÚCLEO DE PAGOS (no los introduce ni los arregla esta unidad)
+  - NB-B3, PREEXISTENTE Y EN PRODUCCIÓN: con V2 apagado, un cobro manual con «amount_override» y sin
+    «override_reason» acepta cualquier importe. Pendiente de decisión del propietario; no se toca en este cierre.
+  - NB-B1 y NB-B2: una prueba que falta y un cambio en el texto de un error con V2 encendido.
+
+[6] PRODUCCIÓN: BANDERAS DE PRECIOS Y PLANES (solo lectura, 21:27 UTC)
+    (u5-produccion.txt, 1462 bytes, literal)
+    Pricing V2 (billing.pricing.v2_enabled): apagada
+    IVA adicional sobre el precio base (billing.pricing.tax_on_top): apagada
+    Decisión tributaria confirmada (billing.tax_decision_confirmed): ENCENDIDA
+    Guarda de conciliación antes de Factus (billing.reconciliation_guard.enabled): ENCENDIDA
+    
+    PLANES · modo de precio legacy_inclusive → 26 (activos: 13)
+    PLANES · tasa asignada (ninguna) → 1 (activos: 0)
+    PLANES · tasa asignada 4 → 25 (activos: 13)
+    TASA · {"id":1,"code":"IVA_19_INCL","name":"IVA 19% incluido","rate":19.00,"factus_tribute_id":"01","active":true,"created_at":"2026-06-25T05:04:00","updated_at":"2026-06-25T05:04:00","price_includes_
+    TASA · {"id":2,"code":"IVA_19_EXCL","name":"IVA 19% no incluido","rate":19.00,"factus_tribute_id":"01","active":true,"created_at":"2026-06-25T05:04:00","updated_at":"2026-06-25T05:04:00","price_includ
+    TASA · {"id":3,"code":"EXCLUDED","name":"Excluido","rate":0.00,"factus_tribute_id":null,"active":true,"created_at":"2026-06-25T05:04:00","updated_at":"2026-06-25T05:04:00","price_includes_tax":true,"d
+    TASA · {"id":4,"code":"EXEMPT","name":"Exento","rate":0.00,"factus_tribute_id":null,"active":true,"created_at":"2026-06-25T05:04:00","updated_at":"2026-06-25T05:04:00","price_includes_tax":true,"descr
+    TASA · {"id":5,"code":"NO_GRAVADO","name":"No gravado","rate":0.00,"factus_tribute_id":null,"active":true,"created_at":"2026-06-25T05:04:00","updated_at":"2026-06-25T05:04:00","price_includes_tax":tru
+
+[7] EL CAMBIO, ENTERO
+    (u5-diff.txt, 1693 bytes, literal)
+    sobre 1a45a9a218683ae1ba858cc3214a095d632f55f3
+    diff --git a/backend/app/Http/Controllers/Api/PaymentController.php b/backend/app/Http/Controllers/Api/PaymentController.php
+    index 830e2658..b3b79dc9 100644
+    --- a/backend/app/Http/Controllers/Api/PaymentController.php
+    +++ b/backend/app/Http/Controllers/Api/PaymentController.php
+    @@ -362,6 +362,12 @@ private function statusFilterValues(string $filtro): array
+          * con su justificación, que queda auditada. Un importe distinto sigue
+          * siendo posible; lo que deja de ser posible es que ocurra en silencio.
+          *
+    +     * Con Pricing V2 ENCENDIDO esta regla no corre: la comparación estricta la
+    +     * hace applyAuthoritativePricing() contra el bruto que cotiza el backend
+    +     * (IVA incluido), con las mismas salidas. Compararlo además aquí con
+    +     * `plan.price` crudo contradecía a V2 en un plan `base_plus_tax` (ningún
+    +     * importe pasaba las dos reglas). Con V2 apagado, nada cambia.
+    +     *
+          * @param  array<string, mixed>  $data
+          *
+          * @throws ValidationException
+    @@ -372,6 +378,10 @@ private function assertAmountMatchesPlan(array $data): void
+                 return;
+             }
+     
+    +        if (config('billing.pricing.v2_enabled', false)) {
+    +            return;
+    +        }
+    +
+             $plan = Plan::find($data['plan_id']);
+             if (! $plan || (float) $plan->price <= 0) {
+                 return;
+    diff --git a/backend/tests/baseline-failures.txt b/backend/tests/baseline-failures.txt
+    index 60b6c58a..e69de29b 100644
+    --- a/backend/tests/baseline-failures.txt
+    +++ b/backend/tests/baseline-failures.txt
+    @@ -1 +0,0 @@
+    -Tests\Feature\Billing\PricingV2SalesAndPaymentsTest::test_manual_payment_uses_backend_quote
+
+[8] PRUEBAS SOBRE EL COMMIT
+    (u5-pruebas-todo.txt, 4481 bytes, literal)
+    sobre 1a45a9a218683ae1ba858cc3214a095d632f55f3 · 21:29:02 UTC
+    Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/phpunit.xml
+    
+    .............                                                     13 / 13 (100%)
+    
+    Time: 00:01.893, Memory: 84.50 MB
+    
+    Pricing V2Sales And Payments (Tests\Feature\Billing\PricingV2SalesAndPayments)
+     ✔ Caja sale stores per line snapshot and charges gross
+     ✔ Caja two units have no rounding drift
+     ✔ Caja discount is represented in factus payload
+     ✔ Caja rejects discount larger than taxable base
+     ✔ Caja rejects zero and negative quantity
+     ✔ Paid sale is not recalculated from current product price
+     ✔ Manual payment uses backend quote
+     ✔ Manual payment rejects incoherent amount without override
+     ✔ Manual payment override requires reason
+     ✔ Manual payment override keeps snapshot consistent
+     ✔ New subscription freezes gross snapshot
+     ✔ Legacy subscription without snapshot charges price snapshot
+     ✔ Catalog change does not alter existing subscription
+    
+    OK (13 tests, 50 assertions)
+    
+    ── la tanda de cobros, caja, precios, facturación, Factus, Wompi, planes y guardas ──
+    inicio: 21:27:06 UTC · rama despliegue/u5-pt16 · HEAD 1a45a9a218683ae1ba858cc3214a095d632f55f3 · cambios sin confirmar: 0
+    .............................................................  488 / 1665 ( 29%)
+    .............................................................  549 / 1665 ( 32%)
+    .............................................................  610 / 1665 ( 36%)
+    .............................................................  671 / 1665 ( 40%)
+    .............................................................  732 / 1665 ( 43%)
+    .............................................................  793 / 1665 ( 47%)
+    .............................................................  854 / 1665 ( 51%)
+    .............................................................  915 / 1665 ( 54%)
+    .............................................................  976 / 1665 ( 58%)
+    ............................................................. 1037 / 1665 ( 62%)
+    ............................................................. 1098 / 1665 ( 65%)
+    ............................................................. 1159 / 1665 ( 69%)
+    ............................................................. 1220 / 1665 ( 73%)
+    ............................................................. 1281 / 1665 ( 76%)
+    ....................SSSSS.................................... 1342 / 1665 ( 80%)
+    .......................................................SSSSS. 1403 / 1665 ( 84%)
+    ............................................................. 1464 / 1665 ( 87%)
+    ............................................................. 1525 / 1665 ( 91%)
+    ............................................................. 1586 / 1665 ( 95%)
+    ............................................................. 1647 / 1665 ( 98%)
+    .............
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    ..
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    .                                            1665 / 1665 (100%)
+    
+    Time: 01:21.806, Memory: 333.00 MB
+    
+    OK, but there were issues!
+    Tests: 1665, Assertions: 31561, PHPUnit Deprecations: 4, Skipped: 10.
+    código de salida: 0
+    fin: 21:28:28 UTC

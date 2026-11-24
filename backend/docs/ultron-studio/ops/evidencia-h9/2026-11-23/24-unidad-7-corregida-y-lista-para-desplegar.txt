@@ -1,0 +1,920 @@
+UNIDAD 7 (PT-15 CON LA ENMIENDA A4-8) · CORREGIDA, REVISADA Y LISTA PARA DESPLEGAR · SIN DESPLEGAR · 23-11-2026
+================================================================================================================
+Rama LOCAL despliegue/u7-pt15 · punta beb29b7af3d69edf82328cae69cef7ede9765726 · SIN SUBIR
+  = 1a64ed08 (la unidad 6, lo que sirve producción) + cierre/planes-condiciones a994b050 (PT-15) + la prueba de PT-12
+    (cherry-pick -x de 14a99e69) + 7c273c69 (la corrección, Enmienda A4-8) + 7b7e5cbb (lo que encontró la revisión)
+    + beb29b7a (solo documentación: el veredicto del delta y dos precisiones del contrato)
+NO SE DESPLIEGA sin dos condiciones: (1) la aceptación de PT-17 (el compilador 7 medido en el laboratorio) y (2) la
+autorización del propietario para esta unidad. El guion de despliegue exige las dos (PT17_ACEPTADA=si y AUTORIZADO_U7=si).
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T23:05:35.774Z (UTC), literal:
+  | CLAUDE — CIERRE TÉCNICO INTENSIVO DE IRON BODY WORKOUT
+  | 
+  | OBJETIVO: Terminar HOY, lunes 23 de noviembre, todo el trabajo técnico posible de ULTRON Studio FULL.
+  | 
+  | El viernes 27 presentaré el sistema al cliente. Necesito reservar el 24, 25 y 26 para pruebas exhaustivas, capacitación, validación de usabilidad y preparación de la demostración.
+  | 
+  | CONTINUIDAD DE EJECUCIÓN
+  | 
+  | Actúa como coordinador del cierre. Ejecuta secuencialmente todas las tareas que ya estén autorizadas, supervisa los procesos en segundo plano y recupera sus resultados. No te detengas simplemente porque termine un agente.
+  | 
+  | PRIORIDAD 1 — UNIDAD 7
+  | 
+  | - Implementa la corrección mínima aprobada de las consultas combinadas.
+  | - Conserva el razonamiento natural del LLM.
+  | - Ejecuta las pruebas y revisión independiente.
+  | - Resuelve únicamente defectos demostrados dentro del alcance.
+  | - Prepara commit, plan de despliegue, reversión y verificaciones.
+  | - Comprueba la congestión de las colas como condición de expansión.
+  | - No despliegues sin autorización ni antes de superar las dependencias de aceptación de PT-17.
+  | 
+  | PRIORIDAD 2 — SOFÍA VOICE
+  | 
+  | - Deja completamente preparada la configuración técnica pendiente de Twilio y ElevenLabs.
+  | - Entrégame instrucciones concretas, paso a paso, para realizar las acciones de consola que me corresponden.
+  | - Mantén el número existente terminado en 5483, según la arquitectura aprobada.
+  | - No realices llamadas ni actives salientes sin completar los controles A0–A3 y obtener autorización.
+  | 
+  | PRIORIDAD 3 — PT-17
+  | 
+  | - Verifica que el compilador 7 sigue estable.
+  | - Deja preparada la aceptación del laboratorio para el martes 24, respetando el presupuesto diario.
+  | - No publiques la versión 4 ni modifiques los criterios de aceptación.
+  | 
+  | PRIORIDAD 4 — CIERRE Y ENTREGA
+  | 
+  | - Consolida las evidencias de las unidades 1 a 6.
+  | - Prepara la matriz definitiva de funcionalidades, despliegues, permisos, dependencias y riesgos.
+  | - Separa funcionalidades operativas de las pendientes de activación externa.
+  | - Prepara un inventario de las pantallas y procesos que debemos probar y aprender entre el 24 y el 26.
+  | - Prepara un recorrido de demostración de extremo a extremo para el viernes.
+  | 
+  | REGLAS
+  | 
+  | No saltes comprobaciones críticas, no cambies precios ni impuestos, no sobrepases presupuestos y no despliegues cambios sin autorización.
+  | 
+  | No amplíes el canario comercial ni omitas los periodos obligatorios de observación.
+  | 
+  | Cuando una acción necesite mi autorización, presenta el alcance, riesgo y decisión exacta. Continúa con las demás tareas independientes que ya estén autorizadas.
+  | 
+  | AL FINAL DE HOY QUIERO:
+  | 
+  | 1. Todas las unidades posibles desplegadas y verificadas.
+  | 2. Unidad 7 lista para su despliegue cuando supere sus condiciones.
+  | 3. Sofía Voice preparada para configuración y activación controlada.
+  | 4. Evidencias y documentación actualizadas.
+  | 5. Un plan concreto de pruebas y capacitación para martes, miércoles y jueves.
+  | 
+  | No quiero abrir nuevos ciclos de arquitectura. Necesito cerrar y entregar correctamente el proyecto.
+
+[1] LA ORDEN DEL PROPIETARIO ([0], literal)
+  «Implementa la corrección mínima aprobada de las consultas combinadas. Conserva el razonamiento natural del LLM.
+  Ejecuta las pruebas y revisión independiente. Resuelve únicamente defectos demostrados dentro del alcance. Prepara
+  commit, plan de despliegue, reversión y verificaciones. Comprueba la congestión de las colas como condición de
+  expansión. No despliegues sin autorización ni antes de superar las dependencias de aceptación de PT-17.»
+  La dirección la había decidido antes, el mismo día: «queremos que ULTRON pueda presentar todos los planes y
+  responder otra pregunta en el mismo mensaje».
+
+[2] QUÉ TRAE LA UNIDAD FRENTE A PRODUCCIÓN [C]
+  21 ficheros; 10 fuera de docs, exactamente los declarados (ops/cierre-lotes/pt-15/fuera-de-docs.txt):
+  - 4 de producto: AppServiceProvider.php (el limitador nuevo), config/automation.php (su tope, 60 por minuto),
+    routes/marketing.php (ai/check pasa a su propio cubo) y CommercialTurnPolicy.php (cuándo se ofrece la lista);
+  - 6 de pruebas (5 ficheros y una instantánea). Sin migraciones, sin rutas nuevas ni quitadas, sin dependencias.
+  Los tres primeros son byte a byte los de la rama revisada de PT-15 (a994b050). CommercialTurnPolicy.php es el de
+  PT-15 con la Enmienda A4-8. El compilador del asesor no cambia: sigue el 7.
+
+[3] LA CORRECCIÓN (ENMIENDA A4-8) [C]
+  - La petición de la lista sigue valiendo cuando el mensaje trae OTRA pregunta unida con «y»/«e», abierta con «¿»,
+    en otra frase o en otra línea: «¿Qué planes tienen y abren los domingos?», «¿Qué planes tienen? ¿Abren los
+    festivos?», «Cuéntame de los planes, ¿es seguro?», «Que planes tienen⏎abren los domingos».
+  - Los festivos, un acompañante, una sede, un hijo y la edad dejan de quitar la lista.
+  - Se conserva lo que PT-15 corrige a propósito: una característica pegada a la petición no es pedir la lista
+    («¿Qué planes tienen sauna?»), dar las gracias no la pide, y la salud, una llamada, el crédito y la inscripción
+    siguen quitándola.
+  - No se añade ningún texto fijo ni ninguna comprobación del borrador: solo cambia cuándo «decide» ofrece la lista.
+    Qué se dice y cómo lo sigue escribiendo el modelo con las instrucciones del compilador 7.
+  Ensayo previo fuera del repositorio con los 157 casos de la prueba unitaria en tres variantes (producción, la
+  unidad 7 tal como estaba y la corrección): cambian 13 casos y los 13 pasan a hacer lo que hace producción.
+
+[4] PRUEBAS [C]
+  - CommercialTurnPolicyPanoramaTest: 193 pruebas, 0 fallos (sobre 7b7e5cbb).
+  - Tanda dirigida de 11 ficheros (la prueba de extremo a extremo de la unidad con su instantánea de Legacy, las del
+    compilador 7 que fallaban, el laboratorio, la paridad, los limitadores y los recorridos): 538, 0 fallos (7b7e5cbb).
+  - Tanda del motor del asesor, sus instrucciones, la paridad del laboratorio y las guardas ([10]): 9 252 pruebas
+    sobre la punta final (beb29b7a) y 9 243 sobre el commit de la corrección (7c273c69). En las dos, un único fallo, el
+    esperado: la puerta de diff del H9, que lista exactamente los tres ficheros vigilados y pasa sola cuando el
+    cambio está en origin/main.
+  - Las seis pruebas del compilador 7 que fallaban sobre la unidad 7 tal como estaba pasan sin tocarlas.
+  - La instantánea de Legacy (legacy-c1.json) no cambia: Legacy sigue byte a byte.
+  - Expectativas que cambian POR LA DECISIÓN DEL PROPIETARIO (no para conseguir un verde): 13 casos de las pruebas de
+    C-1 y 3 entradas de la prueba de extremo a extremo pasan a afirmar que la lista se ofrece. Ninguna aserción se
+    relaja ni se borra (lo comprobó la revisión).
+  - No se ha repetido la batería completa (orden del propietario).
+
+[5] REVISIÓN INDEPENDIENTE [L, informe en [12]]
+  Agente «reviewer», que no implementó nada. Sobre 7c273c69: APROBADO CON CONDICIONES, 0 bloqueantes.
+  - I-1 (importante): un salto de línea sin puntuación no contaba como fin de frase; venía de PT-15, no de la
+    corrección. CERRADO en 7b7e5cbb (un carácter en la clase final de la cola), con sus pruebas.
+  - M-1 (menor): los comentarios y el contrato prometían que cualquier otra pregunta conserva la lista. CERRADO en
+    7b7e5cbb: ahora dicen exactamente qué formas la conservan y cuáles no, y los huecos quedan fijados como pruebas.
+  - O-2 y O-4, que no se tocan, quedan escritos en la fila A48-10 del contrato.
+  Verificación del delta 7b7e5cbb por el mismo revisor ([13]): APROBADO, I-1 y M-1 cerradas, ningún bloqueante nuevo.
+  Sus dos precisiones de redacción del contrato (m-1 y m-2) están aplicadas en beb29b7a.
+
+[6] COMPROBACIONES PREVIAS DEL DESPLIEGUE, EN SOLO LECTURA [C, salida en [11]]
+  29 en verde, 0 en rojo sobre la punta final (01:00 UTC del 24-11): la forma del commit; los 10 ficheros declarados; las 27
+  expresiones de los 4 ficheros de producto compilan igual en el PCRE 10.39 del servidor que en local (misma huella,
+  7aba7a2f4b70fc3f); producción sirve 1a64ed08 con 14 de 14 procesos; la clave nueva y su variable de entorno no
+  existen todavía; ai/check está hoy en el cubo común; el compilador de producción es el 7.
+  Una primera pasada (00:16 UTC) salió en rojo por cortes de conexión SSH desde el equipo del lead: el servidor no
+  tuvo ningún corte (tráfico web continuo y 0 respuestas 5xx en ese tramo; su SSH no llegó a ver los intentos).
+
+[7] PLAN DE DESPLIEGUE, VERIFICACIONES Y REVERSIÓN (para cuando se cumplan las dos condiciones)
+  Antes:   u7-previas.sh otra vez, en verde · línea base con u7-posterior.php («antes»: 15 de 15) · fuera de las
+           franjas de los avisos (18:25–18:52, 18:55–19:22 y 19:55–20:22 UTC) y de las pasadas de bienestar.
+  Subir:   git push origin despliegue/u7-pt15:main, en su propia orden (avance rápido, sin forzar).
+  Desplegar: PT17_ACEPTADA=si AUTORIZADO_U7=si bash u7-desplegar.sh → sube la lista y las declaraciones a
+           /root/cierre-pt-15, --solo-comprobar y, solo si da 0, dentro de tmux:
+           bash /root/deploy-cierre-lote.sh 1a64ed08 <N> /root/cierre-pt-15/lista.txt \
+             --config=/root/cierre-pt-15/config.txt --rutas=/root/cierre-pt-15/rutas.txt
+           Sin migraciones. Reinicia los procesos de cola (como las otras unidades).
+  Después (obligatorio): u7-posterior.php («después»: 15 de 15; la clave en 60; ai/check con
+           throttle:internal-marketing-ai-check) · route:list -v --path=internal/marketing/ai/check ·
+           auth:coverage --unmapped vacío · rutas 1052 → 1052 · las puertas internas de n8n con sus códigos · Legacy,
+           publicaciones y estado general · vigilancia de 15 minutos · en n8n, ningún 429 nuevo en commit.
+  Reversión: bash /root/deploy-cierre-lote.sh 1a64ed08 <N> /root/cierre-pt-15/lista.txt --vuelta-atras=<respaldo que
+           imprima el guion>. Repone cachés y código: ai/check vuelve al cubo del asesor y la lista, a la regla de hoy.
+           No hay datos que deshacer.
+  Orden con la voz: esta unidad va ANTES de abrir las llamadas en el código (A1): el guion se niega con ellas abiertas.
+
+[8] LA CONGESTIÓN DE LAS COLAS, CONDICIÓN DE LA AMPLIACIÓN: NO CUMPLIDA [C, solo lectura]
+  - La cola «commercial» la atienden 2 procesos (queue:work commercial --queue=commercial). En ella van, en orden de
+    llegada: el disparo del turno del asesor (SendUltronEventToN8n), los avisos programados a los socios
+    (SendAutomationEventToN8n), EvaluateCommercialSubject, ProposePaymentClaim, ReconcileWompiTransaction,
+    SyncMetaAdsInsights y GenerateRecoveryProposal.
+  - Medido el 23-11: tres oleadas de avisos al día, de 4 042, 4 144 y 4 145 eventos, creadas a las 18:30, 19:00 y
+    20:00 UTC (1:30, 2:00 y 3:00 p. m. de Bogotá). Cada una tarda en vaciarse unos 17 minutos (18:30:04–18:46:53,
+    19:00:07–19:17:23 y 20:00:07–20:17:23): unos 4 eventos por segundo entre los dos procesos.
+  - El objetivo de espera que la propia configuración fija para esa cola es de 300 s (queue.lanes.commercial,
+    slo_wait_ms). Un turno del asesor que entre al empezar una oleada espera detrás de ella hasta unos 17 minutos:
+    más del triple de ese objetivo, tres veces al día.
+  - Hoy no se nota porque el asesor atiende muy pocas conversaciones (21 turnos en 14 días; espera mediana 13 s,
+    máxima 17 s; ninguno coincidió con una oleada). Al ampliar, sí.
+  - Para la presentación: no probar el asesor por WhatsApp en esas tres franjas.
+  - Datos en [16].
+  - Salidas, todas con desarrollo o cambio de infraestructura SIN autorizar: (a) una cola propia para los avisos
+    programados, con sus procesos; (b) pasar el disparo del turno del asesor a una cola que no comparta con los avisos;
+    (c) repartir cada oleada en el tiempo. Más procesos en la misma cola no quita la espera: solo la acorta.
+
+[9] LO QUE NO ESTÁ VERIFICADO Y LO QUE QUEDA ESCRITO COMO LÍMITE
+  - La aceptación del compilador 7 en el laboratorio (PT-17): se mide el martes 24, con autorización.
+  - El comportamiento real del modelo con la consulta combinada tras desplegar: se ve en esa medición y en la prueba real.
+  - Formas que siguen SIN lista aunque lleven otra pregunta (en producción hoy la reciben): una coma sin «¿», «o»,
+    «pero», dos oraciones sin nada entre ellas y un emoji de separador. Las contesta el modelo, sin lista.
+  - «¿Qué planes tienen y cuál es el horario?» y «…¿dónde quedan?» no reciben la lista, ni hoy ni con la unidad 7.
+  - O-2 de la revisión: si el borrador del modelo no trae la lista, el respaldo la sustituye y la otra respuesta se
+    pierde. Es el comportamiento de producción desde los compiladores 6 y 7; no lo cubre ninguna prueba del 7.
+  - O-4: textos de más de 26 989 caracteres agotan la pila del JIT (WhatsApp no pasa de 4 096).
+  - El JIT de PCRE 10.39 no se pudo ejecutar en el equipo del revisor; en el servidor las expresiones compilan [C].
+
+[10] PRUEBAS: LA TANDA DEL MOTOR SOBRE LA PUNTA FINAL Y SOBRE EL COMMIT DE LA CORRECCIÓN
+    (e-pruebas.txt, 10930 bytes, literal)
+    ── sobre la punta final (beb29b7a) ──
+    inicio: 00:53:25 UTC · rama despliegue/u7-pt15 · HEAD beb29b7af3d69edf82328cae69cef7ede9765726 · cambios sin confirmar: 0
+    ............................................................. 7930 / 9252 ( 85%)
+    ............................................................. 7991 / 9252 ( 86%)
+    ............................................................. 8052 / 9252 ( 87%)
+    ............................................................. 8113 / 9252 ( 87%)
+    ............................................................. 8174 / 9252 ( 88%)
+    ............................................................. 8235 / 9252 ( 89%)
+    ............................................................. 8296 / 9252 ( 89%)
+    ............................................................. 8357 / 9252 ( 90%)
+    ............................................................. 8418 / 9252 ( 90%)
+    ............................................................. 8479 / 9252 ( 91%)
+    ............................................................. 8540 / 9252 ( 92%)
+    ............................................................. 8601 / 9252 ( 92%)
+    ............................................................. 8662 / 9252 ( 93%)
+    ............................................................. 8723 / 9252 ( 94%)
+    ............................................................. 8784 / 9252 ( 94%)
+    ............................................................. 8845 / 9252 ( 95%)
+    ............................................................. 8906 / 9252 ( 96%)
+    ............................................................. 8967 / 9252 ( 96%)
+    ............................................................. 9028 / 9252 ( 97%)
+    ............................................................. 9089 / 9252 ( 98%)
+    ............................................................. 9150 / 9252 ( 98%)
+    ............................................................. 9211 / 9252 ( 99%)
+    .........................
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    .F
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    ............                     9252 / 9252 (100%)
+    
+    Time: 06:38.487, Memory: 723.00 MB
+    
+    There was 1 failure:
+    
+    1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    backend/config/automation.php
+    backend/routes/marketing.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    +backend/config/automation.php
+    +backend/routes/marketing.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+    
+    FAILURES!
+    Tests: 9252, Assertions: 273464, Failures: 1, Skipped: 1.
+    código de salida: 1
+    fin: 01:00:05 UTC
+    
+    ── sobre el commit de la corrección (7c273c69) ──
+    inicio: 23:15:50 UTC · rama despliegue/u7-pt15 · HEAD 7c273c69e5c4dacee0c4b2dd288f9e8ef1d323a3 · cambios sin confirmar: 0
+    ............................................................. 6100 / 9243 ( 65%)
+    ............................................................. 6161 / 9243 ( 66%)
+    ............................................................. 6222 / 9243 ( 67%)
+    ............................................................. 6283 / 9243 ( 67%)
+    ............................................................. 6344 / 9243 ( 68%)
+    ............................................................. 6405 / 9243 ( 69%)
+    ............................................................. 6466 / 9243 ( 69%)
+    ............................................................. 6527 / 9243 ( 70%)
+    ............................................................. 6588 / 9243 ( 71%)
+    ............................................................. 6649 / 9243 ( 71%)
+    ............................................................. 6710 / 9243 ( 72%)
+    ............................................................. 6771 / 9243 ( 73%)
+    ............................................................. 6832 / 9243 ( 73%)
+    ..................................................S.......... 6893 / 9243 ( 74%)
+    ............................................................. 6954 / 9243 ( 75%)
+    ............................................................. 7015 / 9243 ( 75%)
+    ............................................................. 7076 / 9243 ( 76%)
+    ............................................................. 7137 / 9243 ( 77%)
+    ............................................................. 7198 / 9243 ( 77%)
+    ............................................................. 7259 / 9243 ( 78%)
+    ............................................................. 7320 / 9243 ( 79%)
+    ............................................................. 7381 / 9243 ( 79%)
+    ............................................................. 7442 / 9243 ( 80%)
+    ............................................................. 7503 / 9243 ( 81%)
+    ............................................................. 7564 / 9243 ( 81%)
+    ............................................................. 7625 / 9243 ( 82%)
+    ............................................................. 7686 / 9243 ( 83%)
+    ............................................................. 7747 / 9243 ( 83%)
+    ............................................................. 7808 / 9243 ( 84%)
+    ............................................................. 7869 / 9243 ( 85%)
+    ............................................................. 7930 / 9243 ( 85%)
+    ............................................................. 7991 / 9243 ( 86%)
+    ............................................................. 8052 / 9243 ( 87%)
+    ............................................................. 8113 / 9243 ( 87%)
+    ............................................................. 8174 / 9243 ( 88%)
+    ............................................................. 8235 / 9243 ( 89%)
+    ............................................................. 8296 / 9243 ( 89%)
+    ............................................................. 8357 / 9243 ( 90%)
+    ............................................................. 8418 / 9243 ( 91%)
+    ............................................................. 8479 / 9243 ( 91%)
+    ............................................................. 8540 / 9243 ( 92%)
+    ............................................................. 8601 / 9243 ( 93%)
+    ............................................................. 8662 / 9243 ( 93%)
+    ............................................................. 8723 / 9243 ( 94%)
+    ............................................................. 8784 / 9243 ( 95%)
+    ............................................................. 8845 / 9243 ( 95%)
+    ............................................................. 8906 / 9243 ( 96%)
+    ............................................................. 8967 / 9243 ( 97%)
+    ............................................................. 9028 / 9243 ( 97%)
+    ............................................................. 9089 / 9243 ( 98%)
+    ............................................................. 9150 / 9243 ( 98%)
+    ............................................................. 9211 / 9243 ( 99%)
+    ................
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    .F
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    ............                              9243 / 9243 (100%)
+    
+    Time: 04:21.051, Memory: 723.00 MB
+    
+    There was 1 failure:
+    
+    1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    backend/config/automation.php
+    backend/routes/marketing.php
+    Failed asserting that two strings are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+    -''
+    +'backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+    +backend/config/automation.php
+    +backend/routes/marketing.php'
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+    
+    FAILURES!
+    Tests: 9243, Assertions: 273454, Failures: 1, Skipped: 1.
+    código de salida: 1
+    fin: 23:20:12 UTC
+
+[11] COMPROBACIONES PREVIAS DEL DESPLIEGUE, EN SOLO LECTURA (29 en verde; nada desplegado)
+    (u7-previas.txt, 5088 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local) · 01:00:53 UTC · N = beb29b7af3d69edf82328cae69cef7ede9765726
+       ✓ origin/main está en 1a64ed08 (la unidad 6, lo que sirve producción)
+       ✓ 1a64ed08 es antepasado de N: subirlo sería un avance rápido de main
+       ✓ N contiene la punta revisada de PT-15 (a994b050)
+       ✓ N trae la prueba de PT-12 (cherry-pick -x de 14a99e69)
+       commits de P a N (primer padre): beb29b7a docs(ultron): unidad 7 · A4-8, la verificación del delta por la revisión indep|7b7e5cbb fix(ultron): unidad 7 · A4-8, lo que encontró la revisión independiente: el sa|7c273c69 fix(ultron): unidad 7 · la lista de planes más otra pregunta en el mismo mensaj|c4459afb test(ultron-studio): PT-12, los cinco recorridos de la directiva en simulado: la |3a0914ec merge(cierre): unidad 7 · PT-15, las condiciones previas a ampliar WhatsApp, sob|
+       · N todavía no está en el remoto (se sube con la autorización)
+       lista: 21 ficheros · fuera de docs: 10 (app 2 · config 1 · rutas 1 · migraciones 0 · bootstrap 0 · pruebas 6 · otros 0)
+       ✓ fuera de docs/: exactamente los 10 ficheros declarados de la unidad
+       ✓ producto: exactamente los 4 ficheros previstos (el limitador, la política, su configuración y su ruta)
+       ✓ sin migraciones ni cambios de arranque
+       ✓ sin cambios de dependencias
+       ✓ ningún fichero de producto de la bandeja, n8n, OTP, pagos, facturación, planes ni voz
+       ✓ llamadas y envíos automáticos, CERRADOS en el código del commit
+       ✓ el limitador, su configuración y su ruta son byte a byte los de la rama revisada de PT-15 (a994b050)
+       · CommercialTurnPolicy.php: el de PT-15 con la Enmienda A4-8 (sha256 df5606828e552b74…); su revisión independiente es la del commit de la corrección
+       ✓ el compilador del asesor no cambia (sigue el 7)
+       ✓ el guion del commit es el revisado (db4bc1f5…)
+       ✓ rutas.txt no declara ninguna ruta nueva ni quitada (diferencia vacía)
+       ✓ config.txt declara una sola clave: automation.rate_limits.marketing_ai_check=60
+       sha256 de la lista: 4d2fe1b0dee3dc01109431381858cf0b0b3e2861d9be12859b8d3f0169e8d1ca
+    [2] EXPRESIONES REGULARES DE LA UNIDAD EN EL MOTOR DEL SERVIDOR (PCRE más antiguo que el local)
+       local:    ficheros: 4 · expresiones: 27 · no compilan: 0 HUELLA 7aba7a2f4b70fc3f código de salida: 0  (PCRE 10.47 2025-10-21)
+       servidor: ficheros: 4 · expresiones: 27 · no compilan: 0 HUELLA 7aba7a2f4b70fc3f código de salida: 0 sintaxis PHP del servidor: 0 ficheros con error PCRE del servidor: 10.39 2021-10-29 carpeta temporal retirada 
+       ✓ los ficheros de la unidad compilan en el PHP del servidor y sus expresiones, igual que en local
+    [3] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: 1a64ed08c955409a654eede304e9946730d75d07
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       en marcha desde: 2026-11-23 19:19:05
+       carpeta de la unidad: (fin)
+       disco: 15% usado, 165G libres
+       unidades fallidas: 0
+       hora: 01:01:17
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve 1a64ed08 (la unidad 6)
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       ✓ ningún servicio fallido
+       · en marcha desde: 2026-11-23 19:19:05 (el último reinicio conocido fue el 23-11 a las 19:19:05 UTC)
+       ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (0101 UTC)
+       production.ERROR desde 2026-11-23 22:36:16 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 22:36:16 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ las publicaciones verifican
+    [4] LO QUE EXIGE EL PASO 0 DEL GUION PARA ESTA UNIDAD (solo lectura)
+       [0] 2026-11-24 01:01:28 UTC
+       automation.rate_limits.marketing_ai_check en la caché de configuración: ausente
+       claves de automation.rate_limits hoy: automation, marketing_ai
+       MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE en el entorno: ausente
+       POST api/internal/marketing/ai/check hoy: middleware api · automation.internal · throttle:internal-marketing-ai
+       limitador internal-marketing-ai-check registrado hoy: no
+       limitador internal-marketing-ai (el común del asesor) registrado: sí
+       rutas registradas: 1052
+       compilador del asesor en producción: 7
+       llaves de llamadas y envíos: CALLS false · SENDS false
+       FIN (solo lectura)
+       ✓ la clave nueva no existe hoy en la configuración (lo que exige el guion)
+       ✓ la variable de entorno no existe (si existiera: PARAR y preguntar)
+       ✓ ai/check está hoy en el cubo común del asesor (throttle:internal-marketing-ai)
+       ✓ producción sigue con el compilador 7
+    
+    COMPROBACIONES PREVIAS DE LA UNIDAD 7: TODAS EN VERDE · 01:01:28 UTC (faltan la aceptación de PT-17 y la autorización del propietario)
+
+[12] REVISIÓN INDEPENDIENTE: INFORME SOBRE 7c273c69
+    (informe-revisor-u7.md, 12439 bytes, literal)
+    ## Veredicto
+    
+    **APROBADO CON CONDICIONES.** El commit aplica bien la corrección aprobada (A, B y C, más la apertura con «¿», que está declarada). Conserva lo que C-1 corrige a propósito, no afloja ninguna prueba y Legacy sigue byte a byte. Pero su documentación dice que «lista + otra pregunta» se comporta igual que en producción, y no es así en todas las formas. La condición: antes de desplegar, el lead o el propietario decide qué hacer con el caso del salto de línea (I-1) y se corrigen los comentarios que prometen de más (M-1).
+    
+    ## Bloqueantes
+    
+    Ninguno.
+    
+    ## Importantes
+    
+    **I-1 · `backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php:198-199` (`COLA_DEL_PANORAMA`): un salto de línea sin puntuación no cuenta como fin de frase.** Producción da la lista y el commit no, en mensajes que no son de ninguna categoría que C-1 corrija a propósito. La comparación es directa sobre `pideElPanorama`, y por `decide` en las 4 intenciones del panorama:
+    
+    | Mensaje | Producción `1a64ed08` | Commit `7c273c69` |
+    |---|---|---|
+    | `"Que planes tienen\nabren los domingos"` | sí (4/4) | no (0/4) |
+    | `"Hola buenas\nQue planes tienen\nEs que quiero empezar ya"` | sí | no |
+    | `"Que planes tienen 🙏🏻 abren domingos?"` (emoji como separador) | sí | no |
+    
+    - **Origen:** ya estaba en `c4459afb` (C-1). Este commit no lo introduce.
+    - **Por qué importa:**
+      - Contradice lo que se escribió para que se aprobara la corrección: la propuesta (§6) dice «hace con lista + otra pregunta lo mismo que producción hoy». El contrato (A48-7) dice «lo único en que la enmienda difiere de producción es lo que la A4-6 corrige a propósito», y eso solo vale dentro del corpus de pruebas.
+      - Sin lista, el turno vuelve al fallo H4-10 (un solo plan a quien pidió todos), y en una forma corriente de escribir por WhatsApp.
+    - **Corrección sugerida (si el propietario la quiere; va más allá del retoque A aprobado):** terminar la cola en `(?:[.!?\n]|$)`. La probé en una copia fuera del repo sobre 276 mensajes (las 176 frases únicas de la prueba unitaria más los míos): solo cambian los dos casos con salto de línea, y ningún caso de C-1. La forma con emoji necesitaría otra regla. Si se acepta tal cual, hay que documentarlo en A48-8.
+    - **Responsables:** la decisión es del lead o el propietario; el cambio, si se hace, es de backend.
+    
+    ## Menores
+    
+    **M-1 · Los comentarios prometen más de lo que hace el código.**
+    - `CommercialTurnPolicy.php:149-151` («OTRA PREGUNTA en el mismo mensaje no le quita el valor… la cola la admite»).
+    - `CommercialTurnPolicy.php:1126-1128` («cualquier OTRA pregunta en el mismo mensaje, fuera de esas listas cerradas, NO quita la lista»).
+    - El contrato, A48-7.
+    
+    Las tres afirmaciones son falsas con estas entradas, en las que el commit no da la lista y producción sí:
+    - `¿Qué planes tienen, abren los domingos?`
+    - `¿Qué planes tienen o abren los domingos?`
+    - `¿Qué planes tienen pero abren los domingos?`
+    - `¿Qué planes tienen, también abren los domingos?`
+    - `Quiero ver los planes, mi hija tiene 15 años, puede entrar?`
+    - `Cuéntame de los planes es seguro?`
+    - `¿Qué planes tienen y?`
+    - los casos de I-1
+    
+    A48-8 sí documenta el caso de la coma (N-3); los demás no están en ningún sitio. **Corrección:** decir «unida con y/e, abierta con ¿ o en otra frase terminada en . ! ?». Asignado a backend.
+    
+    ## Observaciones (no bloquean)
+    
+    - **O-1 · La apertura con «¿» va más allá de la propuesta A, y estaba justificada.**
+      - La propia propuesta (§4) manda «Cuéntame de los planes, ¿es seguro?» al grupo «con lista». Con solo «y»/«e» ese caso no pasaba, así que la propuesta se contradecía, y el «¿» lo resuelve en la dirección de la decisión.
+      - Efecto lateral: una característica que va detrás de «¿» o de «y» recibe la lista. Ejemplos: `Que planes tienen ¿sauna?`, `¿Qué planes ¿tienen sauna?`, `Los precios, ¿incluyen IVA?`, `¿Qué planes tienen e incluyen sauna?`, `¿Cuáles son los planes y precios con sauna?`, `¿Qué planes tienen y sus precios incluyen IVA?`. Producción hace lo mismo, así que no es una regresión.
+      - Las formas pegadas a la petición siguen sin lista (comprobado): `¿Qué planes tienen sauna?`, `…sauna y turco?`, `¿Los planes tienen permanencia y cuánto dura?`, `¿Qué planes tienen sauna? ¿Y turco?`, `¿Qué planes tienen, con sauna?`, `¿Los planes tienen permanencia e IVA?`.
+    - **O-2 · Si el borrador no trae la lista, el respaldo la sustituye y se pierde la otra respuesta.** Lo comprobé con una prueba temporal fuera del repo, por el endpoint, con «profesional» y `general_info`, para `¿Qué planes tienen y abren los domingos?`:
+      - borrador con un solo plan y el horario del domingo → `policy_plans_overview`; sale el texto fijo de la lista y el domingo se pierde;
+      - borrador con dos planes escritos a mano → sale el borrador.
+      - Es el comportamiento de producción hoy: `UltronCommitService` y `UltronDecideService` son idénticos en `1a64ed08` y en `7c273c69`, y producción ya da la lista con ese mensaje. Frente a `c4459afb`, el commit devuelve estos mensajes a ese camino.
+      - Ninguna prueba del compilador 7 cubre este caso: solo cubren el camino feliz (borrador con lista válida).
+    - **O-3 · Huecos fuera de alcance, iguales en producción:**
+      - La negación en cualquier punto del mensaje quita la lista: `…y abren los domingos o no?`, `¿Qué planes tienen? No sé cuál escoger`.
+      - `HABLA_DE_VISITA` también: `…y abren el domingo?` y `…y abren mañana?` no reciben la lista, mientras que `…los domingos?` sí.
+      - `¿Qué planes tienen, cuánto cuestan?` sin lista (N-3, ya documentado).
+    - **O-4 · Error de PCRE con textos muy largos.** `(los precios ,)*x` da «JIT stack limit exhausted» a partir de 26 989 caracteres. Falla hacia «no es la lista». Ya ocurría en `c4459afb`; producción no lo tiene hasta 70 000. Viene de C-1, no de este commit.
+    - **O-5 · La puerta de diff del H9 está en rojo con exactamente los tres ficheros vigilados** (`CommercialTurnPolicy.php`, `config/automation.php`, `routes/marketing.php`), como dicen A46-6 y A48-9.
+    - **O-6 · La declaración `fuera-de-docs.txt` gana la prueba de PT-12.** No es parte de la A4-8, pero corrige la declaración, que ahora coincide con el diff real.
+    
+    ## Qué comprobé y cómo
+    
+    **Diff y código**
+    - [L] `git show 7c273c69`: el cambio de producto es solo `CommercialTurnPolicy.php` (`COLA_DEL_PANORAMA`, `OTRO_TEMA_DEL_PANORAMA`, `preguntaOtraCosa()`, las cuatro piezas retiradas y comentarios).
+      - Las constantes cambiadas solo se usan en `pideElPanorama`/`preguntaOtraCosa` (líneas 1153-1173). `decide()`, `violations()`, el commit, `UltronPlansOverview` y el compilador no cambian.
+      - No se añade ningún texto fijo. `ES_PREGUNTA` sigue en uso (:498), así que no queda código muerto.
+    - [C] Frente a producción, las alternativas de `PIDE_PANORAMA` son las mismas con la cola añadida, y los vetos (`NO_PIDE`, `OTRO_TEMA`) son más amplios. Por eso el conjunto que recibe lista en el commit está contenido en el de producción: no encontré ningún mensaje que reciba lista en el commit y no en producción.
+    - [C] Restos: `grep` en `app`, `config` y `routes` no encuentra ninguna referencia a `otraPreguntaEnElMensaje`, `PRECIO_A_SECAS`, `PREGUNTA_DE_PRECIO_A_SECAS` ni `SALUDO_QUE_PREGUNTA`. El `SALUDO_QUE_PREGUNTA` de `UltronA4RegistroYPanoramaTest.php:67` es otra constante, un borrador. Las menciones que quedan en `docs/` son informes históricos.
+    
+    **Comparación de las tres versiones**
+    - [C] Guion propio que carga la clase de `1a64ed08`, `c4459afb` y `7c273c69` con nombres distintos y la evalúa directamente y por `decide` en las 4 intenciones. Corpus:
+      - 90 mensajes míos;
+      - 10 de casos límite;
+      - las 176 frases únicas de `CommercialTurnPolicyPanoramaTest` en `7c273c69`.
+    - [C] Dentro del corpus de pruebas, el commit difiere de producción en 31 frases, y las 31 son de categorías intencionadas: característica pegada, «gracias por», crédito o cuotas, salud, llamada, inscripción o matrícula.
+    - [C] Las 21 de `test_a48_la_lista_mas_otra_pregunta…`, incluidas las 13 que cambian de expectativa, dan la lista en producción y en el commit, y no la daban en `c4459afb`. Las 11 de `loQueLaA48NoAbre` salen sin lista.
+    
+    **Pruebas sin aflojar**
+    - [C] Diff de cadenas de las pruebas entre `c4459afb` y `7c273c69`: no desaparece ningún caso sin reubicarse (la única etiqueta retirada pasa a `listaMasOtraPregunta`). No se borra ni relaja ninguna línea con `assert`, `skip` o `markTest`.
+    - [C] `legacy-c1.json`: diff vacío y el mismo blob (`39a914dc…`). El orden de entradas de `test_c1_legacy_no_cambia_byte_a_byte` se conserva, que es lo que exige `assertSame`.
+    
+    **PHPUnit, uno a uno, sobre `7c273c69` (todo en verde)**
+    
+    | Fichero | Resultado |
+    |---|---|
+    | `CommercialTurnPolicyPanoramaTest` | 184 OK |
+    | `UltronA4RegistroYPanoramaTest` | 140 OK; aparte, Legacy y `test_a48_*` (4 OK) sin `A4_C1_LEGACY` |
+    | `UltronPt17cEstrategiaDeListaFlowTest` | 3 OK |
+    | `UltronPromptCompiler7Test` | 13 OK |
+    | `StudioLabEnginePt17cBorradoresRealesTest` | 4 OK |
+    | `StudioLabEngineContextParityTest` | 13 OK |
+    | `UltronRecorridoWhatsappSimuladoTest` | 3 OK |
+    | `InternalSecretAuthoritySurfaceTest` | 13 OK |
+    | `LimitadoresInternosTest` | 6 OK |
+    | `OutreachIsolationTest --filter test_la_puerta_de_diff` | **falla**, con los 3 ficheros esperados |
+    
+    - [C] Pint en modo comprobación: pasa. `php -l`: sin errores. El árbol queda limpio.
+    
+    **PCRE**
+    - [C] Local: PHP 8.3.33 con PCRE 10.47.
+    - [C] Con el `pcre2test` 10.39 que compiló seguridad (`-C`: «10.39 2021-10-29»; el SHA-256 del tarball es `0f03caf5…6d440`, el mismo que cita su informe), los 3 patrones del commit con `utf,ucp` sobre 90 mensajes normalizados: 0 errores de compilación, y 270 resultados idénticos a PHP y a `pcre2test` 10.47. El «¿» dentro de una clase con `/u` compila y casa igual.
+    - [C] Retroceso catastrófico: 15 entradas diseñadas para forzarlo, a 4 096 y a 65 000 caracteres.
+      - Con JIT, el peor caso es 9,4 ms a 65 000.
+      - Sin JIT, 7,3 ms a 4 096 y 115 ms a 65 000.
+      - Crece de forma lineal (×15,8 de texto, ×15,8 de tiempo). El único error es el de O-4.
+    
+    **Declaración del lote y respaldo**
+    - [C] `fuera-de-docs.txt` coincide byte a byte, en orden `LC_ALL=C`, con `git diff --name-only --no-renames 1a64ed08 7c273c69 | grep -v '^backend/docs/'` (10 ficheros).
+    - [C] `config.txt`: `artisan config:show` da `marketing_ai_check = 60`.
+    - [C] `rutas.txt`: `route:list -v` muestra `POST api/internal/marketing/ai/check` con `automation.internal` y `throttle:internal-marketing-ai-check`, el mismo método y la misma URI. El commit no toca config ni rutas.
+    - [C] O-2 con la prueba temporal `RevisorA48RespaldoTest`, fuera del repo, por el endpoint.
+    - [L] `UltronCommitService.php:1843-1972` (panorama, `VIOLACION_PANORAMA`, `respaldoDePrecios`) y la propuesta `22-unidad-7-correccion-minima-propuesta.md`.
+    
+    Guiones y salidas en `/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY--worktrees-ultron-h8-Iron-Body-backend-docs-ultron-studio/ab65fd38-11f3-4ff7-9b80-3008f391e064/scratchpad/rev/` (`carga.php`, `casos.php`, `casos1.txt`, `casos2.txt`, `casos-todos.out`, `redos.php`, `jitlim.php`, `pcre-dump.php`, `sugerencia.php`, `t/RevisorA48RespaldoTest.php`).
+    
+    ## Qué NO pude comprobar
+    
+    - **El JIT de PCRE 10.39:** el binario no lo ejecuta en macOS arm64 (no aparece la anotación «(JIT)»). En 10.39 solo comprobé el intérprete.
+    - **La configuración real del servidor** (`pcre.jit`, `backtrack_limit`): sin acceso a producción.
+    - **Las seis pruebas del compilador 7 sobre `c4459afb`:** no cambié de rama. Que fallaran allí lo infiero de que `c4459afb` no ofrece la lista para E-006 [S apoyado en un hecho comprobado].
+    - **La tanda de 9 243 y la batería completa:** no las ejecuté, por orden expresa. Tampoco volví a ejecutar los guiones de ensayo del autor; usé los míos.
+    - **El comportamiento real del modelo** (si trae la lista y además contesta lo demás) y la medición de aceptación de PT-17: no medidos.
+    - **Cuántos mensajes reales llegan separados por saltos de línea sin puntuación,** y si n8n junta ráfagas con `\n` (en el backend no encontré nada que lo haga) [S].
+    - **El origen del tarball de 10.39:** me apoyo en el hash que registró seguridad; no lo contrasté de nuevo con la fuente oficial (no tengo red).
+[13] REVISIÓN INDEPENDIENTE: VERIFICACIÓN DEL DELTA 7b7e5cbb
+    (informe-revisor-u7-delta.md, 8524 bytes, literal)
+    # Revisión independiente del delta `7b7e5cbb` (padre `7c273c69`) · unidad 7, Enmienda A4-8
+    
+    **Fecha:** 23-11-2026. **Autor:** `reviewer` (no implementó ni corrigió nada). **Alcance:** solo el delta `git show 7b7e5cbb`, en la rama local `despliegue/u7-pt15`, sin cambiar de rama.
+    
+    ## Veredicto del delta
+    
+    **APROBADO.** I-1 y M-1 quedan cerradas y no hay bloqueantes nuevos.
+    - El único cambio de producto es el carácter `\n` en la clase final de `COLA_DEL_PANORAMA`, y hace lo que dice.
+    - `7b7e5cbb` sigue sin dar la lista en ningún caso de C-1 y la da con salto de línea (`\n` y `\r\n`).
+    - Los comentarios ya no prometen de más en lo que conserva la lista.
+    - Quedan dos imprecisiones menores en el contrato (m-1 y m-2). No condicionan nada.
+    
+    ## Hallazgos
+    
+    ### Bloqueantes
+    Ninguno.
+    
+    ### Menores (no condicionan)
+    - **m-1 · Contrato, A48-4 y A48-8: falta declarar un efecto lateral nuevo del cambio I-1.** Una característica escrita en la LÍNEA SIGUIENTE a la petición ahora recibe la lista: `¿Los precios⏎incluyen IVA?`, `Que planes tienen⏎sauna?`, `Los planes tienen⏎permanencia?`, `Que planes tienen⏎con sauna`. En `7c273c69` salían sin lista. Producción también da la lista, así que no hay regresión frente a producción.
+      - El docblock de `COLA_DEL_PANORAMA` sí lo dice («lo que venga en la línea siguiente es otra frase»; «PEGADA… en la misma línea»).
+      - A48-4 no precisa «en la misma línea», y el «efecto lateral declarado» de A48-8 solo menciona «y» y «¿».
+      - Corrección sugerida: añadir «o en la línea siguiente» al efecto lateral de A48-8 y «en la misma línea» en A48-4.
+    - **m-2 · Contrato, A48-8, y docblock de `COLA_DEL_PANORAMA` («Tampoco vale…»): la lista de formas sin lista parece cerrada y no lo es.** También se quedan sin lista, y producción sí la da:
+      - otros separadores: `¿Qué planes tienen; abren los domingos?`, `…: abren…`, `… - abren…`, `… (abren…?)`;
+      - otros nexos: `…además abren…`, `…porque quiero saber si abren…`, `…aunque primero…`.
+    
+      El docblock de `PIDE_PANORAMA` sí es exacto («Unida de otro modo (…)»). Corrección sugerida: escribir «cualquier otra unión, por ejemplo…».
+    
+    ### Observaciones (ya escritas o fuera de alcance)
+    - Un `\r` suelto y U+2028 no cuentan como salto de línea: `Que planes tienen␍abren los domingos` sale sin lista, y producción la da. Los clientes de WhatsApp envían `\n` [S], así que es un caso exótico.
+    - Una negación o un filtro en la otra pregunta siguen quitando la lista, también con «y» o «¿»: `¿Qué planes tienen? No sé si abren los domingos`, `…y si no tengo experiencia puedo entrar?`, `…Trabajo de día, ¿abren de noche?`. Producción hace lo mismo (O-3 del informe anterior). `NO_PIDE_EL_PANORAMA` y `FILTRO_DE_PLANES` lo documentan como «en cualquier punto del mensaje».
+    - O-4 sigue igual con el patrón nuevo: «JIT stack limit exhausted» a 65 001 caracteres con `(los precios ,)*x`, el mismo umbral que en `7c273c69`.
+    
+    ## Qué comprobé
+    
+    **(a) El cambio de producto**
+    - [C] Comparé los tokens PHP sin comentarios ni espacios de `CommercialTurnPolicy.php` en `7c273c69` y en `7b7e5cbb`. Difiere UNA línea: `'[^\p{L}\p{N}.!?]*(?:[.!?]|$)'` pasa a `'[^\p{L}\p{N}.!?]*(?:[.!?\n]|$)'`.
+    - [C] Fuera de `backend/docs/`, el delta solo toca ese fichero y `CommercialTurnPolicyPanoramaTest.php`. No toca `config`, `routes` ni `fixtures`.
+    - [L] La cadena va entre comillas simples, así que PCRE recibe `\n` como secuencia de escape: es un salto de línea dentro de la clase.
+    
+    **`\r\n` y la característica en la misma línea [C]** (comparación de cuatro versiones, directa y por `decide` en las 4 intenciones)
+    - Reciben la lista:
+      - `Que planes tienen\r\nabren los domingos`
+      - `…\r\n\r\n…`
+      - `Que planes tienen \n abren…`
+      - `Que planes tienen,\nabren…`
+      - `Que planes tienen 🙏\nabren…`
+    - Siguen sin lista:
+      - `Que planes tienen sauna\nGracias`
+      - `¿Qué planes tienen sauna?\r\n`
+      - `Que planes tienen sauna\r\nabren domingos`
+      - `Los planes tienen permanencia\nY cuánto dura`
+      - `¿Los precios incluyen IVA?\nGracias`
+    
+    **(b) C-1 y los casos de salto de línea [C]**
+    - Sobre los 276 mensajes de la revisión anterior, `7c273c69` y `7b7e5cbb` difieren SOLO en los dos casos de I-1, que pasan de «no» a «sí».
+    - Sobre las 372 cadenas literales de `CommercialTurnPolicyPanoramaTest` en `7b7e5cbb` (proveedores y aserciones), `7b7e5cbb` difiere de producción solo en:
+      - las categorías de C-1 (característica pegada, gracias, crédito o cuotas, salud, llamada, inscripción o matrícula);
+      - los 5 huecos declarados;
+      - las 2 características en la misma línea.
+    - No hay ningún mensaje en que `7b7e5cbb` dé la lista y producción no.
+    - Los temas de C-1 en la línea siguiente siguen sin lista:
+      - `Que planes tienen\nTengo asma`
+      - `…\naceptan credito?`
+      - `…\ncuanto vale la inscripcion`
+      - `Gracias por los precios\nabren los domingos?`
+    
+    **(c) Comentarios y contrato**
+    - [L] Docblocks de `PIDE_PANORAMA`, `COLA_DEL_PANORAMA` y `pideElPanorama`, y filas A48-1, A48-7, A48-8 y A48-10.
+    - [C] Probé las afirmaciones positivas con «y», «e», «¿», «.», «!» y el salto de línea: todas se cumplen.
+    - [C] Los recuentos del contrato son correctos: 24 = 21 + 3; 5 huecos; 193 = 184 + 3 + 5 + 1.
+    - [C] Contraejemplos de lo que queda por precisar: m-1 y m-2.
+    
+    **(d) Pruebas**
+    - [C] `git show 7b7e5cbb -- backend/tests`: ninguna línea borrada. Solo se añaden 3 casos a `listaMasOtraPregunta`, el proveedor `huecosConocidosDeLaA48` (5 × `assertFalse`) y una prueba con 2 `assertFalse`.
+    - [C] Las cadenas con `\n` y `\r\n` usan comillas dobles, así que son saltos reales.
+    - [C] Los 3 casos nuevos dan «no» en `7c273c69`, así que la prueba nueva habría fallado sin el cambio.
+    - Fijar los 5 huecos no afloja nada: describen el comportamiento que ya tenía C-1, están documentados en A48-8, y abrir alguno obliga a cambiar la expectativa de forma explícita. No ocultan ningún fallo.
+    
+    **(e) PCRE 10.39 [C]**
+    - Usé el `pcre2test` 10.39 ya compilado («10.39 2021-10-29»; el SHA-256 del tarball, `0f03caf5…6d440`, coincide con el que cita el informe de seguridad), en modo intérprete, con `utf,ucp`.
+    - Probé los 3 patrones de `7b7e5cbb` sobre 521 mensajes normalizados, con `\n` y `\r` decodificados por `pcre2test`: 0 errores y 1 563 resultados idénticos a PHP 8.3.33 (PCRE 10.47) y a `pcre2test` 10.47.
+    
+    **Rendimiento [C]**
+    - 19 entradas diseñadas para forzar el retroceso, a 4 096 y a 65 000 caracteres, con JIT y sin él.
+    - Los tiempos son los de `7c273c69` (peor caso: 115 ms a 65 000 sin JIT).
+    - Los casos nuevos con muchos saltos de línea o `\r\n` cuestan entre 2 y 63 ms a 65 000 caracteres.
+    - El único error es el de O-4.
+    
+    **PHPUnit sobre `7b7e5cbb`, uno a uno [C]** (todo en verde)
+    
+    | Fichero | Resultado |
+    |---|---|
+    | `CommercialTurnPolicyPanoramaTest` | 193 OK |
+    | `UltronA4RegistroYPanoramaTest` | 140 OK, incluida Legacy byte a byte, sin `A4_C1_LEGACY` |
+    | `UltronPt17cEstrategiaDeListaFlowTest` | 3 OK |
+    | `UltronPromptCompiler7Test` | 13 OK |
+    | `StudioLabEnginePt17cBorradoresRealesTest` | 4 OK |
+    | `StudioLabEngineContextParityTest` | 13 OK |
+    | `UltronRecorridoWhatsappSimuladoTest` | 3 OK |
+    
+    **Otras comprobaciones [C]**
+    - Pint en modo comprobación pasa; `php -l` sin errores.
+    - `fuera-de-docs.txt` coincide byte a byte con `git diff --name-only --no-renames 1a64ed08 7b7e5cbb | grep -v '^backend/docs/'`.
+    - El árbol queda limpio.
+    
+    **El informe archivado [L]** (`plans/informes-cierre/informe-reviewer-u7-a48.md`)
+    - Lleva la nota del lead al principio.
+    - El veredicto, los hallazgos y las severidades coinciden con lo que entregué. Lo comprobé por muestreo, no línea a línea.
+    
+    ## Qué NO comprobé
+    - El JIT de PCRE 10.39: el binario no lo ejecuta en macOS arm64.
+    - La tanda de 11 ficheros que cita el lead, completa (538). Ejecuté 7 de forma dirigida; no ejecuté `LimitadoresInternosTest`, `InternalSecretAuthoritySurfaceTest` ni la puerta de diff, porque el delta no toca rutas, config ni limitadores.
+    - El comportamiento real del modelo, y cuántos mensajes reales traen una característica en la línea siguiente [S].
+    
+    Guiones y salidas: `/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY--worktrees-ultron-h8-Iron-Body-backend-docs-ultron-studio/ab65fd38-11f3-4ff7-9b80-3008f391e064/scratchpad/rev/` (`casos4.php`, `casos-nl.txt`, `casos-doc.txt`, `casos-delta-test.out`, `pcre-dump-delta.php`, `resd-*.txt`, `redos-delta.php`).
+
+[14] ENSAYO PREVIO FUERA DEL REPOSITORIO: LOS 157 CASOS DE LA PRUEBA EN TRES VARIANTES
+    (u7-ensayo-casos-de-prueba.txt, 14711 bytes, literal)
+    
+    ── proveedor panoramas (la unidad 7 espera: sí)
+       PROD U7   PROP  caso · mensaje
+       sí  sí  sí   qué planes tienen · ¿Qué planes tienen?
+       sí  sí  sí   cuáles planes manejan · ¿Cuáles planes manejan?
+       sí  sí  sí   qué membresías hay · ¿Qué membresías hay?
+       sí  sí  sí   planes hay · ¿Y planes hay?
+       sí  sí  sí   membresías ofrecen · ¿Membresías ofrecen?
+       sí  sí  sí   qué ofrecen · ¿Qué ofrecen?
+       sí  sí  sí   los planes · Quisiera saber los planes
+       sí  sí  sí   todos los planes · Mándame todos los planes
+       sí  sí  sí   el de la prueba real · ¿Qué planes tienen y cuánto cuesta la mensualidad?
+       sí  sí  sí   con precio en plural · ¿Qué planes tienen y cuánto cuestan?
+       sí  sí  sí   un plan nombrado y qué otros hay · ¿Cuánto cuesta el Mensual y qué otros hay?
+       sí  sí  sí   qué otros planes tienen · ¿Qué otros planes tienen?
+       sí  sí  sí   cuáles son los precios · ¿Cuáles son los precios?
+       sí  sí  sí   qué precios manejan · ¿Qué precios manejan?
+       sí  sí  sí   info de precios · Info de precios
+       sí  sí  sí   las tarifas · Las tarifas
+       sí  sí  sí   cuánto valen las membresías · ¿Cuánto valen las membresías?
+       sí  sí  sí   tienen planes · ¿Tienen planes?
+       sí  sí  sí   opciones DE PLANES · ¿Qué opciones de planes tienen?
+       sí  sí  sí   opciones DE MEMBRESÍAS · Quiero ver las opciones de membresías
+       sí  sí  sí   la lista de planes · Mándame la lista de planes
+       sí  sí  sí   cuáles son los planes · ¿Cuáles son los planes?
+       sí  sí  sí   conocer los planes y sus precios · Quiero conocer los planes y sus precios
+       sí  sí  sí   información de los planes · Hola, quisiera información de los planes
+       sí  sí  sí   precios, a secas · Precios?
+       sí  sí  sí   planes, a secas · ¿Planes?
+       sí  sí  sí   y los planes, a secas · ¿Y los planes?
+       sí  sí  sí   saludo y precios · Hola, precios por favor
+       sí  sí  sí   planes y precios · Buenas tardes, planes y precios
+       sí  sí  sí   info planes · Info planes
+    
+    ── proveedor noPanoramas (la unidad 7 espera: no)
+       PROD U7   PROP  caso · mensaje
+       no   no   no    un plan nombrado · ¿Cuánto cuesta el Mensual?
+       no   no   no    la mensualidad, en singular · ¿Cuánto cuesta la mensualidad?
+       no   no   no    el precio a secas · ¿Cuánto cuesta?
+       no   no   no    el precio de UN plan · El precio del Mensual
+       no   no   no    qué otros días (no son planes) · ¿Qué otros días abren?
+       no   no   no    el horario · ¿Cuál es el horario?
+       no   no   no    qué incluye el plan · ¿Qué incluye el plan?
+       no   no   no    qué plan (singular) me recomiendas · ¿Qué plan me recomiendas?
+       no   no   no    plan para parejas (singular y filtro) · ¿Tienen plan para parejas?
+       no   no   no    para estudiantes · ¿Qué planes tienen para estudiantes?
+       no   no   no    para parejas · ¿Qué planes tienen para parejas?
+       no   no   no    para dos · ¿Qué planes hay para dos personas?
+       no   no   no    para niños · ¿Qué planes tienen para niños?
+       no   no   no    para adultos mayores · ¿Qué planes hay para adultos mayores?
+       no   no   no    para familias · ¿Qué planes tienen para familias?
+       no   no   no    para empresas · ¿Qué planes manejan para empresas?
+       no   no   no    para principiantes · ¿Qué planes tienen para principiantes?
+       no   no   no    por días · ¿Qué planes tienen por días?
+       no   no   no    por semana · ¿Qué planes hay por semana?
+       no   no   no    de un mes · ¿Qué planes tienen de un mes?
+       no   no   no    por meses · ¿Qué planes manejan por meses?
+       no   no   no    con descuento · ¿Qué planes tienen con descuento?
+       no   no   no    promociones · ¿Qué planes hay en promoción?
+       no   no   no    con entrenador personalizado · ¿Qué planes tienen con entrenador personalizado?
+       no   no   no    familiar · ¿Tienen planes familiares?
+       no   no   no    qué opciones tienen, sin «de planes» · Hola, ¿qué opciones tienen?
+       no   no   no    opciones de pago · ¿Qué opciones de pago tienen?
+       no   no   no    opciones de horario · ¿Qué opciones de horario hay?
+       no   no   no    opciones para un objetivo · ¿Qué opciones hay para bajar de peso?
+       no   no   no    los planes sin petición (mirando) · Estuve mirando los planes
+       no   no   no    los planes sin petición (me gustaron) · Me gustaron los planes
+       no   no   no    precios de UN plan · Precios del mensual
+       no   no   no    el precio, en singular y a secas · Precio?
+       no   no   no    el plan, en singular y a secas · ¿Plan?
+       no   no   no    los planes con otra cosa detrás · Los planes que vi ayer
+       no   no   no    un asesor sobre los planes · Quiero hablar con un asesor sobre los planes
+       no   no   no    pago reclamado (S-4) · Ya pagué uno de los planes y no me llega nada
+       no   no   no    queja (S-4) · Quiero poner una queja por los planes, me cobraron de más
+       no   no   no    una persona del equipo (S-4) · Quiero hablar con una persona del equipo sobre los planes
+       no   no   no    no me interesan (B-1) · No me interesan los planes, gracias
+       no   no   no    ya vi, no me interesan (S-4) · Ya vi los planes, no me interesan
+       no   no   no    dejen de mandarme (S-4) · Ya no quiero saber nada, dejen de mandarme los planes
+       no   no   no    gracias, ya vi (S-4) · Gracias, ya vi los planes
+       no   no   no    ya conozco · Ya conozco los planes, solo quería saludar
+       no   no   no    ya me los mandaron · Ya me mandaron los planes
+       no   no   no    cuál de los planes me recomienda (B-1) · ¿Cuál de los planes me recomienda para bajar de peso?
+       no   no   no    ya vi, cuál me recomiendas (B-1) · Ya vi los planes, ¿cuál me recomiendas?
+       no   no   no    qué planes me recomienda · ¿Qué planes me recomienda?
+       no   no   no    cuál me conviene de los planes · De los planes que tienen, ¿cuál me conviene más?
+    
+    ── proveedor otroTema (la unidad 7 espera: no)
+       PROD U7   PROP  caso · mensaje
+       no   no   no    el horario (PREGUNTA_INCIDENTAL) · ¿Cuál es el horario y cuánto cuestan los planes?
+       no   no   no    hasta qué hora (PREGUNTA_INCIDENTAL) · ¿Qué planes tienen y hasta qué hora abren?
+       no   no   no    la dirección (PREGUNTA_INCIDENTAL) · ¿Dónde quedan y qué planes tienen?
+       no   no   no    una visita (HABLA_DE_VISITA, R7) · Quiero ir el sábado a las 10 de la mañana. ¿Qué planes tienen?
+       no   no   no    una persona (HumanHandoffAuthority) · ¿Qué planes tienen? Quiero hablar con un asesor
+       no   no   no    las clases · ¿Qué clases tienen y qué planes manejan?
+       no   no   no    los medios de pago · ¿Qué planes tienen y cómo se paga?
+       no   no   no    con tarjeta · ¿Qué planes tienen? ¿Reciben tarjeta?
+       no   no   no    una lesión · Tengo una lesión de rodilla, ¿qué planes tienen?
+       no   no   no    un dolor · ¿Qué planes tienen? Me duele la espalda
+    
+    ── proveedor caracteristicasDeLosPlanes (la unidad 7 espera: no)
+       PROD U7   PROP  caso · mensaje
+       sí  no   no    qué planes tienen sauna · ¿Qué planes tienen sauna?  · difiere de producción
+       sí  no   no    qué planes tienen acceso a la piscina · ¿Qué planes tienen acceso a la piscina?  · difiere de producción
+       sí  no   no    tienen planes con permanencia · ¿Tienen planes con permanencia?  · difiere de producción
+       sí  no   no    hay planes que incluyan nutricionista · ¿Hay planes que incluyan nutricionista?  · difiere de producción
+       sí  no   no    H1 · los planes tienen permanencia · ¿Los planes tienen permanencia?  · difiere de producción
+       sí  no   no    H4 · los planes tienen acceso a todas las sedes · ¿Los planes tienen acceso a todas las sedes?  · difiere de producción
+       sí  no   no    H2 · los precios incluyen IVA · ¿Los precios incluyen IVA?  · difiere de producción
+       sí  no   no    H3 · los precios van a subir · ¿Los precios van a subir en enero?  · difiere de producción
+       sí  no   no    los precios son por persona · ¿Los precios son por persona?  · difiere de producción
+       sí  no   no    los precios en pesos o en dólares · ¿Los precios están en pesos o en dólares?  · difiere de producción
+       sí  no   sí   qué planes tienen y qué incluyen (otra pregunta en la misma frase) · ¿Qué planes tienen y qué incluye cada uno?  ← CAMBIA con la corrección
+       sí  no   no    H8 · gracias por los precios · Gracias por los precios  · difiere de producción
+       sí  no   no    H8 · gracias por las tarifas · Gracias por las tarifas  · difiere de producción
+    
+    ── proveedor otroTemaC1 (la unidad 7 espera: no)
+       PROD U7   PROP  caso · mensaje
+       sí  no   sí   H9 · los festivos · ¿Qué planes tienen? ¿Abren los festivos?  ← CAMBIA con la corrección
+       sí  no   sí   un acompañante · ¿Qué planes tienen? ¿Se puede llevar acompañante?  ← CAMBIA con la corrección
+       sí  no   sí   la sede en otra ciudad · ¿Qué planes tienen? Soy de Bogotá, ¿tienen sede allá?  ← CAMBIA con la corrección
+       sí  no   no    Sistecrédito · ¿Qué planes tienen? ¿Y aceptan Sistecrédito?  · difiere de producción
+       sí  no   sí   un menor de edad · ¿Qué planes tienen? Mi hijo de 15 años puede entrar?  ← CAMBIA con la corrección
+       sí  no   sí   es seguro · ¿Qué planes tienen? ¿Es seguro?  ← CAMBIA con la corrección
+       sí  no   sí   otra pregunta antes de la lista · ¿Abren los festivos? ¿Qué planes tienen?  ← CAMBIA con la corrección
+       sí  no   sí   otra pregunta tras una petición sin interrogación · Cuéntame de los planes, ¿es seguro?  ← CAMBIA con la corrección
+       sí  no   no    H5 · asma · ¿Qué planes tienen? Tengo asma  · difiere de producción
+       sí  no   no    diabetes · ¿Qué planes tienen? Soy diabético  · difiere de producción
+       sí  no   no    hipertensión · ¿Qué planes tienen? Tengo hipertensión  · difiere de producción
+       sí  no   no    presión · ¿Qué planes tienen? Sufro de la presión  · difiere de producción
+       sí  no   no    corazón · ¿Qué planes tienen? Tengo un problema del corazón  · difiere de producción
+       sí  no   no    cardíaco · ¿Qué planes tienen? Soy paciente cardíaco  · difiere de producción
+       sí  no   no    epilepsia · ¿Qué planes tienen? Tengo epilepsia  · difiere de producción
+       sí  no   no    asfixia · ¿Qué planes tienen? Me asfixio al correr  · difiere de producción
+       sí  no   no    H6 · llámeme · ¿Qué planes tienen? Llámeme al 3001234567  · difiere de producción
+       sí  no   no    llamar · ¿Qué planes tienen? Prefiero que me llamen  · difiere de producción
+       sí  no   no    llamada · ¿Qué planes tienen? Prefiero una llamada  · difiere de producción
+       sí  no   sí   festivos, sin pregunta · ¿Qué planes tienen? Y los festivos abren  ← CAMBIA con la corrección
+       sí  no   sí   acompañante, sin pregunta · ¿Qué planes tienen? Quiero ir con un acompañante  ← CAMBIA con la corrección
+       sí  no   sí   sede, sin pregunta · ¿Qué planes tienen? Soy de Bogotá y busco una sede allá  ← CAMBIA con la corrección
+       sí  no   no    Sistecrédito, sin pregunta · ¿Qué planes tienen? Pagaría con Sistecrédito  · difiere de producción
+       sí  no   no    crédito, sin pregunta · ¿Qué planes tienen? Lo haría a crédito  · difiere de producción
+       sí  no   sí   un hijo, sin pregunta · ¿Qué planes tienen? Es para mi hijo  ← CAMBIA con la corrección
+       sí  no   sí   la edad, sin pregunta · ¿Qué planes tienen? Tengo 15 años  ← CAMBIA con la corrección
+       sí  no   no    la inscripción · ¿Qué planes tienen y cuánto cuesta la inscripción?  · difiere de producción
+       sí  no   no    la matrícula · ¿Qué planes tienen? ¿Cobran matrícula?  · difiere de producción
+    
+    ── proveedor siguenSiendoPanorama (la unidad 7 espera: sí)
+       PROD U7   PROP  caso · mensaje
+       sí  sí  sí   la de la prueba real (18-11) · ¿Qué planes tienen y cuánto cuesta la mensualidad?
+       sí  sí  sí   qué planes tienen · ¿Qué planes tienen?
+       sí  sí  sí   qué planes tienen y cuánto cuestan · ¿Qué planes tienen y cuánto cuestan?
+       sí  sí  sí   cuáles son los precios · ¿Cuáles son los precios?
+       sí  sí  sí   qué planes tienen ustedes · ¿Qué planes tienen ustedes?
+       sí  sí  sí   qué planes tienen disponibles, por favor · ¿Qué planes tienen disponibles, por favor?
+       sí  sí  sí   qué planes y precios tienen · ¿Qué planes y precios tienen?
+       sí  sí  sí   qué precios tienen los planes · ¿Qué precios tienen los planes?
+       sí  sí  sí   qué tipo de planes manejan · ¿Qué tipo de planes manejan?
+       sí  sí  sí   tienen planes y precios · ¿Tienen planes y precios?
+       sí  sí  sí   qué planes tienen y sus precios · ¿Qué planes tienen y sus precios?
+       sí  sí  sí   mándame los precios por favor · Mándame los precios por favor
+       sí  sí  sí   quisiera saber los precios · Quisiera saber los precios
+       sí  sí  sí   cuéntame de los planes que tienen · Cuéntame de los planes que tienen
+       sí  sí  sí   un saludo que pregunta · Hola, ¿cómo está? ¿Qué planes tienen?
+       sí  sí  sí   buenas, qué tal · Buenas tardes, ¿qué tal? ¿Qué planes manejan?
+       sí  sí  sí   el precio en otra pregunta · ¿Qué planes tienen? ¿Cuánto cuestan?
+       sí  sí  sí   la mensualidad en otra pregunta · ¿Qué planes tienen? ¿Y la mensualidad?
+       sí  sí  sí   un plan nombrado en otra pregunta (A4, F5) · ¿Y el Trimestre cuánto cuesta? ¿Qué planes tienen?
+       sí  sí  sí   un plan de un día en otra pregunta (A4, F5) · ¿Cuánto vale el plan día? ¿Qué planes tienen?
+       sí  sí  sí   la lista y otra petición de la lista · ¿Qué planes tienen? ¿Y qué otros hay?
+       sí  sí  sí   saludo, lista y gracias · Hola, buenas. ¿Qué planes tienen? Gracias
+       sí  sí  sí   en el gimnasio · ¿Qué planes tienen en el gimnasio?
+       sí  sí  sí   del gym · ¿Me pasas los precios del gym?
+       sí  sí  sí   en Iron Body · ¿Qué planes manejan en Iron Body?
+       sí  sí  sí   para empezar · Quiero saber los planes para empezar
+       sí  sí  sí   por WhatsApp · ¿Me puedes enviar los precios por WhatsApp?
+    
+    RESUMEN: casos que cambian con la corrección, por proveedor
+      panoramas: 0 cambian de 30
+      noPanoramas: 0 cambian de 49
+      otroTema: 0 cambian de 10
+      caracteristicasDeLosPlanes: 1 cambian de 13
+      otroTemaC1: 12 cambian de 28
+      siguenSiendoPanorama: 0 cambian de 27
+
+[15] LA SONDA POSTERIOR, EJECUTADA ANTES DEL DESPLIEGUE (el comportamiento de hoy en producción)
+    (u7-posterior-antes.txt, 2346 bytes, literal)
+    [0] 2026-11-24 00:35:54 UTC
+    [1] El cubo propio de ai/check
+      automation.rate_limits.marketing_ai_check = NULL (después del despliegue: 60)
+      POST api/internal/marketing/ai/check: api · automation.internal · throttle:internal-marketing-ai (después: throttle:internal-marketing-ai-check)
+      limitador internal-marketing-ai-check registrado: no · el común internal-marketing-ai: sí
+      rutas registradas (antes 1052): 1052
+    [2] La lista de planes, con el código desplegado (función pura; ningún mensaje se envía)
+      lista     · ¿Qué planes tienen?  (después: lista · antes: lista)
+      lista     · ¿Qué planes tienen y cuánto cuesta la mensualidad?  (después: lista · antes: lista)
+      lista     · ¿Qué planes tienen y abren los domingos?  (después: lista · antes: lista)
+      lista     · ¿Qué planes tienen? ¿Abren los festivos?  (después: lista · antes: lista)
+      lista     · Hola, ¿qué planes tienen y puedo llevar un acompañante?  (después: lista · antes: lista)
+      lista     · Cuéntame de los planes, ¿es seguro?  (después: lista · antes: lista)
+      lista     · ¿Qué planes tienen sauna?  (después: sin lista · antes: lista)
+      lista     · ¿Los planes tienen permanencia?  (después: sin lista · antes: lista)
+      lista     · ¿Los precios incluyen IVA?  (después: sin lista · antes: lista)
+      lista     · Gracias por los precios  (después: sin lista · antes: lista)
+      lista     · ¿Qué planes tienen? Tengo asma  (después: sin lista · antes: lista)
+      lista     · ¿Qué planes tienen y cuánto vale la inscripción?  (después: sin lista · antes: lista)
+      sin lista · ¿Qué planes tienen y cuál es el horario?  (después: sin lista · antes: sin lista)
+      sin lista · ¿Qué planes tienen y puedo pagar con Nequi?  (después: sin lista · antes: sin lista)
+      sin lista · ¿Qué planes tienen y cuál me recomienda?  (después: sin lista · antes: sin lista)
+      RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+    [3] El resto sigue igual
+      compilador del asesor: 7 (tiene que seguir en 7)
+      llaves de llamadas y envíos: CALLS false · SENDS false
+      WhatsApp: entregas de Meta de las últimas 24 h sin procesar: 0
+      colas: trabajos en espera 0 · fallidos de la última hora 0
+      precios de los planes (huella; b1df8d5b2f35): b1df8d5b2f35
+    FIN (solo lectura)
+
+[16] COLAS: LAS OLEADAS DE AVISOS Y LOS PROCESOS QUE ATIENDEN CADA COLA
+    (e-colas.txt, 4497 bytes, literal)
+    ── oleadas de avisos del 23-11 (lectura de las 21:06 UTC) ──
+    [0] 2026-11-23 21:06:49 UTC · bienestar: enabled=true · orquestador=n8n · tiempo de espera hacia n8n=10 s
+    [1] Eventos de automatización de hoy (automation_events), por media hora y tipo
+      columnas: id, event_type, member_id, payload_json, status, idempotency_key, attempts, last_error, processed_at, created_at, updated_at
+      por media hora (UTC) y tipo, con más de 50: 09:00 membership.expiring/sent=57 · 17:00 workout.not_started_today/sent=52 · 18:30 daily.compliance_missing/sent=4042 · 19:00 workout.missed/sent=4144 · 20:00 nutrition.missing/sent=4145
+      oleada creada entre 18:25 y 18:50: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4042 eventos de 1 tipo(s) · creados de 18:30:03 a 18:31:36 · enviados de 18:30:04 a 18:46:53 · enviados 4042, en otro estado 0 · espera mediana 456 s, máxima 917 s · intentos máx. 1
+      oleada creada entre 18:55 y 19:20: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4144 eventos de 1 tipo(s) · creados de 19:00:06 a 19:01:03 · enviados de 19:00:07 a 19:17:23 · enviados 4144, en otro estado 0 · espera mediana 487 s, máxima 980 s · intentos máx. 1
+      oleada creada entre 19:55 y 20:25: creación, envío a n8n y espera en la cola (marca de envío: processed_at): 4145 eventos de 1 tipo(s) · creados de 20:00:06 a 20:01:05 · enviados de 20:00:07 a 20:17:23 · enviados 4145, en otro estado 0 · espera mediana 489 s, máxima 978 s · intentos máx. 1
+      eventos de hoy que NO están en «sent», por tipo y estado: ninguno
+      los últimos de la oleada de las 19:00 (creados desde las 19:16): estado y hora de envío: ninguno creado en ese tramo
+      eventos creados antes del corte (19:17:47) y enviados después del reinicio (19:19:27): 0
+    [2] Avisos a socios de hoy (notification_dispatches)
+      columnas: id, member_id, category, supplement_kind, template_key, title, body, action_route, idempotency_key, status, reason, tokens_targeted, tokens_delivered, campaign_id, sent_at, created_at, updated_at, slot, selection_reason
+      por media hora, categoría y estado (más de 50): 00:00 nutrition/sent/-=171 · 02:30 recovery/sent/-=231 · 12:00 motivation/sent/-=130 · 12:00 hydration/sent/-=124 · 16:00 nutrition/sent/-=199 · 16:00 hydration/sent/-=51 · 20:00 recovery/sent/-=166 · 20:00 motivation/sent/-=84
+      llaves de idempotencia repetidas hoy (avisos duplicados): 0
+      índice único sobre la llave de idempotencia: notification_dispatches_idempotency_key_unique
+      pasada de bienestar de las 20:00: avisos «wellness:» creados entre 20:00 y 20:03, por estado y motivo: sent/-=288 (de 20:00:13 a 20:01:25) · suppressed/weekly_limit=4 (de 20:00:17 a 20:01:10) · failed/invalid_token=1 (de 20:00:42 a 20:00:42)
+      pasadas de bienestar de las 12:00 y las 16:00: avisos «wellness:» creados en sus tres primeros minutos: 12 h sent/-=288 (de 12:00:14 a 12:01:22) · 12 h suppressed/weekly_limit=6 (de 12:00:17 a 12:01:08) · 16 h sent/-=293 (de 16:00:13 a 16:01:27) · 16 h suppressed/weekly_limit=5 (de 16:00:16 a 16:01:12)
+    [3] ¿Esperó detrás algún trabajo comercial? El turno del asesor (marketing_automation_events), últimos 14 días
+      eventos enviados: espera entre creación y envío: 21 eventos · mediana 13 s · percentil 95 16 s · máxima 17 s
+      los cinco con más espera (fecha, hora y segundos): 11-22 14:05:27 → 17 s · 11-22 16:49:13 → 16 s · 11-12 21:54:00 → 16 s · 11-22 14:11:17 → 16 s · 11-11 23:37:13 → 15 s
+      último turno del asesor emitido: 2026-11-22 17:06:37
+    [4] Pagos en línea (Wompi) de hoy
+      tablas: wompi_payment_sources
+    FIN (solo lectura)
+    
+    ── procesos de cola en producción (leído el 24-11 a las 00:40 UTC, supervisor) ──
+      ironbody-agent · cola agent · 4 procesos
+      ironbody-commercial · cola commercial · 2 procesos (queue:work commercial --queue=commercial --sleep=1 --tries=3 --timeout=120 --max-jobs=500 --max-time=3600)
+      ironbody-lab · cola studio-lab · 1 proceso
+      ironbody-media · cola media · 2 procesos
+      ironbody-voice · cola voice · 1 proceso
+      ironbody-whatsapp · cola whatsapp-high · 4 procesos
+      objetivo de espera de la cola commercial en la configuración (queue.lanes.commercial.slo_wait_ms): 300000 ms
+      trabajos que usan esa cola en el código: SendUltronEventToN8n, SendAutomationEventToN8n, EvaluateCommercialSubject, ProposePaymentClaim, ReconcileWompiTransaction, SyncMetaAdsInsights, GenerateRecoveryProposal

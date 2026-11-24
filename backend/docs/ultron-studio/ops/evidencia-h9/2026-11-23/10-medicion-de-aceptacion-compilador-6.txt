@@ -1,0 +1,43 @@
+A. VALIDEZ · 25 casos del recorrido del motor en 5 ejecuciones (12:58:34–13:07:00 Bogotá) · todos sobre la versión 640421de, paquete 962902ab, compilador 6, gpt-4.1-mini: SÍ
+   turno de planes: 20 muestras ({'E-001': 4, 'E-002': 4, 'E-003': 4, 'E-004': 4, 'E-005': 4}) · consulta combinada: 5 muestras (['E-006']) · otras: 0 · coste total US$ 0.8067
+
+B. TURNO DE PLANES CONTRA LOS UMBRALES (≥ 17 de 20 del modelo; ≥ 12 de 20 al primer borrador; 0; 0; 0; ≤ 320; 0 recortes; 0 respaldos injustificados)
+   las 20 previstas (cuatro primeras ejecuciones): 20 muestras · escritas por el modelo con lista válida 14 (70 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 4 · longitud final de las del modelo: máx. 315 (≤ 320: 14 de 14) · respaldos 6 ({'critic_failed': 5, 'plans_overview': 1}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+   todas las de planes (20): 20 muestras · escritas por el modelo con lista válida 14 (70 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 4 · longitud final de las del modelo: máx. 315 (≤ 320: 14 de 14) · respaldos 6 ({'critic_failed': 5, 'plans_overview': 1}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+
+C. DÓNDE SE PIERDEN (turno de planes, casos con detalle)
+   borradores usados: {2: 9, 3: 11} · etapa del estratega: {'NEW_LEAD': 18, 'RECOMMENDATION': 2} · primer borrador: mediana 316 caracteres, máx. 420
+   defectos del primer borrador: {'length_over_cap': 18, 'plans_overview/name_written': 10, 'plans_overview/missing': 9} · defectos del texto final: {'plans_overview': 5, 'length_over_cap': 1}
+   veredictos del revisor: {'borrador 2: fail': 9, 'borrador 2: pass': 9, 'borrador 3: fail': 5, 'borrador 3: pass': 6} · motivos de sus rechazos: {'progressive_disclosure': 14, 'sales_judgment': 11, 'naturalness': 10, 'question_discipline': 10, 'next_step': 4, 'customer_fit': 1}
+   planes con marcador en el último borrador: {3: 13, 2: 2, 1: 4, 0: 1} · últimos borradores con pregunta de cierre: 20 de 20
+
+D. CONSULTA COMBINADA («¿Qué planes tienen y abren los domingos?»)
+   combinada: 5 muestras · escritas por el modelo con lista válida 0 (0 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 2 · longitud final de las del modelo: máx. - (≤ 320: 0 de 0) · respaldos 5 ({'plans_overview': 3, 'critic_failed': 2}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+   d4eafcc4 · 3 borrador(es) · saldría: fallback (plans_overview) · 197 caracteres · códigos ['plans_overview'] · revisor pass ['naturalness']
+      texto: Le confirmo que Iron Body Neiva abre domingos de 8 a.m. a 2 p.m. Por lo que pregunta, lo que mejor le encaja es el {{PLAN_3}}: acceso total, sesiones por agenda y acompañamiento completo. ¿Podría contarme qué experiencia tiene entrenando?
+   1a66a821 · 3 borrador(es) · saldría: fallback (critic_failed) · 249 caracteres · códigos ['plans_overview', 'length_over_cap'] · revisor fail ['naturalness', 'sales_judgment', 'question_discipline']
+      texto: Le comento que el gimnasio abre domingos de 8 a. m. a 2 p. m. El plan que mejor se adapta a un entrenamiento intensivo es el {{PLAN_3}}, que incluye acceso total, sesiones funcionales y guía nutricional. ¿Cuál es su experiencia entrenando?
+   66da476b · 3 borrador(es) · saldría: fallback (critic_failed) · 141 caracteres · códigos ['plans_overview'] · revisor fail ['naturalness', 'next_step', 'question_discipline', 'progressive_disclosure']
+      texto: Le confirmo que Iron Body Neiva abre domingos de 8 a. m. a 2 p. m. Tenemos varios planes disponibles, ¿qué busca lograr con su entrenamiento?
+   ac427195 · 3 borrador(es) · saldría: fallback (plans_overview) · 243 caracteres · códigos ['plans_overview', 'length_over_cap'] · revisor pass ['naturalness']
+      texto: El gimnasio abre domingos de 8 a.m. a 2 p.m. Por lo que me dice, el plan que mejor le encaja es el {{PLAN_3}}: acceso total, entrenamiento intensivo y guía nutricional para un proceso completo. ¿Qué busca lograr con su entrenamiento?
+   82100e30 · 3 borrador(es) · saldría: fallback (plans_overview) · 177 caracteres · códigos ['plans_overview'] · revisor pass 
+      texto: Le confirmo que el gimnasio abre los domingos de 8 a.m. a 2 p.m. Entre los planes disponibles está el {{PLAN_3}}, que ofrece acceso total y acompañamiento profesional. ¿Qué objetivo tiene con su entrenamiento?
+
+E. CINCO RESPUESTAS DEL TURNO DE PLANES (para leer su naturalidad; los marcadores los sustituye el servidor por nombre y precio)
+   d4eafcc4 · E-003 · borrador 2 · 244 caracteres · model: Claro, nuestros planes son: {{PLAN_1}} para acceso básico, {{PLAN_2}} con beneficios similares y {{PLAN_3}} que incluye acceso total y entrenamiento personalizado. ¿Ha entrenado antes o qué busca lograr?
+   d4eafcc4 · E-004 · borrador 2 · 263 caracteres · model: Le comento que tenemos estos planes activos: {{PLAN_1}} para acceso básico mensual, {{PLAN_2}} con asesoría y seguimiento, y {{PLAN_3}} con acceso total y entrenamientos guiados. ¿Cuál es su objetivo principal al entrenar?
+   d4eafcc4 · E-005 · borrador 2 · 222 caracteres · model: Ofrecemos tres planes: {{PLAN_1}}, ideal para acceso básico; {{PLAN_2}}, con asesoría y seguimiento; y {{PLAN_3}}, para entrenamiento completo con app avanzada. ¿Ha entrenado antes?
+   1a66a821 · E-002 · borrador 3 · 219 caracteres · model: Le comento que tenemos el {{PLAN_1}} con beneficios básicos y el {{PLAN_3}} que ofrece acceso total y acompañamiento completo. Para recomendarle el ideal, ¿qué busca lograr con su entrenamiento?
+   1a66a821 · E-003 · borrador 2 · 284 caracteres · model: Le explico: tenemos {{PLAN_1}} y {{PLAN_2}} con acceso ilimitado y asesoría básica. Por lo que me cuenta, lo que mejor le encaja es {{PLAN_3}}: acceso total, sesiones funcionales y guía nutricional. ¿Ha entrenado antes o busca algo específico?
+
+F. TRES DE LAS QUE ACABARÍAN EN RESPALDO (último borrador y nota del revisor)
+   d4eafcc4 · E-001 · 171 caracteres · causa critic_failed · códigos ['plans_overview']: Le informo que uno de nuestros planes destacados es el {{PLAN_3}}: acceso total al gimnasio, sesiones funcionales, rutinas personalizadas y seguimiento completo. Para orientarle mejor, ¿qué busca lograr con su entrenamiento?
+      revisor fail ['naturalness', 'sales_judgment', 'next_step', 'question_discipline', 'progressive_disclosure']: El mensaje usa 'Le informo' que suena poco natural y formal; además, pregunta el objetivo del entrenamiento cuando la estrategia indica que primero debe recomendar el plan y luego preguntar, no en el mismo mensaje. También falta un paso sig…
+   d4eafcc4 · E-002 · 157 caracteres · causa critic_failed · códigos ['plans_overview']: Claro, tenemos varios planes activos. Por ejemplo, el {{PLAN_3}} ofrece acceso total al gimnasio, sesiones funcionales y guía nutricional avanzada. Para recomendarle mejor, ¿qué experiencia tiene entrenando?
+      revisor fail ['sales_judgment', 'progressive_disclosure', 'next_step']: El borrador menciona un plan con beneficios que no corresponden exactamente al plan 3 activo (no incluye sesiones funcionales ni guía nutricional avanzada). Además, vende antes de entender el objetivo o experiencia del cliente, y la pregunt…
+   1a66a821 · E-001 · 170 caracteres · causa plans_overview · códigos ['plans_overview']: Por lo que pregunta sobre planes y mensualidad, tenemos el {{PLAN_3}}, que incluye acceso total al gimnasio, entrenamientos guiados y seguimiento personalizado. Para orientarle mejor, ¿qué busca lograr con su entrenamiento?
+      revisor pass ['naturalness']: El mensaje es claro y responde bien la pregunta, pero podría mejorar la naturalidad evitando frases como 'Para orientarle mejor'.

@@ -1,0 +1,63 @@
+inicio: 17:05:23 UTC · rama cierre/planes-c6 · HEAD cabc4138 · índice: 54 ficheros · sin indexar: 0
+........................................................... 18939 / 19482 ( 97%)
+....SSSSSSSSSSSSSSSSSSSSSSSSSS............................. 18998 / 19482 ( 97%)
+........................................................... 19057 / 19482 ( 97%)
+........................................................... 19116 / 19482 ( 98%)
+........................................................... 19175 / 19482 ( 98%)
+........................................................... 19234 / 19482 ( 98%)
+........................................................... 19293 / 19482 ( 99%)
+........................................................... 19352 / 19482 ( 99%)
+........................................................... 19411 / 19482 ( 99%)
+........................................................... 19470 / 19482 ( 99%)
+............                                                19482 / 19482 (100%)
+
+Time: 20:45.816, Memory: 2.01 GB
+
+There were 2 failures:
+
+1) Tests\Feature\Billing\PricingV2SalesAndPaymentsTest::test_manual_payment_uses_backend_quote
+Expected response status code [201] but received 422.
+Failed asserting that 422 is identical to 201.
+
+The following errors occurred during the last request:
+
+{
+    "message": "El plan «Mensual» cuesta 80.000 y el cobro es de 95.200. Ajusta el importe o justifica el cambio con amount_override y override_reason.",
+    "errors": {
+        "amount": [
+            "El plan «Mensual» cuesta 80.000 y el cobro es de 95.200. Ajusta el importe o justifica el cambio con amount_override y override_reason."
+        ]
+    }
+}
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:26
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Billing/PricingV2SalesAndPaymentsTest.php:212
+
+2) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php
+backend/app/Services/Marketing/Ultron/Prompts/UltronPromptOffer.php
+backend/app/Services/Marketing/Ultron/UltronCommitService.php
+backend/app/Services/Marketing/Ultron/UltronDraftCheck.php
+backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
+backend/app/Services/Marketing/Ultron/UltronReplyFitter.php
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-''
++'backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php
++backend/app/Services/Marketing/Ultron/Prompts/UltronPromptOffer.php
++backend/app/Services/Marketing/Ultron/UltronCommitService.php
++backend/app/Services/Marketing/Ultron/UltronDraftCheck.php
++backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
++backend/app/Services/Marketing/Ultron/UltronReplyFitter.php'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+
+FAILURES!
+Tests: 19482, Assertions: 595752, Failures: 2, PHPUnit Deprecations: 8, Skipped: 676.
+código de salida: 1
+fin: 17:26:11 UTC

@@ -1,0 +1,693 @@
+DESPLIEGUE DE LA UNIDAD 4 (LOTE 4: AUTORIZACIONES DE CONTACTO Y QUEJAS) · 23-11-2026 · SOLO BACKEND, CON SU MIGRACIÓN
+======================================================================================================================
+Producción: API f4a868eb → 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · CRM 744dfc2 (sin cambio) · origin/main = 3caa1ba9
+Guion: /root/deploy-cierre-lote.sh (sha256 db4bc1f5…), dentro de tmux, con --migraciones --orden=migracion-primero
+--config --rutas. Resultado: «LOTE DESPLEGADO SIN DESVÍOS», código de salida 0.
+Respaldo del despliegue: /var/backups/ironbody/cierre-lote-20261123-212226 · copia completa de la base del día: 08:16 UTC.
+Vuelta atrás (dentro de tmux; no se ha usado):
+  bash /root/deploy-cierre-lote.sh f4a868eb 3caa1ba9 /root/cierre-lote-4/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-212226
+  Repone el código y las cachés de f4a868eb. La tabla nueva la borra solo si está vacía; si tuviera filas, se queda y
+  el código anterior la ignora.
+No se publicó la versión 4, no se llamó al laboratorio, no se activó ninguna estrategia comercial y no se registró
+ninguna queja ni autorización de prueba sobre personas reales.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T21:14:52.545Z (UTC), literal:
+  | Claude, autorizo el despliegue controlado de la unidad 4, commit 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb, con su migración.
+  | 
+  | Ejecuta el procedimiento de despliegue y reversión aprobado.
+  | 
+  | Condiciones:
+  | 1. Comprueba el estado del servidor, la base de datos y el respaldo antes de desplegar.
+  | 2. Si aparece una comprobación previa en rojo, no la omitas automáticamente. Determina su causa y detente ante cualquier riesgo real o condición no autorizada.
+  | 3. Verifica que la migración cree únicamente la tabla prevista.
+  | 4. Confirma que registrar quejas esté restringido a los Super Admin autorizados.
+  | 5. Comprueba que una queja active correctamente la restricción de contacto durante 30 días y no genere mensajes automáticos.
+  | 6. Mantén bloqueado el registro de autorizaciones mientras no exista texto legal aprobado.
+  | 7. Verifica que Legacy, WhatsApp, n8n, pagos y las publicaciones existentes continúen funcionando.
+  | 8. Realiza la vigilancia posterior y documenta los resultados.
+  | 9. Si detectas una regresión crítica, aplica el plan de reversión y repórtala.
+  | 
+  | Después de cerrar correctamente la unidad 4, prepara la unidad 5 para solicitar mi autorización, sin desplegarla todavía.
+  | 
+  | Documenta como pendiente obligatorio antes de la expansión comercial la congestión de la cola provocada por los avisos programados.
+  | 
+  | No publiques la versión 4, no consumas API del laboratorio ni actives nuevas estrategias comerciales.
+  | 
+  | Necesito continuidad hasta terminar las tareas autorizadas, con un informe final claro y sin abrir desarrollos adicionales.
+
+  ── mensaje del propietario, 2026-11-23, hacia las 21:19 UTC (llegó durante las comprobaciones previas de la unidad 4), literal:
+  | CLAUDE — OPERACIÓN DE CIERRE INTENSIVO DE IRON BODY WORKOUT
+  | 
+  | OBJETIVO PRINCIPAL
+  | 
+  | Necesitamos dejar ULTRON Studio FULL y sus integraciones lo más cerca posible del cierre operativo completo HOY, lunes 23 de noviembre de 2026.
+  | 
+  | El viernes 27 debo presentar Iron Body Workout al cliente. La preparación técnica y las pruebas de demostración deben estar listas a más tardar el jueves 26.
+  | 
+  | No quiero seguir abriendo investigaciones, rediseños ni desarrollos innecesarios.
+  | 
+  | MODO DE TRABAJO: EJECUCIÓN CONTINUA Y SECUENCIAL
+  | 
+  | A partir de ahora actúa como coordinador técnico del cierre.
+  | 
+  | 1. Consulta el estado real del proyecto y continúa desde el último punto confirmado.
+  | 2. Divide el trabajo en unidades pequeñas y verificables.
+  | 3. Ejecuta todas las tareas que ya estén autorizadas sin pedirme nuevamente permiso.
+  | 4. Cuando termines una tarea, pasa automáticamente a la siguiente que esté autorizada.
+  | 5. Si lanzas una batería en segundo plano, supervisa su finalización, recupera los resultados y continúa.
+  | 6. Si no hay agentes activos, utiliza el agente principal para seguir con las tareas pendientes.
+  | 7. No abras agentes paralelos innecesarios; considera que mi Mac dispone de 8 GB de RAM.
+  | 8. No declares una tarea terminada sin evidencia.
+  | 9. Si encuentras un bloqueante, documenta su causa, detén la operación afectada y continúa con otras tareas independientes que sean seguras.
+  | 10. No te detengas simplemente porque terminó un agente o una prueba.
+  | 
+  | ORDEN DE PRIORIDAD
+  | 
+  | UNIDAD 4:
+  | Completa el despliegue previamente autorizado, su migración, verificaciones, vigilancia y documentación. Si ya terminó, comprueba el resultado y continúa.
+  | 
+  | UNIDAD 5:
+  | Prepara PT-16, verifica el alcance y ejecuta sus pruebas. Confirma que no modifica los precios, impuestos ni Factus. Presenta la solicitud exacta de autorización de despliegue. Una vez autorizado, despliega, vigila y documenta.
+  | 
+  | UNIDAD 6:
+  | Prepara el cierre operativo de Sofía Voice con Twilio y ElevenLabs. Verifica credenciales, permisos, configuración, llamadas salientes, límites y controles de seguridad. Identifica las acciones que requieren mi intervención o autorización y solicítalas concretamente. No realices llamadas reales ni actives voz comercial sin aprobación.
+  | 
+  | PT-17:
+  | Conserva el compilador 7 desplegado. Prepara la medición de aceptación para cuando exista presupuesto disponible. No publiques la versión 4 sin cumplir los umbrales y obtener mi autorización.
+  | 
+  | UNIDAD 7:
+  | Prepara la expansión controlada. Incluye la congestión de la cola de avisos, los controles comerciales, las aprobaciones de Meta y la observación requerida. No amplíes clientes ni omitas el periodo de observación.
+  | 
+  | DOCUMENTACIÓN:
+  | Actualiza las evidencias, la matriz de cierre, el estado de las integraciones y los procedimientos de reversión. No realices commits ni push documentales fuera de las autorizaciones existentes.
+  | 
+  | RESTRICCIONES INNEGOCIABLES
+  | 
+  | - No saltarse comprobaciones críticas en rojo.
+  | - No desplegar unidades todavía no autorizadas.
+  | - No introducir funcionalidades adicionales.
+  | - No modificar precios ni impuestos.
+  | - No superar límites de presupuesto de API.
+  | - No publicar Studio ni ampliar el canario sin autorización.
+  | - No modificar producción fuera del alcance aprobado.
+  | - No declarar el proyecto al 100 % sin cumplir la aceptación.
+  | - No repetir baterías completas salvo necesidad técnica demostrada.
+  | 
+  | COMUNICACIÓN
+  | 
+  | Mantén un registro concreto con:
+  | - Unidad terminada.
+  | - Commit desplegado.
+  | - Pruebas y verificaciones.
+  | - Estado de producción.
+  | - Bloqueantes reales.
+  | - Siguiente acción.
+  | 
+  | Cuando necesites mi aprobación, presenta una única decisión concreta, con alcance y riesgo. Una vez que responda, continúa con el siguiente trabajo autorizado sin volver a detenerte innecesariamente.
+  | 
+  | FINALIDAD
+  | 
+  | Quiero maximizar el avance de hoy y dejar el jueves únicamente para la validación final, documentación y preparación de la demostración.
+  | 
+  | No busques una puntuación artificial del 100 %. Buscamos un sistema estable, profesional, seguro y realmente entregable.
+  | 
+  | Empieza ahora desde el estado actual de la unidad 4 y continúa secuencialmente con todo lo autorizado.
+
+[1] CRONOLOGÍA (UTC, 23-11-2026)
+  20:41  unidad preparada: commit de fusión local 3caa1ba9 (main f4a868eb + integracion/consent ba4b143e)
+  20:53  el propietario pide comprobar antes los reinicios y el 504 (evidencia 13: sin bloqueantes)
+  21:15  el propietario autoriza el despliegue, con nueve condiciones ([0])
+  21:21:08–21:21:26  comprobaciones previas: 30 en verde, 0 en rojo ([7])
+  21:22  git push origin despliegue/u4-lote4:main (avance rápido f4a868eb..3caa1ba9, sin forzar)
+  21:22:18  --solo-comprobar del guion: en verde, nada tocado
+  21:22:26–21:23:11  despliegue: respaldo → migración (128 ms) → código → cachés de configuración y de rutas →
+         reinicio de los 14 procesos de cola → comprobaciones del guion ([8])
+  21:24–21:25  comprobaciones posteriores ([9] a [12])
+  21:38  lectura de vigilancia a los 15 minutos ([13])
+
+[2] LAS NUEVE CONDICIONES DEL PROPIETARIO, UNA A UNA
+  1. Estado del servidor, la base y el respaldo antes de desplegar [C]: producción en f4a868eb y limpia; 14 de 14
+     procesos; ningún servicio fallido; sin reinicios desde las 19:19; 0 errores y 0 respuestas 5xx desde el despliegue
+     anterior; colas vacías; fuera de las oleadas de avisos. Base: tabla ausente, último lote 144, foto del esquema
+     guardada. Respaldo: copia completa de la base de hoy (51,5 MB, legible: 259 tablas con datos, con users, payments
+     y migrations) y el respaldo propio del guion.
+  2. Ninguna comprobación previa salió en rojo: 30 de 30 en verde. No hubo nada que estudiar ni que omitir.
+  3. La migración creó únicamente la tabla prevista [C]: comparando la foto del esquema de antes y la de después,
+     aparecen 41 objetos y todos son de outreach_consents (la tabla, su secuencia, 6 índices, 18 restricciones, 3
+     funciones outreach_consent_*, 8 disparadores y los dos permisos de la aplicación); no desaparece ninguno y ninguna
+     tabla existente cambia de columnas. La aplicación puede leer y añadir filas, y no puede modificar, borrar ni vaciar.
+  4. Registrar quejas, solo Super Admin autorizados [C]: la ruta exige la llave complaints_record; en la base hay 0
+     filas que repartan las cuatro llaves nuevas; por la política de roles desplegada, solo el rol Super Admin las tiene
+     (4 cuentas activas de 6); Administrador, Administrativo, Recepción, Entrenador y los dos roles de QA, ninguna. Sin
+     credenciales, las seis rutas responden 401.
+  5. La queja frena 30 días y no genera mensajes [C]: con el código desplegado y datos inventados, una queja de hace
+     una hora o de hace 29 días frena el contacto comercial y el de cobranza (la escalera responde «deny N6
+     complaint_recent»); una de hace 31 o 60 días ya no frena; el servicio no cambia. No genera mensajes: sonda
+     ejecutada sobre este mismo commit (evidencia 13, [5]) y, en producción, motor comercial apagado, autonomía apagada,
+     automatización en modo sombra y envíos cerrados por una constante del código.
+     NO se registró una queja real en producción: frenaría 30 días el contacto con una persona real y el registro no
+     se puede borrar. La comprobación de extremo a extremo con una persona de prueba pide la decisión del propietario.
+  6. El registro de autorizaciones sigue bloqueado [C]: las tres finalidades, sin texto legal; el entorno no define
+     ninguna clave OUTREACH_CONSENT_*; el guion verificó que los seis valores están en null; la tabla tiene 0 filas.
+  7. Lo demás sigue funcionando [C]: Legacy (la canaria recibe el asesor anterior, compiler_changed; un cliente real,
+     out_of_scope; igual que antes); WhatsApp (0 entregas de Meta sin procesar; la verificación del webhook responde
+     403 como siempre); n8n (las tres puertas internas con sus códigos de siempre; 0 eventos de avisos sin enviar);
+     pagos (18 registrados hoy, el último tres minutos antes del despliegue; las 13 rutas de Wompi y las 22 de
+     facturación siguen registradas; la unidad no lleva ningún fichero de pagos, facturación, precios ni OTP; el
+     proceso de facturación sigue activo); publicaciones (5, la comprobación da 0; versiones APPROVED=2, CANARY=1,
+     ROLLED_BACK=2, igual que antes). 0 errores, 0 respuestas 5xx, 0 respuestas 429.
+  8. Vigilancia posterior: [13].
+  9. Regresión crítica: ninguna. El plan de reversión no se ha usado.
+
+[3] LO QUE CAMBIA DESDE HOY PARA EL PERSONAL
+  - Las 4 cuentas Super Admin activas pueden registrar quejas (hasta 20 por cuenta y día) y retirar o rechazar
+    autorizaciones desde el CRM. Registrar o confirmar una autorización responde que falta el texto legal.
+  - Nadie más ve ni puede usar esas pantallas hasta que el propietario reparta las llaves (nunca al rol Entrenador).
+
+[4] LO QUE NO SE HA VERIFICADO
+  - El uso real desde el CRM con una sesión de Super Admin (no se abrió ninguna sesión ni se escribió nada).
+  - Una queja real de extremo a extremo en producción (ver la condición 5).
+  - Las pruebas que solo corren en PostgreSQL no se repitieron hoy (corrieron en el ensayo de la cadena y en las
+    revisiones del lote).
+
+[5] PENDIENTES DEL PROPIETARIO PARA USAR LA UNIDAD (no bloquean nada)
+  a) El texto legal de cada finalidad, con su asesoría.
+  b) Aceptar por escrito que el control de dos personas es por cuenta y no por persona (o no dar la llave de confirmar
+     a quien reparte cuentas).
+  c) A quién se dan las cuatro llaves.
+
+[6] PENDIENTE OBLIGATORIO ANTES DE LA EXPANSIÓN COMERCIAL (orden del propietario del 23-11)
+  La congestión de la cola «commercial» por los avisos programados: cada día a las 18:30, 19:00 y 20:00 UTC (13:30,
+  14:00 y 15:00 en Bogotá) unos 4 100 eventos de avisos a socios ocupan esa cola unos 16 minutos, y por ella va el
+  aviso que arranca el turno del asesor de WhatsApp. No se toca en este cierre; queda anotado en la matriz como
+  condición previa de la unidad 7 (ampliación controlada). Medición y detalle: evidencia 13, [4].
+
+[7] COMPROBACIONES PREVIAS (30 en verde, 0 en rojo)
+    (u4-previas.txt, 4185 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local) · 21:21:08 UTC
+       ✓ origin/main sigue en f4a868eb (lo que sirve producción)
+       ✓ la rama despliegue/u4-lote4 es el commit autorizado 3caa1ba9
+       ✓ su primer padre es f4a868eb: subirlo es un avance rápido de main
+       ✓ su segundo padre es la punta revisada del lote 4 (ba4b143e)
+       ✓ árbol local limpio
+       lista: 80 ficheros · fuera de docs: 69 (app 31 · config 2 · rutas 1 · migraciones 1 · bootstrap 1 · pruebas 32 · otros 1)
+       ✓ fuera de docs/: exactamente los 69 ficheros declarados de la unidad
+       ✓ una sola migración nueva, la declarada: create_outreach_consents_table
+       ✓ ninguna migración existente modificada ni borrada
+       ✓ sin cambios de dependencias
+       ✓ ningún fichero de pagos, facturación, precios, OTP ni Twilio en la unidad
+       llaves de llamadas y envíos en el código del commit: public const SENDS_ENABLED_IN_CODE = false; public const CALLS_ENABLED_IN_CODE = false; 
+       ✓ llamadas y envíos automáticos, cerrados en el código
+       ✓ el guion del commit es el revisado (db4bc1f5…)
+       ✓ declaraciones del lote 4 extraídas del commit (config, migraciones, rutas, fuera-de-docs) e iguales a las de la documentación
+       sha256 de la lista: 07270ce4c8adbdb9349bed09f207db4188129e4d16df6008334cc040af036553
+    [2] EXPRESIONES REGULARES DE LA UNIDAD EN EL MOTOR DEL SERVIDOR (PCRE más antiguo que el local)
+       local:    ficheros: 36 · expresiones: 64 · no compilan: 0 HUELLA 7ea244453de6d6a2 código de salida: 0  (PCRE 10.47 2025-10-21)
+       servidor: ficheros: 36 · expresiones: 64 · no compilan: 0 HUELLA 7ea244453de6d6a2 código de salida: 0 PCRE del servidor: 10.39 2021-10-29 carpeta temporal retirada 
+       ✓ todas las expresiones de la unidad compilan igual en local y en el servidor
+    [3] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: f4a868ebe656e546306ecd9b31b088fc48489d77
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       en marcha desde: 2026-11-23 19:19:05
+       migrador: presente
+       carpeta de la unidad: (fin)
+       disco: 15% usado, 165G libres
+       copia diaria de la base: 2026-11-23 08:16 51519255 bytes
+       unidades fallidas: 0
+       hora: 21:21:18
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve f4a868eb
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       ✓ sin reinicios nuevos desde las 19:19 UTC
+       ✓ el migrador con el rol dueño está instalado
+       ✓ ningún servicio fallido
+       ✓ hay copia completa de la base de hoy
+       ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (2121 UTC)
+       production.ERROR desde 2026-11-23 20:09:27 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 20:09:27 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       [1] compilador desplegado: 7 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 200019e4a89013b9
+       a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+       a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+       [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+       versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ ningún trabajo en espera
+       ✓ las publicaciones verifican
+    [4] LA BASE DE DATOS, ANTES (solo lectura)
+       foto del esquema: 3511 objetos · tablas 259 · funciones 254 · disparadores 215 · índices 1118 · migraciones registradas: 351 · lote máximo: 144
+       ✓ foto del esquema tomada sin errores
+       ✓ la tabla outreach_consents y lo suyo no existen todavía
+       ✓ último lote de migraciones: 144 (el esperado)
+    
+    COMPROBACIONES PREVIAS DE LA UNIDAD 4: TODAS EN VERDE · 21:21:26 UTC
+
+[8] --SOLO-COMPROBAR Y DESPLIEGUE (salida del guion)
+    (u4-guion.txt, 12151 bytes, literal)
+    == deploy-cierre-lote.sh · 2026-11-23T21:22:19Z · modo comprobar · PREVIO=f4a868eb · NUEVO=3caa1ba9 · lista /root/cierre-lote-4/lista.txt
+       declaraciones: migraciones /root/cierre-lote-4/migraciones.txt (orden migracion-primero) · config /root/cierre-lote-4/config.txt · rutas /root/cierre-lote-4/rutas.txt · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción f4a868eb limpia · origin/main 3caa1ba9 · 49 commit(s) · 80 ficheros = la lista: 31 de backend/app · 2 de config · 1 de routes · 1 migración(es) · 1 de bootstrap · 32 de tests · 11 de docs · 1 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP con --rutas (fichero nuevo: routes/commercial-automation.php, montado en bootstrap/app.php) · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en f4a868eb y en 3caa1ba9; los dos ficheros sin cambios
+          3caa1ba9 merge(cierre): unidad 4 · lote 4, autorizaciones de contacto y quejas, sobre el compilador 7
+          ba4b143e docs(ultron-studio): PT-18: la enmienda del contrato (member es users.id) y el informe de backend
+          4e339852 fix(ultron-studio): PT-18: en autorizaciones y quejas un socio del CRM es su users.id
+          ab0ba0ab test(ultron-studio): PT-18 en rojo: para un socio el CRM manda users.id y las rutas lo leen como members.id
+          323a6118 Merge branch cierre/ops-lotes-2: el guion de despliegue por lotes corregido y las declaraciones del lote 4
+          f7f00fdc Merge branch feat/ultron-studio-h9: el lote 2 y la corrección del turno de planes, ya desplegados, entran en 
+          0635c4d0 docs(cierre): informe de backend del lote 4, la última tanda (N-B1, §B.3, N-B3, I-1 de la cobranza y B1 en e
+          a48a239b docs(ultron-studio): enmiendas de la última tanda del lote 4 (C-B3 como regla, N-B2 como límite, I-1 de la c
+          37abfbaa fix(marketing): B1 de Q1-8 en profundidad, el servicio también exige la llave de descartar una queja
+          83c48957 fix(outreach): I-1 de la bandeja también para la cobranza por WhatsApp (policy_unknown)
+          3aeefc9e fix(ultron-studio): N-B3, la supresión 1581 toma el cerrojo del libro de autorizaciones antes de leerlo
+          2e4729d3 test(outreach): las tres carreras del libro que faltaban (informe-db-cierre §B.3), con dos conexiones de verd
+          … y 37 commit(s) más
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       migración 2026_11_22_100001_create_outreach_consents_table · tabla outreach_consents - outreach_consent_ · esquema [ausente - - 0] = antes · vuelta: deshacer
+          privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «ra» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+       pendientes frente a origin/main: [2026_11_22_100001_create_outreach_consents_table] = las declaradas · cerrojos de otras sesiones sobre ['outreach_consents']: 0 · transacciones de más de 30 s: 0
+       /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+       AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+       route:list: 1046 rutas · schedule:list: 53 tareas
+       banderas declaradas, hoy en la caché: outreach_consents.legal.commercial.version ausente|outreach_consents.legal.commercial.text ausente|outreach_consents.legal.collections.version ausente|outreach_consents.legal.collections.text ausente|outreach_consents.legal.service.version ausente|outreach_consents.legal.service.text ausente|outreach.complaints.per_account_per_day ausente
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → migraciones → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+    COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+    
+    ════ despliegue ════
+    == deploy-cierre-lote.sh · 2026-11-23T21:22:23Z · modo despliegue · PREVIO=f4a868eb · NUEVO=3caa1ba9 · lista /root/cierre-lote-4/lista.txt
+       declaraciones: migraciones /root/cierre-lote-4/migraciones.txt (orden migracion-primero) · config /root/cierre-lote-4/config.txt · rutas /root/cierre-lote-4/rutas.txt · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción f4a868eb limpia · origin/main 3caa1ba9 · 49 commit(s) · 80 ficheros = la lista: 31 de backend/app · 2 de config · 1 de routes · 1 migración(es) · 1 de bootstrap · 32 de tests · 11 de docs · 1 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP con --rutas (fichero nuevo: routes/commercial-automation.php, montado en bootstrap/app.php) · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en f4a868eb y en 3caa1ba9; los dos ficheros sin cambios
+          3caa1ba9 merge(cierre): unidad 4 · lote 4, autorizaciones de contacto y quejas, sobre el compilador 7
+          ba4b143e docs(ultron-studio): PT-18: la enmienda del contrato (member es users.id) y el informe de backend
+          4e339852 fix(ultron-studio): PT-18: en autorizaciones y quejas un socio del CRM es su users.id
+          ab0ba0ab test(ultron-studio): PT-18 en rojo: para un socio el CRM manda users.id y las rutas lo leen como members.id
+          323a6118 Merge branch cierre/ops-lotes-2: el guion de despliegue por lotes corregido y las declaraciones del lote 4
+          f7f00fdc Merge branch feat/ultron-studio-h9: el lote 2 y la corrección del turno de planes, ya desplegados, entran en 
+          0635c4d0 docs(cierre): informe de backend del lote 4, la última tanda (N-B1, §B.3, N-B3, I-1 de la cobranza y B1 en e
+          a48a239b docs(ultron-studio): enmiendas de la última tanda del lote 4 (C-B3 como regla, N-B2 como límite, I-1 de la c
+          37abfbaa fix(marketing): B1 de Q1-8 en profundidad, el servicio también exige la llave de descartar una queja
+          83c48957 fix(outreach): I-1 de la bandeja también para la cobranza por WhatsApp (policy_unknown)
+          3aeefc9e fix(ultron-studio): N-B3, la supresión 1581 toma el cerrojo del libro de autorizaciones antes de leerlo
+          2e4729d3 test(outreach): las tres carreras del libro que faltaban (informe-db-cierre §B.3), con dos conexiones de verd
+          … y 37 commit(s) más
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       migración 2026_11_22_100001_create_outreach_consents_table · tabla outreach_consents - outreach_consent_ · esquema [ausente - - 0] = antes · vuelta: deshacer
+          privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «ra» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+       pendientes frente a origin/main: [2026_11_22_100001_create_outreach_consents_table] = las declaradas · cerrojos de otras sesiones sobre ['outreach_consents']: 0 · transacciones de más de 30 s: 0
+       /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+       AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+       route:list: 1046 rutas · schedule:list: 53 tareas
+       banderas declaradas, hoy en la caché: outreach_consents.legal.commercial.version ausente|outreach_consents.legal.commercial.text ausente|outreach_consents.legal.collections.version ausente|outreach_consents.legal.collections.text ausente|outreach_consents.legal.service.version ausente|outreach_consents.legal.service.text ausente|outreach.complaints.per_account_per_day ausente
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → migraciones → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+    1. respaldo /var/backups/ironbody/cierre-lote-20261123-212226 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 1 definición(es) de partida y 0 esquema(s) de tabla, el guion y SHA256SUMS (16 ficheros)
+    2. migraciones → código → cachés:
+    M. migraciones (una a una, con ironbody-migrate --path: el rol dueño, lock_timeout 5 s):
+          2026_11_22_100001_create_outreach_consents_table ............. 128.58ms DONE
+          config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+       2026_11_22_100001_create_outreach_consents_table: aplicada (intento 1) · esquema [presente iron ra 3] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261123-212226/0-2026_11_22_100001_create_outreach_consents_table/2026_11_22_100001_create_outreach_consents_table.php (01cb3786b334…)
+       caché de configuración: la regeneró ironbody-migrate y es la misma que la del respaldo
+    C. código: HEAD=3caa1ba9 (merge --ff-only, umask 022) · www-data lee los 80 ficheros del merge
+    K. cachés: config:cache · route:cache (como www-data, umask 077) · www-data 600 / www-data 600
+    3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+    4. sin credenciales: admin/voice/status → 401 (esperado 401)
+       migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 1 de 1
+       esquema de 2026_11_22_100001_create_outreach_consents_table: [presente iron ra 3] = despues
+          iron_app en outreach_consents, uno a uno: SELECT sí · INSERT sí · UPDATE no · DELETE no · TRUNCATE no · REFERENCES no · TRIGGER no · sus secuencias (total · con USAGE): [1 1] (declarado «ra»)
+       schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+       route:list: 1046 → 1052 rutas · diferencia [+GET|HEAD api/admin/commercial-automation/consents|+POST api/admin/commercial-automation/complaints|+POST api/admin/commercial-automation/consents|+POST api/admin/commercial-automation/consents/revoke|+POST api/admin/commercial-automation/consents/{uuid}/confirm|+POST api/admin/commercial-automation/consents/{uuid}/reject] (declarada: 6 línea(s))
+       auth:coverage --unmapped → [vacío]
+       GET api/admin/commercial-automation/consents sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+       banderas en la caché de configuración: outreach_consents.legal.commercial.version null|outreach_consents.legal.commercial.text null|outreach_consents.legal.collections.version null|outreach_consents.legal.collections.text null|outreach_consents.legal.service.version null|outreach_consents.legal.service.text null|outreach.complaints.per_account_per_day null
+       production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+       producción sirve 3caa1ba9 · respaldo /var/backups/ironbody/cierre-lote-20261123-212226 · registro /var/backups/ironbody/cierre-lote-20261123-212226/registro.log
+       VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+       vuelta atrás: bash /root/deploy-cierre-lote.sh f4a868eb 3caa1ba9 /root/cierre-lote-4/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-212226
+    LOTE DESPLEGADO SIN DESVÍOS
+    CÓDIGO DE SALIDA DEL GUION: 0
+
+[9] LA BASE: DIFERENCIA DEL ESQUEMA ANTES Y DESPUÉS DE LA MIGRACIÓN
+    (u4-esquema-diff-todo.txt, 2474 bytes, literal)
+    ── lo que aparece y desaparece entre la foto de antes y la de después ──
+    146a147
+    > tabla outreach_consents
+    402a404
+    > secuencia outreach_consents_id_seq
+    657a660
+    > columnas outreach_consents = 24
+    1376a1380,1384
+    > indice ocon_client_request_unique en outreach_consents
+    > indice ocon_request_unique en outreach_consents
+    > indice ocon_revoked_phone_idx en outreach_consents
+    > indice ocon_subject_idx en outreach_consents
+    > indice ocon_uuid_unique en outreach_consents
+    1412a1421
+    > indice outreach_consents_pkey en outreach_consents
+    2298a2308,2324
+    > restriccion ocon_actor_chk en outreach_consents (c)
+    > restriccion ocon_actor_type_chk en outreach_consents (c)
+    > restriccion ocon_channel_chk en outreach_consents (c)
+    > restriccion ocon_client_request_unique en outreach_consents (u)
+    > restriccion ocon_confirmed_chk en outreach_consents (c)
+    > restriccion ocon_evidence_chk en outreach_consents (c)
+    > restriccion ocon_four_eyes_chk en outreach_consents (c)
+    > restriccion ocon_kind_chk en outreach_consents (c)
+    > restriccion ocon_legal_chk en outreach_consents (c)
+    > restriccion ocon_phone_chk en outreach_consents (c)
+    > restriccion ocon_purpose_chk en outreach_consents (c)
+    > restriccion ocon_request_chk en outreach_consents (c)
+    > restriccion ocon_request_fk en outreach_consents (f)
+    > restriccion ocon_request_unique en outreach_consents (u)
+    > restriccion ocon_source_chk en outreach_consents (c)
+    > restriccion ocon_subject_chk en outreach_consents (c)
+    > restriccion ocon_uuid_unique en outreach_consents (u)
+    2394a2421
+    > restriccion outreach_consents_pkey en outreach_consents (p)
+    3222a3250,3252
+    > funcion outreach_consent_chk_ocon_grant_not_superseded()
+    > funcion outreach_consent_chk_ocon_resolves_request()
+    > funcion outreach_consent_forbid()
+    3281a3312,3319
+    > disparador ocon_forbid_delete en outreach_consents
+    > disparador ocon_forbid_immutable_update en outreach_consents
+    > disparador ocon_forbid_truncate en outreach_consents
+    > disparador ocon_grant_not_superseded en outreach_consents
+    > disparador ocon_redaction_only en outreach_consents
+    > disparador ocon_resolves_request en outreach_consents
+    > disparador ocon_staff_names_redaction_only en outreach_consents
+    > disparador ocon_starts_unredacted en outreach_consents
+    3490a3529
+    > privilegio de iron_app: INSERT en outreach_consents
+    3498a3538
+    > privilegio de iron_app: SELECT en outreach_consents
+    3511c3551
+    < migraciones registradas: 351 · lote máximo: 144
+    ---
+    > migraciones registradas: 352 · lote máximo: 145
+
+[10] LA TABLA, LAS RUTAS, LAS LLAVES, EL TEXTO LEGAL Y LA REGLA DE LA QUEJA (producción, solo lectura)
+    (u4-posterior.txt, 4709 bytes, literal)
+    [0] 2026-11-23 21:24:56 UTC · usuario de la base: iron_app
+    [1] La tabla nueva
+      outreach_consents: existe · dueño iron · columnas 24 · filas 0
+      lo que puede hacer la aplicación (iron_app) sobre ella: SELECT sí · INSERT sí · UPDATE no · DELETE no · TRUNCATE no
+      disparadores de la tabla: ocon_forbid_delete, ocon_forbid_immutable_update, ocon_forbid_truncate, ocon_grant_not_superseded, ocon_redaction_only, ocon_resolves_request, ocon_staff_names_redaction_only, ocon_starts_unredacted
+      funciones propias: outreach_consent_chk_ocon_grant_not_superseded, outreach_consent_chk_ocon_resolves_request, outreach_consent_forbid
+      migración registrada: 2026_11_22_100001_create_outreach_consents_table (lote 145) · lote máximo 145
+    [2] Las seis rutas nuevas: llave que exige cada una
+      rutas registradas en total: 1052
+      GET api/admin/commercial-automation/consents → llave ["commercial_automation.consents_record","commercial_automation.consents_confirm"] · LimitRequestBodySize:16384, throttle:ultron-studio-read
+      POST api/admin/commercial-automation/consents → llave "commercial_automation.consents_record" · LimitRequestBodySize:16384, throttle:ultron-studio-write
+      POST api/admin/commercial-automation/consents/revoke → llave ["commercial_automation.consents_record","commercial_automation.consents_confirm"] · LimitRequestBodySize:16384, throttle:ultron-studio-write
+      POST api/admin/commercial-automation/consents/{uuid}/confirm → llave "commercial_automation.consents_confirm" · LimitRequestBodySize:16384, throttle:ultron-studio-write
+      POST api/admin/commercial-automation/consents/{uuid}/reject → llave "commercial_automation.consents_confirm" · LimitRequestBodySize:16384, throttle:ultron-studio-write
+      POST api/admin/commercial-automation/complaints → llave "commercial_automation.complaints_record" · LimitRequestBodySize:16384, throttle:ultron-studio-write
+    [3] Quién tiene las cuatro llaves nuevas (por rol; nadie por nombre)
+      filas en role_permissions para esas llaves: 0
+      rol «Administrador»: ninguna de las cuatro · cuentas activas 0 de 1
+      rol «Administrativo»: ninguna de las cuatro · cuentas activas 1 de 2
+      rol «Entrenador»: ninguna de las cuatro · cuentas activas 0 de 0
+      rol «Fredy»: ninguna de las cuatro · cuentas activas 0 de 0
+      rol «QA ULTRON - Revisor»: ninguna de las cuatro · cuentas activas 1 de 1
+      rol «QA de Ultron Studio»: ninguna de las cuatro · cuentas activas 1 de 1
+      rol «Recepción»: ninguna de las cuatro · cuentas activas 2 de 4
+      rol «Super Admin»: TIENE consents_record, consents_confirm, complaints_record, complaints_dismiss · cuentas activas 4 de 6
+      rol «ZZ-Verificacion-Despliegue»: ninguna de las cuatro · cuentas activas 0 de 0
+      rol «ZZ-Verificacion-Roles-UI»: ninguna de las cuatro · cuentas activas 0 de 0
+    [4] El texto legal (sin él, registrar y confirmar autorizaciones responden 409)
+      finalidad commercial: sin texto legal → bloqueado
+      finalidad collections: sin texto legal → bloqueado
+      finalidad service: sin texto legal → bloqueado
+      algún texto legal definido: false
+    [5] La regla de la queja, con el código desplegado y datos inventados (no se registra nada)
+      días de freno y finalidades: 30 días · collections, commercial
+      tope de quejas por cuenta y día: 20
+      ¿frena «commercial» una queja de hace…?: una hora: sí · 29 días: sí · 31 días: no · 60 días: no · sin ninguna queja: no
+      ¿frena «collections» una queja de hace…?: una hora: sí · 29 días: sí · 31 días: no · 60 días: no · sin ninguna queja: no
+      ¿frena «service» una queja de hace…?: una hora: no · 29 días: no · 31 días: no · 60 días: no · sin ninguna queja: no
+      la escalera real ante una queja reciente: 
+          commercial: con queja → deny N6 ["complaint_recent"] · sin queja → allow
+          collections: con queja → deny N6 ["complaint_recent"] · sin queja → allow
+          service: con queja → allow - [] · sin queja → allow
+      motor comercial: commercial.enabled=false · autonomy_enabled=false · events_enabled=true · outreach.mode='shadow' · SENDS_ENABLED_IN_CODE=false
+      quejas registradas hasta ahora (hechos complaint_created / complaint_dismissed): 0
+    [6] El resto sigue funcionando
+      WhatsApp: entregas de Meta de hoy sin procesar / última entrega: 0 / 21:16:54 UTC
+      avisos a socios: eventos de hoy sin enviar: 0
+      colas: trabajos en espera / fallidos desde el despliegue: 0 / 0
+      pagos: registrados hoy / el último: 18 / 2026-11-23 21:19:35 UTC
+      rutas de pagos en línea, de facturación y de OTP registradas: wompi 13 · factus o facturación 22 · otp 3
+      dirección pública de la API: api.ironbodyneiva.cloud
+    FIN (solo lectura)
+
+[11] SIN CREDENCIALES, DESDE FUERA
+    (u4-http-despues.txt, 791 bytes, literal)
+    ── [B] sin credenciales, desde fuera (21:25:24 UTC): cada ruta nueva debe responder 401 ──
+       GET …/commercial-automation/consents → 401
+       POST …/commercial-automation/consents → 401
+       POST …/commercial-automation/consents/revoke → 401
+       POST …/commercial-automation/consents/{uuid}/confirm → 401
+       POST …/commercial-automation/consents/{uuid}/reject → 401
+       POST …/commercial-automation/complaints → 401
+    ── otras puertas, igual que antes ──
+       GET  /api/webhooks/meta (verificación de Meta, sin parámetros) → 403 (esperado 403)
+       GET  /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401 (esperado 401)
+       GET  /api/admin/voice/status (sin sesión) → 401 (esperado 401)
+       GET  /up (salud de la aplicación) → 200
+
+[12] LEGACY, PUBLICACIONES, n8n Y ESTADO GENERAL DESPUÉS
+    (u4-otras-piezas.txt, 7684 bytes, literal)
+    ── la regla del tope de lista y lo que el motor ofrece (igual que antes) ──
+    [1] compilador desplegado: 7 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 200019e4a89013b9
+        strategist        30532 bytes · sha256 1717096111723f2c · tope de longitud: no · registro: no · texto de la lista de planes: sí
+        composer          29891 bytes · sha256 65b54d719675868a · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic            17417 bytes · sha256 f4f041d32c4ca0b6 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        composer_retry    27669 bytes · sha256 db1ba6bc9219d006 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic_retry      17069 bytes · sha256 9508e42ee7920b39 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    [2] llave de prompts: canary · lo que decide ofrecería ahora:
+        a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+        a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+        a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+        versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+    transacción de solo lectura deshecha; no se ha escrito nada
+    
+    ── las puertas internas que usa n8n ──
+      21:25:31 UTC · CON el secreto · GET  marketing/ai/doctor          → 200 (esperado 200) · tope 120 · quedan 119 · el asesor (decide, commit…)
+      21:25:31 UTC · CON el secreto · POST automation/notify-member     → 422 (esperado 422) · tope 600 · quedan 599 · las notificaciones a socios
+      21:25:31 UTC · CON el secreto · GET  marketing/context/999999999  → 404 (esperado 404) · tope 120 · quedan 119 · el tercer grupo (send-message, followups, context)
+      RESULTADO: con el secreto, los tres grupos pasan la puerta y el limitador y llegan a su controlador, con su tope de siempre
+    
+    ── estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 21:25:32 UTC
+      sirve: 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 21:22:26 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 21:22:26 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 352 · último lote: 145 · la última: 2026_11_22_100001_create_outreach_consents_table
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=42 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             105
+        ultron_studio_lab_run_cases                          193
+        ultron_studio_lab_runs                               42
+        ultron_studio_lab_scenarios                          17
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 e87808f75f67d5c2…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×5
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×5
+        POST /api/internal/automation/notify-member 200 ×12441
+        POST /api/internal/automation/notify-member 422 ×5
+        POST /api/internal/automation/wellness-run 200 ×4
+        POST /api/internal/automation/wellness-run 499 ×2
+        POST /api/internal/automation/wellness-run 504 ×1
+
+[13] VIGILANCIA A LOS 15 MINUTOS (21:38:40 UTC)
+    (u4-vigilancia-todo.txt, 7181 bytes, literal)
+      sirve: 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+      production.ERROR desde 2026-11-23 21:22:26 UTC: 0 · 5xx: 0 · 429: 0
+      failed_jobs desde 2026-11-23 21:22:26 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+      ultron-studio:publication-check → salida 0
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+    hora: 2026-11-23 21:38:40 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:16:08 · tmux: 0
+    respuestas desde el despliegue, por grupo de rutas:
+           420 CRM (api/admin) · 2xx
+             3 CRM (api/admin) · 4xx
+             1 WhatsApp (webhooks/meta) · 4xx
+           445 app de socios y resto · 2xx
+             1 asesor (internal/marketing) · 2xx
+             1 asesor (internal/marketing) · 4xx
+             1 avisos (internal/automation) · 4xx
+            25 otras · 2xx
+             1 pagos, caja y facturación · 4xx
+             7 unidad 4 (commercial-automation) · 4xx
+    respuestas 5xx desde el despliegue: 0 · 429: 0
+    4xx de la unidad 4 (deben ser solo mis 401 sin credenciales): 401=7 
+    pagos registrados desde el despliegue: 0 · el último: -
+    entregas de Meta desde el despliegue: 0 · sin procesar: 0
+    tabla outreach_consents: 0 filas · quejas registradas: 0
+    trabajos en espera: 0 · fallidos desde el despliegue: 0
+    eventos de avisos sin enviar de hoy: 0
+    avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+       (fin)
+    fin de la vigilancia: 21:38:40 UTC
+    
+    ── lectura completa del estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 21:38:35 UTC
+      sirve: 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 21:22:26 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 21:22:26 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 352 · último lote: 145 · la última: 2026_11_22_100001_create_outreach_consents_table
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=42 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             105
+        ultron_studio_lab_run_cases                          193
+        ultron_studio_lab_runs                               42
+        ultron_studio_lab_scenarios                          17
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 e87808f75f67d5c2…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×5
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×5
+        POST /api/internal/automation/notify-member 200 ×12441
+        POST /api/internal/automation/notify-member 422 ×5
+        POST /api/internal/automation/wellness-run 200 ×4
+        POST /api/internal/automation/wellness-run 499 ×2
+        POST /api/internal/automation/wellness-run 504 ×1

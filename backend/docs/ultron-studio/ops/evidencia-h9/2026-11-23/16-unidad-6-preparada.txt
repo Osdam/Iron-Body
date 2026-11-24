@@ -1,0 +1,589 @@
+UNIDAD 6 DEL CIERRE OPERATIVO (LA VOZ: LOTE 3 + PT-14) · PREPARADA EL 23-11-2026 · SIN NINGUNA LLAMADA · (desplegada después: evidencia 20)
+========================================================================================================================
+Commit preparado: 1a64ed08c955409a654eede304e9946730d75d07 · rama LOCAL despliegue/u6-voz · SIN SUBIR
+  = 1a45a9a2 (la unidad 5, desplegada el 23-11 a las 22:00 UTC: es lo que sirve producción) + cierre/voz-catalogo e610d035
+Guiones listos y sin ejecutar: comprobaciones previas (ya corridas en solo lectura: 35 en verde), despliegue con
+--migraciones --orden=migracion-primero --config, comprobaciones posteriores y vigilancia.
+Esta unidad exige la AUTORIZACIÓN ESPECÍFICA del propietario. Desplegarla NO hace ninguna llamada ni activa la voz
+comercial: las llamadas siguen cerradas por una constante del código. Todo lo leído en producción es de solo lectura
+y sin llamar a Twilio ni a ElevenLabs.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T21:55:52.129Z (UTC), literal:
+  | CLAUDE — CONTINUIDAD OPERATIVA DE UNIDADES 5 Y 6
+  | 
+  | Nuestro objetivo es completar hoy la mayor cantidad posible de despliegues pendientes de ULTRON Studio FULL.
+  | 
+  | Continúa trabajando de forma secuencial, sin detenerte innecesariamente entre tareas ya autorizadas.
+  | 
+  | UNIDAD 5:
+  | 1. Termina su despliegue previamente autorizado.
+  | 2. Verifica pagos, Factus, Wompi, Legacy y estabilidad del backend.
+  | 3. Completa la vigilancia y registra evidencias.
+  | 4. Si todo está correcto, continúa inmediatamente con la unidad 6.
+  | 
+  | UNIDAD 6 — SOFÍA VOICE:
+  | 1. Retoma el commit preparado 1a64ed08.
+  | 2. Verifica el alcance exacto, las pruebas realizadas y las 174 pruebas omitidas por PostgreSQL.
+  | 3. Comprueba la seguridad, los permisos y las integraciones de Twilio y ElevenLabs.
+  | 4. Verifica que desplegar el código no active llamadas automáticamente ni altere la atención actual de WhatsApp.
+  | 5. Revisa el cambio de permisos para modificar planes comerciales. No concedas permisos adicionales sin aprobación.
+  | 6. Prepara las comprobaciones previas, respaldo, despliegue controlado y reversión.
+  | 7. Si no existen bloqueantes, presenta una única solicitud concreta para autorizar el despliegue de la unidad 6.
+  | 
+  | IMPORTANTE:
+  | No despliegues la unidad 6 sin mi autorización específica.
+  | No realices llamadas reales, importes números ni actives voz comercial sin autorización.
+  | No configures servicios externos por tu cuenta.
+  | 
+  | CONTINUIDAD:
+  | Mientras se preparan las autorizaciones externas, avanza con la documentación y preparación técnica de la unidad 7, sin desplegarla.
+  | 
+  | No abras desarrollos nuevos ni repitas pruebas completas innecesariamente.
+  | 
+  | Supervisa cualquier proceso que inicies y recoge sus resultados.
+  | 
+  | Quiero cerrar las unidades 5 y 6 lo antes posible y avanzar hacia la entrega del jueves 26 de noviembre.
+  | 
+  | Entrégame solamente las decisiones que realmente necesiten mi autorización. Todo el trabajo técnico permitido debe continuar sin interrumpirse.
+
+  ── mensaje del propietario, 2026-11-23, hacia las 21:19 UTC (llegó durante las comprobaciones previas de la unidad 4), literal:
+  | CLAUDE — OPERACIÓN DE CIERRE INTENSIVO DE IRON BODY WORKOUT
+  | 
+  | OBJETIVO PRINCIPAL
+  | 
+  | Necesitamos dejar ULTRON Studio FULL y sus integraciones lo más cerca posible del cierre operativo completo HOY, lunes 23 de noviembre de 2026.
+  | 
+  | El viernes 27 debo presentar Iron Body Workout al cliente. La preparación técnica y las pruebas de demostración deben estar listas a más tardar el jueves 26.
+  | 
+  | No quiero seguir abriendo investigaciones, rediseños ni desarrollos innecesarios.
+  | 
+  | MODO DE TRABAJO: EJECUCIÓN CONTINUA Y SECUENCIAL
+  | 
+  | A partir de ahora actúa como coordinador técnico del cierre.
+  | 
+  | 1. Consulta el estado real del proyecto y continúa desde el último punto confirmado.
+  | 2. Divide el trabajo en unidades pequeñas y verificables.
+  | 3. Ejecuta todas las tareas que ya estén autorizadas sin pedirme nuevamente permiso.
+  | 4. Cuando termines una tarea, pasa automáticamente a la siguiente que esté autorizada.
+  | 5. Si lanzas una batería en segundo plano, supervisa su finalización, recupera los resultados y continúa.
+  | 6. Si no hay agentes activos, utiliza el agente principal para seguir con las tareas pendientes.
+  | 7. No abras agentes paralelos innecesarios; considera que mi Mac dispone de 8 GB de RAM.
+  | 8. No declares una tarea terminada sin evidencia.
+  | 9. Si encuentras un bloqueante, documenta su causa, detén la operación afectada y continúa con otras tareas independientes que sean seguras.
+  | 10. No te detengas simplemente porque terminó un agente o una prueba.
+  | 
+  | ORDEN DE PRIORIDAD
+  | 
+  | UNIDAD 4:
+  | Completa el despliegue previamente autorizado, su migración, verificaciones, vigilancia y documentación. Si ya terminó, comprueba el resultado y continúa.
+  | 
+  | UNIDAD 5:
+  | Prepara PT-16, verifica el alcance y ejecuta sus pruebas. Confirma que no modifica los precios, impuestos ni Factus. Presenta la solicitud exacta de autorización de despliegue. Una vez autorizado, despliega, vigila y documenta.
+  | 
+  | UNIDAD 6:
+  | Prepara el cierre operativo de Sofía Voice con Twilio y ElevenLabs. Verifica credenciales, permisos, configuración, llamadas salientes, límites y controles de seguridad. Identifica las acciones que requieren mi intervención o autorización y solicítalas concretamente. No realices llamadas reales ni actives voz comercial sin aprobación.
+  | 
+  | PT-17:
+  | Conserva el compilador 7 desplegado. Prepara la medición de aceptación para cuando exista presupuesto disponible. No publiques la versión 4 sin cumplir los umbrales y obtener mi autorización.
+  | 
+  | UNIDAD 7:
+  | Prepara la expansión controlada. Incluye la congestión de la cola de avisos, los controles comerciales, las aprobaciones de Meta y la observación requerida. No amplíes clientes ni omitas el periodo de observación.
+  | 
+  | DOCUMENTACIÓN:
+  | Actualiza las evidencias, la matriz de cierre, el estado de las integraciones y los procedimientos de reversión. No realices commits ni push documentales fuera de las autorizaciones existentes.
+  | 
+  | RESTRICCIONES INNEGOCIABLES
+  | 
+  | - No saltarse comprobaciones críticas en rojo.
+  | - No desplegar unidades todavía no autorizadas.
+  | - No introducir funcionalidades adicionales.
+  | - No modificar precios ni impuestos.
+  | - No superar límites de presupuesto de API.
+  | - No publicar Studio ni ampliar el canario sin autorización.
+  | - No modificar producción fuera del alcance aprobado.
+  | - No declarar el proyecto al 100 % sin cumplir la aceptación.
+  | - No repetir baterías completas salvo necesidad técnica demostrada.
+  | 
+  | COMUNICACIÓN
+  | 
+  | Mantén un registro concreto con:
+  | - Unidad terminada.
+  | - Commit desplegado.
+  | - Pruebas y verificaciones.
+  | - Estado de producción.
+  | - Bloqueantes reales.
+  | - Siguiente acción.
+  | 
+  | Cuando necesites mi aprobación, presenta una única decisión concreta, con alcance y riesgo. Una vez que responda, continúa con el siguiente trabajo autorizado sin volver a detenerte innecesariamente.
+  | 
+  | FINALIDAD
+  | 
+  | Quiero maximizar el avance de hoy y dejar el jueves únicamente para la validación final, documentación y preparación de la demostración.
+  | 
+  | No busques una puntuación artificial del 100 %. Buscamos un sistema estable, profesional, seguro y realmente entregable.
+  | 
+  | Empieza ahora desde el estado actual de la unidad 4 y continúa secuencialmente con todo lo autorizado.
+
+[1] QUÉ TRAE LA UNIDAD
+  304 ficheros; 77 fuera de docs, exactamente los de ops/cierre-lotes/lote-3/fuera-de-docs.txt [C]: 38 de app, 1 de
+  configuración, 2 migraciones, 35 de pruebas y .env.example. Sin rutas nuevas.
+  - Voz y telefonía (lote 3): una llamada que no llegó a iniciarse puede cerrarse como «no iniciada»; el número
+    empresarial como origen de las salientes bajo siete condiciones; la orden voice:resolve-ambiguous.
+  - PT-14: el nombre y los beneficios de un plan vendible, y ponerlo a la venta, pasan a exigir la llave nueva
+    «plans.commercial_text». Ni quien escribió el texto ni quien lo puso a la venta puede publicar la voz que lo usa.
+  - Dos migraciones: (1) rehace el disparador de transiciones de voice_calls; (2) añade a plans dos columnas de
+    autoría, nulas, con su llave foránea a las cuentas del CRM.
+  - Una clave de configuración: voice.number.shared_with_messaging = false.
+
+[2] COMPROBACIONES SOBRE EL COMMIT [C]
+  - La fusión choca en los dos ficheros previstos y se resuelve con el guion revisado
+    (ops/herramientas-lead/resuelve-fusion-pt14.py), conservando las dos partes; los dos quedan byte a byte como en la
+    integración definitiva (4e53f04a).
+  - Los 41 ficheros de producto (app, configuración y migraciones) son byte a byte los de la integración definitiva,
+    que pasó su batería completa el 23-11 (19 781 pruebas) y sus revisiones de seguridad y finales (0 bloqueantes).
+  - Llamadas y envíos, cerrados en el código: CALLS_ENABLED_IN_CODE = false y SENDS_ENABLED_IN_CODE = false.
+  - Pruebas de la unidad sobre este commit (telefonía, voz, planes, permisos, seguridad, cobros y las guardas que
+    consultan a git), en SQLite: 1 654 pruebas, 263 560 aserciones, 0 fallos, 174 omitidas (las que solo corren en
+    PostgreSQL). No se repitió la batería completa.
+  - LAS 174 OMITIDAS, EJECUTADAS EN POSTGRESQL (23-11, 22:02–22:05 UTC): la misma tanda, más los tres ficheros de voz
+    que solo existen para PostgreSQL, contra un PostgreSQL 14.24 local y desechable (la versión de producción):
+    1 757 pruebas, 266 530 aserciones, 27 omitidas (las que solo valen para SQLite) y UN error, ajeno a la unidad:
+    AdminUserPasswordTest::test_si_el_motor_falla_al_guardar… crea un disparador con sintaxis de SQLite y por eso no
+    puede correr en PostgreSQL; el fichero es idéntico en la unidad 5 y en la 6, y ya constaba como fallo conocido de
+    PostgreSQL. Las migraciones de la unidad (la transición de voice_calls y las dos columnas de plans) se aplican
+    desde cero en ese PostgreSQL en cada prueba.
+  - Comprobaciones previas del despliegue, ya ejecutadas en solo lectura (22:04 UTC): 35 en verde, 0 en rojo. Entre
+    ellas: los 41 ficheros de la unidad compilan en el PHP del servidor y sus 40 expresiones regulares, igual que en
+    local (PCRE 10.39 frente a 10.47); ningún fichero de producto de WhatsApp, el asesor, el Inbox, n8n, OTP, pagos ni
+    facturación; sin rutas nuevas ni cambios del programador.
+  - Revisiones anteriores [L]: seguridad del lote 3, «apto con condiciones» para desplegar con las llamadas cerradas
+    (0 bloqueantes) y «no apto hoy» para contactos comerciales reales; revisión final del lote 3, aprobado (0
+    bloqueantes); PT-14, seguridad «apto con condiciones» con su único bloqueante (B-1) cerrado, y revisión aprobada.
+
+[2 bis] EL CAMBIO DE PERMISOS DE LOS PLANES, EXACTO [L, código y pruebas de la unidad]
+  La llave nueva «plans.commercial_text» se exige cuando el plan QUEDA A LA VENTA y además (a) antes no lo estaba
+  (crear o duplicar un plan vendible, reactivarlo, ponerlo a la venta en uno o en dos pasos) o (b) cambian su nombre o
+  sus beneficios. NO se exige para: cambiar solo el precio, reenviar el mismo texto, un plan que no queda a la venta,
+  las funciones de IA, archivar ni borrar. Por defecto la tiene solo el rol Super Admin. El lead no ha concedido ni
+  concederá ninguna llave: repartirla es decisión del propietario, desde «Usuarios y roles» del CRM.
+
+[3] EL ESTADO REAL DE LA VOZ EN PRODUCCIÓN (23-11, 21:42 UTC) [C, solo lectura; salidas en [7] a [9]]
+  Lo que YA está:
+  - ElevenLabs: encendido; su clave y sus tres secretos, presentes; el Studio lo da por verificado; 4 agentes
+    desplegados; 2 perfiles de voz aprobados y 1 enviado a revisión; 4 sesiones del laboratorio hablado (la última, el
+    11-11). El laboratorio hablado está encendido con US$ 3,00 al día, US$ 1,00 por sesión, 300 s y 5 sesiones al día.
+  - Controles: llamadas cerradas en el código; salientes y entrantes apagadas; cupo 0 y presupuesto 0; como mucho 1
+    llamada a la vez y 300 s por llamada; 30 s de timbre; 2 llamadas por semana y número; monitor de voz encendido;
+    freno suelto; el número de voz NO coincide con ninguno de WhatsApp.
+  - Quién puede llamar y publicar la voz hoy (por rol): Super Admin (4 cuentas activas) y Administrativo (1 activa).
+  Lo que FALTA (nada de esto lo puede hacer el lead solo):
+  - Twilio Voice: sin configurar. No hay subcuenta, ni número de origen, ni clave restringida de voz, ni número
+    importado en ElevenLabs.
+  - Ninguna publicación de la voz, ningún canario de voz registrado y 0 llamadas en toda la historia.
+  - Los mandos de la voz instalados en el servidor son los del 11-11; los actualizados se instalan con la autorización A0.
+
+[4] LO QUE CAMBIA AL DESPLEGAR LA UNIDAD (sin llamadas)
+  - Para el personal: cambiar el nombre o los beneficios de un plan vendible, o ponerlo a la venta, exigirá la llave
+    nueva, que por defecto solo tiene Super Admin. Hoy editan planes Super Admin (4 cuentas activas) y Administrativo
+    (1 activa): esa cuenta de Administrativo dejará de poder hacer esos cambios hasta que el propietario le dé la
+    llave. Apagar, archivar y borrar planes no la exigen.
+  - Para los cobros: durante la migración (24 ms en el ensayo) los cobros esperan a que termine; si un cobro la
+    bloqueara más de 5 s, la migración reintenta (3 veces).
+  - Producción cumple lo que exige el paso 0 del guion: VOICE_NUMBER_SHARED_WITH_MESSAGING no existe en el entorno,
+    las dos columnas no existen, las dos migraciones no están registradas y voice_calls tiene 0 filas.
+
+[5] DESPLIEGUE Y VUELTA ATRÁS (solo con la autorización específica)
+  bash /root/deploy-cierre-lote.sh <unidad 5 desplegada> <esta unidad> /root/cierre-lote-3/lista.txt \
+    --migraciones=/root/cierre-lote-3/migraciones.txt --orden=migracion-primero --config=/root/cierre-lote-3/config.txt
+  Después, obligatoria, la consulta de solo lectura de las dos columnas y sus dos llaves (ficha de la unidad) y
+  voice:doctor. Vuelta atrás: código y cachés; el disparador vuelve al del respaldo; las dos columnas se conservan
+  (el código anterior no las ve).
+  Va después de la unidad 5: su primer padre es el commit de la unidad 5.
+
+[6] LO QUE NECESITA DEL PROPIETARIO, EN ORDEN (ops/RUNBOOK_PRIMERA_LLAMADA.md)
+  Para dejarla lista (hoy):
+   1. Autorización específica para DESPLEGAR la unidad 6 (no hace llamadas).
+   2. Decidir si la cuenta de Administrativo recibe la llave «plans.commercial_text».
+  Para la primera llamada de prueba (cuando decida hacerla; ninguna se hace sin estas piezas):
+   CORREGIDO EL 23-11 A LAS 22:50 UTC. Aquí el lead había resumido la versión ANTERIOR de la guía (la de la rama de
+   documentación): decía «crear la subcuenta Voz» y «un número que NO sea el de WhatsApp». La guía VIGENTE es la que
+   entró con este commit (enmienda 20 y PT-04) y recoge la decisión del propietario del 22-11: el origen es el número
+   empresarial …5483, en la cuenta principal de Twilio, sin subcuenta ni compras. Los pasos correctos, con los textos
+   de A0 a A3, están en 21-primera-llamada-pasos-y-autorizaciones.md. En resumen:
+   3. Twilio, en su consola (cuenta principal): mirar el saldo (es el mismo que paga los SMS de inicio de sesión;
+      recomendado no bajar de US$ 10); confirmar que el …5483 sigue como identificador verificado; dejar las llamadas
+      de voz solo a Colombia; y crear dos claves restringidas solo de voz (una para el servidor, que él mismo teclea
+      en su terminal sin eco, y otra para la importación de ElevenLabs). Sin subcuenta.
+   4. ElevenLabs, en su consola: borrar la importación antigua del …5483 e importarlo de nuevo con la clave
+      restringida, solo saliente y sin agente. Aparte y con su propia autorización: rotar el token maestro de Twilio.
+   5. Autorización A0 (con el texto nuevo): instalar los mandos actualizados, cargar esas piezas y declarar la
+      identidad compartida con WhatsApp.
+   6. Una segunda persona real, con cuenta propia en el CRM: reconoce la configuración, da el veredicto del
+      laboratorio hablado y publica la voz en canario (no puede ser quien creó la versión ni el perfil).
+   7. Autorización A1: el commit de una sola línea que abre las llamadas en el código, y su despliegue.
+   8. Autorización A2: encender las salientes solo en canario, con 1 llamada al día y US$ 2,00 de presupuesto.
+   9. Registrar su teléfono como canario de voz (lo activa otra persona).
+  10. Autorización A3: la primera llamada, a su teléfono, dentro del horario legal (lunes a viernes de 7:00 a 19:00 y
+      sábados de 8:00 a 15:00; nunca domingos ni festivos). Coste esperado: unos US$ 0,12 por minuto.
+
+[7] COMPROBACIONES PREVIAS DEL DESPLIEGUE, EN SOLO LECTURA (35 en verde, 0 en rojo; nada desplegado)
+    (u6-previas-2204-pub.txt, 5107 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local) · 22:04:22 UTC
+       ✓ origin/main está en 1a45a9a2 (la unidad 5, lo que sirve producción)
+       ✓ la rama despliegue/u6-voz es el commit preparado 1a64ed08
+       ✓ su primer padre es 1a45a9a2: subirlo sería un avance rápido de main
+       ✓ su segundo padre es la punta revisada de la voz (e610d035)
+       lista: 304 ficheros · fuera de docs: 77 (app 38 · config 1 · rutas 0 · migraciones 2 · bootstrap 0 · pruebas 35 · otros 1)
+       ✓ fuera de docs/: exactamente los 77 ficheros declarados de la unidad
+       ✓ dos migraciones nuevas, las declaradas
+       ✓ ninguna migración existente modificada ni borrada
+       ✓ sin rutas nuevas ni cambios de arranque: no cambia el programador
+       ✓ sin cambios de dependencias
+       ✓ ningún fichero de producto de WhatsApp, el asesor, el Inbox, n8n, OTP, pagos ni facturación
+       llaves de llamadas y envíos en el código del commit: public const SENDS_ENABLED_IN_CODE = false; public const CALLS_ENABLED_IN_CODE = false; 
+       ✓ llamadas y envíos automáticos, CERRADOS en el código del commit
+       ✓ los 41 ficheros de producto son byte a byte los de la integración definitiva ya revisada (4e53f04a)
+       ✓ el guion del commit es el revisado (db4bc1f5…)
+       ✓ declaraciones del lote 3 extraídas del commit (config, migraciones, fuera-de-docs) e iguales a las de la documentación
+       sha256 de la lista: 0ec34692f0d8282ab53f6861f9392ea75875851781b9fbf8f83ea4e39b630f6b
+    [2] EXPRESIONES REGULARES DE LA UNIDAD EN EL MOTOR DEL SERVIDOR (PCRE más antiguo que el local)
+       local:    ficheros: 41 · expresiones: 40 · no compilan: 0 HUELLA 0f84bfdebae2775b código de salida: 0  (PCRE 10.47 2025-10-21)
+       servidor: ficheros: 41 · expresiones: 40 · no compilan: 0 HUELLA 0f84bfdebae2775b código de salida: 0 sintaxis PHP del servidor: 0 ficheros con error PCRE del servidor: 10.39 2021-10-29 carpeta temporal retirada 
+       ✓ los ficheros de la unidad compilan en el PHP del servidor y sus expresiones, igual que en local
+    [3] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: 1a45a9a218683ae1ba858cc3214a095d632f55f3
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       en marcha desde: 2026-11-23 19:19:05
+       migrador: presente
+       carpeta de la unidad: (fin)
+       disco: 15% usado, 165G libres
+       copia diaria de la base: 2026-11-23 08:16 51519255 bytes
+       unidades fallidas: 0
+       hora: 22:04:34
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve 1a45a9a2 (la unidad 5)
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       ✓ sin reinicios nuevos desde las 19:19 UTC
+       ✓ el migrador con el rol dueño está instalado
+       ✓ ningún servicio fallido
+       ✓ hay copia completa reciente de la base
+       ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (2204 UTC)
+       production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+       a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+       [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+       versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ ningún trabajo en espera
+       ✓ las publicaciones verifican
+    [4] LA VOZ Y LOS PLANES, ANTES (solo lectura; sin llamar a ningún proveedor)
+       VOICE_NUMBER_SHARED_WITH_MESSAGING en el entorno: ausente (lo esperado)
+       columnas de autoría en plans (las añade la migración de PT-14): ausentes (lo esperado)
+       migraciones de la unidad ya registradas: 0
+       llamadas en la base (la migración de la transición no revisa filas): 0 · en estado «ambiguous»: 0
+       ✓ la clave del número compartido no existe en el entorno (lo que exige el guion)
+       ✓ las dos columnas de plans no existen todavía
+       ✓ ninguna de las dos migraciones está registrada
+       código desplegado: HEAD 1a45a9a · constante de llamadas: cerrada
+       salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+       entrantes: no · cupo/día 0
+       ✓ en producción las llamadas están cerradas en el código
+       ✓ salientes y entrantes, apagadas
+    [5] LA BASE DE DATOS, ANTES (solo lectura)
+       foto del esquema: 4069 líneas · tablas 260 · funciones 257 · disparadores 223 · columnas de plans 34 · migraciones registradas: 352 · lote máximo: 145
+       ✓ foto del esquema tomada sin errores
+       ✓ último lote de migraciones: 145 (el esperado)
+    
+    COMPROBACIONES PREVIAS DE LA UNIDAD 6: TODAS EN VERDE · 22:04:48 UTC
+
+[8] LA VOZ EN PRODUCCIÓN SEGÚN SU MANDO (estado, solo lectura)
+    (voz-estado-pub.txt, 2591 bytes, literal)
+    == estado de la voz (configuración efectiva del proceso CLI, la misma caché que el web; sin valores de secretos)
+       código desplegado: HEAD 3caa1ba · constante de llamadas: cerrada
+       salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+       entrantes: no · cupo/día 0
+       laboratorio hablado: sí · driver elevenlabs · presupuesto/día 3.00 US$ · por sesión 1.00 US$ · 300 s · 5 sesiones/día
+       monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:not_configured,elevenlabs:ELEVENLABS_VERIFIED)
+       piezas no secretas: VOICE_WEBHOOK_BASE_URL https://api.ironbodyneiva.cloud · ELEVENLABS_AGENT_PHONE_NUMBER_ID — · TWILIO_VOICE_FROM — · TWILIO_VOICE_ACCOUNT_SID —
+       referencias (ids, no secretos): herramientas kamkGnyTO6r2B9cO3EzP · iniciación uLQzXuYqc3n8loCO3uZA · webhook post-llamada 8782487b46c14b00835a53d9a02deb42
+       secretos (solo presencia): ELEVENLABS_API_KEY presente · ELEVENLABS_WEBHOOK_SECRET presente · ELEVENLABS_TOOL_SECRET presente · ELEVENLABS_INITIATION_SECRET presente · TWILIO_VOICE_API_KEY_SID falta · TWILIO_VOICE_API_KEY_SECRET falta · TWILIO_VOICE_SIGNING_TOKEN falta
+       número de voz igual a uno de WhatsApp: no · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+       el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): sin declarar (se trata como «admite»)
+       reserva por saliente (VoiceCostGuard): 0.6105 US$ a un móvil sin transferencia · 1.1220 US$ a un fijo con transferencia
+       contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+       voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=no subcuenta=no whatsapp=no proveedor=ELEVENLABS_VERIFIED
+       hechos de consultar_horarios (huellas, nunca el texto): sede: 31 bytes, sha256 f219af8ac5fd… · horario: 150 bytes, sha256 d2aa16e9f9cf… · líneas en el fichero: VOICE_FACTS_SITE 1, VOICE_FACTS_HOURS 1 · la herramienta los dice: sí (bash /root/h8-voice-scope.sh hechos …)
+       programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+       workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+       fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+       integrations-doctor confirma la expectativa del monitor del H7: sí
+
+[9] LLAVES, LÍMITES, ROLES Y TABLAS DE LA VOZ (solo lectura)
+    (voz-lectura-pub.txt, 4088 bytes, literal)
+    [0] 2026-11-23 21:42:57 UTC
+    [1] Llaves del código y banderas de la voz
+      VoiceCallPolicy::CALLS_ENABLED_IN_CODE = false
+      voice.elevenlabs.enabled = true
+      voice.elevenlabs.timeout_seconds = 10
+      voice.twilio.enabled = false
+      voice.number.inbound_capable = null
+      voice.inbound.enabled = false
+      voice.inbound.scope = canary
+      voice.inbound.daily_cap = 0
+      voice.outbound.enabled = false
+      voice.outbound.scope = canary
+      voice.outbound.ringing_timeout_seconds = 30
+      voice.outbound.own_hours.weekdays = 
+      voice.outbound.own_hours.saturday = 
+      voice.outbound.frequency.per_week = 2
+      voice.outbound.frequency.week = rolling
+      voice.lab.enabled = true
+      voice.lab.driver = elevenlabs
+      voice.lab.daily_budget_usd = 3.00
+      voice.lab.session_budget_usd = 1.00
+      voice.lab.max_session_seconds = 300
+      voice.lab.max_sessions_per_day = 5
+      voice.public_limits.global_per_minute.initiation = 120
+      voice.public_limits.global_per_minute.post_call = 240
+      voice.public_limits.global_per_minute.tools = 600
+      voice.public_limits.global_per_minute.usage_trigger = 60
+      voice.monitor.enabled = true
+      voice.transfer.staff_hours.weekdays = 
+      voice.transfer.staff_hours.saturday = 
+      voice.facts.hours = Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00 
+      voice.contacts.enabled = false
+      voice.contacts.rne_validity_days = 0
+      voice.prices.twilio_outbound_mobile_co = 37700
+      voice.prices.twilio_outbound_landline_co = 70000
+      voice.prices.twilio_inbound_local_co = 94500
+      voice.limits.max_concurrent_calls = 1
+      voice.limits.per_call_max_seconds = 300
+      voice.limits.daily_budget_usd = 0
+      claves con forma de secreto en voice.* (solo presencia): elevenlabs.api_key=presente · elevenlabs.webhook_secret=presente · elevenlabs.tool_secret=presente · elevenlabs.initiation_secret=presente · elevenlabs.tool_secret_ref=presente · elevenlabs.initiation_secret_ref=presente · twilio.account_sid=falta · twilio.api_key_sid=falta · twilio.api_key_secret=falta · twilio.signing_token=falta
+    [2] Quién puede llamar, publicar la voz y gobernarla (por rol)
+      rol «Administrador»: ultron.voice_manage, telephony.view · cuentas activas 0
+      rol «Administrativo»: ultron.voice_publish, ultron.voice_manage, ultron.voice_lab_run, telephony.view, telephony.call_place, telephony.contacts_manage · cuentas activas 1
+      rol «Entrenador»: ninguna llave de voz o telefonía · cuentas activas 0
+      rol «Fredy»: ninguna llave de voz o telefonía · cuentas activas 0
+      rol «QA ULTRON - Revisor»: ninguna llave de voz o telefonía · cuentas activas 1
+      rol «QA de Ultron Studio»: ultron.voice_manage · cuentas activas 1
+      rol «Recepción»: ninguna llave de voz o telefonía · cuentas activas 2
+      rol «Super Admin»: ultron.voice_manage, ultron.voice_lab_run, ultron.voice_publish, telephony.view, telephony.call_place, telephony.contacts_manage · cuentas activas 4
+      rol «ZZ-Verificacion-Despliegue»: ninguna llave de voz o telefonía · cuentas activas 0
+      rol «ZZ-Verificacion-Roles-UI»: ninguna llave de voz o telefonía · cuentas activas 0
+    [3] Lo que hay en la base
+      ultron_studio_voice_agents: 4 filas · por status: deployed=4 · la última: 2026-11-11 18:55
+      ultron_studio_voice_lab_sessions: 4 filas · por status: ended=4 · la última: 2026-11-11 18:55
+      ultron_studio_voice_profiles: 3 filas · por status: approved=2, submitted=1 · la última: 2026-11-11 18:54
+      ultron_studio_voice_publications: 0 filas
+      voice_brakes: 0 filas
+      voice_call_events: 0 filas
+      voice_calls: 0 filas
+      voice_consents: 0 filas
+      voice_contacts: 0 filas
+      voice_exclusions: 0 filas
+      voice_rne_checks: 0 filas
+    FIN (solo lectura)
+    
+    ── voice:doctor (sin red) ──
+    ── Voz · ElevenLabs · doctor ──
+    Estado     : ELEVENLABS_UNVERIFIED
+    Proveedor  : elevenlabs
+    Bandera    : encendida (ELEVENLABS_ENABLED)
+    Región     : default
+    Faltan     : ninguna
+    Llamadas   : cerradas en el código (la constante de VoiceCallPolicy): ni salientes ni entrantes autorizadas.
+    
+    Bandera encendida y piezas completas, sin verificar. voice:doctor --verify hace un GET de solo lectura al agente.
+
+[10] LO QUE EXIGE EL GUION Y A QUIÉN AFECTA LA LLAVE NUEVA DE LOS PLANES (solo lectura)
+    (u6-previa.txt, 2476 bytes, literal)
+    [0] 2026-11-23 21:44:02 UTC
+    [1] Lo que exige el paso 0 del guion para esta unidad
+      VOICE_NUMBER_SHARED_WITH_MESSAGING en el entorno: ausente (lo esperado)
+      voice.number.shared_with_messaging en la configuración de hoy: NULL
+      claves de Twilio Voice y del número en el entorno (solo nombres): TWILIO_VOICE_ENABLED, TWILIO_VOICE_DAILY_CALL_CAP
+      columnas de autoría en plans (las añade la migración de PT-14): ausentes (lo esperado)
+      migraciones de la unidad ya registradas: 0
+      llamadas en la base (la migración de la transición no revisa filas): 0 · en estado «ambiguous»: 0
+      disparador de transiciones de voice_calls: vc_bindings_once, vc_forbid_delete, vc_forbid_immutable_update, vc_forbid_truncate, vc_starts_live, vc_status_forward
+    [2] PT-14: a quién afectará la llave nueva «plans.commercial_text» (por defecto, solo Super Admin)
+      rol «Administrador» · cuentas activas 0 · llaves de planes hoy: plans.view, plans.transfer, plans.manage
+      rol «Administrativo» · cuentas activas 1 · llaves de planes hoy: plans.view, plans.manage, plans.transfer, plans.archive
+      rol «QA ULTRON - Revisor» · cuentas activas 1 · llaves de planes hoy: ninguna
+      rol «QA de Ultron Studio» · cuentas activas 1 · llaves de planes hoy: ninguna
+      rol «Recepción» · cuentas activas 2 · llaves de planes hoy: plans.view
+      rol «Super Admin» · cuentas activas 4 · llaves de planes hoy: plans.view, plans.archive, plans.transfer, plans.manage
+      planes: NO SE PUDO LEER (QueryException: SQLSTATE[42703]: Undefined column: 7 ERROR: column "is_active" does not exist LINE 1: ...ct count(*) as n, count(*) filter (where coalesce(is_active,... ^ HINT: Perhaps y)
+      cambios de planes en los últimos 30 días (auditoría), por rol de quien los hizo: tabla audit_logs · columnas: id, action, module, entity, entity_id, target_name, actor_id, actor_name, actor_role, summary, changes, metadata, ip_address, user_agent
+    [3] Laboratorio hablado y perfiles de voz (lo que ya existe para la primera llamada)
+      perfiles de voz: approved=2 (último cambio 2026-11-10) · submitted=1 (último cambio 2026-11-11)
+      agentes de voz desplegados en ElevenLabs: deployed=4
+      sesiones del laboratorio hablado: ended=4 (la última 2026-11-11)
+      veredictos del laboratorio hablado: no hay tabla propia de veredictos de voz (van en las sesiones o en otra tabla)
+      publicaciones de la voz: 0
+      canarios de voz registrados: no hay tabla propia; contactos de voz: 0
+    FIN (solo lectura)
+
+[11] PRUEBAS SOBRE EL COMMIT, EN SQLITE Y EN POSTGRESQL
+    (u6-pruebas-todo.txt, 11420 bytes, literal)
+    ── en SQLite ──
+    inicio: 21:41:53 UTC · rama despliegue/u6-voz · HEAD 1a64ed08c955409a654eede304e9946730d75d07 · cambios sin confirmar: 0
+    PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+    
+    Runtime:       PHP 8.3.33
+    Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/phpunit.xml
+    
+    .................................................SSSS........   61 / 1654 (  3%)
+    ......................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS  122 / 1654 (  7%)
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.......SSSSSSSSSSSSSSSSSSSSS  183 / 1654 ( 11%)
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS...S....SSS...SS......S....  244 / 1654 ( 14%)
+    .............................................................  305 / 1654 ( 18%)
+    .............................................................  366 / 1654 ( 22%)
+    .............................................................  427 / 1654 ( 25%)
+    .............................................................  488 / 1654 ( 29%)
+    .............................................................  549 / 1654 ( 33%)
+    .....SSSSSSSSSSSSSSSSSSSSSSSSSS..............................  610 / 1654 ( 36%)
+    .............................................................  671 / 1654 ( 40%)
+    .............................................................  732 / 1654 ( 44%)
+    .............................................................  793 / 1654 ( 47%)
+    .............................................................  854 / 1654 ( 51%)
+    .............................................................  915 / 1654 ( 55%)
+    .............................................................  976 / 1654 ( 59%)
+    ....................SSSSS.................................... 1037 / 1654 ( 62%)
+    ............................................................. 1098 / 1654 ( 66%)
+    .......SSSSS................................................. 1159 / 1654 ( 70%)
+    ............................................................. 1220 / 1654 ( 73%)
+    ............................................................. 1281 / 1654 ( 77%)
+    ............................................................. 1342 / 1654 ( 81%)
+    ............................................................. 1403 / 1654 ( 84%)
+    ............................................................. 1464 / 1654 ( 88%)
+    ............................................................. 1525 / 1654 ( 92%)
+    ............................................................. 1586 / 1654 ( 95%)
+    ..................................................
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    ..
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    ....... 1647 / 1654 ( 99%)
+    .......                                                       1654 / 1654 (100%)
+    
+    Time: 01:21.694, Memory: 333.00 MB
+    
+    OK, but some tests were skipped!
+    Tests: 1654, Assertions: 263560, Skipped: 174.
+    código de salida: 0
+    fin: 21:43:15 UTC
+    
+    ── en PostgreSQL 14.24 local ──
+    inicio: 22:02:04 UTC · rama despliegue/u6-voz · HEAD 1a64ed08c955409a654eede304e9946730d75d07 · cambios sin confirmar: 0
+    PostgreSQL local: PostgreSQL 14.24 (Homebrew) on aarch64-a
+    base de pruebas: ultron_studio_u6_unit (clúster desechable local, puerto 55432)
+    PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+    
+    Runtime:       PHP 8.3.33
+    Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/phpunit.xml
+    
+    ................................................S............   61 / 1757 (  3%)
+    .............................................................  122 / 1757 (  6%)
+    .............................................................  183 / 1757 ( 10%)
+    .............................................................  244 / 1757 ( 13%)
+    .............................................................  305 / 1757 ( 17%)
+    .............................................................  366 / 1757 ( 20%)
+    .............................................................  427 / 1757 ( 24%)
+    .............................................................  488 / 1757 ( 27%)
+    .............................................................  549 / 1757 ( 31%)
+    .....SSSSSSSSSSSSSSSSSSSSSSSSSS..............................  610 / 1757 ( 34%)
+    .............................................................  671 / 1757 ( 38%)
+    .............................................................  732 / 1757 ( 41%)
+    .............................................................  793 / 1757 ( 45%)
+    .............................................................  854 / 1757 ( 48%)
+    .............................................................  915 / 1757 ( 52%)
+    .............................................................  976 / 1757 ( 55%)
+    ............................................................. 1037 / 1757 ( 59%)
+    ............................................................. 1098 / 1757 ( 62%)
+    ............................................................. 1159 / 1757 ( 65%)
+    ...................E......................................... 1220 / 1757 ( 69%)
+    ............................................................. 1281 / 1757 ( 72%)
+    ............................................................. 1342 / 1757 ( 76%)
+    ............................................................. 1403 / 1757 ( 79%)
+    ............................................................. 1464 / 1757 ( 83%)
+    ............................................................. 1525 / 1757 ( 86%)
+    ............................................................. 1586 / 1757 ( 90%)
+    ............................................................. 1647 / 1757 ( 93%)
+    ............................................................. 1708 / 1757 ( 97%)
+    ...............................
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1024 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1131 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    ..
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadMod
+    ..............             1757 / 1757 (100%)
+    
+    Time: 03:03.620, Memory: 347.00 MB
+    
+    There was 1 error:
+    
+    1) Tests\Feature\Access\AdminUserPasswordTest::test_si_el_motor_falla_al_guardar_ni_el_hash_ni_la_clave_llegan_al_log
+    Illuminate\Database\QueryException: SQLSTATE[42601]: Syntax error: 7 ERROR:  syntax error at or near "BEGIN"
+    LINE 1: ...ave_bloqueada BEFORE UPDATE OF password ON admins BEGIN SELE...
+                                                                 ^ (Connection: pgsql, Host: 127.0.0.1, Port: 55432, Database: ultron_studio_u6_unit, SQL: CREATE TRIGGER clave_bloqueada BEFORE UPDATE OF password ON admins BEGIN SELECT RAISE(ABORT, 'motor caido'); 
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:838
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:794
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:573
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php:491
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php:363
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Access/AdminUserPasswordTest.php:353
+    
+    Caused by
+    PDOException: SQLSTATE[42601]: Syntax error: 7 ERROR:  syntax error at or near "BEGIN"
+    LINE 1: ...ave_bloqueada BEFORE UPDATE OF password ON admins BEGIN SELE...
+                                                                 ^
+    
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:584
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:827
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:794
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:573
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php:491
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php:363
+    /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/tests/Feature/Access/AdminUserPasswordTest.php:353
+    
+    ERRORS!
+    Tests: 1757, Assertions: 266530, Errors: 1, Skipped: 27.
+    código de salida: 2
+    fin: 22:05:09 UTC
+    
+    ── la prueba que no puede correr en PostgreSQL ──
+    inicio: 22:06:13 UTC · HEAD 1a64ed08c955409a654eede304e9946730d75d07
+    la prueba que falla en PostgreSQL, ¿la cambia la unidad 6?: no, el fichero es idéntico en la unidad 5 y en la 6
+    su línea 353 (un disparador con sintaxis de SQLite): DB::statement("CREATE TRIGGER clave_bloqueada BEFORE UPDATE OF password ON admins BEGIN SELECT RAISE(ABORT, 'motor caido'); END");

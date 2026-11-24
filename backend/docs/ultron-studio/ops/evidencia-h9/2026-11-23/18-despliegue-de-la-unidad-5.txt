@@ -1,0 +1,591 @@
+DESPLIEGUE DE LA UNIDAD 5 (PT-16: EL COBRO MANUAL CON PRICING V2) · 23-11-2026 · SOLO BACKEND, SOLO CÓDIGO
+================================================================================================================
+Producción: API 3caa1ba9 → 1a45a9a218683ae1ba858cc3214a095d632f55f3 · CRM 744dfc2 (sin cambio) · origin/main = 1a45a9a2
+Guion: /root/deploy-cierre-lote.sh (sha256 db4bc1f5…), dentro de tmux, sin banderas (ni migraciones, ni configuración,
+ni rutas). Resultado: «LOTE DESPLEGADO SIN DESVÍOS», código de salida 0.
+Respaldo del despliegue: /var/backups/ironbody/cierre-lote-20261123-215939
+Vuelta atrás (dentro de tmux; no se ha usado):
+  bash /root/deploy-cierre-lote.sh 3caa1ba9 1a45a9a2 /root/cierre-pt-16/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-215939
+  Repone el código de 3caa1ba9. No hay datos que deshacer: la unidad no escribe nada.
+
+Marcas: [C] comprobado ejecutando · [L] leído · [S] suposición.
+
+[0] AUTORIZACIONES DEL PROPIETARIO (literales, de la transcripción de la sesión)
+  ── mensaje del propietario, 2026-11-23T21:55:52.129Z (UTC), literal:
+  | CLAUDE — CONTINUIDAD OPERATIVA DE UNIDADES 5 Y 6
+  | 
+  | Nuestro objetivo es completar hoy la mayor cantidad posible de despliegues pendientes de ULTRON Studio FULL.
+  | 
+  | Continúa trabajando de forma secuencial, sin detenerte innecesariamente entre tareas ya autorizadas.
+  | 
+  | UNIDAD 5:
+  | 1. Termina su despliegue previamente autorizado.
+  | 2. Verifica pagos, Factus, Wompi, Legacy y estabilidad del backend.
+  | 3. Completa la vigilancia y registra evidencias.
+  | 4. Si todo está correcto, continúa inmediatamente con la unidad 6.
+  | 
+  | UNIDAD 6 — SOFÍA VOICE:
+  | 1. Retoma el commit preparado 1a64ed08.
+  | 2. Verifica el alcance exacto, las pruebas realizadas y las 174 pruebas omitidas por PostgreSQL.
+  | 3. Comprueba la seguridad, los permisos y las integraciones de Twilio y ElevenLabs.
+  | 4. Verifica que desplegar el código no active llamadas automáticamente ni altere la atención actual de WhatsApp.
+  | 5. Revisa el cambio de permisos para modificar planes comerciales. No concedas permisos adicionales sin aprobación.
+  | 6. Prepara las comprobaciones previas, respaldo, despliegue controlado y reversión.
+  | 7. Si no existen bloqueantes, presenta una única solicitud concreta para autorizar el despliegue de la unidad 6.
+  | 
+  | IMPORTANTE:
+  | No despliegues la unidad 6 sin mi autorización específica.
+  | No realices llamadas reales, importes números ni actives voz comercial sin autorización.
+  | No configures servicios externos por tu cuenta.
+  | 
+  | CONTINUIDAD:
+  | Mientras se preparan las autorizaciones externas, avanza con la documentación y preparación técnica de la unidad 7, sin desplegarla.
+  | 
+  | No abras desarrollos nuevos ni repitas pruebas completas innecesariamente.
+  | 
+  | Supervisa cualquier proceso que inicies y recoge sus resultados.
+  | 
+  | Quiero cerrar las unidades 5 y 6 lo antes posible y avanzar hacia la entrega del jueves 26 de noviembre.
+  | 
+  | Entrégame solamente las decisiones que realmente necesiten mi autorización. Todo el trabajo técnico permitido debe continuar sin interrumpirse.
+
+[1] LA ORDEN DEL PROPIETARIO
+  El lead pidió a las 21:55 UTC una sola decisión: autorizar el despliegue de la unidad 5 sobre el commit 1a45a9a2. El
+  propietario contestó con el mensaje de [0]: «UNIDAD 5: 1. Termina su despliegue previamente autorizado. […] 4. Si todo
+  está correcto, continúa inmediatamente con la unidad 6». No hubo otro mensaje aparte: el lead tomó ese como la orden de
+  desplegar el commit que había presentado, y así se lo dijo antes de empezar.
+
+[2] CRONOLOGÍA (UTC, 23-11-2026)
+  21:27  unidad preparada: commit de fusión local 1a45a9a2 (main 3caa1ba9 + cierre/pagos-guarda-iva e1c2af3c)
+  21:28  pruebas de la unidad sobre el commit: 1 665 (cobros, caja, precios, facturación, Factus, Wompi, planes), 0 fallos
+  21:58:13–21:58:31  comprobaciones previas: 28 en verde, 0 en rojo ([7])
+  21:59  git push origin despliegue/u5-pt16:main (avance rápido 3caa1ba9..1a45a9a2, sin forzar)
+  21:59:30  --solo-comprobar del guion: en verde, nada tocado
+  21:59:39–22:00:25  despliegue: respaldo → código → reinicio de los 14 procesos de cola → comprobaciones del guion ([8])
+  22:00:57–22:01:08  comprobaciones posteriores ([9] a [11])
+  22:15  lectura de vigilancia a los 15 minutos ([12])
+
+[3] LO QUE SE VERIFICÓ, PUNTO POR PUNTO [C]
+  Pagos y precios:
+  - El cambio desplegado es exactamente el previsto: PaymentController.php es byte a byte el del commit y lleva la
+    salida temprana; el diff no borra ni modifica ninguna línea existente.
+  - Pricing V2 sigue apagado y el IVA adicional también: la línea nueva no se ejecuta.
+  - Ningún precio cambió: los 26 planes suman lo mismo y su huella es la misma antes y después (b1df8d5b2f35); todos
+    siguen con el impuesto incluido; las cinco tasas, iguales.
+  - Cobros: 18 registrados en el día, todos en estado «paid»; sin credenciales, consultar o registrar un cobro responde
+    401, como antes. Las 28 rutas de pagos, iguales.
+  Wompi: las 13 rutas, iguales; la configuración de pagos en línea responde 401 sin sesión de socio, como antes.
+  Factus: el proceso de facturación siguió activo durante el despliegue y siguió escribiendo su registro (última línea
+    a las 22:00:06 UTC); las facturas por estado, iguales antes y después; las 22 rutas, iguales. La unidad no toca
+    ningún fichero de facturación.
+  Legacy y Studio: la canaria recibe el asesor anterior (compiler_changed) y un cliente real queda fuera de alcance,
+    igual que antes; 5 publicaciones que verifican; compilador 7.
+  n8n: las tres puertas internas, con sus códigos de siempre.
+  Backend: 14 de 14 procesos con pid nuevo; 0 errores, 0 respuestas 5xx, 0 respuestas 429; colas vacías; sin reinicios
+    del servidor desde las 19:19 UTC.
+  Las 11 respuestas 4xx de los quince minutos, una por una ([13]): 9 son las sondas del lead (sin credenciales, o las
+    de las puertas internas con sus códigos esperados) y 2 son de la operación normal y ajenas a los cobros (una
+    verificación del lector de ingreso y un inicio de clase, las dos con 422). Ninguna petición real a las rutas de
+    cobros, caja o facturación recibió un rechazo: sus 241 respuestas fueron 2xx.
+
+[4] LO QUE NO SE HA VERIFICADO
+  - Un cobro manual real desde el CRM después del despliegue: lo hace el personal; el lead no registra cobros.
+  - El comportamiento con Pricing V2 encendido, en producción: está apagado y encenderlo es decisión del propietario.
+    En local lo fijan las 13 pruebas de PricingV2SalesAndPaymentsTest.
+  - No se repitió la batería completa (orden del propietario); la última completa es la de la unidad 4.
+
+[5] HALLAZGOS YA DOCUMENTADOS, SIN CAMBIO
+  NB-B3, preexistente: con V2 apagado, un cobro manual con «amount_override» y sin «override_reason» acepta cualquier
+  importe. No lo introduce ni lo arregla esta unidad; sigue pendiente de decisión del propietario.
+
+[6] ESTADO DE LA LISTA DE FALLOS TOLERADOS
+  tests/baseline-failures.txt queda vacío: el único fallo tolerado de la batería (el de pagos) está corregido.
+
+[7] COMPROBACIONES PREVIAS (28 en verde, 0 en rojo)
+    (u5-previas.txt, 4997 bytes, literal)
+    [1] EL COMMIT Y SUS DIFERENCIAS (local) · 21:58:13 UTC
+       ✓ origin/main sigue en 3caa1ba9 (lo que sirve producción)
+       ✓ la rama despliegue/u5-pt16 es el commit ordenado 1a45a9a2
+       ✓ su primer padre es 3caa1ba9: subirlo es un avance rápido de main
+       ✓ su segundo padre es la punta revisada de PT-16 (e1c2af3c)
+       ✓ árbol local limpio
+       lista: 2 ficheros: backend/app/Http/Controllers/Api/PaymentController.php backend/tests/baseline-failures.txt 
+       ✓ fuera de docs/: exactamente los 2 ficheros declarados de la unidad
+       ✓ sin migraciones, configuración, rutas, bootstrap ni dependencias
+       producto: 10+ 0- backend/app/Http/Controllers/Api/PaymentController.php;
+       ✓ el único fichero de producto es PaymentController.php
+       líneas de código nuevas: if (config('billing.pricing.v2_enabled', false)) {|return;|}|
+       ✓ el código nuevo es exactamente la salida temprana con Pricing V2 encendido
+       ✓ el cambio no borra ni modifica ninguna línea existente de producto
+       ✓ llamadas y envíos automáticos, cerrados en el código
+       ✓ el guion del commit es el revisado (db4bc1f5…)
+       sha256 de la lista: f5399bf48a995b7d10bd03f4303245d78fda7ec32d2a87b7f7a2df2d39c7d08f
+    [2] EXPRESIONES REGULARES DEL FICHERO EN EL MOTOR DEL SERVIDOR
+       local:    ficheros: 1 · expresiones: 0 · no compilan: 0 HUELLA e3b0c44298fc1c14 código de salida: 0 
+       servidor: ficheros: 1 · expresiones: 0 · no compilan: 0 HUELLA e3b0c44298fc1c14 código de salida: 0 No syntax errors detected in /var/tmp/sonda-u5/backend/app/Http/Controllers/Api/PaymentController.php carpeta temporal retirada 
+       ✓ el fichero compila en el PHP del servidor y sus expresiones, igual que en local
+    [3] EL SERVIDOR, ANTES (solo lectura)
+       guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+       sirve: 3caa1ba99ee0f5eece60a4d87c77b97f0c9d61eb
+       cambios con seguimiento: 0
+       tmux: 0
+       workers RUNNING: 14 de 14
+       en marcha desde: 2026-11-23 19:19:05
+       carpeta de la unidad: (fin)
+       disco: 15% usado, 165G libres
+       copia diaria de la base: 2026-11-23 08:16 51519255 bytes
+       unidades fallidas: 0
+       facturación: active
+       hora: 21:58:22
+       ✓ el guion de despliegue del servidor es el revisado
+       ✓ producción sirve 3caa1ba9
+       ✓ sin cambios ajenos en el árbol del servidor
+       ✓ ningún despliegue en marcha
+       ✓ 14 de 14 workers en marcha
+       ✓ sin reinicios nuevos desde las 19:19 UTC
+       ✓ ningún servicio fallido
+       ✓ el proceso de facturación está activo
+       ✓ hay copia completa de la base de hoy
+       ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (2158 UTC)
+       production.ERROR desde 2026-11-23 21:22:26 UTC: 0 · 5xx: 0 · 429: 0
+       failed_jobs desde 2026-11-23 21:22:26 UTC: 0 · en total: 2
+       trabajos en espera por cola: ninguno
+       ultron-studio:publication-check → salida 0
+       decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+       [1] compilador desplegado: 7 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 200019e4a89013b9
+       a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+       a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+       [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+       versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+       ✓ 0 errores y 0 respuestas 5xx desde el último despliegue
+       ✓ ningún trabajo en espera
+       ✓ las publicaciones verifican
+    [4] PAGOS, PRECIOS Y FACTURACIÓN, ANTES (solo lectura)
+       2026-11-23 21:58:30 UTC
+       billing.pricing.v2_enabled = false
+       billing.pricing.tax_on_top = false
+       billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+       PaymentController.php desplegado: sha256 452f3cf054addc41… · lleva la salida temprana de PT-16: no
+       planes por modo de precio: legacy_inclusive=26
+       suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+       tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+       cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+       cobros de hoy por estado: paid=18
+       facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+       última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 21:45:05
+       rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+       trabajos en espera y fallidos de hoy: 0 · 0
+       FIN (solo lectura)
+       ✓ Pricing V2 está apagado: la línea nueva no se ejecutará
+       ✓ el IVA adicional está apagado
+    
+    COMPROBACIONES PREVIAS DE LA UNIDAD 5: TODAS EN VERDE · 21:58:31 UTC
+
+[8] --SOLO-COMPROBAR Y DESPLIEGUE (salida del guion)
+    (u5-guion.txt, 5080 bytes, literal)
+    == deploy-cierre-lote.sh · 2026-11-23T21:59:32Z · modo comprobar · PREVIO=3caa1ba9 · NUEVO=1a45a9a2 · lista /root/cierre-pt-16/lista.txt
+       declaraciones: migraciones — · config — · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción 3caa1ba9 limpia · origin/main 1a45a9a2 · 2 commit(s) · 2 ficheros = la lista: 1 de backend/app · 0 de config · 0 de routes · 0 migración(es) · 0 de bootstrap · 1 de tests · 0 de docs · 0 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en 3caa1ba9 y en 1a45a9a2; los dos ficheros sin cambios
+          1a45a9a2 merge(cierre): unidad 5 · PT-16, el cobro manual con Pricing V2, sobre la unidad 4
+          e1c2af3c fix(pagos): con Pricing V2 encendido, el cobro manual de un plan con IVA adicional ya no choca con la regla de
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       pendientes frente a origin/main: ninguna (el lote no migra)
+       route:list: 1052 rutas · schedule:list: 53 tareas
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → código → cachés (sin config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+    
+    ════ despliegue ════
+    == deploy-cierre-lote.sh · 2026-11-23T21:59:37Z · modo despliegue · PREVIO=3caa1ba9 · NUEVO=1a45a9a2 · lista /root/cierre-pt-16/lista.txt
+       declaraciones: migraciones — · config — · rutas — · programador —
+    0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+       producción 3caa1ba9 limpia · origin/main 1a45a9a2 · 2 commit(s) · 2 ficheros = la lista: 1 de backend/app · 0 de config · 0 de routes · 0 migración(es) · 0 de bootstrap · 1 de tests · 0 de docs · 0 otros
+       ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP sin cambios · programador sin cambios en routes/console.php
+       constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en 3caa1ba9 y en 1a45a9a2; los dos ficheros sin cambios
+          1a45a9a2 merge(cierre): unidad 5 · PT-16, el cobro manual con Pricing V2, sobre la unidad 4
+          e1c2af3c fix(pagos): con Pricing V2 encendido, el cobro manual de un plan con IVA adicional ya no choca con la regla de
+       workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+       pendientes frente a origin/main: ninguna (el lote no migra)
+       route:list: 1052 rutas · schedule:list: 53 tareas
+       analizador de errores (C1), autoprueba con el awk de este servidor: bien
+       sin credenciales: admin/voice/status → 401
+       plan: respaldo → código → cachés (sin config:cache · sin route:cache) → queue:restart → comprobaciones posteriores
+    1. respaldo /var/backups/ironbody/cierre-lote-20261123-215939 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 0 definición(es) de partida y 0 esquema(s) de tabla, el guion y SHA256SUMS (11 ficheros)
+    2. código → cachés:
+    C. código: HEAD=1a45a9a2 (merge --ff-only, umask 022) · www-data lee los 2 ficheros del merge
+    K. cachés: configuración sin regenerar · rutas sin regenerar (como www-data, umask 077) · www-data 600 / www-data 600
+    3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+    4. sin credenciales: admin/voice/status → 401 (esperado 401)
+       migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 0 de 0
+       schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+       route:list: 1052 → 1052 rutas · diferencia [] (declarada: 0 línea(s))
+       production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+       producción sirve 1a45a9a2 · respaldo /var/backups/ironbody/cierre-lote-20261123-215939 · registro /var/backups/ironbody/cierre-lote-20261123-215939/registro.log
+       VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+       vuelta atrás: bash /root/deploy-cierre-lote.sh 3caa1ba9 1a45a9a2 /root/cierre-pt-16/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261123-215939
+    LOTE DESPLEGADO SIN DESVÍOS
+    CÓDIGO DE SALIDA DEL GUION: 0
+
+[9] PAGOS, PRECIOS, WOMPI Y FACTUS ANTES Y DESPUÉS (producción, solo lectura)
+    (u5-pagos-todo.txt, 2779 bytes, literal)
+    ── pagos, precios, Wompi y Factus: ANTES ──
+    2026-11-23 21:58:30 UTC
+    billing.pricing.v2_enabled = false
+    billing.pricing.tax_on_top = false
+    billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+    PaymentController.php desplegado: sha256 452f3cf054addc41… · lleva la salida temprana de PT-16: no
+    planes por modo de precio: legacy_inclusive=26
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+    cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+    cobros de hoy por estado: paid=18
+    facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 21:45:05
+    rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+    trabajos en espera y fallidos de hoy: 0 · 0
+    FIN (solo lectura)
+    
+    ── DESPUÉS ──
+    2026-11-23 22:00:57 UTC
+    billing.pricing.v2_enabled = false
+    billing.pricing.tax_on_top = false
+    billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+    PaymentController.php desplegado: sha256 826974821f773983… · lleva la salida temprana de PT-16: sí
+    planes por modo de precio: legacy_inclusive=26
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+    cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+    cobros de hoy por estado: paid=18
+    facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 22:00:06
+    rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+    trabajos en espera y fallidos de hoy: 0 · 0
+    FIN (solo lectura)
+    
+    ── sin credenciales, desde fuera ──
+    ── [B] sin credenciales, desde fuera (22:00:58 UTC) ──
+       GET  /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401 (esperado 401)
+       GET  /api/payments (cobros del CRM, sin sesión) → 401 (esperado 401)
+       POST /api/payments (registrar un cobro, sin sesión y sin datos) → 401 (esperado 401)
+       GET  /api/webhooks/meta (verificación de Meta, sin parámetros) → 403 (esperado 403)
+       GET  /api/admin/voice/status (sin sesión) → 401 (esperado 401)
+       GET  /up (salud de la aplicación) → 200
+
+[10] LEGACY, PUBLICACIONES, n8n Y ESTADO GENERAL DESPUÉS
+    (u5-otras-piezas.txt, 7657 bytes, literal)
+    ── lo que el motor ofrece y las publicaciones ──
+    [1] compilador desplegado: 7 · versión «Prueba de aceptación 3 · profesional 200» (CANARY) · huella del paquete que compila hoy: 200019e4a89013b9
+        strategist        30532 bytes · sha256 1717096111723f2c · tope de longitud: no · registro: no · texto de la lista de planes: sí
+        composer          29891 bytes · sha256 65b54d719675868a · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic            17417 bytes · sha256 f4f041d32c4ca0b6 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        composer_retry    27669 bytes · sha256 db1ba6bc9219d006 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+        critic_retry      17069 bytes · sha256 9508e42ee7920b39 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    [2] llave de prompts: canary · lo que decide ofrecería ahora:
+        a la conversación CANARIA .................. legacy · versión - · huella - · motivo compiler_changed
+        a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+        a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    [3] publicaciones del Studio: 5 · cabeza: entrada 5 (publish, 2026-11-22 13:58:15 UTC)
+        versiones por estado: APPROVED=2 · CANARY=1 · ROLLED_BACK=2
+    transacción de solo lectura deshecha; no se ha escrito nada
+    
+    ── las puertas internas que usa n8n ──
+      22:01:03 UTC · CON el secreto · GET  marketing/ai/doctor          → 200 (esperado 200) · tope 120 · quedan 119 · el asesor (decide, commit…)
+      22:01:03 UTC · CON el secreto · POST automation/notify-member     → 422 (esperado 422) · tope 600 · quedan 599 · las notificaciones a socios
+      22:01:03 UTC · CON el secreto · GET  marketing/context/999999999  → 404 (esperado 404) · tope 120 · quedan 119 · el tercer grupo (send-message, followups, context)
+      RESULTADO: con el secreto, los tres grupos pasan la puerta y el limitador y llegan a su controlador, con su tope de siempre
+    
+    ── estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 22:01:04 UTC
+      sirve: 1a45a9a218683ae1ba858cc3214a095d632f55f3 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 352 · último lote: 145 · la última: 2026_11_22_100001_create_outreach_consents_table
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=42 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             105
+        ultron_studio_lab_run_cases                          193
+        ultron_studio_lab_runs                               42
+        ultron_studio_lab_scenarios                          17
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 e87808f75f67d5c2…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×6
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×6
+        POST /api/internal/automation/notify-member 200 ×12441
+        POST /api/internal/automation/notify-member 422 ×6
+        POST /api/internal/automation/wellness-run 200 ×4
+        POST /api/internal/automation/wellness-run 499 ×2
+        POST /api/internal/automation/wellness-run 504 ×1
+
+[11] PRUEBAS DE LA UNIDAD SOBRE EL COMMIT
+    (u5-pruebas-todo.txt, 4481 bytes, literal)
+    sobre 1a45a9a218683ae1ba858cc3214a095d632f55f3 · 21:29:02 UTC
+    Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/lote-2/Iron-Body/backend/phpunit.xml
+    
+    .............                                                     13 / 13 (100%)
+    
+    Time: 00:01.893, Memory: 84.50 MB
+    
+    Pricing V2Sales And Payments (Tests\Feature\Billing\PricingV2SalesAndPayments)
+     ✔ Caja sale stores per line snapshot and charges gross
+     ✔ Caja two units have no rounding drift
+     ✔ Caja discount is represented in factus payload
+     ✔ Caja rejects discount larger than taxable base
+     ✔ Caja rejects zero and negative quantity
+     ✔ Paid sale is not recalculated from current product price
+     ✔ Manual payment uses backend quote
+     ✔ Manual payment rejects incoherent amount without override
+     ✔ Manual payment override requires reason
+     ✔ Manual payment override keeps snapshot consistent
+     ✔ New subscription freezes gross snapshot
+     ✔ Legacy subscription without snapshot charges price snapshot
+     ✔ Catalog change does not alter existing subscription
+    
+    OK (13 tests, 50 assertions)
+    
+    ── la tanda de cobros, caja, precios, facturación, Factus, Wompi, planes y guardas ──
+    inicio: 21:27:06 UTC · rama despliegue/u5-pt16 · HEAD 1a45a9a218683ae1ba858cc3214a095d632f55f3 · cambios sin confirmar: 0
+    .............................................................  488 / 1665 ( 29%)
+    .............................................................  549 / 1665 ( 32%)
+    .............................................................  610 / 1665 ( 36%)
+    .............................................................  671 / 1665 ( 40%)
+    .............................................................  732 / 1665 ( 43%)
+    .............................................................  793 / 1665 ( 47%)
+    .............................................................  854 / 1665 ( 51%)
+    .............................................................  915 / 1665 ( 54%)
+    .............................................................  976 / 1665 ( 58%)
+    ............................................................. 1037 / 1665 ( 62%)
+    ............................................................. 1098 / 1665 ( 65%)
+    ............................................................. 1159 / 1665 ( 69%)
+    ............................................................. 1220 / 1665 ( 73%)
+    ............................................................. 1281 / 1665 ( 76%)
+    ....................SSSSS.................................... 1342 / 1665 ( 80%)
+    .......................................................SSSSS. 1403 / 1665 ( 84%)
+    ............................................................. 1464 / 1665 ( 87%)
+    ............................................................. 1525 / 1665 ( 91%)
+    ............................................................. 1586 / 1665 ( 95%)
+    ............................................................. 1647 / 1665 ( 98%)
+    .............
+    [TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+    .
+    [TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    
+    [SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+    .
+    [SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+    
+    [TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+    ..
+    [SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+    .                                            1665 / 1665 (100%)
+    
+    Time: 01:21.806, Memory: 333.00 MB
+    
+    OK, but there were issues!
+    Tests: 1665, Assertions: 31561, PHPUnit Deprecations: 4, Skipped: 10.
+    código de salida: 0
+    fin: 21:28:28 UTC
+
+[12] VIGILANCIA A LOS 15 MINUTOS (22:15:22 UTC)
+    (u5-vigilancia-todo.txt, 7808 bytes, literal)
+      sirve: 1a45a9a218683ae1ba858cc3214a095d632f55f3 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+      production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+      failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+      ultron-studio:publication-check → salida 0
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+    hora: 2026-11-23 22:15:22 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:15:40 · tmux: 0
+    respuestas desde el despliegue, por grupo de rutas:
+           367 CRM (api/admin) · 2xx
+             3 CRM (api/admin) · 4xx
+             1 WhatsApp (webhooks/meta) · 4xx
+             3 acceso y OTP · 2xx
+           420 app de socios y resto · 2xx
+             2 app de socios y resto · 4xx
+             1 asesor (internal/marketing) · 2xx
+             1 asesor (internal/marketing) · 4xx
+             1 avisos (internal/automation) · 4xx
+            22 otras · 2xx
+           241 pagos, caja y facturación · 2xx
+             3 pagos, caja y facturación · 4xx
+    respuestas 5xx desde el despliegue: 0 · 429: 0
+    4xx de las rutas de la unidad 4 desde este despliegue: 
+    pagos registrados desde el despliegue: 0 · el último: -
+    entregas de Meta desde el despliegue: 0 · sin procesar: 0
+    tabla outreach_consents: 0 filas · quejas registradas: 0
+    trabajos en espera: 0 · fallidos desde el despliegue: 0
+    eventos de avisos sin enviar de hoy: 0
+    avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+       (fin)
+    ── pagos, precios y Factus a los 15 minutos ──
+    billing.pricing.v2_enabled = false
+    suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+    cobros registrados hoy (día de Bogotá) y el último: 18 · el último a las 21:19:35 UTC
+    cobros de hoy por estado: paid=18
+    facturas electrónicas por estado: pending=1646 · validated=54 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+    última factura electrónica creada y último registro de Factus: 2026-11-23 21:19:35 · 2026-11-23 22:15:05
+    fin de la vigilancia: 22:15:25 UTC
+    
+    ── lectura completa del estado general ──
+    [1] CÓDIGO Y PROCESOS · 23-11-2026 22:15:17 UTC
+      sirve: 1a45a9a218683ae1ba858cc3214a095d632f55f3 · cambios con seguimiento: 0 · sin seguimiento: 89
+      workers por estado:  14 RUNNING
+        ironbody-agent ×4
+        ironbody-commercial ×2
+        ironbody-lab ×1
+        ironbody-media ×2
+        ironbody-voice ×1
+        ironbody-whatsapp ×4
+      facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+      production.ERROR desde 2026-11-23 21:59:39 UTC: 0 · 5xx: 0 · 429: 0
+      cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-11-23 02:
+    [2] COLAS
+      failed_jobs desde 2026-11-23 21:59:39 UTC: 0 · en total: 2
+      trabajos en espera por cola: ninguno
+    [3] BASE DE DATOS
+      migraciones registradas: 352 · último lote: 145 · la última: 2026_11_22_100001_create_outreach_consents_table
+      columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+      columnas de ultron_studio_lab_run_cases: 25
+      ejecuciones del laboratorio por estado: completed=42 · en curso (queued, running): 0
+      índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+      privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+      filas por tabla del Studio (ultron_studio_*):
+        ultron_studio_audit_events                           61
+        ultron_studio_campaign_links                         0
+        ultron_studio_canary_numbers                         0
+        ultron_studio_drafts                                 2
+        ultron_studio_integration_snapshots                  10
+        ultron_studio_lab_events                             105
+        ultron_studio_lab_run_cases                          193
+        ultron_studio_lab_runs                               42
+        ultron_studio_lab_scenarios                          17
+        ultron_studio_lab_verdicts                           3
+        ultron_studio_message_templates                      0
+        ultron_studio_meta_template_submissions              0
+        ultron_studio_person_bindings                        0
+        ultron_studio_publications                           5
+        ultron_studio_rules                                  12
+        ultron_studio_strategies                             0
+        ultron_studio_strategy_publications                  0
+        ultron_studio_strategy_reviews                       0
+        ultron_studio_strategy_simulations                   0
+        ultron_studio_strategy_versions                      0
+        ultron_studio_template_meta_checks                   0
+        ultron_studio_version_reviews                        5
+        ultron_studio_versions                               5
+        ultron_studio_voice_agents                           4
+        ultron_studio_voice_lab_sessions                     4
+        ultron_studio_voice_profiles                         3
+        ultron_studio_voice_publications                     0
+      huella de la lista anterior: se compara antes y después
+    [4] STUDIO, WHATSAPP Y LA CANARIA
+      ultron-studio:publication-check → salida 0
+        Llave del motor: canary · estado: applied
+        Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+        Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+        Resto: Legacy
+        La publicación vigente cuadra con el motor.
+      ultron:prompt-trace --last=3 --json → sha256 e87808f75f67d5c2…
+        llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 7
+        decide ofrecería ahora a la canaria: legacy · versión None · huella None · motivo compiler_changed
+        turno: {"at": "2026-11-22T16:48Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T16:49Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+        turno: {"at": "2026-11-22T17:06Z", "declared": {"state": "applied", "version8": "39cfae9f"}, "offered": {"mode": "studio", "reason": null, "version8": "39cfae9f", "bundle8": "26d57565"}, "observed": {"mode": "studio", "bundle8": "26d5756
+    [5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+      laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+      precios (USD por millón): entrada=0.40 · salida=1.60
+      presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+      clave propia del laboratorio: PUESTA
+      puerta de publicar: lab_gate=required · lab_source=simulation
+      asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+    [6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+        GET /api/internal/marketing/ai/doctor 200 ×6
+        GET /api/internal/marketing/ai/doctor 401 ×6
+        GET /api/internal/marketing/context/N 404 ×6
+        POST /api/internal/automation/notify-member 200 ×12441
+        POST /api/internal/automation/notify-member 422 ×6
+        POST /api/internal/automation/wellness-run 200 ×4
+        POST /api/internal/automation/wellness-run 499 ×2
+        POST /api/internal/automation/wellness-run 504 ×1
+
+[13] LAS RESPUESTAS 4XX DE ESOS QUINCE MINUTOS, UNA POR UNA (solo lectura)
+    (u5-4xx.txt, 728 bytes, literal)
+    21:59:39 GET /api/admin/voice/status 401 · curl (sonda del lead)
+    21:59:46 POST /api/kiosk/verify 422 · otro cliente
+    22:00:02 POST /api/trainer/classes/{n}/start 422 · otro cliente
+    22:00:15 GET /api/admin/voice/status 401 · curl (sonda del lead)
+    22:00:58 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+    22:00:59 GET /api/payments 401 · curl (sonda del lead)
+    22:00:59 GET /api/webhooks/meta 403 · curl (sonda del lead)
+    22:00:59 POST /api/payments 401 · curl (sonda del lead)
+    22:01:00 GET /api/admin/voice/status 401 · curl (sonda del lead)
+    22:01:03 GET /api/internal/marketing/context/{n}/ 404 · otro cliente
+    22:01:03 POST /api/internal/automation/notify-member 422 · otro cliente
+    total 4xx en ese tramo: 11
