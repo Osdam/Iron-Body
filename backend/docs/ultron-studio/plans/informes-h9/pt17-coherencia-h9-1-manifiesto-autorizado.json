@@ -1,0 +1,227 @@
+{
+  "schema": "pt17-specific-h9-amendment-authorized/1",
+  "amendmentId": "PT17-COHERENCIA-H9-1",
+  "status": "AUTHORIZED_DOCUMENTARY_ONLY",
+  "recordedAtUtc": "2026-11-29T00:51:40Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 28-11-2026 (Bogotá)",
+    "title": "CLAUDE CODE — DECISIÓN DE CONTINUIDAD Y LIBERACIÓN CONTROLADA DE ULTRON STUDIO",
+    "ownerApproved": true,
+    "verbatimDecision1": "1. APRUEBO registrar formalmente la enmienda documental `PT17-COHERENCIA-H9-1`, exclusivamente para los nueve archivos identificados por el inventario SHA-256:\n\n`f53835a82cac269c37b08adb727832e72b51e0a861c0aa669f037abcdb022539`\n\nVinculada al paquete de 115 rutas:\n\n`dbab28f6b6f20dbf6af429d3edec4e997b4014e3f9a76c756241058b8530f855`\n\nLa aprobación se limita exactamente a ese contenido. Comprueba nuevamente los hashes antes de registrarla. No amplíes el alcance ni alteres las guardas.",
+    "verbatimLimits": [
+      "2. Quiero integrar la rama `fix/pt17-limite-generacion` en `main`, pero NO ejecutes el merge todavía. Primero recibe los informes finales de los agentes `reviewer` y `devops`, verifica los riesgos, el diff exacto y las automatizaciones que podría activar la integración. Preséntame el GO/NO-GO y el commit exacto antes de ejecutarlo.",
+      "3. Quiero desplegar la revisión .7 de Laravel y S3, conservando Legacy como versión comercial activa. No ejecutes todavía el despliegue. Termina primero la revisión independiente, el guion operativo, backups, compatibilidad, rollback y criterios de verificación. Después presenta un GO/NO-GO para mi autorización final.",
+      "No hagas merge, despliegue ni publicación comercial hasta mi autorización final basada en ese dictamen."
+    ],
+    "scope": "Solo registro documental de los nueve cambios protegidos. Merge, despliegue y publicación comercial, NO autorizados."
+  },
+  "verificationBeforeRegistration": {
+    "protectedBindingsCanonicalSha256Recomputed": "f53835a82cac269c37b08adb727832e72b51e0a861c0aa669f037abcdb022539",
+    "matchesApproved": true,
+    "package115CanonicalSha256Recomputed": "dbab28f6b6f20dbf6af429d3edec4e997b4014e3f9a76c756241058b8530f855",
+    "matchesApprovedPackage": true,
+    "nineFilesBytesEqualAfterSha256InWorktreeAndCommit": true,
+    "ninePatchEvidencesPresentAndEqual": true,
+    "package113ContentBindingsEqual": true
+  },
+  "commit": {
+    "branch": "fix/pt17-limite-generacion",
+    "sha": "d3d4c7fe3c7349b33e1859ef3f036e317ee42b30",
+    "paths": 122,
+    "note": "Las 115 rutas, los 4 soportes de la transferencia y los 3 de la propuesta, confirmados sin cambios y subidos a la rama remota por orden del propietario. No integra en main."
+  },
+  "references": {
+    "remoteMain": "4b7be9dd1780226a0febdc229dbe8f760cc25482",
+    "localOriginMainUnmoved": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "productionServes": "4b7be9dd1780226a0febdc229dbe8f760cc25482"
+  },
+  "protectedChanges": [
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "a8ae9775a3d776aa258703a93d0602c376b229bd1e11fccc8825a945e957b79e",
+        "afterSha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+        "afterBytes": 36432,
+        "patchSha256": "6dca39969ebda03b60745d4167c972ea1121b5c4deb089170b65ba4b281b366e",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/49a874ffc547e900.diff",
+        "protectedByH9": true,
+        "justification": "Explica precedencia de límites y cuarentena, intención y minimalidad; no intenta resolver semántica mediante más frases prohibidas."
+      },
+      "justificationAndImpact": "Precedencia de límites y contexto pertinente; cuarentena explícita.",
+      "registeredValidation": "Siete payloads/guía de redacción.",
+      "remainingRisk": "No certifica comportamiento comercial real."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "40b02ce6db2213a870a6fb6366c4830b267a17f955e645ba4972f4a1e57da817",
+        "afterSha256": "e53ab56990ccd24a4c27f7cea23e29a028580a70cfc7f96f41649bbce8be3ff5",
+        "afterBytes": 36106,
+        "patchSha256": "b82dfbc794d39279bf2c4d3fd9f4fc6a97e00cfde5ebf433335204a3e8c1c029",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/f962d952525b6cfa.diff",
+        "protectedByH9": true,
+        "justification": "Una captura incluye procedencia cruda de reglas; todas las proyecciones son coherentes y mínimas según intención; comparación/frecuencia usan days/windows reales, no claves inexistentes."
+      },
+      "justificationAndImpact": "Captura única y procedencia cruda; proyección coherente y claves days/windows correctas.",
+      "registeredValidation": "Snapshot/PG10 tests146aserciones.",
+      "remainingRisk": "Locks no eliminan phantoms ni ventanas externas."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4",
+        "afterSha256": "96a225190e1c7ce9a8f867b128037afb1a04d1ffe1e2e8ad81f998d905f18599",
+        "afterBytes": 32679,
+        "patchSha256": "3eb96dc1bd68bd44ee57f461bcbb4233b6bafeaedc113ff5f2e3a34882a5092e",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/e8e0f8568150b882.diff",
+        "protectedByH9": true,
+        "justification": "Cuarentena no autoriza texto; detecta conflicto o falta de respaldo con sujetos verificados; conserva índices y permite hechos operativos atómicos comprobados sin inventar beneficios."
+      },
+      "justificationAndImpact": "No autorizar copia en cuarentena; sujetos verificados y soporte operativo atómico.",
+      "registeredValidation": "Componente130/833 y coherencia23/737.",
+      "remainingRisk": "Gramática acotada; ausencia de defectos no prueba verdad universal."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+        "status": "NEW",
+        "beforeSource": null,
+        "beforeSha256": null,
+        "afterSha256": "8aa8e8e4fd22975d08c6185cb7d7a588e2a77458f44d4b4ceeff4e509064ab9b",
+        "afterBytes": 32667,
+        "patchSha256": "890d6f7bdbaeb88cd0453c874a14cc414fa16f992a2cb338bf309c1ebe77f767",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/2fd1c257c6c89164.diff",
+        "protectedByH9": true,
+        "justification": "Gramática dimensional acotada para comparar afirmaciones con entradas/vigencia/días/horas oficiales; distingue negaciones, citas, productos digitales y hechos operativos atómicos."
+      },
+      "justificationAndImpact": "Comparación por entradas/vigencia/días/horas; citas, negaciones y productos separados.",
+      "registeredValidation": "Componente130/833, revisión27/27.",
+      "remainingRisk": "Paráfrasis o alcance desconocidos conservan incertidumbre."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "51318218bf15cd431936f4a7b29b1a8837e7b14146f5480dec20790703da5bfc",
+        "afterSha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+        "afterBytes": 351161,
+        "patchSha256": "4f7e3780a42f97bf0d8072e52c83b557b2b8d7ccd8827b28f73d5a9c4642ff83",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/965f09e86dbf3930.diff",
+        "protectedByH9": true,
+        "justification": "Veto independiente sobre texto original y final renderizado, rollback antes del outbox; usa captura C9 interna coherente y token real verificado para soporte operativo atómico."
+      },
+      "justificationAndImpact": "Veto original/final, misma captura, token verificado y rollback antes de outbox.",
+      "registeredValidation": "Coherencia23/737; PGcommit/outbox3/68.",
+      "remainingRisk": "No exactly-once externo ni inferencia única garantizada."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "7948a1cb3b8dfd43c16741b65f8779521aa8f4a94d2b2ddb3dd2613e5a692d3d",
+        "afterSha256": "96c9fde63f7db1514d6e02e935b146949a91d875d02e1f7ddd091253a1a3b713",
+        "afterBytes": 47475,
+        "patchSha256": "7994e35c6ab9d024d5925465c1c9ebcf70872b1d37cc3a59392d81f8682ba2ea",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/92c469b97ba035fe.diff",
+        "protectedByH9": true,
+        "justification": "Contexto mínimo desde la misma captura; resuelve referencias sin reexponer copia contradictoria mediante active_plans, overview o novelty."
+      },
+      "justificationAndImpact": "No reexponer texto conflictivo por active_plans/overview/novelty.",
+      "registeredValidation": "Snapshot y payloadsLaravel/laboratorio.",
+      "remainingRisk": "Depende de elegibilidad y catálogo vigente."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "30397b5fe1d67acabbe416b98f6747361473eac45dd785e32aad455a55c13376",
+        "afterSha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+        "afterBytes": 30116,
+        "patchSha256": "4f39b4706ab9d828da08c43a727d5c29489b4208e4fb3d972485eebf3d371813",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a77876e951ae533d.diff",
+        "protectedByH9": true,
+        "justification": "Veto determinista C9 factuality en todos los intentos; filtro estrecho de atribución atómica válida; c8 y Legacy conservan detector original."
+      },
+      "justificationAndImpact": "Veto factualC9 en todo intento; detectorc8/Legacy intacto.",
+      "registeredValidation": "Coherencia23/737, tercer intento y criticPASS.",
+      "remainingRisk": "Semántica deliberadamente acotada."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+        "status": "NEW",
+        "beforeSource": null,
+        "beforeSha256": null,
+        "afterSha256": "a141065b1cb87494f1661548c057cd9951b10b9a9d9e2d6c01aea7c6ac6af611",
+        "afterBytes": 11154,
+        "patchSha256": "738b9d9ff4d24071b9769919123a556d0e65d7f2e012e21d50d97fcb6abf99ad",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/25be4c1be1f2c944.diff",
+        "protectedByH9": true,
+        "justification": "Separa originales, beneficios comunicables, restricciones, límites por dimensión, conflictos y datos ambiguos; no reescribe el CRM."
+      },
+      "justificationAndImpact": "Separar fuente, comunicables, límites, condiciones, conflictos y ambigüedad.",
+      "registeredValidation": "Canónicas16/177; replay12planes.",
+      "remainingRisk": "No corrige datos comerciales; puede requerir intervención humana."
+    },
+    {
+      "binding": {
+        "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+        "status": "MODIFIED",
+        "beforeSource": "approved-106-preserved",
+        "beforeSha256": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e",
+        "afterSha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+        "afterBytes": 31062,
+        "patchSha256": "f933c32c9a65a909170f0a8c01b56a57d4a355e2068d30a65cec8f1a046bfcb1",
+        "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/5c09e5869a733407.diff",
+        "protectedByH9": true,
+        "justification": "Código cerrado commercial_limit_conflict añadido únicamente al vocabulario C9; notas mantienen límites, marcadores y prioridad de hechos oficiales."
+      },
+      "justificationAndImpact": "commercial_limit_conflict sólo en vocabularioC9.",
+      "registeredValidation": "RegenerationNotes y paridadFlow.",
+      "remainingRisk": "Cambios futuros requieren nueva revisión/versionado."
+    }
+  ],
+  "proposalPreserved": {
+    "paths": [
+      "backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-h9-pt17-coherencia.json",
+      "backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-h9-pt17-coherencia.md",
+      "backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-h9-pt17-coherencia.sha256"
+    ],
+    "note": "La propuesta conserva su estado PROPOSED: documenta la situación anterior a esta autorización."
+  },
+  "guardState": {
+    "Meta": "PASS sobre el commit real d3d4c7fe (11 pruebas, 252 aserciones), sin tocar la guarda",
+    "H9": "FAIL hasta la integración real en main",
+    "guardsModified": false
+  },
+  "commercialAcceptance": "FAIL histórico (c8 12/20; c9 0/15); la revisión .7 no se ha medido",
+  "historicalPreimages": {
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md": "d53552e8b19d2a1154ae99289bb12d71154ee30c170bc2e9eb65882aae6cbec6",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md": "968c054d301c149e4bd6585e1d5789775017184d23c9e9a5274baa549411c761",
+    "source": "objetos Git de d3d4c7fe3c7349b33e1859ef3f036e317ee42b30"
+  },
+  "documentarySupport": [
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+    "backend/docs/ultron-studio/plans/informes-h9/enmienda-h9-pt17-coherencia.md",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-h9-1-manifiesto-autorizado.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-h9-1-enmienda.sha256"
+  ],
+  "readyForGitIntegration": false,
+  "notAuthorized": [
+    "merge a main",
+    "despliegue",
+    "publicación comercial",
+    "cambio de modelo",
+    "gasto distinto del de la medición formal aprobada aparte"
+  ]
+}
