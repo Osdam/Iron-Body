@@ -157,12 +157,73 @@ final class StudioListN8nFlow
         return 'Responses API · '.$node;
     }
 
+    /**
+     * An IF condition is n8n's expression language, not a Code node: n8n ends
+     * the expression at the first `}}` and its sandbox refuses prototype
+     * access. The contract reader breaks both rules (its slot literals and
+     * `Object.prototype`), so it stays in the Code nodes: the list-turn signal
+     * is the profile that «Preparar Responses» already derived from the signed
+     * context with that same reader, in this same execution.
+     */
     public static function criticGateExpression(): string
     {
-        return '={{ (() => { const trusted = $("Pedir Contexto al CRM").first().json; '
-            .'const listTurn = '.UltronListTurnContract::javascript().'(trusted.context || {}) !== null; '
+        $body = '(() => { const listTurn = $('.self::json(self::prepareName(StudioLabEngineFlow::CRITIC)).').first().json.ultron_request.profile === '
+            .self::json(StudioLabEngineTransport::BOUNDED_LIST_TURN).'; '
             .'let check = null; try { check = $("Comprobar Borrador 1").first().json; } catch (_) {} '
-            .'return '.UltronListCriticGate::javascript().'($json.output[0].content[0].text, listTurn, check) ? "pass" : "fail"; })() }}';
+            .'return '.self::expressionCode(UltronListCriticGate::javascript()).'($json.output[0].content[0].text, listTurn, check) ? "pass" : "fail"; })()';
+        if (str_contains($body, '{{') || str_contains($body, '}}') || preg_match('/\b(?:__proto__|prototype|constructor|getPrototypeOf)\b/', $body) === 1) {
+            throw new InvalidArgumentException('La puerta del revisor no es una expresión que n8n pueda evaluar.');
+        }
+
+        return '={{ '.$body.' }}';
+    }
+
+    /**
+     * Plain JavaScript for an n8n expression: adjacent braces of code are
+     * spaced so none reads as the expression delimiter. What cannot be proved
+     * to be code (a delimiter inside a literal, a template, a comment or a
+     * regular expression) stops the generation instead of changing meaning.
+     */
+    public static function expressionCode(string $javascript): string
+    {
+        $code = '';
+        $quote = null;
+        $length = strlen($javascript);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $javascript[$i];
+            $next = $javascript[$i + 1] ?? '';
+            $brace = $char === '{' || $char === '}';
+            if ($quote !== null) {
+                if ($char === '\\') {
+                    $code .= $char.$next;
+                    $i++;
+
+                    continue;
+                }
+                if ($brace && $next === $char) {
+                    throw new InvalidArgumentException('El JavaScript lleva un delimitador de n8n dentro de un literal.');
+                }
+                $quote = $char === $quote ? null : $quote;
+                $code .= $char;
+
+                continue;
+            }
+            // Templates, comments (also the HTML-like ones) and regular expressions would desynchronise the quotes.
+            if ($char === '`' || $char === '/' || substr($javascript, $i, 4) === '<!--' || substr($javascript, $i, 3) === '-->') {
+                throw new InvalidArgumentException('El JavaScript usa una construcción que no se puede incrustar en una expresión de n8n.');
+            }
+            $quote = $char === '"' || $char === "'" ? $char : null;
+            $code .= $brace && $next === $char ? $char.' ' : $char;
+        }
+        if ($quote !== null) {
+            throw new InvalidArgumentException('El JavaScript deja un literal sin cerrar.');
+        }
+        // Whatever the path (an escaped brace inside a literal, for one), no delimiter may survive.
+        if (str_contains($code, '{{') || str_contains($code, '}}')) {
+            throw new InvalidArgumentException('El JavaScript lleva un delimitador de n8n dentro de un literal.');
+        }
+
+        return $code;
     }
 
     /** Safe diagnostics: names and categories, never values, prompts or credentials. */

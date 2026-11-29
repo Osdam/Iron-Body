@@ -5,6 +5,7 @@ namespace Tests\Unit\UltronStudio;
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptBase;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler;
+use App\Services\Marketing\Ultron\UltronListCriticGate;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use App\Services\UltronStudio\StudioLabEngineFlow as Flow;
 use App\Services\UltronStudio\StudioLabEngineTransport as Transport;
@@ -478,6 +479,110 @@ final class StudioListN8nFlowTest extends TestCase
                 $this->assertSame($firstCritic, $actual['ran'][Flow::CRITIC]['output'][0]['content'][0]['text'] ?? $firstCritic, 'el arbitraje no reescribe el veredicto del revisor');
             }
         }
+    }
+
+    /**
+     * Regresión del 29-11-2026: la condición llevaba dentro el lector del
+     * contrato. Sus ranuras `{{…}}` cerraban la expresión antes de tiempo y n8n
+     * no permite `Object.prototype` en una expresión: todo turno real moría en
+     * «Critic aprueba?». Un IF es lenguaje de expresiones de n8n, no un Code.
+     */
+    public function test_ninguna_expresion_del_flujo_rompe_las_reglas_de_n8n(): void
+    {
+        $flow = S3::build(S3::read(S3::referencePath()));
+        $expressions = [];
+        $collect = static function (mixed $value, string $node) use (&$collect, &$expressions): void {
+            if (is_string($value) && str_starts_with($value, '=')) {
+                $expressions[] = [$node, $value];
+            }
+            foreach (is_array($value) ? $value : [] as $child) {
+                $collect($child, $node);
+            }
+        };
+        foreach ($flow['nodes'] as $node) {
+            $collect($node['parameters'] ?? [], $node['name']);
+        }
+        $this->assertGreaterThanOrEqual(24, count($expressions));
+        // Hoy todas son un solo bloque `={{ … }}`. Una plantilla con texto alrededor obligaría a revisar esta regla a conciencia.
+        foreach ($expressions as [$node, $expression]) {
+            $this->assertStringStartsWith('={{', $expression, $node);
+            $this->assertSame(strlen($expression) - 2, strpos($expression, '}}', 3), $node.': n8n cierra la expresión en el primer «}}»');
+            $this->assertDoesNotMatchRegularExpression('/\b(?:__proto__|prototype|constructor|getPrototypeOf)\b/', $expression, $node.': n8n no permite acceder a prototipos en una expresión');
+        }
+
+        $gate = S3::criticGateExpression();
+        $this->assertSame($gate, self::nodes($flow)[Flow::IF_CRITIC]['parameters']['conditions']['conditions'][0]['leftValue']);
+        $this->assertStringNotContainsString('{{', substr($gate, 3));
+        // La puerta es el gemelo firmado, solo con sus llaves contiguas separadas.
+        $this->assertStringContainsString(UltronListCriticGate::javascript(), str_replace('} }', '}}', $gate));
+        $this->assertStringContainsString('}}', UltronListCriticGate::javascript(), 'el gemelo sigue necesitando la separación');
+    }
+
+    public function test_el_javascript_incrustado_en_una_expresion_no_cambia_de_significado(): void
+    {
+        $this->assertSame('x => { if (y) { z(); } }', S3::expressionCode('x => { if (y) { z(); }}'));
+        $this->assertSame('() => { { return 1; } } }', S3::expressionCode('() => {{ return 1; }}}'));
+        $this->assertSame('f("}", \'{\', "a\"b", {})', S3::expressionCode('f("}", \'{\', "a\"b", {})'));
+        foreach ([
+            'una ranura dentro de un literal' => 'c.slot !== \'{{LISTA_DE_PLANES}}\'',
+            'un cierre dentro de un literal' => 'f("a}}")',
+            'un cierre tras una llave escapada' => 'f("\\}}")',
+            'una apertura tras una llave escapada' => 'f(\'a\\{{b\')',
+            'una plantilla' => 'f(`${a}`)',
+            'una expresión regular o un comentario' => 'a.replace(/}}/, "")',
+            'un comentario al estilo HTML' => "(function(){ var a = 1 <!-- it's\n; return '}}' <!-- it's\n; })",
+            'el cierre de un comentario al estilo HTML' => "a = 1\n--> it's '}}'",
+            'un literal sin cerrar' => 'f("a)',
+        ] as $label => $javascript) {
+            try {
+                S3::expressionCode($javascript);
+                $this->fail('Debe detener la generación: '.$label);
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_la_puerta_del_revisor_decide_igual_que_php_con_el_perfil_real_del_nodo_preparar(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        $code = 'return '.substr($nodes[Flow::IF_CRITIC]['parameters']['conditions']['conditions'][0]['leftValue'], 3, -2).';';
+        $pass = ['verdict' => 'pass', 'score' => 0.9, 'issues' => [], 'notes' => '', 'hard_fail' => null];
+        $soft = array_replace($pass, ['verdict' => 'fail', 'issues' => ['naturalness'], 'notes' => 'Mejora editorial.']);
+        $critics = ['pasa' => $pass, 'fallo blando' => $soft,
+            'fallo con veto' => array_replace($soft, ['issues' => ['factuality']]),
+            'fallo duro' => array_replace($soft, ['hard_fail' => 'invented_class'])];
+        $body = ['ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => 1, 'pass' => true,
+            'defects' => [], 'issues' => [], 'notes' => '', 'may_rewrite' => false, 'rewrite' => false,
+            'budget' => ['max_drafts' => 3, 'elapsed_s' => 4, 'reason' => 'list_final']];
+        $checks = ['sin comprobación' => null,
+            'lista final limpia' => ['statusCode' => 200, 'body' => $body],
+            'el cuerpo llega como texto' => ['statusCode' => 200, 'body' => json_encode($body, JSON_THROW_ON_ERROR)],
+            'el servidor pide reescribir' => ['statusCode' => 200, 'body' => array_replace($body, ['pass' => false, 'defects' => [['code' => 'length_over_cap', 'detail' => null]], 'budget' => ['max_drafts' => 3, 'elapsed_s' => 4, 'reason' => null]])],
+            'servidor caído' => ['statusCode' => 503, 'body' => null]];
+        $allowed = [];
+        foreach ([false, true] as $listTurn) {
+            [$decide, , , $inputs, $lookup] = self::context($listTurn);
+            // El lector del contrato decide en los Code; el IF solo lee su resultado.
+            $this->assertSame($listTurn, UltronListTurnContract::fromPayload($decide['context']) !== null);
+            $prepared = self::execute($nodes[S3::prepareName(Flow::CRITIC)]['parameters']['jsCode'], $inputs[Flow::CRITIC], $lookup);
+            $this->assertTrue($prepared['ok'], $prepared['error'] ?? '');
+            $prepared = $prepared['result'][0]['json'];
+            $this->assertSame($listTurn, $prepared['ultron_request']['profile'] === Transport::BOUNDED_LIST_TURN);
+            foreach ($critics as $verdict => $critic) {
+                foreach ($checks as $state => $check) {
+                    $ran = [S3::prepareName(Flow::CRITIC) => $prepared] + ($check === null ? [] : [Flow::CHECK_1 => $check]);
+                    $actual = self::execute($code, self::model($critic), $ran);
+                    $label = ($listTurn ? 'lista' : 'general').' · '.$verdict.' · '.$state;
+                    $this->assertTrue($actual['ok'], $label.': '.($actual['error'] ?? ''));
+                    $this->assertSame(UltronListCriticGate::allows($critic, $listTurn, $check) ? 'pass' : 'fail', $actual['result'], $label);
+                    $allowed[$label] = $actual['result'];
+                }
+            }
+        }
+        // El único rescate es el de la lista: fallo blando con la lista final limpia.
+        $this->assertSame(['lista · fallo blando · lista final limpia', 'lista · fallo blando · el cuerpo llega como texto'],
+            array_keys(array_filter($allowed, static fn (string $value, string $label): bool => $value === 'pass' && ! str_contains($label, ' · pasa · '), ARRAY_FILTER_USE_BOTH)));
     }
 
     private static function context(bool $listTurn): array
