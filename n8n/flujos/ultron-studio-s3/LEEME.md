@@ -165,3 +165,45 @@ generado antes de esta revisión no conoce el código: pide la misma reescritura
 la misma nota y solo lo pierde en la traza; el veto del commit no depende de él.
 S2 permanece idéntico. Las pruebas son offline y no demuestran que el modelo vaya
 a escribir mejor: eso lo dice una medición nueva, que requiere otra autorización.
+
+## Corrección 1 de la revisión `.8` · la condición de «Critic aprueba?» (29-11-2026)
+
+Ningún flujo S3 había completado un turno dentro de n8n. El primero (29-11-2026, 16:49 UTC,
+conversación canaria en Legacy) murió en «Critic aprueba?» con `ExpressionExtensionError:
+invalid syntax`. La condición de un IF es una **expresión de n8n**, no un Code, y la que
+generaba este artefacto rompía dos de sus reglas:
+
+- n8n cierra el código de la expresión en el **primer** `}}`. La condición llevaba dentro el
+  lector del contrato, con los literales `'{{LISTA_DE_PLANES}}'` y `'{{APP_LINKS}}'`, y la
+  puerta del revisor, con un `}}` de código.
+- El entorno de expresiones de n8n no permite acceder a prototipos (`Cannot access
+  "prototype" due to security concerns`), y el lector usa `Object.prototype.hasOwnProperty`.
+
+El defecto estaba desde el primer S3 (publicado el 25-11-2026) y no dependía de la revisión
+`.8`. No lo vieron el comparador ni la paridad offline: `recorrer-s3-lab.cjs` evaluaba las
+expresiones como JavaScript corriente.
+
+Cambia un solo nodo, «Critic aprueba?». S2, los otros 52 nodos, las conexiones, los ajustes,
+los dos gemelos JavaScript y `nodesHash` no cambian:
+
+- La condición ya no lleva el lector del contrato. Lee el perfil que «Preparar Responses ·
+  Critic Comercial» dejó en `ultron_request.profile`, que ese Code calcula con el mismo lector
+  y el mismo contexto firmado, en la misma ejecución: `ultron-list-bounded/3` equivale a «hay
+  contrato de lista». Un contrato mal formado sigue deteniendo el turno, y antes: en el primer
+  «Preparar Responses».
+- La puerta `UltronListCriticGate::javascript()` viaja igual, con sus llaves contiguas
+  separadas por `StudioListN8nFlow::expressionCode()`, que detiene la generación ante lo que
+  no puede probar inocuo (un delimitador dentro de un literal, plantillas, comentarios,
+  expresiones regulares).
+- El generador se niega a emitir la condición si queda un `{{`, un `}}` o un acceso a
+  prototipos.
+- `recorrer-s3-lab.cjs` aplica ahora esas dos reglas a toda expresión: con el generador
+  anterior, el recorrido completo falla en «Critic aprueba?», como en producción.
+
+Esas dos reglas son una réplica parcial, no el motor de n8n. Antes de publicar un S3 nuevo,
+además del comparador, se ejecutan las comprobaciones **dentro de n8n** de
+[`n8n-copia-s3`](../../../backend/docs/ultron-studio/ops/motores/n8n-copia-s3/LEEME.md): todas
+las expresiones por el analizador del propio n8n, la condición por su motor de expresiones y
+un ensayo sobre una copia inactiva que no puede llamar a nada. Ahí está el resultado del
+29-11-2026 (24 expresiones sin error, 12 casos de la condición y nueve ejecuciones de ensayo
+con el recorrido y el commit esperados).

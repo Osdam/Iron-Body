@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature\Marketing;
+
+use App\Models\MarketingConversation;
+use App\Models\MarketingLead;
+use App\Models\MarketingMessage;
+use App\Models\Plan;
+use App\Services\UltronStudio\StudioLabEngineFlow as Flow;
+use App\Services\UltronStudio\StudioListN8nFlow as S3;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
+use Tests\Unit\Marketing\Ultron\Prompts\PromptPublications;
+
+/**
+ * PLANTILLA DEL ENSAYO (lead, 29-11-2026): se copia a tests/Feature/Marketing/EnsayoS3N8nRealDumpTest.php, se ejecuta
+ * con el lanzador de pruebas y SE BORRA; no forma parte de la suite. Vuelca los datos del ensayo dentro de n8n del flujo S3 corregido con
+ * respuestas REALES de /decide (la misma preparación de UltronCommercialContractFlowTest: catálogo de tres planes,
+ * canaria publicada con el compilador vigente, tono profesional y 200 caracteres). Las respuestas del modelo y de las
+ * comprobaciones son sintéticas. Lo esperado es el recorrido local del FICHERO que se importa.
+ */
+final class EnsayoS3N8nRealDumpTest extends TestCase
+{
+    use PromptPublications;
+    use RefreshDatabase;
+
+    private const HEADERS = ['Authorization' => 'Bearer test-internal-secret'];
+
+    private MarketingConversation $conversation;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-11-25 15:00:00', 'UTC'));
+        config(['marketing.ultron.enabled' => true, 'automation.internal_secret' => 'test-internal-secret',
+            'meta.enabled' => false, 'marketing.ai.enabled' => true, 'marketing.ai.driver' => 'fake',
+            'marketing.inbound.auto_analyze' => false, 'marketing.ultron.payment_links_enabled' => false,
+            'marketing.ultron.studio_config' => 'canary', 'marketing.ultron.studio_prompts' => 'canary',
+            'automation.rate_limits.marketing_ai' => 100000]);
+        Http::preventStrayRequests();
+        Http::fake();
+        foreach ([[3, 'Plan Valera', 65000, ['Acceso al gimnasio']],
+            [4, 'Plan Mensual', 80000, ['Acceso al gimnasio', 'Clases grupales']],
+            [8, 'Élite', 180000, ['Acceso al gimnasio', 'Plan nutricional personalizado']]] as $i => [$id, $name, $price, $benefits]) {
+            (new Plan)->forceFill(['id' => $id, 'name' => $name, 'price' => $price, 'duration_days' => 30,
+                'active' => true, 'sellable' => true, 'sort_order' => $i, 'benefits' => json_encode($benefits),
+                'features' => ['classes' => $id === 4]])->save();
+        }
+        $this->conversation = $this->newConversation('01');
+        config(['marketing.ultron.canary_conversation_id' => $this->conversation->id]);
+        $this->publicaEntrada('ultron-engine-config/2', self::parteV2('b0000000-0000-4000-8000-0000000000c9',
+            ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function newConversation(string $suffix): MarketingConversation
+    {
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '31505395'.$suffix,
+            'meta_user_id' => '5731505395'.$suffix, 'name' => 'Prospecto sintético '.$suffix, 'status' => MarketingLead::STATUS_NEW]);
+
+        return MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp',
+            'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
+    }
+
+    public function test_vuelca_los_casos_reales_del_ensayo(): void
+    {
+        $out = getenv('ENSAYO_S3_DIR') ?: sys_get_temp_dir().'/ensayo-s3-real';
+        if (! is_dir($out)) {
+            mkdir($out, 0700, true);
+        }
+        $flow = S3::read(base_path('../n8n/flujos/ultron-studio-s3/flujo-s3.json'));
+        $otra = $this->newConversation('02');
+        $model = static fn (array $value): array => ['output' => [['content' => [['text' => $value]]]]];
+        $base = ['verdict' => 'pass', 'score' => 0.9, 'issues' => [], 'notes' => '', 'hard_fail' => null];
+        $soft = array_replace($base, ['verdict' => 'fail', 'score' => 0.4, 'issues' => ['naturalness'], 'notes' => 'Mejora editorial.']);
+        $hard = array_replace($soft, ['issues' => ['factuality'], 'hard_fail' => 'invented_class']);
+        $encode = static fn (mixed $value): string => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $hola = 'Hola, buenas tardes';
+        $planes = '¿Qué planes tienen y cuánto cuesta la mensualidad?';
+        $horario = '¿Cuál es el horario de atención entre semana?';
+        $decides = [];
+        $index = 0;
+        foreach ([
+            'legacy · «Hola» · el revisor pasa' => [$otra, 'Hola', $base, false, null],
+            'legacy · «Hola» · el revisor falla y se reescribe' => [$otra, 'Hola', $soft, false, null],
+            'studio · saludo · pasa a la primera' => [$this->conversation, $hola, $base, false, null],
+            'studio · horario · el revisor falla y se reescribe' => [$this->conversation, $horario, $soft, false, null],
+            'studio · planes · lista válida desde el primer borrador' => [$this->conversation, $planes, $base, false, null],
+            'studio · planes · rechazo editorial que la puerta rescata' => [$this->conversation, $planes, $soft, false, null],
+            'studio · planes · fallo real del revisor' => [$this->conversation, $planes, $hard, false, null],
+            'studio · planes · el servidor pide reescribir dos veces (tercer borrador)' => [$this->conversation, $planes, $base, true, 'tercer'],
+            'studio · planes · servidor de comprobación caído' => [$this->conversation, $planes, $soft, false, 'caido'],
+        ] as $label => [$conversation, $text, $firstCritic, $serverRewrite, $variant]) {
+            $index++;
+            $message = MarketingMessage::create(['conversation_id' => $conversation->id, 'direction' => 'inbound', 'sender_type' => 'lead',
+                'body' => $text, 'meta_message_id' => 'wamid.ensayo.'.$index, 'status' => 'received']);
+            $decide = $this->postJson('/api/internal/marketing/ai/decide', ['conversation_id' => $message->conversation_id,
+                'message_id' => $message->id, 'prompt_contract' => 'ultron-prompts/1', 'generation_contract' => 'ultron-list-turn/1'], self::HEADERS)->assertOk()->json();
+            $listTurn = isset($decide['context']['commercial_turn_policy']['plans_overview']['render_contract']);
+            $regeneration = ($decide['regeneration']['contract'] ?? null) === Flow::CHECK_CONTRACT;
+            $plans = array_column($decide['context']['active_plans'] ?? [], 'id');
+            $strategy = [
+                'strategy_goal' => 'responder', 'next_state' => $decide['commercial_phase'], 'intent' => $listTurn ? 'pricing_question' : 'general_info',
+                'recommended_plan_id' => $listTurn ? ($plans[0] ?? null) : null, 'main_barrier' => null, 'next_best_action' => 'answer', 'confidence' => 0.9,
+                'tools_requested' => [], 'staff_review_reason' => null, 'reason' => 'Consulta sintética.',
+                'human_handoff_requested' => false, 'human_handoff_reason' => null, 'human_handoff_evidence' => null,
+                'conversation_goal' => $listTurn ? 'recommend' : 'understand', 'information_needed' => [], 'question_needed' => false,
+                'response_goal' => $listTurn ? 'Dar la lista.' : 'Responder.', 'buying_signal' => 'none', 'closing_opportunity' => false,
+                'payment_opportunity' => false, 'app_support_opportunity' => false, 'recommendation_goal' => $listTurn ? 'compare_plans' : 'none',
+            ];
+            $draft = ['reply_draft' => $listTurn ? 'Con gusto. {{LISTA_DE_PLANES}}' : 'Buenas tardes, con gusto le ayudo.', 'uses_price_placeholder' => $listTurn, 'questions_asked' => 0, 'plans_mentioned' => $listTurn ? count($plans) : 0];
+            $pins = [Flow::STRATEGIST => $model($strategy), Flow::COMPOSER => $model($draft), Flow::CRITIC => $model($firstCritic), Flow::RETRY => $model($draft), Flow::CRITIC_2 => $model($base),
+                Flow::RETRY_2 => $model($draft), Flow::CRITIC_3 => $model($base)];
+            $check = static fn (int $attempt, bool $rewrite): array => ['statusCode' => 200, 'body' => [
+                'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
+                'pass' => ! $rewrite, 'defects' => $rewrite ? [['code' => 'listed_price_denied', 'detail' => null]] : [],
+                'issues' => $rewrite ? ['relevance'] : [], 'notes' => $rewrite ? 'Reescriba completo, conserve la ranura.' : '',
+                'may_rewrite' => $rewrite, 'rewrite' => $rewrite,
+                'budget' => ['max_drafts' => 3, 'elapsed_s' => 4, 'reason' => $rewrite ? null : ($listTurn ? 'list_final' : null)],
+            ]];
+            $pins[Flow::CHECK_1] = $variant === 'caido' ? ['statusCode' => 503, 'body' => null] : $check(1, $serverRewrite);
+            $pins[Flow::CHECK_2] = $check(2, $variant === 'tercer');
+            $entrada = ['conversation_id' => $message->conversation_id, 'message_id' => $message->id, 'meta_message_id' => $message->meta_message_id,
+                'text' => $text, 'message_type' => 'text', 'channel' => 'whatsapp', 'event_id' => '', 'ensayo' => 'c'.$index];
+            $event = ['conversation_id' => (int) $message->conversation_id, 'message_id' => (int) $message->id, 'idempotency_key' => $message->meta_message_id,
+                'text' => $text, 'message_type' => 'text', 'channel' => 'whatsapp', 'event_id' => ''];
+            $process = new Process(['node', base_path('tests/fixtures/ultron-studio/tools/recorrer-s3-lab.cjs')]);
+            $process->setInput($encode(['flowObject' => $flow, 'decide' => $decide, 'event' => $event, 'pins' => $pins, 'mode' => 'lanza']));
+            $process->mustRun();
+            $actual = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            $estado = $actual['status'].($actual['status'] === 'done' ? '' : ' en '.$actual['at'].': '.$actual['error']);
+
+            $pinData = [
+                'Entrada ULTRON' => [['json' => ['headers' => ['content-type' => 'application/json'], 'params' => (object) [], 'query' => (object) [], 'body' => $entrada]]],
+                'Ejecutar en el CRM' => [['json' => ['statusCode' => 200, 'statusMessage' => 'OK', 'headers' => ['content-type' => 'application/json'],
+                    'body' => ['ok' => true, 'outcome' => 'executed', 'ai_action_id' => 1, 'code' => null, 'fallback_mode' => null]]]],
+                Flow::CHECK_1 => [['json' => $pins[Flow::CHECK_1]]],
+                Flow::CHECK_2 => [['json' => $pins[Flow::CHECK_2]]],
+            ];
+            // Los siete nodos del modelo van fijados SIEMPRE: ninguno puede llamar a OpenAI y ningún Code los lee por nombre.
+            foreach (array_keys(Flow::NODES) as $name) {
+                $pinData[S3::httpName($name)] = [['json' => ['status' => 'completed', 'error' => null, 'output' => [['type' => 'message',
+                    'content' => [['type' => 'output_text', 'text' => $encode($pins[$name]['output'][0]['content'][0]['text'])]]]]]]];
+            }
+            $decides['c'.$index] = $decide;
+            file_put_contents($out.'/caso-'.$index.'.pin.json', $encode($pinData));
+            file_put_contents($out.'/caso-'.$index.'.esperado.json', $encode(['label' => $label, 'status' => $actual['status'], 'order' => $actual['order'], 'physicalOrder' => $actual['physicalOrder'], 'commit' => $actual['commit'], 'bodies' => $actual['bodies']]));
+            fwrite(STDERR, sprintf("caso %d · %-72s · %s · modo %s (%s) · lista %s · regeneración %s · decide %6d bytes · pin %5d bytes · recorrido %2d · intento %s\n", $index, $label, $estado,
+                $decide['studio_prompts']['mode'] ?? '?', $decide['studio_prompts']['reason'] ?? '-', $listTurn ? 'sí' : 'no', $regeneration ? 'sí' : 'no', strlen($encode($decide)), strlen($encode($pinData)), count($actual['physicalOrder']), json_encode($actual['commit']['critic']['attempt'] ?? null)));
+        }
+        file_put_contents($out.'/decides.json', $encode($decides));
+        $this->assertSame(9, $index);
+    }
+}

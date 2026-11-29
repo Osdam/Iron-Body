@@ -17,9 +17,20 @@ function runCode(code, input, lookup) {
   },{timeout:10000})[0].json;
 }
 
+// An expression is n8n's language, not plain JavaScript. Two of its rules are
+// reproduced here because plain vm accepts what n8n refuses, and that hid a
+// node that could not run in n8n at all (29-11-2026): n8n ends the code at the
+// FIRST `}}` (n8n-workflow, splitExpression), and its expression sandbox
+// refuses prototype access (PrototypeSanitizer). This is not n8n's engine; it
+// is those two rules.
+const N8N_REFUSES = /\b(?:__proto__|prototype|constructor|getPrototypeOf)\b/;
+
 function evaluate(expression, input, lookup) {
   if (!expression.startsWith('={{') || !expression.endsWith('}}')) throw new Error('Expresión n8n inválida.');
-  return new vm.Script('(' + expression.slice(3,-2) + ')').runInNewContext({$json:input,$:lookup},{timeout:5000});
+  if (expression.indexOf('}}', 3) !== expression.length - 2) throw new Error('Expresión n8n inválida: n8n la cierra en el primer «}}».');
+  const code = expression.slice(3, -2);
+  if (N8N_REFUSES.test(code)) throw new Error('Expresión n8n inválida: n8n no permite acceder a prototipos en una expresión.');
+  return new vm.Script('(' + code + ')').runInNewContext({$json:input,$:lookup},{timeout:5000});
 }
 
 function walk(spec) {
