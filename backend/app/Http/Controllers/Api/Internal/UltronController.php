@@ -328,7 +328,7 @@ class UltronController extends Controller
             'regeneration.rewrites.*.by' => ['required', 'string', Rule::in(['server', 'critic'])],
             // Los códigos de UNA comprobación: como mucho los que caben en ella (ola 4b: 8, no los 10 del vocabulario).
             'regeneration.rewrites.*.codes' => ['nullable', 'array', 'max:'.UltronDraftDefects::MAX_DEFECTS, self::lista('codes')],
-            'regeneration.rewrites.*.codes.*' => ['string', Rule::in(UltronRegenerationNotes::CODES)],
+            'regeneration.rewrites.*.codes.*' => ['string', Rule::in(UltronRegenerationNotes::C9_CODES)],
             'regeneration.rewrites.*.issues' => ['nullable', 'array', 'max:'.CriticContract::MAX_ISSUES, self::lista('issues')],
             'regeneration.rewrites.*.issues.*' => ['string', Rule::in(CriticContract::DIMENSIONS)],
             'regeneration.tokens' => ['nullable', 'array'],

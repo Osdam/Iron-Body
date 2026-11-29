@@ -1,0 +1,2902 @@
+{
+  "schema": "pt17-claude-handoff-checkpoint/1",
+  "createdAtUtc": "2026-11-26T04:33:57.334631+00:00",
+  "resumeDate": "2026-11-28",
+  "worktree": "/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-contrato-inicial/Iron-Body",
+  "branch": "fix/pt17-limite-generacion",
+  "references": {
+    "HEAD": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+    "origin/main": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "main": "70e1b17563ca707aaa2327ceb48cad3e437948fd"
+  },
+  "gitDir": "/Users/alejodev/Documents/Dev/IRON_BODY/Iron_Body_Crm/Iron-Body/.git/worktrees/Iron-Body45",
+  "gitCommonDir": "/Users/alejodev/Documents/Dev/IRON_BODY/Iron_Body_Crm/Iron-Body/.git",
+  "original115Paths": [
+    "backend/app/Console/Commands/Marketing/UltronOriginReport.php",
+    "backend/app/Console/Commands/RetryWhatsappOutbox.php",
+    "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+    "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+    "backend/app/Jobs/SendUltronEventToN8n.php",
+    "backend/app/Models/UltronStudio/StudioLabRun.php",
+    "backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+    "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+    "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+    "backend/app/Services/Marketing/Ultron/LeadProfileService.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+    "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+    "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+    "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+    "backend/app/Services/Marketing/Ultron/UltronRegenerationTrace.php",
+    "backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+    "backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php",
+    "backend/app/Services/Marketing/Ultron/UltronTurnPolicyReader.php",
+    "backend/app/Services/Marketing/WhatsappOutboxService.php",
+    "backend/app/Services/UltronStudio/StudioLabCost.php",
+    "backend/app/Services/UltronStudio/StudioLabEngineCase.php",
+    "backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+    "backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+    "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+    "backend/app/Services/UltronStudio/StudioLabEngineTransport.php",
+    "backend/app/Services/UltronStudio/StudioLabOpenAiClient.php",
+    "backend/app/Services/UltronStudio/StudioLabPrompts.php",
+    "backend/app/Services/UltronStudio/StudioLabRunner.php",
+    "backend/app/Services/UltronStudio/StudioLabRuns.php",
+    "backend/app/Services/UltronStudio/StudioListN8nFlow.php",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+    "backend/docs/ultron-studio/plans/informes-h9/enmienda-h9-whatsapp-pt17-p1-p4.md",
+    "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json",
+    "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-redaccion-completa-local.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-manifiesto-propuesto.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-propuesto.sha256",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-propuesta-h9.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-enmienda.sha256",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-autorizado.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-propuesta-h9.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-coherencia-comercial-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-contrato-simplificado-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-arquitectura-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-politica-comercial-propuesta.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-limite-generacion-local.md",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-p1-p4-politicas-aprobadas-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-politicas-aceptacion-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-redaccion-completa-local.json",
+    "backend/docs/ultron-studio/plans/informes-motores/pt17-refinamiento-editorial-local.json",
+    "backend/tests/Feature/Marketing/MetaWebhookReplayExclusionTest.php",
+    "backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php",
+    "backend/tests/Feature/Marketing/OutboxPostgresConcurrencyTest.php",
+    "backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialCatalogPgConsistencyTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialCoherenceFlowTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialCommitPostgresConcurrencyTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialContractFlowTest.php",
+    "backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+    "backend/tests/Feature/Marketing/UltronIncompleteEndingFlowTest.php",
+    "backend/tests/Feature/Marketing/UltronIndividualPlanBindingTest.php",
+    "backend/tests/Feature/Marketing/UltronTransportTimeoutSemanticsTest.php",
+    "backend/tests/Feature/UltronStudio/E2E/UltronStudioLabEngineE2ETest.php",
+    "backend/tests/Feature/UltronStudio/StudioCommercialGeneralRuntimeTest.php",
+    "backend/tests/Feature/UltronStudio/StudioCommercialPoliciesRuntimeTest.php",
+    "backend/tests/Feature/UltronStudio/StudioLabCommercialRenderSnapshotTest.php",
+    "backend/tests/Feature/UltronStudio/UltronStudioIntegrationsProbeTest.php",
+    "backend/tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php",
+    "backend/tests/Feature/UltronStudio/UltronStudioLabEngineRunnerTest.php",
+    "backend/tests/Support/HistoricalListTurn.php",
+    "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC9Test.php",
+    "backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+    "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronCommercialCatalogTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronCommercialEvidenceTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronCommercialLimitClaimsTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronDeliveryJobExclusionTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronListReplySchemaTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronListTurnExplicitSlotTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronPlanCommercialFactsTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+    "backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEditorialRefinementTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedC9CorpusTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedTransportTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabPromptsTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabReplyWritingQualityTest.php",
+    "backend/tests/Unit/UltronStudio/StudioLabSchemaValidatorTest.php",
+    "backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php",
+    "backend/tests/fixtures/marketing/catalog-consistency-worker.php",
+    "backend/tests/fixtures/marketing/outbox-concurrency-worker.php",
+    "backend/tests/fixtures/marketing/ultron-commercial-commit-worker.php",
+    "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.README.md",
+    "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.json",
+    "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.README.md",
+    "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.json",
+    "n8n/flujos/ultron-studio-s3/LEEME.md",
+    "n8n/flujos/ultron-studio-s3/flujo-s3.json"
+  ],
+  "originalGitStatusCounts": {
+    "modified": 50,
+    "untracked": 65,
+    "staged": 0
+  },
+  "handoffSupportPaths": [
+    "backend/docs/ultron-studio/PT17-HANDOFF-CLAUDE.md",
+    "backend/docs/ultron-studio/PT17-HANDOFF-CHECKPOINT.json",
+    "backend/docs/ultron-studio/PT17-HANDOFF-VERIFY.py",
+    "backend/docs/ultron-studio/PT17-HANDOFF.sha256"
+  ],
+  "expectedDirtyPathsAfterHandoff": 119,
+  "contentBindings": [
+    {
+      "path": "backend/app/Console/Commands/Marketing/UltronOriginReport.php",
+      "sha256": "1596f0ab6720298842bd2578c271a00b73e4742b2e037025787bf13740e23f9d",
+      "bytes": 26862
+    },
+    {
+      "path": "backend/app/Console/Commands/RetryWhatsappOutbox.php",
+      "sha256": "9b91606f62dad11c19c65db4915e2d48ee10901962afc5a2ee36165400f2bd42",
+      "bytes": 4254
+    },
+    {
+      "path": "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+      "sha256": "fef28ef8ccd346d317eb87996dbece6360b33bade58f2ec092ed6378bbc90d50",
+      "bytes": 30024
+    },
+    {
+      "path": "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+      "sha256": "adeb2c61182c2d82c0a06f8b9271dac75d55c69b3bfe726f1b4ac1e25a602326",
+      "bytes": 15745
+    },
+    {
+      "path": "backend/app/Jobs/SendUltronEventToN8n.php",
+      "sha256": "f3cdfcbffa740becebf18033ae194348c810491bd1b3d70a8317d9f04b1801c1",
+      "bytes": 5964
+    },
+    {
+      "path": "backend/app/Models/UltronStudio/StudioLabRun.php",
+      "sha256": "a28b09097c0a67ac00039210d9fb69c02eec03d6c8e3d28271618dfae1f2499f",
+      "bytes": 9835
+    },
+    {
+      "path": "backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+      "sha256": "f3301eeb8e3813c9d9980b0533a5c30ec5ad1c529807546a03f453735b8c4f4b",
+      "bytes": 26957
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+      "sha256": "c0f65383122d97e798f07d4f0c8653a3cf829ebc66fc074021d3613d183894cb",
+      "bytes": 83618
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+      "sha256": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931",
+      "bytes": 28087
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/LeadProfileService.php",
+      "sha256": "9931840dc7db9d429f5f378be7a501edfc647c1685c131a89976ec18b61efe55",
+      "bytes": 38254
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "sha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+      "bytes": 36432
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+      "sha256": "e53ab56990ccd24a4c27f7cea23e29a028580a70cfc7f96f41649bbce8be3ff5",
+      "bytes": 36106
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+      "sha256": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93",
+      "bytes": 11176
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+      "sha256": "96a225190e1c7ce9a8f867b128037afb1a04d1ffe1e2e8ad81f998d905f18599",
+      "bytes": 32679
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+      "sha256": "8aa8e8e4fd22975d08c6185cb7d7a588e2a77458f44d4b4ceeff4e509064ab9b",
+      "bytes": 32667
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "sha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+      "bytes": 351161
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "sha256": "96c9fde63f7db1514d6e02e935b146949a91d875d02e1f7ddd091253a1a3b713",
+      "bytes": 47475
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+      "sha256": "a3da942cf0fd6cb13788822be060f9b23fbe4183f21def9829fdbb5c306cbd35",
+      "bytes": 24104
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "sha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+      "bytes": 30116
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+      "sha256": "0e4c38dae51ab0a7ee3f14e4aae6cafae9ade47d0653b46c25783e8d736eea5a",
+      "bytes": 6772
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+      "sha256": "a141065b1cb87494f1661548c057cd9951b10b9a9d9e2d6c01aea7c6ac6af611",
+      "bytes": 11154
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "sha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+      "bytes": 31062
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationTrace.php",
+      "sha256": "549c17202cd5064add65263afebf173d7e0e33e9c0599a16e9cb6b4f874394e7",
+      "bytes": 5389
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+      "sha256": "449219365bca0dafe10019ebbbaa119cd056a336bb3d8846285080c3c0c60348",
+      "bytes": 8490
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php",
+      "sha256": "75616a3162156555d41f42491ff961c6f5a92fb96189098ec0708391010ee732",
+      "bytes": 18664
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronTurnPolicyReader.php",
+      "sha256": "3979e3d90b748dde16b2ce3a6f42592b08fc64f6fed55ad5d6abb1846da6b5e0",
+      "bytes": 4043
+    },
+    {
+      "path": "backend/app/Services/Marketing/WhatsappOutboxService.php",
+      "sha256": "31596a6be93006c3a41d7ff7a392238c5d296096d9ef1da8629e1734052e0f61",
+      "bytes": 34232
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabCost.php",
+      "sha256": "b5d346bf125e24f1547869b7a7d2ce65bd74827dd53900b0b541762a4d98e968",
+      "bytes": 11622
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCase.php",
+      "sha256": "82efdb11e7ff04ed60b61469817f0aa9a2325acfbb111c884d73190e01f4a7ca",
+      "bytes": 19028
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+      "sha256": "80a714f9fec1268f7ada7fec431646b7c8afadf947d7c7994f16e2eb2f798a1f",
+      "bytes": 30515
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+      "sha256": "23046c525a9df81c976bab994f8041440d2d52dde33f1afb020c8858ffbf8568",
+      "bytes": 28694
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+      "sha256": "5bf1c8f575ec2ddf797888514da6dead0ce8e6f6ead8fd76947e1a6eb098383c",
+      "bytes": 68567
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineTransport.php",
+      "sha256": "7dd96868844d340102334f33e817c2a1701958660771256c0bd250d2146268f0",
+      "bytes": 9758
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabOpenAiClient.php",
+      "sha256": "b8acd9ad92f40632a0fbdb0064e0920594bfe2f1d2f60aa0cc6fbb855fb00175",
+      "bytes": 16482
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabPrompts.php",
+      "sha256": "127dddb73ccf7dbcff55bff6c6f51e8d6adaf9d72c9b192631eadefd0ea6b675",
+      "bytes": 76407
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabRunner.php",
+      "sha256": "3c47819fbf64d56908c760f9af16271495cafa9b762e6f1e289d79765c353845",
+      "bytes": 49613
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabRuns.php",
+      "sha256": "244292690d73e1a3294f7977e0859ed4eb1db5d5a54d1259a096a739b9853225",
+      "bytes": 70268
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioListN8nFlow.php",
+      "sha256": "acd4a10183e298698abed1167d2817b978be0c9812664d01bb44c3141a737124",
+      "bytes": 18286
+    },
+    {
+      "path": "backend/docs/ultron-studio/PT17-HANDOFF-CLAUDE.md",
+      "sha256": "8c651ed767c2dbf0cf74fbbe447650c4b4d7777597792792fc4dbd4fe64cc860",
+      "bytes": 33954
+    },
+    {
+      "path": "backend/docs/ultron-studio/PT17-HANDOFF-VERIFY.py",
+      "sha256": "ee8654580b67634504d5739c898fbef7fdeaf3fa93cf5589d89e54509931fab2",
+      "bytes": 4207
+    },
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+      "sha256": "d53552e8b19d2a1154ae99289bb12d71154ee30c170bc2e9eb65882aae6cbec6",
+      "bytes": 165741
+    },
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+      "sha256": "968c054d301c149e4bd6585e1d5789775017184d23c9e9a5274baa549411c761",
+      "bytes": 424918
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/enmienda-h9-whatsapp-pt17-p1-p4.md",
+      "sha256": "7ad946a3bcfa5dca5e6f4b33daa42e27f7d7f9f1a13350bd3df12f905a34987c",
+      "bytes": 34685
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json",
+      "sha256": "399406719cdaa44f7a23911552e6e75861590678f90c4cc6ba94513594baecbb",
+      "bytes": 2619
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-redaccion-completa-local.json",
+      "sha256": "dc60b1e4d3fba8f274bbae0c2faf599d65d95e903bb5d5557c14a168398b3ab5",
+      "bytes": 2620
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-manifiesto-propuesto.json",
+      "sha256": "a6e31da576fb60437dc7a62a921c90ec2e87864dc1ade33fd31876eac1661c57",
+      "bytes": 51720
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-propuesto.sha256",
+      "sha256": "376ccb1b5ab5eeadbe2061a67012d3644be1e0d8dcc1b3021c365fd5f9295ba1",
+      "bytes": 15275
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+      "sha256": "1a976be25fd4fd16f09f0088ecea847c80c61be9a8f645364b04bf16c62271f8",
+      "bytes": 94056
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-propuesta-h9.json",
+      "sha256": "8ee2a424855aa259c400b32da38960fdd111c93a2b5354f3ede263b639d7da77",
+      "bytes": 45518
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-enmienda.sha256",
+      "sha256": "f07c03af660ffff51d52e107c600441b8ba567a60ce4cb3ac47099a4b1a355fd",
+      "bytes": 539
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-autorizado.json",
+      "sha256": "ba7a12ae0af4c57a2544fb0296afa34e018a3003f37d84f9d7395841a5cd802c",
+      "bytes": 184549
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+      "sha256": "43bc19e25dabc0acf1e0d66b13a1cecaf5b07591131ee7e31b8f72190d1fd35e",
+      "bytes": 107419
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-propuesta-h9.json",
+      "sha256": "83f021c1a822911126f213641c20946ccdf9028ae61334735d1909f3d7d78530",
+      "bytes": 3234
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-coherencia-comercial-local.json",
+      "sha256": "fdc6306fb083b305619ce1f7b1dba288344036e94c8fb33236122a4665fbaee6",
+      "bytes": 50590
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-contrato-simplificado-local.json",
+      "sha256": "7773c515825daaacb9b9ddfc8fd6b0277014a06cdcaaf62490910a186d016401",
+      "bytes": 6271
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-arquitectura-local.json",
+      "sha256": "b6939e0c0299834d8d26c0fbacf615633d04fdac54c9d66fa13d65a9bebe2fa4",
+      "bytes": 4785
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-politica-comercial-propuesta.json",
+      "sha256": "8aab8213e6bab03beccd769d40999be0e8bc2c5348f3fbf2264bb53f074713a3",
+      "bytes": 3216
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-limite-generacion-local.md",
+      "sha256": "0c01290b2950cadd7a967e42a3b180fb883442a7eae6434a63772d5331a4f8f0",
+      "bytes": 9641
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-p1-p4-politicas-aprobadas-local.json",
+      "sha256": "17a348ecdc4e29b6df874694275a0484bfdb039669aadebd45089edf6ced0f1f",
+      "bytes": 3638
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-politicas-aceptacion-local.json",
+      "sha256": "25878d6de4e51cf6a94c5761378130a7922f8a07ccc83f3a29e54848ab39bbc5",
+      "bytes": 2970
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-redaccion-completa-local.json",
+      "sha256": "5c090c98fee5846354f6235a8c70f433ab2ddb8df2a882d1e54f63583fe62fd8",
+      "bytes": 9298
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-refinamiento-editorial-local.json",
+      "sha256": "0444326b6b4a015c516e2d6434884d92daf99e9d429f2cde7e4419ea56654fb8",
+      "bytes": 12687
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/MetaWebhookReplayExclusionTest.php",
+      "sha256": "6d2198b8e92f7668d54a1ab19f22f7ec37035bf7a77ffed52689ec61b40fb60c",
+      "bytes": 3730
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php",
+      "sha256": "dd7c1291676e7fd38cbf8aac92a982b3c1d908407f3fc5e7f1c57011077d4c20",
+      "bytes": 17581
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxPostgresConcurrencyTest.php",
+      "sha256": "f433d95d893d40574c99674e1e2785e98c538c59f22411e0c35041ad270042ce",
+      "bytes": 4365
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php",
+      "sha256": "03b0e9e36a3ca2c22dd7086e9507d02f310fecebcd28299894f72d254a76ed77",
+      "bytes": 32535
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+      "sha256": "ddd0831f14c6cf68af82bfa21ac513263f70d536ed9564a6f46cb58a2d5c7479",
+      "bytes": 18104
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogPgConsistencyTest.php",
+      "sha256": "11749722711df58ad7a6977219c9d6ccb6658ca0e3ead2b5eec0ab9be3457a6a",
+      "bytes": 7412
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php",
+      "sha256": "67416aae9fdb5a7775f3753dea55aab8309b42b5d77ac3664b00a0d3c0aaf48b",
+      "bytes": 7935
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCoherenceFlowTest.php",
+      "sha256": "e0d5033f2bfe40e6f115d57517e3858f28ae1d5c89ce5c8a80078a1d2ce0525c",
+      "bytes": 29039
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCommitPostgresConcurrencyTest.php",
+      "sha256": "b6f18c7621de6aa9cdadb51735be4dd8f7944d0808b8bb0e16f5a1892daa70fe",
+      "bytes": 13911
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialContractFlowTest.php",
+      "sha256": "3b07c98d4f8e32ed719cbcab6e5082823084bc00f86d68968ec18f3b6256e38c",
+      "bytes": 42082
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+      "sha256": "fb1a292a6e62685c9d9aa8ea5b2831804e2b0e634f6090e2735be0160da67154",
+      "bytes": 24706
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronIncompleteEndingFlowTest.php",
+      "sha256": "888ed7e0a00cb35803eef0903c4c57ccd235ae65815bc60b673dad4cab38427a",
+      "bytes": 13264
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronIndividualPlanBindingTest.php",
+      "sha256": "cffc1a0947540e1e58ce481d225af9bd8ca99c4e922b647f8c59d1455971f950",
+      "bytes": 10074
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronTransportTimeoutSemanticsTest.php",
+      "sha256": "39820028b6efed2cc2d518293b65674cf336d2dd78539047bd4a3cf4511eeb60",
+      "bytes": 4310
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/E2E/UltronStudioLabEngineE2ETest.php",
+      "sha256": "5857b2ae412f59b859d5c187d869c9a949e08ce7b653dbdfaaaa146630e0dd20",
+      "bytes": 14822
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioCommercialGeneralRuntimeTest.php",
+      "sha256": "e46b1a2393957bf735cb332bd00f26a184ed37b9851f31e1f347ec27cd7967b7",
+      "bytes": 19596
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioCommercialPoliciesRuntimeTest.php",
+      "sha256": "1801facd3d207a28645148a8842cea256d27be9345d7f0e8c15f2407125bfef3",
+      "bytes": 7612
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioLabCommercialRenderSnapshotTest.php",
+      "sha256": "b56df3cdaf2afbd8e47e398a883686b3d365f1384573406faa2703b742f3d238",
+      "bytes": 5739
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioIntegrationsProbeTest.php",
+      "sha256": "2888fe59140b60ece34c702bca642d4710ab0197158c16af59a2731cb524a8b2",
+      "bytes": 14649
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php",
+      "sha256": "4bd7413dda9a65dd00338466ad1f2920411071b7c7648f2f316c97f059fc197a",
+      "bytes": 10060
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioLabEngineRunnerTest.php",
+      "sha256": "bf60e298e67f0eb1b35a58a6b5e41989293636e02e35344800e15b2327b45bc8",
+      "bytes": 26258
+    },
+    {
+      "path": "backend/tests/Support/HistoricalListTurn.php",
+      "sha256": "d48cd356da34174b30a6a6754f57f41a80e8fce657adec62704d939b57dc81e3",
+      "bytes": 5156
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC9Test.php",
+      "sha256": "a18836fd115a0b7df00712d1ecc615ed8552c57ac7f2f5d503cd71963efe0b6b",
+      "bytes": 34814
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+      "sha256": "13e2447c66c6b8ad07ff6efc53026b588eee1030b4c132e7b5d52331346721bd",
+      "bytes": 14841
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+      "sha256": "6d0e7cc9a15625e6fd838be3ccca6d7414ce19675441d0c116c19e8bf22d543f",
+      "bytes": 77539
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialCatalogTest.php",
+      "sha256": "6b1e918ff0396d28a8a9702f259416baccf32873fbfdaffa2e94e83ac82a18a2",
+      "bytes": 7628
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialEvidenceTest.php",
+      "sha256": "e24905fb2d30ce70d83bd44f1838ea986581bd83cb55ba78ca8abf77be5f8d32",
+      "bytes": 19571
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialLimitClaimsTest.php",
+      "sha256": "54658937278c2d8d5badac47fa21d0d9941a42444d072ec5640f4b022061fd84",
+      "bytes": 25500
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDeliveryJobExclusionTest.php",
+      "sha256": "bbae0d7da411402095b07c3d57260391ae82c876f81e9f31b1adda12c1f7ca40",
+      "bytes": 2971
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php",
+      "sha256": "695367280bbbf645af064e1005177a4e5127015dfe2b7fd54cf610bfa95b3e21",
+      "bytes": 25456
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronListReplySchemaTest.php",
+      "sha256": "932da098e7124c97208f5a524b015e403e672a85fa220784b22232b14427d967",
+      "bytes": 10782
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronListTurnExplicitSlotTest.php",
+      "sha256": "2f17c535d9fee9ee9565a08a62c195b4ef273d34648e85288142944ea5a5a24b",
+      "bytes": 5985
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronPlanCommercialFactsTest.php",
+      "sha256": "e5e39e53163ee6e6e2c2d7acb8b9e3d79e12f07b5ce071b682b41802b09c3418",
+      "bytes": 12203
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php",
+      "sha256": "88beec9867de790d8b27ec0cc707c2258e65626feaf8b0b49e40e47051d12318",
+      "bytes": 26342
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+      "sha256": "cbc115d46c62afc9c235e122c19b1cc5f0a55e2e28d0420e12e1613ffa0cfbc3",
+      "bytes": 19158
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php",
+      "sha256": "bfe4f65bc373b2c8c4f64af80e586a00fcb6ca58c76a6d7b37e3594e05c531b8",
+      "bytes": 9173
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEditorialRefinementTest.php",
+      "sha256": "5e821dcbe5853394389c26bd624b6a39a811ddd12588cbe8f9448eb0feb98350",
+      "bytes": 13042
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedC9CorpusTest.php",
+      "sha256": "bb917bba0b498974a587203596dc685f865627299b21f9af373fdaed90bed4b5",
+      "bytes": 22640
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedTransportTest.php",
+      "sha256": "f346d1b920fb29cda4d8ed0faaa184a7381eab18c547fbc17685e9cbf0d704b5",
+      "bytes": 9100
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php",
+      "sha256": "a930bec8439371a4b502a924f38631da3d8c7acd0a2aef8224ed2eaffb09fdd8",
+      "bytes": 36560
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php",
+      "sha256": "89f24216dc3fba7e49809bd91e52cc0d20b64e359ca74dbced03c528107f2966",
+      "bytes": 13212
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php",
+      "sha256": "116c0a1311adb3c65a3be24788d95438e98683d6359971e52830269a630d0c81",
+      "bytes": 9742
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabPromptsTest.php",
+      "sha256": "0ca2a5d1a57809a731fe39b267a1feb7dacfab15dc47d08fbef5b8bf337e39c4",
+      "bytes": 26717
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabReplyWritingQualityTest.php",
+      "sha256": "6f3e4a353cabaa41a1e1b7545a212d8cf94661aae4523117bf46f9e4c1be2126",
+      "bytes": 10159
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabSchemaValidatorTest.php",
+      "sha256": "72b94d98fd1bdeb9d03fe175910d7939539a6cf8dd8be275b7e21c94b5a9d24f",
+      "bytes": 10583
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php",
+      "sha256": "5f0ee398ddeaa22e8ab9ae5ffaee94ab381235cb14acf007ef9215f8fb52d95f",
+      "bytes": 30729
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/catalog-consistency-worker.php",
+      "sha256": "b53553f7e861f78ec88c40e740f65d227b49e0e95665e6593d9ffdb3fee0d717",
+      "bytes": 4523
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/outbox-concurrency-worker.php",
+      "sha256": "e4ce6863e67dff1cae1ef2c0023114f765b19d7e3c468d8137ad14adcad5464c",
+      "bytes": 2179
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/ultron-commercial-commit-worker.php",
+      "sha256": "9dc93de2fdbd30e502a01f26c44a504cd5ca3fda8525541e5c6ad195ba1fdd82",
+      "bytes": 5465
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.README.md",
+      "sha256": "fe769ffc218df69d0518ea95612aa9d88e2a45dff382d99e64a3e925b85b96ac",
+      "bytes": 1985
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.json",
+      "sha256": "bdd08a7e892e32b32a95d284a35a5b55791f9f79bd84498d796c76359b3eed4e",
+      "bytes": 94888
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.README.md",
+      "sha256": "7e01232ca0b7af038ae2aaca9720e5da073904dc88d292331f79d506c2a320f9",
+      "bytes": 1466
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.json",
+      "sha256": "3f56a5a910b160ea2ca4629853f00c52b0030b069f3e62b9f53015068861ea87",
+      "bytes": 7893
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/LEEME.md",
+      "sha256": "de08e34fffaba0936c73766a5d0090c8aed0590528f0ee6f9bdf745d04b6f99f",
+      "bytes": 10085
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/flujo-s3.json",
+      "sha256": "037595accf7d710726913309f979610df300ee2f75af60293a8eb91c9c5ec5e0",
+      "bytes": 511500
+    }
+  ],
+  "selectedEvidenceBindings": [
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/SHA256SUMS-ACEPTACION-AISLADA",
+      "sha256": "f313c9cfd4bf79963ef42037d9ac772197c0f2c94aece51d909520d76fea3420"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/amendment-reverified.json",
+      "sha256": "cfcfdeb15697f25bc4288c4252136537f1fd10bac10b3403fc62ed930ee044f8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/bootstrap-local.php",
+      "sha256": "4e99ac408a7a6653189011f030e2593a2053e7540818ac1e16916370551b88dc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/create-isolated-draft.php",
+      "sha256": "c3cd791393f41757a4789b930c57f3b1e686f15d2d76a6efd7412fedd9ed1b8f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/create-isolated-draft.stderr-private.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/create-isolated-draft.stdout.txt",
+      "sha256": "b110582ede372097e69078fce039938ff120393a046576538a7cd9551c96faa1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/create-request.json",
+      "sha256": "91a92ee67e40551604ecc212c3ba3be70937b2e7a59beeb4f63c61b13545d556"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/created-version.json",
+      "sha256": "8405ca68c84c59ea889efb6baf2da0d6ce4b20f05c16729caf83746ae24b6d68"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/export-public-isolated-inputs.php",
+      "sha256": "8e72d8fce8236e74bd87171f82a209144309738e1d2074668c2184d3adeda69a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/export-source-metadata.php",
+      "sha256": "ac97ad4ae403d36de3cd6c41f1d6a0a1bf887b9b957f07b7906cfe1d043b019e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/final-invariants.json",
+      "sha256": "8a05373d2edc97d73436084c52760ca0f9d0f93d56c4f86b6edd2d2e079158ca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/final-readonly-observation.json",
+      "sha256": "671356533cc87346b884210d84790cdf29a286908afb2f56125d8e71cb6bc98b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/identity-procedure-review.json",
+      "sha256": "0d9fa31795660fe2ebc8f36fcb944d03476524d39b691c12a940121713139a22"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/independent-db-observation-attempt-1.json",
+      "sha256": "a79b9d9dd878ec0165574315b965cf3cc3878cdd81719893120459d08cec85a5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/independent-db-observation.json",
+      "sha256": "6e9d3d2b39fae8a0b6b7b0e8a576d591352bb6d74f358e308357550fb4aeebb5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/independent-readonly-verification.php",
+      "sha256": "0ae63ed6edc7d84fe2b3b1b6849f364e6e42cea80b26aca1f50f34fa89f5d055"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/informe-preparacion.txt",
+      "sha256": "760a9cbe19e2e61db9c6d072ec5500c871b2527e4e2f30c49e8d76147b4a5bcc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/inspect-frozen-draft.php",
+      "sha256": "0fac4b489a27243107ea51db1ceac65e5cb97f46722f63ac485cae02ac37a3a0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/inspect-local-parity.php",
+      "sha256": "f3ca0cf97e6287599bc67a3f9a4706ef4f9876e5bb16ece834da0a1c7d62ebef"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/inventario-evidencias.json",
+      "sha256": "6c6c704251c1c5dceb37bc21f745cbe1473dbe0a46308c78b2db9928207968a0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/isolated-acceptance-prepared.dump",
+      "sha256": "e62b145fd87d765ca7000d1c7b5fd52724ab67ec34f07969e5c5e55220e98590"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/isolated-packages.php",
+      "sha256": "7a868c4d90500442dc869bac6495aacf9613dc22bc088aaeb72efb89b6a454d2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/isolated-services.php",
+      "sha256": "d68bb8d84a02a81384976938c28555b6a6ed9d8d623b95c46f9621ddcc9f3175"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/isolation-verification.json",
+      "sha256": "16b3e66f6e0c80bebc9397de7b67c9d373abd1188f23e54c22e7310fdf5b60f6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/local-backup-verification.json",
+      "sha256": "bd7ac1ca3b97274d8e262c15984b57dad858c84c7785c7abe92a41feae7306c4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/local-database.json",
+      "sha256": "01e7558ad05ae3a0484636db133aac754252bd6e58739e4f8835e26befb38720"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/migration-plan.json",
+      "sha256": "c8ac39302e7a94f10f8582625082aa49d51b263d14707f06808caf6995660eae"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/postgres-only.sb",
+      "sha256": "f59404789986d78d1bfd4ed6c264bb9df163146b451c102811e8fd88fef086c8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepare-local-queue-schema.php",
+      "sha256": "614b3a4156b28dad5ff4156d845cb0dbeeb64c8fa97edb11e1d5b9dbbbed4679"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepare-payloads-and-budgets.php",
+      "sha256": "036b9f66946a132faed685193a07ed1710e9ecd0bfdd8bfe9a82c9866c219400"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/acceptance-plan.json",
+      "sha256": "b452b93d21447f928cf6c72a0a20e76a7fef8def458fd28001b721d4ef90c1d4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/preparation-execution.json",
+      "sha256": "71ab732e99c0abbd2957b8a0473687f9a5ba34e1a435740ddc2cfefc9d2aed0f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/prepared-inventory.json",
+      "sha256": "710b28de6339b4440e9c1d395c4431b6e661dce20764932ae81d0cef2beba01a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/probe-01-request.json",
+      "sha256": "16a43a15600d3e11c84049c3d6ed4bdc1c6609e1aaa1d5852607ce212dce2359"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/probe-02-request.json",
+      "sha256": "096799a49a4e2ca68cb9ebba98d56e26ec044ac7d7afbb7811d87093305572f5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/probe-contexts.json",
+      "sha256": "d7c744d165bbad3bd9fa2d08fb264073b306d993834c643e6fea9a1e89688ea6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/six-native-estimates-and-templates.json",
+      "sha256": "cca28945516186821a755b2eb1e649d68f0e10a42658010ab3ab6a19bf5562ad"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/prepared/verification.json",
+      "sha256": "55917140feca0446f3982b9d3be35715860d37c9b860fc59305bc70e7f2989cd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/provision-local.py",
+      "sha256": "cba77639f58013a8d1312bcba317d8acff7b9d318a97e33a55d88183c44c938f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/provisioned-local.json",
+      "sha256": "3c33c0ca17bdb0646fdbe9114a8aa585138a84c73854a5036a82694b477c85f4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/public-snapshot-after.json",
+      "sha256": "e05ac0883ccef3953efaa59c98704b55fae5307cc4fffc41e4cf0e112ad221f5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/public-snapshot-with-keys.json",
+      "sha256": "bdcaa1a18303afebc3ca57bca505031ebcb39abf2f8c826a356e7f32d2d9c9f7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/public-snapshot.json",
+      "sha256": "d9ca6512360539c0a16e2a4d01d6a5127d12998b97478fba66234073ed3acfbc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/queue-schema-preparation.json",
+      "sha256": "ec4b0e074fa324b73e3487f98663cd01c3ea09e06a3a08df1cf6c05758ee490b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/resultado-preparacion.json",
+      "sha256": "354d6b1632df035c649186919290c33623a96a0b7bc9ea31c91b964fed1b5400"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/revision-preparacion.json",
+      "sha256": "79621cd1edcb774ca267096c4bda4ddbf356c27ea04a903510b46ff3c167f0eb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/run-isolated.py",
+      "sha256": "81f2ce3d550dc1ab38b74d6dac4a76ad09c66e441ea89721bccc8658d51f566a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/schema-import.php",
+      "sha256": "8aeb87e309d05697e4f80249a879377bdbb9df54188b6f671ea12cfa4a06b21a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/source-metadata-after.json",
+      "sha256": "deb433f7ca07c67b44a81602d87556f73342202008f40563dedef818caf05311"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/source-metadata.json",
+      "sha256": "5d08f57d84732d19d78328553451cb181f2f65ee87cd0977a34af88923bbc0c4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/source-preservation.json",
+      "sha256": "b0885d1c711ca6218ca86562d376cdfd0b75458c356574aa4885fbfe9fd506d1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/source-read-attempt-1.json",
+      "sha256": "0a0cf1aa2bf5e0123e82f4e937a71ce6437247d7245c34ebc623e4abc782c546"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/verify-isolation.php",
+      "sha256": "f3e556f96db2b3fade3f624ceb8c3d8c0030b8b1a136a117695b856f7c37927b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/verify-local.php",
+      "sha256": "03e17a0319acab79bb55782bb4eedce7a3277bb4801982f7417f95c488fc52da"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-aceptacion-aislada-20261125/verify-prepared-contracts.php",
+      "sha256": "8b2e4b18d3d4ef3850ef28c244f05ef55dd920b7875b97f184704e76a88004e4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/SHA256SUMS-FORENSE",
+      "sha256": "d8046d021b9e0d2259f7a99a32dd649f30720681b03566c0c942b74eb76a7486"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/cierre-definitivo-medicion.json",
+      "sha256": "165e4df05d3f351cc44529d2dd5d5fea903fb9f7a3cea58c5233a9827e7d29eb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-53-borradores.csv",
+      "sha256": "b66914e2e74fad062822f96675c969f51d7760ca2954413a9d0c3d492f67381c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-informe.md",
+      "sha256": "c6707c3df493f485c40b8f5d37c7f2c1d818a21040f8bf0239a18144ce061a32"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-javascript-53.cjs",
+      "sha256": "0f2fb1977208cf57e21ce15438829a7ec9dc8a494c8e40abb6a2e6ddd6686ee7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-javascript-53.json",
+      "sha256": "6b88383c2920d878e7d9ff0a6e82b74a80fd5c81d6e750b483a394f6846c415b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-php-53.json",
+      "sha256": "e9084f9fcab503afdc9d40bbb2b8c32fc25c721bfd941f589b75052f3b828380"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-replay-puro.php",
+      "sha256": "1dce851384507f0e36cd8fbf1cfb9302de46711772ead3955fa5a56820ac52b7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-resumen.json",
+      "sha256": "d322e9e30214174aa31451637d9e51b881fba412c14d312efa296ac7de6a8e22"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/conteo-tabla-53.md",
+      "sha256": "08282e8a3d45ec914516aee8c2d2f7c696abf10179cfda02f17580231bea6af0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/forense-payload-instrucciones.md",
+      "sha256": "6949440e52311272c0a7a6f8f8eee39ef5e8b0046ffcd6d5d77281a341b74c38"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/forense-payload-prueba.json",
+      "sha256": "e7cd2dd2a891de2787b9ae1f37b722adec08046bba558edfe6bc15685c1d478d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/forense-payload-prueba.php",
+      "sha256": "e0e5e5507190c83a3b82aec7114c9574b843d56c5e0fe9ccc83b0efe9534c48e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/forense-reintentos-y-feedback.json",
+      "sha256": "20601608a4f8ed17c331ccc6ce0a5851a6b592935c72fe75099f6a11abffbc99"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/hallazgos-forenses.json",
+      "sha256": "80d21bf4dfd84105b30189386ce0245e0adb294f8b3cd572abc65b835125ba67"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/informe-forense-longitud.md",
+      "sha256": "05fa5e8b5596b2f068f14d7fcae055a5c14acf855afabf48037c61ca104fbcea"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/inventario-forense.json",
+      "sha256": "9cda55019fc1cdac025d75246484033d2caae367c9cc18cff7a99f7af7991171"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/procedencia-codigo-y-evidencia.json",
+      "sha256": "155417676a4839ee43f188e0e84cb9837ae990ff72a75454f2b8b13a404f224c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/referencia-compatibilidad-api.json",
+      "sha256": "417e4ae2c6899b6567a3529159c235d428a29abe956a0b63fcb1fbe84687f8e4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-datos.json",
+      "sha256": "02b00b29c77bc76f76aa91e24a8840c27ec2a88db4d433d7d175646ea3f59d3d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-informe.md",
+      "sha256": "132cc04a22bb5e9dd70bc8187e158982075efad9d2b9befb527539dd940548a6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-SHA256SUMS",
+      "sha256": "e99f8fbeae7a2b9f0df6d2bdd2af3cd646d94da0728bff5a3107f5ae89cd1c99"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-informe.md",
+      "sha256": "eec01c4633393f7a5f026837bbbeee517bcd5b84d13d8db59685b070360a574a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-input.json",
+      "sha256": "e32b17b0df509fb9c14ed68422359f2d7d27311dee8d387700d312d4322d983e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-js-result.json",
+      "sha256": "935cee89e03e8f56aff4f2c8d0c6bae116eaa556922d93661f3d771dda4f0fca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-js.cjs",
+      "sha256": "c17f1735dac4b09ebcce1bd1a2362f72be20b6569569c87ffe79a081cdd4cfbc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-php-result.json",
+      "sha256": "e53b9963c045659e57019f1da6836628415d444e3328beeccbc2657f0d53644e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-php.php",
+      "sha256": "5532b497cf2edbb66196f5696fe372962a920632d3565cd3ee93f6fc0cb194b0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/reintentos-prueba-cota-resumen.json",
+      "sha256": "e11d2d268b9598022818b9c410c31756ada00d5d59bc11800dd96f5288774bd6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-forense-longitud-20261125/verificacion-final-forense.json",
+      "sha256": "9d78103c77b83b1db0c24f239e3cea8b84096909f84443e3defd53d62caaaf84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/SHA256SUMS-JORNADA-1",
+      "sha256": "0704ac346618abd6610b3dea1be621f04dda57ddb079effe0d7e41c854dfc3a2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/autorizacion-ejecucion.json",
+      "sha256": "b98cf3ea1cfb290d349f4986876c093eda253ab51caa312dd770222df011669d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/autorizacion-y-plan-original.json",
+      "sha256": "2c042ee9bae96283d269cc6d414cc9a218991f7a5e5c4d2f6b4742124522090a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/crear-lote-autorizado.php",
+      "sha256": "fc622f18e167d372dee745cf0102163dd9f463b7d7e2e6d1de04b6b0b6c16839"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/ejecutar_lote.py",
+      "sha256": "5d0841996445c4bb057bb6a02dde5d0ce8c89d69b315084429b835da97d9381b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/esperar_lote.py",
+      "sha256": "a775092e74a14596712984594d76efd735d5a8794af287e0ffd7b3b2366c727d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/estado-lotes-solo-lectura.php",
+      "sha256": "46abb4b430a13c186c88aa1f1b2369e24582e638d9d7f73713ecc5298c8594b0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/evaluar_offline.py",
+      "sha256": "d1a9e915df98762acf1735b04d6bdcea5e5e1e24fd14eaf5e76ba20e1cc805c7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/informe-medicion-jornada-1.md",
+      "sha256": "9a450cbab8758a484434c090e7193b3a12edd5d4f8bbac7d80878993990195c1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/inventario-evidencias-jornada-1.json",
+      "sha256": "45e4ce2d3c90a1a1846e912abd84bebb35735c8c9c042d3e9669f53d7bd00f77"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/linea-base-medicion.json",
+      "sha256": "0794b3ca7e5bd5deccc17398e6c78cde5e569ac88c5479b5b6e7aafc634d5bf4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-creacion.json",
+      "sha256": "053727f2c061af50aee21c6d8f35cb6ca3887482d9a1169d22906fb4dde0d7c0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-estado.json",
+      "sha256": "96a47c4ae8ad6d8c441afa41ac7dfc6ec5b2495d9e19918207886bfe710d8462"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-evaluacion.json",
+      "sha256": "bf0906425c2446e783d1213b9d98802f4c2f311ab0cc1de9732cf6065dbe47ca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-01-posterior.json",
+      "sha256": "63f182d2b9a7d98f0a76ca6f028462e300d032dcd508feba0451e7c84eeb8f71"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-creacion.json",
+      "sha256": "8d0a0be9303c80d1c6e6b8c77c49cb92929e079a188aa9c9de2ccddf8ac4a14b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-estado.json",
+      "sha256": "90617a669da48999e3f9becf54718cd47e94f66e6e03924ae8806dcb616b1c45"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-02-posterior.json",
+      "sha256": "f3ebfb1c851bb0fa2361296be4a8f07ec5b5e3558f790995413c247c26282ce7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-creacion.json",
+      "sha256": "e1039a84c941c7cea11434eee50a5e96fdd0e21fa1b471e30fa6baead3d1ffd4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-estado.json",
+      "sha256": "ebfa2420269831bc6407ee7446d733184d1c7e4d1bb349446b6491572ec34d0b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-evaluacion.json",
+      "sha256": "8fadf022314a435adc163c7de1c6c19bdb9d8111adafb8b89b05d4ea84b11815"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-03-posterior.json",
+      "sha256": "93fa6ec5e7ab4d5c1b24b68d6f8845059fb6f4fc6132db36bcccf91b663c1b77"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-creacion.json",
+      "sha256": "34281ebcd271f65c45e0a0ef0befef8645b0020fd226704b79a576dd9d6046d8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-estado.json",
+      "sha256": "a09411b46ba2e6e54ff19d478fe24c10defc9e81ae7960469d8a825ac9f468c4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-04-posterior.json",
+      "sha256": "a6c8ac0d3a4008026a98311a534182e9058b3b46233f641af9f75a1819904308"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-creacion.json",
+      "sha256": "cf38cf590f5efd9beed18ee9057be84eb93e4348a46b479a6088dd18ab2e7bd9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-estado.json",
+      "sha256": "9020a30443081e189a75455cbedf23d0eec00530e2c04eb48252ec4ed82d0259"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-evaluacion.json",
+      "sha256": "f5bfb1097203b4fe0f8c06ff37e185dcd518987bd5e290361c5aa04b0c159845"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-05-posterior.json",
+      "sha256": "50ea9d6584ddf0187e3dbb954a12281078f966cccb17c72c3ad1c6075e6c12b7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-creacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-creacion.json",
+      "sha256": "a5ec0ed78941eb7723575f11e96295698f8600fe4fc257e4fee319e41b494e9a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-estado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-estado.json",
+      "sha256": "f9a11ee335988904dc99b3e8c6db69a4fe8cb5d81459acbd3ce1505c92af609e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-evaluacion.json",
+      "sha256": "dde46ee1f85d9bfa421a1a03db9a50da9e44f818535a8d251f173f51139ff629"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/lote-06-posterior.json",
+      "sha256": "7dd6d8506ecbdcf03d22b9431dd6f83736f28ca8075b3a386e820ea287fb420d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-congelado-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-congelado.json",
+      "sha256": "19d0cde3eab9b6222982f7b0672135dc7307df5e336fb7766068828f25079950"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-hechos-estables-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-hechos-estables.json",
+      "sha256": "e1c63dc8df3e08646ebd80e0aaa85cf8c9d22de35af42c8d4890837f77122819"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-inicial-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/preflight-inicial.json",
+      "sha256": "010fc693a84d9877765edf10341a81732d3763c6b2e438543a493fc25b402854"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/resultado-parcial-jornada-1.json",
+      "sha256": "6aa4ee986077204d7560f323d6c57e16583c9f2fbedf85bdf9c5a40771e208b4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/revision-independiente-grupo-01.json",
+      "sha256": "6513ef7d0c26e4501bc54caecd43873d5df2b54603f717aeed1c087cd418fb06"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/revision-independiente-jornada-1.json",
+      "sha256": "d379559a0b56f90b686ab347dade5a39d01acc0d668f4d105b2583f132776611"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/revision-independiente-jornada-1.md",
+      "sha256": "9a168cd87d2fa63585b4160875169a3ccb07fff57142baf31124af16509a842f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/runtime-servicios-posterior-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/runtime-servicios-posterior.txt",
+      "sha256": "c2ca23f1833ba3e181e186caef720d76891e48ac89b8f18bdd9306b7784ce5c2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/runtime-servicios-previo.txt",
+      "sha256": "32758fc1d9c6d57ca8a28827334aeba0a11c08f4695551f6eebf3bf9c2805e9a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-medicion-real-20261125/snapshot-solo-lectura.php",
+      "sha256": "8da81f433b99133d17c157a2fbdb040ea7f6a3ab22c00749d708f74f966ee3a9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/SHA256SUMS-LOCALES",
+      "sha256": "9cbe387d1239c3f0e185f8a45ba248b231976b0a3ebb28c04c2e099b64d799cd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/SHA256SUMS-REANUDACION",
+      "sha256": "785dfe9547bab5ca63e79a9b90744e6e75ef6b3118388b8bc7a801e0b9b04b54"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/comprobar-estabilidad-v2.py",
+      "sha256": "fe09a6521fd0b4ad63caf789bc5b8e2adeb5f92be58cbbf2a47d87b7679f26b2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/comprobar-estabilidad.py",
+      "sha256": "8c670af0fbf2aecebf7eb50d7076629d761a7d19911f86486d277021559433d3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/estabilidad-salida.json",
+      "sha256": "5c0f96d865a18f6be83c6c8359b13b95419831308e13ff35175888fdef8f6103"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/estabilidad-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/estabilidad-v2-salida.json",
+      "sha256": "9b2a612705b0f838fd66f9cafe699278c470eef84a42bdd209cb269aa99388a9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/estabilidad-v2-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/informe-reanudacion.md",
+      "sha256": "335260497331d4cb76db4e864d658e9486370eb9ba1f2fefaa783cec9e2e2f6d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/n8n-log-streams.json",
+      "sha256": "a787fb6dd728aa23aa163bb0ad6ccbce56ad818a27f6181bf039301b15f4f450"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/reanudacion-salida.jsonl",
+      "sha256": "2e229ed03540489884c4ffe9891a1b5d905b4e5df23e132ca03ec8d5ef6766ad"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/reanudacion-stderr-privado.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/reanudar.py",
+      "sha256": "b010c0d0512669aaabc34075d570f89a990b4d5d3100088399f16b601ee078f8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-c9-reanudacion-20261125/resultado-reanudacion.json",
+      "sha256": "e40bdb4868628bfacf92d655dee5b94d85099dc3bf8cf6c708a7f2a741ca4e65"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/StudioLabEngineContext.delta.diff",
+      "sha256": "c17d8b3705fd29d06c354bca9ab1678d7ef87d72740633965499114a7f67131f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/StudioLabEngineFlow.delta.diff",
+      "sha256": "d330cdbb9af046bd8006af8c8c3c9c0f5b94e88e63107dbebb711bb618470cfb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/StudioLabPrompts.delta.diff",
+      "sha256": "ce1feab0d1b6a5020715e1fb17bff16689d95dcddc2aab4091c032a0ecaa607e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/UltronCommercialCatalog.delta.diff",
+      "sha256": "14e0a97c026d0cdb6809f021c470ff65d7f1df4583520c9d248f5f9a6383cf67"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/UltronCommitService.delta.diff",
+      "sha256": "c7dfce7538e81b3c6969d2f861834d1ce64fc5284a26ff4582aff9465d1c0c70"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/UltronDecideService.delta.diff",
+      "sha256": "09ef01b54bb4dcb17ad322795f089ba7e9c5bf4787f4fe72d92f94370b4c5775"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before-additional-manifest.json",
+      "sha256": "c497124898cfde80a14f2c3b698c1684331498cbaab1f1808b78ce6df8c26ec7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before-additional/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php",
+      "sha256": "feba029106410c6bad4f617537734a0346f32abb116ee3c40bc12796ed4c0e28"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before-manifest.json",
+      "sha256": "18414db5a2df42a702dcc611ce447ad390c0f4c23bcfde63922990d2646b7527"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Console/Commands/Marketing/UltronOriginReport.php",
+      "sha256": "1596f0ab6720298842bd2578c271a00b73e4742b2e037025787bf13740e23f9d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Console/Commands/RetryWhatsappOutbox.php",
+      "sha256": "9b91606f62dad11c19c65db4915e2d48ee10901962afc5a2ee36165400f2bd42"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Http/Controllers/Api/Internal/UltronController.php",
+      "sha256": "fef28ef8ccd346d317eb87996dbece6360b33bade58f2ec092ed6378bbc90d50"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Jobs/ProcessMetaWebhookEvent.php",
+      "sha256": "adeb2c61182c2d82c0a06f8b9271dac75d55c69b3bfe726f1b4ac1e25a602326"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Jobs/SendUltronEventToN8n.php",
+      "sha256": "f3cdfcbffa740becebf18033ae194348c810491bd1b3d70a8317d9f04b1801c1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Models/UltronStudio/StudioLabRun.php",
+      "sha256": "a28b09097c0a67ac00039210d9fb69c02eec03d6c8e3d28271618dfae1f2499f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+      "sha256": "f3301eeb8e3813c9d9980b0533a5c30ec5ad1c529807546a03f453735b8c4f4b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+      "sha256": "c0f65383122d97e798f07d4f0c8653a3cf829ebc66fc074021d3613d183894cb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+      "sha256": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/LeadProfileService.php",
+      "sha256": "9931840dc7db9d429f5f378be7a501edfc647c1685c131a89976ec18b61efe55"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "sha256": "a8ae9775a3d776aa258703a93d0602c376b229bd1e11fccc8825a945e957b79e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+      "sha256": "40b02ce6db2213a870a6fb6366c4830b267a17f955e645ba4972f4a1e57da817"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+      "sha256": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+      "sha256": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "sha256": "51318218bf15cd431936f4a7b29b1a8837e7b14146f5480dec20790703da5bfc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "sha256": "7948a1cb3b8dfd43c16741b65f8779521aa8f4a94d2b2ddb3dd2613e5a692d3d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+      "sha256": "a3da942cf0fd6cb13788822be060f9b23fbe4183f21def9829fdbb5c306cbd35"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "sha256": "30397b5fe1d67acabbe416b98f6747361473eac45dd785e32aad455a55c13376"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+      "sha256": "0e4c38dae51ab0a7ee3f14e4aae6cafae9ade47d0653b46c25783e8d736eea5a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "sha256": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronRegenerationTrace.php",
+      "sha256": "549c17202cd5064add65263afebf173d7e0e33e9c0599a16e9cb6b4f874394e7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+      "sha256": "449219365bca0dafe10019ebbbaa119cd056a336bb3d8846285080c3c0c60348"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php",
+      "sha256": "75616a3162156555d41f42491ff961c6f5a92fb96189098ec0708391010ee732"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/Ultron/UltronTurnPolicyReader.php",
+      "sha256": "3979e3d90b748dde16b2ce3a6f42592b08fc64f6fed55ad5d6abb1846da6b5e0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/Marketing/WhatsappOutboxService.php",
+      "sha256": "31596a6be93006c3a41d7ff7a392238c5d296096d9ef1da8629e1734052e0f61"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabCost.php",
+      "sha256": "b5d346bf125e24f1547869b7a7d2ce65bd74827dd53900b0b541762a4d98e968"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabEngineCase.php",
+      "sha256": "82efdb11e7ff04ed60b61469817f0aa9a2325acfbb111c884d73190e01f4a7ca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+      "sha256": "80a714f9fec1268f7ada7fec431646b7c8afadf947d7c7994f16e2eb2f798a1f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+      "sha256": "2bc6eccbdf9974a07ee9acb33d685f5511e2d737679baac813c1454194442614"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+      "sha256": "904e72156b8506dd1f829edcf609f369087309f6a41abe91b56f12ff07e05b44"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabEngineTransport.php",
+      "sha256": "7dd96868844d340102334f33e817c2a1701958660771256c0bd250d2146268f0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabOpenAiClient.php",
+      "sha256": "b8acd9ad92f40632a0fbdb0064e0920594bfe2f1d2f60aa0cc6fbb855fb00175"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabPrompts.php",
+      "sha256": "56d0473d7d17ab011f55964040b02a53bc60953938688e1c556ff437f7a38c3e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabRunner.php",
+      "sha256": "3c47819fbf64d56908c760f9af16271495cafa9b762e6f1e289d79765c353845"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioLabRuns.php",
+      "sha256": "244292690d73e1a3294f7977e0859ed4eb1db5d5a54d1259a096a739b9853225"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/app/Services/UltronStudio/StudioListN8nFlow.php",
+      "sha256": "581669d9100679e59b51aeb6df5bc75607d314707c97a47cd478b41afbded080"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+      "sha256": "d53552e8b19d2a1154ae99289bb12d71154ee30c170bc2e9eb65882aae6cbec6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+      "sha256": "968c054d301c149e4bd6585e1d5789775017184d23c9e9a5274baa549411c761"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/enmienda-h9-whatsapp-pt17-p1-p4.md",
+      "sha256": "7ad946a3bcfa5dca5e6f4b33daa42e27f7d7f9f1a13350bd3df12f905a34987c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json",
+      "sha256": "399406719cdaa44f7a23911552e6e75861590678f90c4cc6ba94513594baecbb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/estado-pt17-redaccion-completa-local.json",
+      "sha256": "dc60b1e4d3fba8f274bbae0c2faf599d65d95e903bb5d5557c14a168398b3ab5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+      "sha256": "1a976be25fd4fd16f09f0088ecea847c80c61be9a8f645364b04bf16c62271f8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-integral-propuesta-h9.json",
+      "sha256": "8ee2a424855aa259c400b32da38960fdd111c93a2b5354f3ede263b639d7da77"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-enmienda.sha256",
+      "sha256": "f07c03af660ffff51d52e107c600441b8ba567a60ce4cb3ac47099a4b1a355fd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-autorizado.json",
+      "sha256": "ba7a12ae0af4c57a2544fb0296afa34e018a3003f37d84f9d7395841a5cd802c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+      "sha256": "43bc19e25dabc0acf1e0d66b13a1cecaf5b07591131ee7e31b8f72190d1fd35e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-propuesta-h9.json",
+      "sha256": "83f021c1a822911126f213641c20946ccdf9028ae61334735d1909f3d7d78530"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-contrato-simplificado-local.json",
+      "sha256": "7773c515825daaacb9b9ddfc8fd6b0277014a06cdcaaf62490910a186d016401"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-integral-arquitectura-local.json",
+      "sha256": "b6939e0c0299834d8d26c0fbacf615633d04fdac54c9d66fa13d65a9bebe2fa4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-integral-politica-comercial-propuesta.json",
+      "sha256": "8aab8213e6bab03beccd769d40999be0e8bc2c5348f3fbf2264bb53f074713a3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-limite-generacion-local.md",
+      "sha256": "0c01290b2950cadd7a967e42a3b180fb883442a7eae6434a63772d5331a4f8f0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-p1-p4-politicas-aprobadas-local.json",
+      "sha256": "17a348ecdc4e29b6df874694275a0484bfdb039669aadebd45089edf6ced0f1f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-politicas-aceptacion-local.json",
+      "sha256": "25878d6de4e51cf6a94c5761378130a7922f8a07ccc83f3a29e54848ab39bbc5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-redaccion-completa-local.json",
+      "sha256": "5c090c98fee5846354f6235a8c70f433ab2ddb8df2a882d1e54f63583fe62fd8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/docs/ultron-studio/plans/informes-motores/pt17-refinamiento-editorial-local.json",
+      "sha256": "0444326b6b4a015c516e2d6434884d92daf99e9d429f2cde7e4419ea56654fb8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/MetaWebhookReplayExclusionTest.php",
+      "sha256": "6d2198b8e92f7668d54a1ab19f22f7ec37035bf7a77ffed52689ec61b40fb60c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php",
+      "sha256": "dd7c1291676e7fd38cbf8aac92a982b3c1d908407f3fc5e7f1c57011077d4c20"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/OutboxPostgresConcurrencyTest.php",
+      "sha256": "f433d95d893d40574c99674e1e2785e98c538c59f22411e0c35041ad270042ce"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+      "sha256": "ddd0831f14c6cf68af82bfa21ac513263f70d536ed9564a6f46cb58a2d5c7479"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialCatalogPgConsistencyTest.php",
+      "sha256": "5a95e904011666912ee73c422f5ba23f24c89a9a0d12d01286a8cccc0d36b4dd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php",
+      "sha256": "a8f3cf87d013e0db9afd3a3c1993975461d8e58ac98e26702f216a75244a3ddb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialCommitPostgresConcurrencyTest.php",
+      "sha256": "b6f18c7621de6aa9cdadb51735be4dd8f7944d0808b8bb0e16f5a1892daa70fe"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialContractFlowTest.php",
+      "sha256": "3b07c98d4f8e32ed719cbcab6e5082823084bc00f86d68968ec18f3b6256e38c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+      "sha256": "fb1a292a6e62685c9d9aa8ea5b2831804e2b0e634f6090e2735be0160da67154"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronIncompleteEndingFlowTest.php",
+      "sha256": "888ed7e0a00cb35803eef0903c4c57ccd235ae65815bc60b673dad4cab38427a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronIndividualPlanBindingTest.php",
+      "sha256": "cffc1a0947540e1e58ce481d225af9bd8ca99c4e922b647f8c59d1455971f950"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/Marketing/UltronTransportTimeoutSemanticsTest.php",
+      "sha256": "39820028b6efed2cc2d518293b65674cf336d2dd78539047bd4a3cf4511eeb60"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/E2E/UltronStudioLabEngineE2ETest.php",
+      "sha256": "5857b2ae412f59b859d5c187d869c9a949e08ce7b653dbdfaaaa146630e0dd20"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/StudioCommercialGeneralRuntimeTest.php",
+      "sha256": "e46b1a2393957bf735cb332bd00f26a184ed37b9851f31e1f347ec27cd7967b7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/StudioCommercialPoliciesRuntimeTest.php",
+      "sha256": "1801facd3d207a28645148a8842cea256d27be9345d7f0e8c15f2407125bfef3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/StudioLabCommercialRenderSnapshotTest.php",
+      "sha256": "b56df3cdaf2afbd8e47e398a883686b3d365f1384573406faa2703b742f3d238"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/UltronStudioIntegrationsProbeTest.php",
+      "sha256": "2888fe59140b60ece34c702bca642d4710ab0197158c16af59a2731cb524a8b2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php",
+      "sha256": "4bd7413dda9a65dd00338466ad1f2920411071b7c7648f2f316c97f059fc197a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Feature/UltronStudio/UltronStudioLabEngineRunnerTest.php",
+      "sha256": "bf60e298e67f0eb1b35a58a6b5e41989293636e02e35344800e15b2327b45bc8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Support/HistoricalListTurn.php",
+      "sha256": "d48cd356da34174b30a6a6754f57f41a80e8fce657adec62704d939b57dc81e3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC9Test.php",
+      "sha256": "2191c08947af6a9d929eb894a26109af9d8735dcb9aff951511ed88c279721e1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+      "sha256": "13e2447c66c6b8ad07ff6efc53026b588eee1030b4c132e7b5d52331346721bd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+      "sha256": "1b743aad440428e0b9feedb1a6b24867bd8acfa18cc1db28018c09089f2fa8a7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronCommercialCatalogTest.php",
+      "sha256": "6b1e918ff0396d28a8a9702f259416baccf32873fbfdaffa2e94e83ac82a18a2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronCommercialEvidenceTest.php",
+      "sha256": "ba23f9f6c9353cb3a1cacc52cb6ddc11ed04994509df39ba4f7ba6f0d535af1c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronDeliveryJobExclusionTest.php",
+      "sha256": "bbae0d7da411402095b07c3d57260391ae82c876f81e9f31b1adda12c1f7ca40"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php",
+      "sha256": "695367280bbbf645af064e1005177a4e5127015dfe2b7fd54cf610bfa95b3e21"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronListReplySchemaTest.php",
+      "sha256": "932da098e7124c97208f5a524b015e403e672a85fa220784b22232b14427d967"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronListTurnExplicitSlotTest.php",
+      "sha256": "2f17c535d9fee9ee9565a08a62c195b4ef273d34648e85288142944ea5a5a24b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php",
+      "sha256": "88beec9867de790d8b27ec0cc707c2258e65626feaf8b0b49e40e47051d12318"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+      "sha256": "ae8a36d9cb635b7cde3bb91bbfe8713d5374cd009e43c5630eb7c98c1b43e5d2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php",
+      "sha256": "bfe4f65bc373b2c8c4f64af80e586a00fcb6ca58c76a6d7b37e3594e05c531b8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEditorialRefinementTest.php",
+      "sha256": "5e821dcbe5853394389c26bd624b6a39a811ddd12588cbe8f9448eb0feb98350"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEngineBoundedC9CorpusTest.php",
+      "sha256": "bb917bba0b498974a587203596dc685f865627299b21f9af373fdaed90bed4b5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEngineBoundedTransportTest.php",
+      "sha256": "f346d1b920fb29cda4d8ed0faaa184a7381eab18c547fbc17685e9cbf0d704b5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php",
+      "sha256": "a930bec8439371a4b502a924f38631da3d8c7acd0a2aef8224ed2eaffb09fdd8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php",
+      "sha256": "16807e46bba2cfa8a20fac6a978b11b65f44969fffbefc35bc50853666ac0e57"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php",
+      "sha256": "116c0a1311adb3c65a3be24788d95438e98683d6359971e52830269a630d0c81"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabPromptsTest.php",
+      "sha256": "0ca2a5d1a57809a731fe39b267a1feb7dacfab15dc47d08fbef5b8bf337e39c4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabReplyWritingQualityTest.php",
+      "sha256": "6f3e4a353cabaa41a1e1b7545a212d8cf94661aae4523117bf46f9e4c1be2126"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioLabSchemaValidatorTest.php",
+      "sha256": "72b94d98fd1bdeb9d03fe175910d7939539a6cf8dd8be275b7e21c94b5a9d24f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php",
+      "sha256": "5f0ee398ddeaa22e8ab9ae5ffaee94ab381235cb14acf007ef9215f8fb52d95f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/marketing/catalog-consistency-worker.php",
+      "sha256": "7006d3629ac81f71e22d73368f2c3463a41af657971bc8d550eafe93517219e3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/marketing/outbox-concurrency-worker.php",
+      "sha256": "e4ce6863e67dff1cae1ef2c0023114f765b19d7e3c468d8137ad14adcad5464c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/marketing/ultron-commercial-commit-worker.php",
+      "sha256": "9dc93de2fdbd30e502a01f26c44a504cd5ca3fda8525541e5c6ad195ba1fdd82"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.README.md",
+      "sha256": "fe769ffc218df69d0518ea95612aa9d88e2a45dff382d99e64a3e925b85b96ac"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.json",
+      "sha256": "bdd08a7e892e32b32a95d284a35a5b55791f9f79bd84498d796c76359b3eed4e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/ultron-studio/pt17-editorial-cases.README.md",
+      "sha256": "7e01232ca0b7af038ae2aaca9720e5da073904dc88d292331f79d506c2a320f9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/backend/tests/fixtures/ultron-studio/pt17-editorial-cases.json",
+      "sha256": "3f56a5a910b160ea2ca4629853f00c52b0030b069f3e62b9f53015068861ea87"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/n8n/flujos/ultron-studio-s3/LEEME.md",
+      "sha256": "de08e34fffaba0936c73766a5d0090c8aed0590528f0ee6f9bdf745d04b6f99f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before/n8n/flujos/ultron-studio-s3/flujo-s3.json",
+      "sha256": "e7f4fbcdf025ae29449a27a04df24f1660d88cee3c623147695abaa4ff19bd16"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/build-closure-report.py",
+      "sha256": "2c66a38190feee4cf68a8b56b8ced2300cf50e29fbe8f407d3d671f495b7bbbb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-facts-implementation.json",
+      "sha256": "e19c11689e3cb2fa0f5492c7d1c45a5de3169d979296e30a61876cb415efd6bf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-facts-unit-conditions.xml",
+      "sha256": "bf29e70ef088d899606c70d80c0212ceb68b6317fc5f1cd6c2c63fa9c39b1b17"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-facts-unit-dimensions.xml",
+      "sha256": "5a945b3aa3cc4ce516463c0337368147a6f398d9ff7dd90047cc881de7be98b1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-facts-unit-final.xml",
+      "sha256": "dc6d4143a1029228c3f72ba078fe7eb1469041cf083d30cd8ede2fee2a88c3e6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-facts-unit-first.xml",
+      "sha256": "122cff2f0d235ba0aecb10f82f2c861585e4794fb738283b6c165ce54afdf7bf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-snapshot-replay-final.json",
+      "sha256": "a446bd6e73745f3a6c4d371ae220dc501cace2bdd1eb2a3f811e4796cce96fe4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/canonical-snapshot-replay.json",
+      "sha256": "5fbb83795787592f1dbf95cf987cb7c585fcf19bd1df50336eb5318521172292"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-snapshot-green.xml",
+      "sha256": "7bc846c65f27e22d9ca506402615f39a3936d56d4ca536dbdbee62efa394de4e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-39674df4-eabe-423d-8230-4bfd8392aca8/reader-held.json",
+      "sha256": "1095733a0c13db1197488df5b4a704383a1dd83b07a77828bcd356a38a24c1c9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-39674df4-eabe-423d-8230-4bfd8392aca8/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-39674df4-eabe-423d-8230-4bfd8392aca8/result.json",
+      "sha256": "e4118ee6190c8ec8497566d0f27358e438a77ad7c4cec85681b232d64b864844"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-3d8fb17d-db87-456a-9b54-93f0c3f9dc4e/reader-held.json",
+      "sha256": "fca18deb0e311e69e1384e3dde17acd19342be5d9090106a3d4bc436fe6cf106"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-3d8fb17d-db87-456a-9b54-93f0c3f9dc4e/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-3d8fb17d-db87-456a-9b54-93f0c3f9dc4e/result.json",
+      "sha256": "df7f8ae3da44a0bfd8724dc48e2d43675c6662226bb7306020f5e01e4e445792"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-4fcc24cb-6af6-4109-81b6-67016c488b2c/reader-held.json",
+      "sha256": "5782da5eab5d3627793a85f03bccd2990afb5d0ff4ad1d274055f360ad00f108"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-4fcc24cb-6af6-4109-81b6-67016c488b2c/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-4fcc24cb-6af6-4109-81b6-67016c488b2c/result.json",
+      "sha256": "56ad27b146db585740c404bd733079923e5202524625d20956afbc0f955c9496"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-8bf9ba6e-d9f3-4465-806d-0791f3f1eb83/reader-held.json",
+      "sha256": "39ed2c2825e45e51d722adca8b20cf78177a329c54f57dea81177cdd911bcc41"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-8bf9ba6e-d9f3-4465-806d-0791f3f1eb83/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-8bf9ba6e-d9f3-4465-806d-0791f3f1eb83/result.json",
+      "sha256": "4f199d84728d7d4fc010ad05c92f859e41099817215fbf8209767829104eade9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-95e5a012-7316-4190-b17c-d547704fa943/reader-held.json",
+      "sha256": "1168c0e6c448e2a8152cbc07d5ebd539ad9b1593801e2390ae3cdd952424ccbe"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-95e5a012-7316-4190-b17c-d547704fa943/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-95e5a012-7316-4190-b17c-d547704fa943/result.json",
+      "sha256": "7769fd4681b406f45abf4f8d3ee19f30364178d8c37c29b51031152b9f876fdc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-9caaa08e-9117-45e6-ac4d-93de258a603f/reader-held.json",
+      "sha256": "a96ecb7e65c5bbdda18c360cd18a38c1f813e1fd2fe7086100fcd23980d87762"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-9caaa08e-9117-45e6-ac4d-93de258a603f/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-9caaa08e-9117-45e6-ac4d-93de258a603f/result.json",
+      "sha256": "56e71ef441a1c969381c2e98af6790a2d502e0dcf500ff53f4808f9d4a305fdf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c28ba4e1-6fd3-4956-9fd2-6c05470119ed/reader-held.json",
+      "sha256": "27145141e428323ad36404bf4e3c703a15c3a3661b26450a5c011cc8e904f688"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c28ba4e1-6fd3-4956-9fd2-6c05470119ed/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c28ba4e1-6fd3-4956-9fd2-6c05470119ed/result.json",
+      "sha256": "e807528099c92838c710030d8bd37006ccdfd9b27b1d93bb7f433b43f73569cd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c8469b01-bc1b-4738-a4d2-9e59a6c8bee7/reader-held.json",
+      "sha256": "94b943ac9a19b610c2d8a57d910800bc5d0fa9525913eaf64d847e54daa3adf2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c8469b01-bc1b-4738-a4d2-9e59a6c8bee7/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-c8469b01-bc1b-4738-a4d2-9e59a6c8bee7/result.json",
+      "sha256": "9ff868baf2b479fee0b4a9b01375bbf5d9af7a3262efb3c68df3c8055d02a63d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f50b5f8d-9b92-4061-84a4-fca30585899d/reader-held.json",
+      "sha256": "ccd97b56227c6763db815536eb846cd6d490da009c5a94687df006aec9a197a2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f50b5f8d-9b92-4061-84a4-fca30585899d/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f50b5f8d-9b92-4061-84a4-fca30585899d/result.json",
+      "sha256": "077e8809c286655a9eb7bc4df0ea6b05eff77949eed0b96a5505e826909a2bff"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f7791742-2efd-4ad9-a4b9-39f62efb80c4/reader-held.json",
+      "sha256": "82a4dcaebe85c89820f7685497e6a9ace04fa46ed920a5f9cfaf909a9e12d6c3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f7791742-2efd-4ad9-a4b9-39f62efb80c4/release-reader",
+      "sha256": "0a18c49f03f03df229dd45db0462b15b72f8f53b7a41ab20747c691afa561e84"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/catalog-workers-f7791742-2efd-4ad9-a4b9-39f62efb80c4/result.json",
+      "sha256": "d9adb0f508066c29a0345706860d26752f152c855755269811dd5bd3afa81d59"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/checksum-command-final.json",
+      "sha256": "9c2b5f46894017ab951af60eef98935302d5189946d367899d405475769f704e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/coherence-final-verified.log",
+      "sha256": "c30fde8bca91668fd4eca59773c9f8ab7faf457e3875c524270239d051270a9e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/coherence-final-verified.xml",
+      "sha256": "e1f5c8de587da7de6ea21b2146fe82cd5742a5b83bd66aa79ab58ee4c309cae9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/coherence-flow-green-1.xml",
+      "sha256": "81e035dc1c469c2292fe8c8103cdacbb8f7de8d8e0f18eed8344793a5fc7f507"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/coherence-operative-final.log",
+      "sha256": "d60423f8cd4a30e52838edd686ef5c77896ebdaab89043539f16a97f5826d6af"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/coherence-operative-final.xml",
+      "sha256": "5f03477347bf3fd2df6e2b9111b674fbe17305b15472134352c921feba36819f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-assessment.json",
+      "sha256": "68e38dba340f9457f04db31db165a535ad99be7d12addf719e2dbc41a813bd08"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-final-assessment.json",
+      "sha256": "2b352452268c7a82a94af95d82e8a6234457787bde225db3dcec6099466b98e4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-postfix-final.json",
+      "sha256": "c24039b5ca56690ad328496be5de3e6f4e78026ebe7ff925d7cb28b4f6d74cd4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-postfix-sealed.json",
+      "sha256": "9975f769d689b3a10e05a6df4fa25e37b0cf7f831c33177a36ce9fa3d2bd0844"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-postfix.json",
+      "sha256": "13435e540a6575f4cfd3006cee61f4508596ed723c094883910fcd52258dfb75"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-postfix.php",
+      "sha256": "461838bc48fe87efc44ee4a1057f38aa1b10e8b323cc2d42fe9afc0472bcfcd0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits-sealed-assessment.json",
+      "sha256": "3a1c7926365093ebc1f7ddc696af50ec6923951743f73387a41f4f621b42f200"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits.json",
+      "sha256": "fcfd9d0b3713337efa4779ae92234d8a3f560d0d751041d0ddd6f29b6f145291"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-limits.php",
+      "sha256": "86f960cb075ef418117ed0eeaa7a216d7aafd726db039922684e4eade10871ce"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-unsupported-positive-final.json",
+      "sha256": "e7fe726ff5556bf42adc102de77901a817e0315d18beb57a828fc79f825cedd7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-unsupported-positive-sealed.json",
+      "sha256": "639af69a20cc8d6f3c09d256a7b59d0c1133eb6cb4d20969d5f25d61e7c350e2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-unsupported-positive.json",
+      "sha256": "3c6b61c7aaa6d1d385e2bc5d449def5f8c6844c9c08dd1604cbcc67c48dc55d4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/cross-review-unsupported-positive.php",
+      "sha256": "37b4c76e8376aa6bd4caafe99bfb730c0fbe1a89de648d50b4970e5aab361e3c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/current-source-replay-sealed.json",
+      "sha256": "6720b3cf33281c593a4b31050c5697abc2a2ffc4b4411061fe023e8e773f2f90"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/08c0627a35e6fc77.diff",
+      "sha256": "5cf250f770cf4ad8ddf6a9c3ec61842faf5de702fbaeb8d0650da3f85e441581"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/1c4111ee1183052f.diff",
+      "sha256": "1f8464d3b4af10d2d10a7447d23fcaa77404ae9724076ebd81305b4bb2f59735"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/25be4c1be1f2c944.diff",
+      "sha256": "738b9d9ff4d24071b9769919123a556d0e65d7f2e012e21d50d97fcb6abf99ad"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/281ac0437a5d3335.diff",
+      "sha256": "30929d5088a4b4054a73af46dd0db724a8fb29418edcb7c5da5a89669c2dcd86"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/2fd1c257c6c89164.diff",
+      "sha256": "890d6f7bdbaeb88cd0453c874a14cc414fa16f992a2cb338bf309c1ebe77f767"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/431086b9e1905f7a.diff",
+      "sha256": "ff4a17049c3c36097e8f48c4fc99075159a222e97fad963797ead1aaceffcf79"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/49a874ffc547e900.diff",
+      "sha256": "6dca39969ebda03b60745d4167c972ea1121b5c4deb089170b65ba4b281b366e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/4ab1f73495d2ffc7.diff",
+      "sha256": "14578e420a6c7a6e86a7fa385099a0f9d64c2ee9f9ca3e93e974722640214186"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/545ffed87b0be5fb.diff",
+      "sha256": "70a2121f17342f67f8c34292959138e8259afb956d72278890b2e94c0e97de8a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/5c09e5869a733407.diff",
+      "sha256": "f933c32c9a65a909170f0a8c01b56a57d4a355e2068d30a65cec8f1a046bfcb1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/66c61ae562b062da.diff",
+      "sha256": "4d8cc3509635e835e84cdb575f50ea2d3091d6566b88e0a773ced7b5df7e3283"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/7498ba393b86b8a0.diff",
+      "sha256": "ed3a0ebddd169219ec0333f4f9915d65a976d4cf35cdd33e9c4cc406a7239487"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/7e50d201ee7f63eb.diff",
+      "sha256": "2e43a7c3b7eb4c3819a93ec973de7dde826363ac071fc7db3a6fde43d8c6b7e2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/87fcfe6065ea70a3.diff",
+      "sha256": "16a98294645172ec3ce861b1445892048a7727d3e6fbf3d43f2fccd7659dcb51"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/91ba2ea4767a01ca.diff",
+      "sha256": "182660461cc29a93294a22eadbfff982720290adf5304b52c6c5a0d595349bfc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/92c469b97ba035fe.diff",
+      "sha256": "7994e35c6ab9d024d5925465c1c9ebcf70872b1d37cc3a59392d81f8682ba2ea"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/95f1c9d2f3b96b82.diff",
+      "sha256": "1d7855182fdcd75c47da8c52bf6fdef0035ab3ba849824a4e58399bc9a7f2ad9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/965f09e86dbf3930.diff",
+      "sha256": "4f7e3780a42f97bf0d8072e52c83b557b2b8d7ccd8827b28f73d5a9c4642ff83"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/9acc154b066479f0.diff",
+      "sha256": "ea8cf6ab2c9b1b4c01ff74a9915031381c823cff8e3cefcd139f34752eb3f366"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a237b020afabd26f.diff",
+      "sha256": "8a60a39cfeea93cef38e92c102274977889ab917947ebf0b3997c6f6ef071e15"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a77876e951ae533d.diff",
+      "sha256": "4f39b4706ab9d828da08c43a727d5c29489b4208e4fb3d972485eebf3d371813"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/abc56e6da5136c0d.diff",
+      "sha256": "d8b18d857b1e6e480fc84ac9c9c70087ada2d40c28fb078511b52a873cb1a9c9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/aef301e667144d5e.diff",
+      "sha256": "8d556abd43f4e5b6e8f61b4afa8c83c1b89543257bfb70e5294ad5b94f744061"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/bd9ebf1fd90447e5.diff",
+      "sha256": "a012fb8fd0d85a2326d3db5e7652e0655553835af44e25172a7c35acdcc30b78"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/e8e0f8568150b882.diff",
+      "sha256": "3eb96dc1bd68bd44ee57f461bcbb4233b6bafeaedc113ff5f2e3a34882a5092e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/f962d952525b6cfa.diff",
+      "sha256": "b82dfbc794d39279bf2c4d3fd9f4fc6a97e00cfde5ebf433335204a3e8c1c029"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-php-files.json",
+      "sha256": "b474e0748339afa73fc69658092654ff89171892337c20f59489e9d70890308e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/eligible-catalogue-source.json",
+      "sha256": "d22f9d15f8defd412ee5dddea61d448c6f79e1f59a2589be8f3a0dcfa76d26f5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-final.log",
+      "sha256": "52feb5ac03ffecda5a1e00069ae1847e7135d3f9529f46cf4f13f303e705651f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-final.xml",
+      "sha256": "6155c74f42e8bfd7a17b8940818ef0e82a54b2ad9d42ce6bdfebc5daf53e363c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-marketing-studio-first.log",
+      "sha256": "46dc398ccbff71487f5bbf1820b7e9d19c6ef6427b9171353cb7d4b8338b5805"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-marketing-studio-first.xml",
+      "sha256": "27d9619c493a5907191ecc0e679062939ff362d289137de42b6927dbea115670"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-sealed-critical.log",
+      "sha256": "f1ee5c58e7e6a309db306b472fbece1d6be7cddc2ebb4641592be8b3f105ed60"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-sealed-critical.xml",
+      "sha256": "c243f7eddc5d57102c44c17fb092932eac70fd0cbf7959edb05544d5e2dbb413"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-sealed-full.log",
+      "sha256": "1edb616f54ff48cdbda4e9041b3303733b57364495a67b047a8a8b06177f03a5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/feature-sealed-full.xml",
+      "sha256": "648bc11a971e2adcc3c4f0a8b4e1143d1cbf82dd1c747d921305efdd73b8df31"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/final-package-verification.json",
+      "sha256": "9bf2cbcdd2d17a0d35aca6328f0a5a6d3df9d927031bc86fdaba2f07b8064c5a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/first-existing-unit.xml",
+      "sha256": "04e6c89f337fd6e56bfb65633bde8d52de7459e950f302ad06cd66f5d8f6c7c3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-attempt1-junit.xml",
+      "sha256": "f3837af8e709afe4a9f1d4579ddaa9883cf2e98a593fb5e1d8304458ff6e9c29"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-attempt1.json",
+      "sha256": "5037d53fd60a71b42e08849c3c0b2318f38808e97c22d157729192463dd884ae"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-closed-junit.xml",
+      "sha256": "065c17a87b5a248d0b73ac53c0525417579290cd95a64b4274b9cb5f3ad17c38"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-closed-tests.log",
+      "sha256": "70eeaf0d2a8bc2a679e8c97af45facc84f18d80d3fe6b8825644d26984c964d5"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-engine-junit.xml",
+      "sha256": "6ec286a746a118028bd9a6a03688493006273a6f0728a68e39cfeda3706415c6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-engine-tests.log",
+      "sha256": "ae23752973426424e14a99ff1f6e7cf251fab46a5dc9ba9aeca68e011123eecf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-final-junit.xml",
+      "sha256": "c9d84f0e04fcde53f3e02f61552cfe4023dc5437900d398a28e3cfc79ce223b4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-final-reviewed-junit.xml",
+      "sha256": "aef89d573bded4d8181006d9090bcfa4bc9dc043ad89145e2389cea7d56f6d68"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-final-reviewed-tests.log",
+      "sha256": "c6ab6bb4d9a64c7bc4da029cf388c13149600b41b7ab3fb65691a54f18aaa4a9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-final-tests.log",
+      "sha256": "0c35f5b23145a1f7abe8b45bb7f10883d5ce7629eb416ba7a21f9c46922743e7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-individual-reviewed-junit.xml",
+      "sha256": "c342b003374fa2e9622a75fa82aaf3a9bb855aec87cf57bea022341de2851da7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-individual-reviewed-tests.log",
+      "sha256": "296f69ca4091f7fd7e342bc27a6d73f321a8702359fdc30c0e38a7c618808444"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-junit-attempt1.xml",
+      "sha256": "f3837af8e709afe4a9f1d4579ddaa9883cf2e98a593fb5e1d8304458ff6e9c29"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-junit.xml",
+      "sha256": "f3837af8e709afe4a9f1d4579ddaa9883cf2e98a593fb5e1d8304458ff6e9c29"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-post-crossreview-junit.xml",
+      "sha256": "9a590fd4686323559315f19d23230d04c60b80368fcc18260e32bdd33998a240"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-post-crossreview-tests.log",
+      "sha256": "21e5fe3856168ec88af7741364ec91509b2fba46d2eb86ff1e4d5ec8e1f41754"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-reviewed-junit.xml",
+      "sha256": "1f1c4825fd3dce007abe9edad9c246acd29f427008fa6037737aec911dfa396e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-reviewed-tests.log",
+      "sha256": "aae02a77104903d37160d6161d9c2287feeca365452d463c9b015b084d0190fa"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-shared-reviewed-junit.xml",
+      "sha256": "effa998116a754bb0100c7f6a92a8c51e9d355a20597e08d36dc7b0964fa2b8b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-shared-reviewed-tests.log",
+      "sha256": "150b2fc6eed0de5e382473d2fd63ae418594f1d5c68dcaedc9ee8fbf533d74a0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-source-frozen-junit.xml",
+      "sha256": "02e66cbaf7db09173b7e4180caa11258010c40f51a6bf1b608f578bdac1e408f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-source-frozen-tests.log",
+      "sha256": "3950a3cf72cc4023c52138c44029af5ee44b2eac2cfa69ca5d85df3f018c6620"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-tests-attempt1.log",
+      "sha256": "c358cf1303f7595964603545967676e5657fc8b0096dbb81fbee7a81e533618b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/flow-coherence-tests.log",
+      "sha256": "c358cf1303f7595964603545967676e5657fc8b0096dbb81fbee7a81e533618b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/frozen-feature-critical.log",
+      "sha256": "9ce8ef50235f7e8c252bf0c40536c70adb38ad4724f3787f3827dda3eb7c76fc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/frozen-feature-critical.xml",
+      "sha256": "11daa2959d47b621dc16285bcf82c978a7486ac29972305a760f8de2df893e93"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/historical-a4-context-corrected.xml",
+      "sha256": "680a3083eecb040af74cccd22e5e3e081293b45d040c5843b413ff5dd8a44afd"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-architecture-map.json",
+      "sha256": "77e4a16928904e50cd4e63626ad4354a649805118c9eb5fd06cca1834b4bf225"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-final-cross-cases.json",
+      "sha256": "75b5bfe4054934cf6185c07f7525d42830084d8be1059c475339aa4496aa909e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-final-review-v2.json",
+      "sha256": "81c4ec603adc23833a39df8b91a0299cb07600d5c42c09f63a153483224b9ba2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-final-review.json",
+      "sha256": "4ab73cc37bd573ef8b035f3b4ffdabd1003323844f4960a6ba751723f03a5d97"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-shared-ordinal-finding.json",
+      "sha256": "0b553f4beef06d8a6d5488f5b8c9d9a5c1e1b82b088c3c92b7026cd252bcf5cf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/independent-source-access-audit.json",
+      "sha256": "34783a3b871b2a649a2a836cfe4f24c06e9a243cbc882b9f02c4f076626b20f3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/individual-operative-initial-junit.xml",
+      "sha256": "a0bbf010d8a51c95e521b9d622cf34871ff88bfd69fc0a0208efc718aff2486c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/individual-operative-initial-tests.log",
+      "sha256": "c6dab302982d670224cf39616a6bda623a607d4682d8252053596a3236bbeff0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/individual-operative-metadata-tests.log",
+      "sha256": "53c234109efb4a83cb02179e841bd567edff98d5ea497cadd99a972eb0ae2ea6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/integration-existing-first.xml",
+      "sha256": "95948dff40e1761fbf182fe40d03c0bc6e23f39e3443ac1440418dc963b5fee4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/isolation-original-final.log",
+      "sha256": "1e6459c2cefc36c2c93804c938ae269bec8d84866c81b8611ab523a144fda92a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/isolation-original-final.xml",
+      "sha256": "cfc61b26c0c1555168f6ff2625e838fc0878c9dfa07888136f2d0048715ff073"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/judge-isolation-corrected.xml",
+      "sha256": "97ad10349a46bdf7766dc9092a5357cbf973b71f0e027f16be315276c0c9cf65"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/judge-isolation-final.xml",
+      "sha256": "c086aad33e504e5251710e596915dc3b8fb0213288cb1dcfff3ee5eafd40a69d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/judge-warning-detail.xml",
+      "sha256": "4ba49614687268d01fb5047b08e3e9507237b97910127582d8cfd058d0346512"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/lab-freeze-regressions-final.log",
+      "sha256": "58ac8b6595f9ca44a7e6ce29c2dc46dfcc5518d8a6f2a0ad61b86e2911e3f5a9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/lab-freeze-regressions-final.xml",
+      "sha256": "e95b1a16ca6e2beffd35e5a42ac48accfd29939a4ac696ce4582e99494f4ba28"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/component-report.json",
+      "sha256": "75a10cff0864b5f08d4da8bd598c96a152ada82372a599ae8a52e19570f88f12"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/cross-review-final.txt",
+      "sha256": "ce0a17a13e2f87f49d02d661a2092b8ea7c652496ee828b1a98165a26173cbe6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/cross-review-final.xml",
+      "sha256": "bf515f1e7bca7c9a9c973142b627f4f6deeb86768ddddc6a7e8f6d3a2e342b81"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/operative-bridge-final.txt",
+      "sha256": "6d0f17fefc309392a4bdb7a4eb6f3fab676c28c1ce645089980a98169f429a77"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/operative-bridge-final.xml",
+      "sha256": "362527f97cf7dd487d2d8b1dd7edd2e96490e196fccef2047a51a3ccef9c23ed"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/phpunit-final.txt",
+      "sha256": "53330bd812c5560fc329cf0a6870abd395216a373bea30b3f7eca2f33cc19558"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/phpunit-final.xml",
+      "sha256": "70a55aa9ecfff0f776c1d96e65cd8f97d45ddf2865b5e29368ae49fc0d02a41f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/phpunit.txt",
+      "sha256": "78ebf8f527e66db7c42e3ccbf6b05825841453d1a0591f0369686934e7ec1e41"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/phpunit.xml",
+      "sha256": "69fe986788ac8eb217124eb65624056cba32b42748f338ea40d7bab232854792"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/replay-real-probe.json",
+      "sha256": "9b20b67e0e5bab6dcf7fb43db71c0adf1e180cc72f24b635c126dcabb4b3323a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/replay-real-probe.php",
+      "sha256": "08e925817e3f4896dce1746865f2f2c3ed09f49842dbb840f1233d16d0dff1c1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/shared-scope-final.txt",
+      "sha256": "06d0da9353ccbdc7843b287380735adb1e661112213c25778ae62d90f76e10f7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/limit-evidence/shared-scope-final.xml",
+      "sha256": "326b66696c12bab97b0ad1881628fd6780458427e520ba4d36969930eb174baa"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pg-catalogue.xml",
+      "sha256": "77ddc6e1687b9424b37fd04a64a7c9b683e94c613a1105accda532b14ea03ca8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pg-commit-outbox-sealed.log",
+      "sha256": "d96860aa509e7aa0aa28fd961e678b3a319d2e53af45f37615d3ec631120c57e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pg-commit-outbox-sealed.xml",
+      "sha256": "1ae034a50841e008f188e96570d5b0328d79025d0a1e9b424b72fac06afffbfe"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pg-commit-outbox.log",
+      "sha256": "3a938de77397f4e27d4c6d72c7bc601694c6bc66c6a98620b148d468792fed7f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pg-commit-outbox.xml",
+      "sha256": "680b18d4ce9a20ad8c7e28dcafaad58f90f017b5d3b82e72f6f15af42b4345d8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pint-final-check.log",
+      "sha256": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pint-final.log",
+      "sha256": "f04f8b52f8491cc6f65e982a57baa0646e70950ef5b223ddb4f6a60d0bc75718"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pint-frozen-checkpoint.log",
+      "sha256": "c0759880f6a2a88559c85e8b0260bcef3437b854e6024d66259cd0c7f12e16b1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/pint-sealed-final.log",
+      "sha256": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/preserved-evidence-verification.json",
+      "sha256": "d749a316dd4d8fd594f16813b1da7660751e5ff77114def7d2163082e386c0f0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/quoted-claim-initial-junit.xml",
+      "sha256": "20c322ff366998d2ba956eadb6280ff8b0e52070491f937153d6be51ca7da52d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/quoted-claim-initial-tests.log",
+      "sha256": "36a5b322171673bbd307e3c7dc81ae6e8dfb5de97cecbd942f8f9b4ae16a24e4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/read-eligible-catalogue.php",
+      "sha256": "ae4097b2064d09caf31c8db85a1df7b55787c8d67027e597724fab6683c43667"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/replay-canonical-snapshot.php",
+      "sha256": "92e8d4230384ed653945d8e5ecd95d4b424df8ab5800ce60dc0d52d4f76ac398"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/replay-current-source.php",
+      "sha256": "1066c4ca0d7790f9de4dc934f81f1ecc3ae23e91d6a75caf3ad46399a5beec97"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/run-tests.py",
+      "sha256": "91bb3e7020f415d2684e8cec8048f975b8d04a43b98f0e1fc4408829e9aa62bf"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/s3-structure-final.json",
+      "sha256": "d5eeace3f30f75082dfee69b2771449af0e37de4fae22549c86da1d16d5a2ec6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/same-customer-order-junit.xml",
+      "sha256": "c7aa2252c7f176dfea73f7399392efa0c1e0f7fa50e15f621b1f7925047216e9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/same-customer-order-tests.log",
+      "sha256": "47110435aec8cce74e79a63d7c0132d4bb9d715492ff59576d02db4364d51c58"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/secrets-scan-final.json",
+      "sha256": "392efdf36e0abda2d483dd4c108b58734131701f97ce2a14b6c63bcd692d5651"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/shared-ordinal-initial-junit.xml",
+      "sha256": "883c2de3b331db12b058d88b42fc161c9b30e7d9a56ddab68a136daf2fbae1f0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/shared-ordinal-initial-tests.log",
+      "sha256": "e1d0b01b57466694fedfaf0ccf3eb3b0c495475528924ad2b3a963ceeab07449"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/syntax-final.json",
+      "sha256": "5fce874088ef17b18ebbce1adad74f71995347ba90c7b6afdb3e91c28a3f9144"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/test-postgres-databases.json",
+      "sha256": "c6b764a2d5ec2ef0baa257c809034b595d78aa672653d4298d7d0673417175d9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/tests-loopback-only.sb",
+      "sha256": "f59404789986d78d1bfd4ed6c264bb9df163146b451c102811e8fd88fef086c8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unchanged-contracts-final.json",
+      "sha256": "44415da87ec18a3188599de00f46b8dabb25158c2de4771fbdcc9a91e7f9a1a7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-corrected-four.xml",
+      "sha256": "7878e9653854b1c22543a4f461a9d442afd8cbf091980cc7022b0f25ac29eda1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-final.log",
+      "sha256": "7b7c2c380bc25f624eeb79f57785e5a41908f4f333c139d90f0092460c3bda59"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-final.xml",
+      "sha256": "7bcdfb9c5a313aaac42fcc2fc74f08d2255df6a826550c3feeb5cec1f1dede59"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-frozen-final.log",
+      "sha256": "9f00a3c9ca586e04d3616ae941773f601e0b802477c49f3b1e9c4e037e96a04d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-frozen-final.xml",
+      "sha256": "f7e567fa0b990dbf1e0f295a7b20d831a87ac7a20b508186fcd7bef9fa3b9869"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-marketing-ultron-first.xml",
+      "sha256": "174e627a19ee069c430349a745b30295da2de00b017595656c2058445ac47129"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-sealed-final.log",
+      "sha256": "90c1b4b572e683c5a76e832d58f766372bb17caf732d1dbb27ceb0ffceadac0c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-sealed-final.xml",
+      "sha256": "a4d5d6c94c95080937aa3beb6b747394a38e1e880a892356d65486c8ba03e9c0"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-studio-first.log",
+      "sha256": "c658a0ea864554e533043b4ae8c64b3fa1546823128cd503ec50bcdcdfb3bf8f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unit-studio-first.xml",
+      "sha256": "8261f01f7b95c0383ebd1527749eb4e2707941a822428911d2602b4766f3232b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unrelated-commercial-regressions.log",
+      "sha256": "bbef6c9af037e27219da51547c5f829134d414054b5eb29c8fd868972727697a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/unrelated-commercial-regressions.xml",
+      "sha256": "53864590e37d67559b1c802ae349417fc7fdcdc9940754ce8ce028b760e9f690"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/verify-final-package.py",
+      "sha256": "0445ae3dfaef6469ff0798a800decb028d7a48b09b049680ffa750b9778d85dc"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-coherencia-comercial-20261125/verify-preserved-evidence.py",
+      "sha256": "9462bde71652169a4032ccb8a3e80de5d60ef99e8393bd2f1835350c4df6b01e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/SHA256SUMS-PROBES-P1P4",
+      "sha256": "786a6d577c745745ac24b8bbabce6164d03f7c76fb5f3d66f46b022f3e688dd6"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/authorization-and-plan.json",
+      "sha256": "1c9287b5ad48afe1010f21b52ea8a2d846fe58dbf9d8917f1c01258c85c633ff"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/dispatch-preflight.json",
+      "sha256": "f21729b336b41a7109c7f8d60563c191f0fb847ce8297320776a4bf5191b54ad"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/execute-one-authorised.py",
+      "sha256": "26c09d53029c7615dde7d7e40a661fa86cd858d3ab2c5cf440fcc9d14a47c254"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/financial-close.json",
+      "sha256": "048659090803423976255fed68ddbb7f408b3de774481526591f26bef983418e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/informe-probes.txt",
+      "sha256": "8d478bcdf7194cad50ad9316f49d123e7a6d3ff5eba820e3d71d51985a935af3"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/inventario-probes.json",
+      "sha256": "c02d5c0f6711a402cda099b0a3435e7cb91c2fb410509b47149eff0fea66aa4e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/local-draft-before.json",
+      "sha256": "671356533cc87346b884210d84790cdf29a286908afb2f56125d8e71cb6bc98b"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/offline-validator-attempt-01.json",
+      "sha256": "f9b138d2a68fdd372d7aea0a7e5ab7bf181df55dd4bd9dfa7e8424b45a24251c"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/one-request-ephemeral.php",
+      "sha256": "45b835cffbbc49c7f3e6681435712aade283cdb09369011ce6d82bb1a0dc94a4"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/post-probe-independent-review.json",
+      "sha256": "cd14198d6ee77740740aa37ba00561128513c86cdfbc460e4b3d811804ae85b1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/post-probe-readonly-local.json",
+      "sha256": "5d1659e329092538cf2d39a2b9001ba8144787bbffc192043a1a9e619d9fccc9"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/post-probe-readonly-local.php",
+      "sha256": "4b9b4f7fdf018b50e623548f83aefc789b8bd9d5e4daecda59f4ac8452575882"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-attempt.json",
+      "sha256": "90e68709c270eb7d1723f74e3ad893c27862b2ef2322c20168a10cee4dfc9d1f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-deterministic-findings.json",
+      "sha256": "b435ea4a33322734e8bf9d9de2bd7a92853c912f4e2cdfded463173888ba16fb"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-editorial-review.json",
+      "sha256": "6f38cdc5b0f8e0277bbe56e8fbe46e47595a211f81111f744da0b3f5412fc63a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-independent-editorial.json",
+      "sha256": "1b275a4cd5d730524e3331dfbbd70166cebe92ed9d1eba8d29cd9083a15784ca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-response.json",
+      "sha256": "d1f90afbf951d2d2e1da7f1ed6624eff922b0b138e5186d94ba31fc29e816e96"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-review.json",
+      "sha256": "d9c916d12cf37ff366d64bef339772dd1ef4758a824e2235097b4f7d09111c75"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-stderr-private.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-transport.json",
+      "sha256": "5f60245f5e5d112bda372f815180c312107cb39f00285ac5e010f9d767aac3b7"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-01-wire-request.json",
+      "sha256": "e1d147814f81a187d418dcc02b5a93cbd8e8f89d727835227f0910a78031cd86"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-02-not-executed.json",
+      "sha256": "ecfb50aa06e907c3887aff44e455ca8ccd0a95ce1cbf486f273082da7dbb29f8"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/probe-02-wire-request.json",
+      "sha256": "b1eefb429bd46c06a0008ef591ca23a1266186b94c501411fa62ac24f5f63967"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/public-before.json",
+      "sha256": "cb19f57bc9b040454b14372e4209840255652cff28cdea3f5cfb3d00eb76ff37"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/remote-preflight-after.json",
+      "sha256": "bb8d0a1eb30f1b3daab682cbbcc9e20ba33b1685ac3fcd43ae69344c0c860105"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/remote-preflight-before.json",
+      "sha256": "87ba3e19d9cd1e31287aca697e1be3922f372d91948add4ab4c0636637e88eca"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/remote-preflight-readonly.php",
+      "sha256": "f85e92ac55faf44bca80838fc2abbd0521ec23e86d244f5c8d327f9afd1a9c20"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/resultado-probes.json",
+      "sha256": "f078aff44a118b0eeaaba120dfdf843bd9754488058e5ee253ebafb60081623f"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-criterios.json",
+      "sha256": "027b851d62c4ef1b8368e246803df4e91d3ea9a8e6eaf81668c8fe5cadc70b70"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-presupuesto.json",
+      "sha256": "a8e8b49a2e296c34e04f4a195f144d84576bac850f78d1d6fcd69032e9fd1094"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-presupuesto.php",
+      "sha256": "6c3be4c1e74ff0eadeeafb4e8a3b7f224bcf84fa9cbe574a79dd35cbaf40c213"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-probe01-detectors.json",
+      "sha256": "c8045503682f9e4e79bc61ec1d5c4608b3fe4bd954d6e356816ee43161bc3152"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-probe01.php",
+      "sha256": "e6c395cde16957867023245f05d0be8c60809cabe36a80852f925aa081c5f24e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-comercial-sin-red.sb",
+      "sha256": "e210de323e5d671bb6b63b79ce1481f8314b5ac2fd65d65a180d381294ee2fa1"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/revision-ejecucion-independiente.json",
+      "sha256": "8f101682c4aa8b5d2a3b56ea173ba7c2d08fd02dd97e4e0d6aded2bcb1fe5b06"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/run-validation.py",
+      "sha256": "9ab1bb9fcb2aba1b1cd1975095ee5fe62aac0d7507e07f09eb6266d018ab5e90"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/solicitud-01-validacion-final.json",
+      "sha256": "fc8cedf768824967ea0a219ac91a10d1f6d257118f567e00f5d5b10aa1294c30"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/solicitud-01-validacion-tecnica.json",
+      "sha256": "1a2b7e07f20594f892385ca9e4e660d0d2c05338470f8a18d923b9d9cbdad197"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/source-metadata-before.json",
+      "sha256": "7ddf24cbec2aa6853a9700d5c686e458de1e0500a1bee7fb52bf379a30e2825d"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/validate-parity.cjs",
+      "sha256": "d175e1eb1780e703cc60a8e476f38ce56f3ecca7f99547a58f2f22c9c913095e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/validate-parity.js",
+      "sha256": "d175e1eb1780e703cc60a8e476f38ce56f3ecca7f99547a58f2f22c9c913095e"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/validate-response-attempt-01.php",
+      "sha256": "0b68c599b63aed60424cc22ee150419fb1f1ea0a85774812e9a38b6493a6c03a"
+    },
+    {
+      "path": "backend/storage/test-results/pt17-probes-p1p4-20261125/validate-response.php",
+      "sha256": "7b0d2a91fac0341fb6403b3db03408544902f41f41639dba1c3aebb4b5308c03"
+    }
+  ],
+  "guardsAndPreservedContracts": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+      "sha256": "0e4c38dae51ab0a7ee3f14e4aae6cafae9ade47d0653b46c25783e8d736eea5a",
+      "unchangedFrom": "preserved-start-of-task"
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListTurnContract.php",
+      "sha256": "c67c0613460dacced3ee3444fadb6d29b2c689104732d64e50262ba6ac8e8246",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListCriticGate.php",
+      "sha256": "9e81ad3f9a3357aecc491b366e7ee14d67ce375533a80f3264e4bb98794c143b",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronBenefitAttribution.php",
+      "sha256": "0fba931cd8743f30669fb3311808e6d891b38af296c5d19aef331af2c88c3027",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php",
+      "sha256": "b96bc99422156ab5874fc8aca2efd0041e292414bbedd8075a79d884de11fa47",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptBase.php",
+      "sha256": "8b05862bd4fedaecae9b7029656513040569dae03b7b1a7052579bde6ed21d32",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCase.php",
+      "sha256": "82efdb11e7ff04ed60b61469817f0aa9a2325acfbb111c884d73190e01f4a7ca",
+      "unchangedFrom": "preserved-start-of-task"
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+      "sha256": "80a714f9fec1268f7ada7fec431646b7c8afadf947d7c7994f16e2eb2f798a1f",
+      "unchangedFrom": "preserved-start-of-task"
+    },
+    {
+      "path": "backend/app/Models/Plan.php",
+      "sha256": "c3294d487a5617ebee7c210c3d7ed003c255dc50a50856057b79c4b6346a3625",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/app/Services/Membership/PlanAccessRules.php",
+      "sha256": "233e802c94888175b66ada90c893513ab81dd7d76c7844ff8459270bdf1b98f6",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/database/seeders/PlansSeeder.php",
+      "sha256": "742950795a4a4d2f69b74f4b7a45c3c8f6aa0d59063c648cf53a3f5d20dac727",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/flujo-s2.json",
+      "sha256": "860aecfa7344ba335c23e16ac00645bdf84665644c39fd41c718906e87e93c27",
+      "unchangedFrom": "HEAD-unmodified-at-start"
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php",
+      "sha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a"
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronEngineIsolationTest.php",
+      "sha256": "b3cceb61b6adcd4c24609473c31e40dd906205ec99faf08fd09cf1adb652e551"
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/MetaTemplates/MetaTemplateRoutesTest.php",
+      "sha256": "13c6f0216bd02c2e89d8512fa05adaccfc08a7aa7abc30b7dce3272b88f0e057"
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabIsolationTest.php",
+      "sha256": "baa5347aa8f91944972da0dfffbbb7a00c43a47c3686450dc507409580172643"
+    }
+  ],
+  "previousPackageManifestCanonicalSha256": "dbab28f6b6f20dbf6af429d3edec4e997b4014e3f9a76c756241058b8530f855",
+  "previousPackageSealSha256": "376ccb1b5ab5eeadbe2061a67012d3644be1e0d8dcc1b3021c365fd5f9295ba1",
+  "checkpointDirectory": "/Users/alejodev/Documents/Dev/IRON_BODY/_checkpoints/pt17-handoff-claude-20261126T042533Z",
+  "checkpointArchive": "PT17-CHECKPOINT.tar.gz",
+  "candidateManifestSha256": "ec346c21ed5e7fbdb959b6707a86c08602046bf49cb982b71ce672d9925b410d",
+  "externalSeal": "SHA256SUMS",
+  "newProtectedApproval": false,
+  "commercialAcceptance": "FAIL_NOT_REMEASURED",
+  "H9": "FAIL_PENDING_FORMAL_PROCESS",
+  "Meta": "FAIL_PENDING_LEGITIMATE_COMMIT",
+  "ValeraOwnerDecision": "15 entries over 30 days; no unlimited access. Handoff-only owner decision, no catalogue mutation.",
+  "productionFreshness": "Last complete observation 2026-11-25T06:26:16Z; no live verification for Nov28.",
+  "permissions": {
+    "documentationAndLocalCheckpoint": true,
+    "paidCalls": false,
+    "draftCreation": false,
+    "commit": false,
+    "push": false,
+    "merge": false,
+    "ssh": false,
+    "productionMutation": false,
+    "workflowExecution": false
+  },
+  "nonRecursiveHashRule": "This metadata has no self-hash; PT17-HANDOFF.sha256 binds it. That checksum file is bound by the external checkpoint contents/seal. No owner signature or approval is implied."
+}

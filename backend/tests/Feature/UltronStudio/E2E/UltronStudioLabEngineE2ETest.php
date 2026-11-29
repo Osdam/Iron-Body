@@ -8,8 +8,11 @@ use App\Models\Plan;
 use App\Models\UltronStudio\StudioLabRun;
 use App\Models\UltronStudio\StudioLabRunCase;
 use App\Models\UltronStudio\StudioPublication;
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\UltronStudio\StudioLabEngineContext;
 use App\Services\UltronStudio\StudioLabEngineFlow;
 use App\Services\UltronStudio\StudioLabRuns;
+use App\Services\UltronStudio\StudioPromptBundle;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Artisan;
@@ -132,9 +135,33 @@ class UltronStudioLabEngineE2ETest extends TestCase
             $this->assertSame(['POST', '/v1/responses', 'Bearer '.substr(self::SENTINEL_KEY, 0, 6).'…'], [$p['method'], $p['url'], $p['authorization']]);
             $this->assertSame([self::MODEL, false], [$p['body']['model'], $p['body']['store']]);
         }
-        foreach (array_slice($peticiones, 0, 3) as $p) {
-            $this->assertSame(['user', 'user'], array_column($p['body']['input'], 'role'));
-            $this->assertArrayNotHasKey('instructions', $p['body']);
+        // This fixture executes current C9 general runtime, not the historical
+        // transport. Legacy/c8 byte identity remains in its immutable unit
+        // tests: this E2E must require the one current contract explicitly.
+        $motor = $run->target_snapshot['engine'];
+        $this->assertSame(9, $motor['compiler']);
+        $this->assertSame($version->uuid, $motor['version']);
+        $this->assertSame($version->content_hash, $motor['contentHash']);
+        $bundle = StudioPromptBundle::rolesFor($motor['governed'], $motor['version'], $motor['contentHash']);
+        $this->assertSame($motor['bundleHash'], $bundle['bundleHash']);
+        $context = app(StudioLabEngineContext::class)->build($caso->scenario_snapshot, $bundle['sp']);
+        $this->assertSame([], $context['turn']['po'], 'This greeting fixture has no list contract.');
+        $this->assertSame($motor['commercialCatalog'], $context['turn']['cc']);
+        $nodes = [StudioLabEngineFlow::STRATEGIST, StudioLabEngineFlow::COMPOSER, StudioLabEngineFlow::CRITIC];
+        foreach (array_slice($peticiones, 0, 3) as $index => $p) {
+            $node = $nodes[$index];
+            $this->assertSame(['user'], array_column($p['body']['input'], 'role'));
+            $this->assertArrayHasKey('instructions', $p['body']);
+            $this->assertStringStartsWith(UltronListTurnPrompts::GENERAL_MARK."\n", $p['body']['instructions']);
+            $header = json_decode(explode("\n", $p['body']['instructions'], 3)[1], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame(['role' => StudioLabEngineFlow::NODES[$node]['role'],
+                'bundle_hash' => $bundle['bundleHash'], 'catalog_hash' => $motor['commercialCatalog']['hash']], $header);
+            $this->assertSame(StudioLabEngineFlow::executionInstructions($node, $bundle['roles'], $context['decide']['context']),
+                $p['body']['instructions'], 'The real HTTP request carries the trusted projection for its own role.');
+            $payload = json_decode($p['body']['input'][0]['content'][0]['text'], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertArrayNotHasKey('commercial_runtime', $payload, 'Caller authority is not customer/model context.');
+            $this->assertSame($motor['commercialCatalog']['hash'], $payload['commercial_facts']['catalog_hash']);
+            $this->assertSame(StudioLabEngineFlow::schemaOf($node), $p['body']['text']['format']['schema']);
             $this->assertArrayNotHasKey('strict', $p['body']['text']['format']);
         }
         $this->assertSame([0.1, 0.7, 0.1], array_map(static fn (array $p): float => (float) $p['body']['temperature'], array_slice($peticiones, 0, 3)));

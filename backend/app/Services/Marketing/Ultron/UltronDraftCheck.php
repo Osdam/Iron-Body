@@ -141,11 +141,12 @@ final class UltronDraftCheck
             return self::respuesta(self::MODE_LEGACY, $attempt, [], false, ['max_drafts' => self::LEGACY_MAX_DRAFTS, 'elapsed_s' => null, 'reason' => self::REASON_LEGACY]);
         }
 
-        $inspeccion = $this->inspect($conversationId, $messageId, $sp, $token['extra']['po'] ?? null, (array) $data['draft']);
+        $inspeccion = $this->inspect($conversationId, $messageId, $sp, $token['extra']['po'] ?? null, (array) $data['draft'], $token['extra']['cc'] ?? null);
         $defectos = $inspeccion['defects'];
 
         $elapsed = max(0, now()->getTimestamp() - (int) $token['issued_at']);
         $reason = match (true) {
+            in_array('catalog_changed', array_column($defectos, 'code'), true) => 'catalog_changed',
             $attempt >= self::MAX_DRAFTS => self::REASON_LAST_ATTEMPT,
             $elapsed > self::TIME_BUDGET_SECONDS => self::REASON_TIME_BUDGET,
             // La lista limpia de un turno de lista no se reescribe (L4): ver la nota de R5 en la constante.
@@ -197,7 +198,7 @@ final class UltronDraftCheck
      * @param  array{reply_draft:string,intent:string,recommended_plan_id?:mixed,tools_requested?:list<string>|null}  $draft
      * @return array{defects:list<array{code:string,detail:?string,issue:string,note:string}>,length:int,list_final:bool}
      */
-    public function inspect(int $conversationId, int $messageId, array $sp, mixed $po, array $draft): array
+    public function inspect(int $conversationId, int $messageId, array $sp, mixed $po, array $draft, mixed $commercialStamp = null): array
     {
         $raw = (string) ($draft['reply_draft'] ?? '');
         $intent = (string) ($draft['intent'] ?? '');
@@ -213,7 +214,12 @@ final class UltronDraftCheck
         $po = UltronPlansOverview::signedList($po) ?? [];
         $poDelTurno = UltronPlansOverview::isMoneyTurn($intent, $tools) ? [] : $po;
 
-        $catalog = $this->knowledge->activePlans();
+        $snapshot = $commercialStamp !== null && UltronCommercialCatalog::enabled($sp)
+            ? app(UltronCommercialCatalog::class)->capture() : null;
+        if ($snapshot !== null && UltronCommercialCatalog::mismatch($commercialStamp, $snapshot) !== null) {
+            return ['defects' => [self::catalogChangedDefect()], 'length' => 0, 'list_final' => false];
+        }
+        $catalog = $snapshot['plans'] ?? $this->knowledge->activePlans();
         $inbound = (string) MarketingMessage::query()->whereKey($messageId)->where('conversation_id', $conversationId)->value('body');
 
         /*
@@ -222,19 +228,27 @@ final class UltronDraftCheck
          * segundos), no hay política que mirar y el commit lo decidirá.
          */
         $conversation = MarketingConversation::query()->whereKey($conversationId)->first();
-        $turno = $conversation === null ? null : $this->policyReader->read($conversation, $inbound, $intent, $catalog);
-        $politica = $turno['policy'] ?? null;
+        $turno = $conversation === null ? null : $this->policyReader->read($conversation, $inbound, $intent, $catalog, $snapshot !== null);
+        $politica = isset($turno['policy']) ? CommercialTurnPolicy::withOfferedPlans($turno['policy'], $poDelTurno) : null;
         // En modo memoria el commit retira los enlaces de la app (el marcador y la herramienta) antes de nada.
         $modoMemoria = ($politica['memory_mode'] ?? false) === true;
         $conEnlaces = ! $modoMemoria && in_array(SalesIntents::TOOL_APP_LINKS_SEND, $tools, true);
 
-        $textosDeLaLista = $this->textosDeLaLista($poDelTurno);
-        $expandido = $this->expandido($raw, $draft['recommended_plan_id'] ?? null, $tools, $poDelTurno, $textosDeLaLista, $politica, $sp, $catalog);
+        $textosDeLaLista = $snapshot === null ? $this->textosDeLaLista($poDelTurno) : [];
+        if ($snapshot !== null) {
+            foreach ($catalog as $entry) {
+                if (in_array($entry['id'], $poDelTurno, true)) {
+                    $textosDeLaLista[$entry['id']] = UltronPlansOverview::item((new Plan)->setRawAttributes($entry, true));
+                }
+            }
+        }
+        $expandido = $this->expandido($raw, $draft['recommended_plan_id'] ?? null, $tools, $poDelTurno, $textosDeLaLista, $politica, $sp, $catalog, $snapshot);
         // Con la lista del servidor, tampoco se escribe a mano un plan que no se vende ahora (revisión final de la puerta 2, I1-a): una lectura más, solo en ese turno.
         $conocidos = UltronPlansOverview::serverList($sp) && $poDelTurno !== [] ? $this->knowledge->knownPlans() : null;
         $defectos = array_slice([
+            ...array_filter([self::individualPlanDefect($raw, $draft['recommended_plan_id'] ?? null, $sp, $commercialStamp, $catalog)]),
             ...UltronDraftDefects::of(
-                ['reply_draft' => $raw, 'intent' => $intent, 'tools_requested' => $tools],
+                ['reply_draft' => $raw, 'intent' => $intent, 'tools_requested' => $tools, 'recommended_plan_id' => $draft['recommended_plan_id'] ?? null],
                 $expandido,
                 $sp,
                 $poDelTurno,
@@ -242,6 +256,8 @@ final class UltronDraftCheck
                 $inbound,
                 $textosDeLaLista,
                 $conocidos,
+                $commercialStamp,
+                $politica,
             ),
             // En un turno de lista (compilador 6; PT-17 L2, lo traiga o no el borrador), el tope de la lista y sin recortar la pregunta final, como el commit.
             ...($politica === null ? [] : UltronDraftDefects::ofPolicy($expandido, $sp, $politica, $catalog, $turno['facts'], $conEnlaces, UltronReplyFitter::plansListCap($sp, $poDelTurno))),
@@ -251,8 +267,43 @@ final class UltronDraftCheck
             'defects' => $defectos,
             'length' => UltronReplyFitter::measure($expandido),
             // Sin la política del turno no se miraron sus reglas: entonces no es firme (falla cerrado).
-            'list_final' => $politica !== null && UltronDraftDefects::isListFinal($raw, $sp, $poDelTurno, $catalog, $defectos),
+            'list_final' => $politica !== null && UltronDraftDefects::isListFinal($raw, $sp, $poDelTurno, $catalog, $defectos, $commercialStamp),
         ];
+    }
+
+    /** A changed catalogue requires fresh decide/context, not another paid rewrite. */
+    public static function catalogChangedDefect(): array
+    {
+        return ['code' => 'catalog_changed', 'detail' => null, 'issue' => 'context_use',
+            'note' => 'CATALOGO MODIFICADO: detenga esta generacion. Obtenga un nuevo contexto firmado antes de volver a generar. No reescriba con los hechos anteriores.'];
+    }
+
+    /** Explicit binding before a policy override; never invent a default quote. */
+    public static function individualPlanId(mixed $requestedId, array $catalog, ?array $policy = null): ?int
+    {
+        $id = filter_var($requestedId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $eligible = array_column($catalog, 'id');
+        if ($id === false || ! in_array($id, $eligible, true)) {
+            return null;
+        }
+        $required = $policy['required_plan_id'] ?? null;
+        if ($required !== null && in_array($policy['required_plan_source'] ?? null, ['commercial_priority', 'named_by_person'], true)) {
+            return in_array($required, $eligible, true) ? $required : null;
+        }
+
+        return $id;
+    }
+
+    /** Current C9 only; the real commit keeps its stronger existing 422 guard. */
+    public static function individualPlanDefect(string $raw, mixed $planId, array $sp, mixed $stamp, array $catalog): ?array
+    {
+        if (! UltronCommercialCatalog::enabled($sp) || UltronCommercialCatalog::readStamp($stamp) === null
+            || ! (new UltronDraftPlaceholders)->needsPlan($raw) || self::individualPlanId($planId, $catalog) !== null) {
+            return null;
+        }
+
+        return ['code' => 'unsupported_commercial_claim', 'detail' => null, 'issue' => 'factuality',
+            'note' => 'COTIZACION SIN PLAN VINCULADO: los marcadores individuales requieren un recommended_plan_id explicito y elegible. Si falta, omite esos marcadores y pide la aclaracion pertinente. Nunca cotices un plan por defecto como si el modelo lo hubiera elegido.'];
     }
 
     /**
@@ -285,7 +336,7 @@ final class UltronDraftCheck
      * @param  array<string,mixed>  $sp  el `sp` firmado
      * @param  array<int,array<string,mixed>>  $catalog  `activePlans()`
      */
-    private function expandido(string $raw, mixed $planId, array $tools, array $po, array $textosDeLaLista, ?array $politica = null, array $sp = [], array $catalog = []): string
+    private function expandido(string $raw, mixed $planId, array $tools, array $po, array $textosDeLaLista, ?array $politica = null, array $sp = [], array $catalog = [], ?array $commercialSnapshot = null): string
     {
         $texto = $raw;
 
@@ -295,16 +346,23 @@ final class UltronDraftCheck
         }
 
         if ($this->placeholders->needsPlan($texto)) {
-            // El plan que impone la política pisa el propuesto, con la misma condición que el commit.
-            $obligado = $politica['required_plan_id'] ?? null;
-            if ($obligado !== null && in_array($politica['required_plan_source'] ?? null, ['commercial_priority', 'named_by_person'], true)
-                && (! is_numeric($planId) || (int) $obligado !== (int) $planId)) {
-                $planId = (int) $obligado;
+            if ($commercialSnapshot !== null) {
+                $boundId = self::individualPlanId($planId, $catalog, $politica);
+                $rows = array_column($commercialSnapshot['plans'], null, 'id');
+                $plan = $boundId === null ? null : (new Plan)->setRawAttributes($rows[$boundId], true);
+                $texto = $this->placeholders->resolve($texto, $plan, true);
+            } else {
+                // El plan que impone la política pisa el propuesto, con la misma condición que el commit.
+                $obligado = $politica['required_plan_id'] ?? null;
+                if ($obligado !== null && in_array($politica['required_plan_source'] ?? null, ['commercial_priority', 'named_by_person'], true)
+                    && (! is_numeric($planId) || (int) $obligado !== (int) $planId)) {
+                    $planId = (int) $obligado;
+                }
+                // El id como lo lee el commit (`resolvePlan()`): un entero, o nada.
+                $plan = is_numeric($planId) ? Plan::query()->sellable()->whereKey((int) $planId)->first() : null;
+                // El nombre sin llaves, como en el commit de un turno del Studio (C1): la puerta solo mira turnos del Studio.
+                $texto = $this->placeholders->resolve($texto, $plan ?? $this->knowledge->defaultMonthlyPlan(), true);
             }
-            // El id como lo lee el commit (`resolvePlan()`): un entero, o nada.
-            $plan = is_numeric($planId) ? Plan::query()->sellable()->whereKey((int) $planId)->first() : null;
-            // El nombre sin llaves, como en el commit de un turno del Studio (C1): la puerta solo mira turnos del Studio.
-            $texto = $this->placeholders->resolve($texto, $plan ?? $this->knowledge->defaultMonthlyPlan(), true);
         }
 
         if (($politica['memory_mode'] ?? false) === true) {

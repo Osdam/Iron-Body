@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketing\Ultron;
 
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use InvalidArgumentException;
 
 /**
@@ -67,6 +68,8 @@ final class UltronRegenerationNotes
 
     public const BENEFIT_MISATTRIBUTED = 'benefit_misattributed';
 
+    public const INCOMPLETE_ENDING = 'incomplete_ending';
+
     /** Ola 4b: las reglas de política corregibles, con el código de su violación (en este orden van en la respuesta). */
     public const POLICY_GREETING_SELLS = CommercialTurnPolicy::VIOLACION_SALUDO_COMERCIAL;
 
@@ -86,8 +89,11 @@ final class UltronRegenerationNotes
         self::POLICY_ANSWER_WITHOUT_FACT, self::POLICY_ONLY_DISCOVERY, self::POLICY_MEMORY_TURN_SELLS,
     ];
 
-    /** Los códigos corregibles, cerrados (P-5): los cuatro de §4.4 y, detrás, los seis de la política (ola 4b). */
+    /** Historical S2 vocabulary: its generator and unchanged offline checker consume these ten codes. */
     public const CODES = [self::REGISTER_TUTEO, self::LENGTH_OVER_CAP, self::PLANS_OVERVIEW, self::BENEFIT_MISATTRIBUTED, ...self::POLICY_CODES];
+
+    /** Current c9 runtime/trace vocabulary; these metadata codes never authorise commercial decisions. */
+    public const C9_CODES = [...self::CODES, self::INCOMPLETE_ENDING, 'announced_content_absent', 'unsupported_commercial_claim', 'catalog_changed', 'commercial_limit_conflict'];
 
     /** Los detalles de `plans_overview` (§4.4). */
     public const DETAILS = UltronPlansOverview::DETAILS;
@@ -254,6 +260,7 @@ final class UltronRegenerationNotes
         self::POLICY_ANSWER_WITHOUT_FACT => ['relevance', self::N_PS_DATO, []],
         self::POLICY_ONLY_DISCOVERY => ['relevance', self::N_PS_PREGUNTAS, []],
         self::POLICY_MEMORY_TURN_SELLS => ['customer_fit', self::N_PS_MEMORIA, []],
+        self::INCOMPLETE_ENDING => ['naturalness', 'CIERRE INCOMPLETO: reescribe el mensaje completo y breve, respondiendo a la persona y conservando la lista oficial. Como mucho una pregunta completa, solo si aporta y cabe; si no, omitela antes de empezarla. No recortes, completes ni repares el borrador anterior.', []],
     ];
 
     /** Los códigos que llevan detalle (los demás, ninguno). */
@@ -339,7 +346,7 @@ final class UltronRegenerationNotes
         return self::rellena($code, $plantilla, $tipos, $params);
     }
 
-    /** c9 repeats the complete initial contract for every list defect. */
+    /** c9: recordatorios compactos; dos defectos conservan sus motivos dentro de MAX_NOTES. */
     public static function explicitListNote(string $code, ?string $detail, array $params): string
     {
         self::entrada($code, $detail);
@@ -347,13 +354,21 @@ final class UltronRegenerationNotes
         $x = self::entero($params['X'] ?? null);
         $r = self::entero($params['R'] ?? null);
         $app = max(0, (int) $r - UltronListTurnContract::appLinksReservedChars());
-        $appBudget = (int) $r < UltronListTurnContract::appLinksReservedChars() ? '; APP_LINKS no cabe' : ', o '.$app.' con {{APP_LINKS}} (maximo uno)';
+        $target = UltronListTurnPrompts::proseTarget((int) $r);
+        $appTarget = UltronListTurnPrompts::proseTarget($app, true);
+        $writing = " Objetivo orientativo {$target}"
+            .((int) $r < UltronListTurnContract::appLinksReservedChars() ? ' sin APP' : "/{$appTarget} sin/con APP")
+            .'; puede ser menor. Una pregunta completa opcional si cabe.';
+        $budget = "Limite {$n}; lista {$x}; prosa maximo {$r}"
+            .((int) $r < UltronListTurnContract::appLinksReservedChars() ? '; APP_LINKS no cabe.' : "/{$app} sin/con APP.");
+        $slot = '{{LISTA_DE_PLANES}} una vez.';
         if ($code === self::LENGTH_OVER_CAP) {
             $l = self::entero($params['L'] ?? null);
 
-            $appLength = (int) $r < UltronListTurnContract::appLinksReservedChars() ? '; APP_LINKS no cabe' : ", o {$app} con APP_LINKS";
-
-            return "DEMASIADO LARGO: mide {$l}; limite {$n}. Prosa como mucho {$r}{$appLength}. No recortes ni quites planes.";
+            return "DEMASIADO LARGO: mide {$l}. {$slot} {$budget}".$writing;
+        }
+        if ($code === self::INCOMPLETE_ENDING) {
+            return "CIERRE INCOMPLETO: reescribe entero sin reparar. {$slot} {$budget}".$writing;
         }
         if ($code !== self::PLANS_OVERVIEW) {
             throw new InvalidArgumentException('Not an explicit-list defect.');
@@ -367,7 +382,7 @@ final class UltronRegenerationNotes
             UltronPlansOverview::PRICE_WRITTEN => 'SIN CIFRAS',
         };
 
-        return $reason.': usa {{LISTA_DE_PLANES}} exactamente una vez, sin espacios dentro. Sin PLAN_, nombres de plan ni precios a mano. Lista entera '.$x.'; limite '.$n.'; prosa maximo '.$r.$appBudget.'. Todo espacio y signo fuera de los marcadores cuenta. Sin insercion automatica.';
+        return $reason.': '.$slot.' Sin PLAN_, nombres ni precios. '.$budget.$writing;
     }
 
     /**
@@ -480,7 +495,7 @@ final class UltronRegenerationNotes
     /** @return array{0:string,1:string,2:array<string,string>} */
     private static function entrada(string $code, ?string $detail): array
     {
-        if (! in_array($code, self::CODES, true)) {
+        if (! in_array($code, self::C9_CODES, true)) {
             throw new InvalidArgumentException('Código de reescritura desconocido.');
         }
         $conDetalle = in_array($code, self::CON_DETALLE, true);

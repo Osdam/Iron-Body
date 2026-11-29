@@ -204,6 +204,9 @@ final class StudioLabPrompts
     /** El juez del motor tiene su propio contrato; el actor y su juez histórico no cambian. */
     public const ENGINE_JUDGE_VERSION = '2026-11-24.1';
 
+    /** Current writing check; the historical c9 judge remains reproducible. */
+    public const ENGINE_JUDGE_WRITING_VERSION = '2026-11-25.5';
+
     public const ENGINE_JUDGE_INSTRUCTIONS = <<<'TXT'
         Eres el juez del recorrido del motor de ULTRON STUDIO. Evalúas un candidato de respuesta de un asesor comercial de gimnasio por WhatsApp, con los criterios del escenario y las reglas recibidas. Es un laboratorio sin clientes reales.
 
@@ -229,11 +232,11 @@ final class StudioLabPrompts
     public const ENGINE_JUDGE_FACT_BYTES = 8000;
 
     /** Firma independiente: no altera PROMPT_VERSION ni la huella del actor y juez históricos. */
-    public static function engineJudgeHash(): string
+    public static function engineJudgeHash(array $target = []): string
     {
         return StudioContentHasher::hash([
-            'version' => self::ENGINE_JUDGE_VERSION,
-            'instructions' => self::ENGINE_JUDGE_INSTRUCTIONS,
+            'version' => self::engineJudgeVersion($target),
+            'instructions' => self::writingJudgeEnabled($target) ? self::writingJudgeInstructions() : self::ENGINE_JUDGE_INSTRUCTIONS,
             'schema' => self::judgeSchema(),
             'limits' => [self::ENGINE_JUDGE_TEXT_MAX, self::ENGINE_JUDGE_CODES_MAX, self::ENGINE_JUDGE_CODE_MAX, self::ENGINE_JUDGE_FACT_BYTES],
         ]);
@@ -243,7 +246,12 @@ final class StudioLabPrompts
     private const JSON_FLAGS = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
 
     /** Las claves que admite cada tipo en un esquema estricto (el subconjunto que se usa). */
-    private const SCHEMA_KEYS = ['type', 'properties', 'required', 'additionalProperties', 'items', 'enum', 'pattern'];
+    private const SCHEMA_KEYS = ['type', 'properties', 'required', 'additionalProperties', 'items', 'enum', 'pattern', 'maxLength', 'anyOf'];
+
+    private const SCHEMA_TYPES = ['object', 'array', 'string', 'integer', 'number', 'boolean', 'null'];
+
+    /** Integers transported exactly by both PHP and JavaScript. */
+    private const SCHEMA_MAX_LENGTH = 9007199254740991;
 
     private static ?string $hash = null;
 
@@ -319,24 +327,195 @@ final class StudioLabPrompts
     /**
      * ¿`$value` cumple `$schema`? El subconjunto estricto que usan estos
      * esquemas: objetos con propiedades exactas (todas obligatorias y ninguna
-     * de más), listas, cadenas, enteros, números, booleanos, null y `enum`.
+     * de más), listas, cadenas, enteros, números, booleanos, null, `enum`,
+     * `pattern`, `maxLength` y uniones inclusivas `anyOf`.
      * Un esquema con otra palabra clave no se evalúa: es un error del código.
      *
      * @param  array<string,mixed>  $schema
      */
     public static function conforms(array $schema, mixed $value): bool
     {
+        // Validate the whole schema before choosing an anyOf branch or checking
+        // a value. An accepting branch must not hide an unsupported sibling.
+        self::assertSchema($schema);
+
+        return self::matchesSchema($schema, $value);
+    }
+
+    /** Decoder semantics are fingerprinted separately from commercial prompts. */
+    public static function schemaValidationDefinition(): array
+    {
+        return [
+            'version' => 'ultron-schema-validator/2',
+            'keywords' => self::SCHEMA_KEYS,
+            'types' => self::SCHEMA_TYPES,
+            'maxLengthMaximum' => self::SCHEMA_MAX_LENGTH,
+            'maxLengthUnit' => 'decoded_unicode_scalars',
+            'anyOf' => 'inclusive_union_and_sibling_constraints',
+            'schemaValidation' => 'complete_tree_before_value',
+            'patternFlags' => ['php' => 'uD', 'javascript' => 'u'],
+        ];
+    }
+
+    /** Pure validator used verbatim by the generated local S3 adapter. */
+    public static function schemaValidatorJavascript(): string
+    {
+        $definition = json_encode(self::schemaValidationDefinition(), self::JSON_FLAGS);
+
+        return str_replace('__DEFINITION__', $definition, <<<'JS'
+function conforms(schema,value,scalarOnly=false) {
+  const definition=__DEFINITION__;
+  const owns=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+  const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  const bad=()=>{throw new Error('Esquema fuera del subconjunto admitido.');};
+  const scalarString=text=>{
+    for(const character of text){const point=character.codePointAt(0);if(point>=0xd800&&point<=0xdfff)return false;}
+    return true;
+  };
+  const assertSchema=current=>{
+    if(!object(current)||Object.keys(current).some(key=>!definition.keywords.includes(key)))bad();
+    if(!owns(current,'type')&&!owns(current,'anyOf'))bad();
+    if(owns(current,'type')){
+      const types=Array.isArray(current.type)?current.type:[current.type];
+      if(types.length===0||new Set(types).size!==types.length||types.some(type=>!definition.types.includes(type)))bad();
+    }
+    if(owns(current,'maxLength')&&(!Number.isSafeInteger(current.maxLength)||current.maxLength<0||current.maxLength>definition.maxLengthMaximum))bad();
+    if(owns(current,'pattern')){
+      if(typeof current.pattern!=='string')bad();
+      try{new RegExp(current.pattern,'u');}catch(error){bad();}
+    }
+    if(owns(current,'enum')&&(!Array.isArray(current.enum)||current.enum.length===0))bad();
+    if(owns(current,'additionalProperties')&&typeof current.additionalProperties!=='boolean')bad();
+    if(owns(current,'required')&&(!Array.isArray(current.required)||current.required.some(key=>typeof key!=='string')||new Set(current.required).size!==current.required.length))bad();
+    if(owns(current,'properties')){
+      if(!object(current.properties))bad();
+      Object.values(current.properties).forEach(assertSchema);
+    }
+    if(owns(current,'items'))assertSchema(current.items);
+    if(owns(current,'anyOf')){
+      if(!Array.isArray(current.anyOf)||current.anyOf.length===0)bad();
+      current.anyOf.forEach(assertSchema);
+    }
+  };
+  const matches=(current,item)=>{
+    if(typeof item==='string'&&scalarOnly&&!scalarString(item))return false;
+    if(owns(current,'enum')&&!current.enum.some(allowed=>allowed===item))return false;
+    if(owns(current,'anyOf')&&!current.anyOf.some(branch=>matches(branch,item)))return false;
+    const types=owns(current,'type')?(Array.isArray(current.type)?current.type:[current.type]):[];
+    if(types.length&&!types.some(type=>({object:object(item),array:Array.isArray(item),string:typeof item==='string',integer:Number.isSafeInteger(item),number:typeof item==='number'&&Number.isFinite(item),boolean:typeof item==='boolean',null:item===null})[type]))return false;
+    if(typeof item==='string'){
+      if(owns(current,'maxLength')&&(!scalarString(item)||Array.from(item).length>current.maxLength))return false;
+      if(owns(current,'pattern')&&!new RegExp(current.pattern,'u').test(item))return false;
+    }
+    if(object(item)){
+      const properties=current.properties||{};
+      if(current.additionalProperties===false&&Object.keys(item).some(key=>!owns(properties,key)))return false;
+      if((current.required||[]).some(key=>!owns(item,key)))return false;
+      for(const [key,sub] of Object.entries(properties))if(owns(item,key)&&!matches(sub,item[key]))return false;
+    }
+    return !Array.isArray(item)||!owns(current,'items')||item.every(entry=>matches(current.items,entry));
+  };
+  assertSchema(schema);
+  return matches(schema,value);
+}
+JS);
+    }
+
+    /** Reject malformed/unsupported schemas, including unvisited branches. */
+    private static function assertSchema(array $schema): void
+    {
         foreach (array_keys($schema) as $clave) {
             if (! in_array($clave, self::SCHEMA_KEYS, true)) {
                 throw new InvalidArgumentException('Esquema con una palabra clave no admitida.');
             }
         }
+        if (! array_key_exists('type', $schema) && ! array_key_exists('anyOf', $schema)) {
+            throw new InvalidArgumentException('Esquema sin tipo ni unión admitida.');
+        }
+        if (array_key_exists('type', $schema)) {
+            $types = is_array($schema['type']) ? $schema['type'] : [$schema['type']];
+            if (! array_is_list($types) || $types === []
+                || count(array_unique($types, SORT_REGULAR)) !== count($types)) {
+                throw new InvalidArgumentException('Esquema con un tipo no admitido.');
+            }
+            foreach ($types as $type) {
+                if (! in_array($type, self::SCHEMA_TYPES, true)) {
+                    throw new InvalidArgumentException('Esquema con un tipo no admitido.');
+                }
+            }
+        }
+        if (array_key_exists('maxLength', $schema)
+            && (! is_int($schema['maxLength']) || $schema['maxLength'] < 0 || $schema['maxLength'] > self::SCHEMA_MAX_LENGTH)) {
+            throw new InvalidArgumentException('Esquema con un maxLength no admitido.');
+        }
+        if (array_key_exists('pattern', $schema)
+            && (! is_string($schema['pattern']) || @preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~uD', '') === false)) {
+            throw new InvalidArgumentException('Esquema con un patrón no admitido.');
+        }
+        if (array_key_exists('enum', $schema)
+            && (! is_array($schema['enum']) || ! array_is_list($schema['enum']) || $schema['enum'] === [])) {
+            throw new InvalidArgumentException('Esquema con enum no admitido.');
+        }
+        if (array_key_exists('additionalProperties', $schema) && ! is_bool($schema['additionalProperties'])) {
+            throw new InvalidArgumentException('Esquema con additionalProperties no admitido.');
+        }
+        if (array_key_exists('required', $schema)) {
+            $required = $schema['required'];
+            if (! is_array($required) || ! array_is_list($required)
+                || array_filter($required, static fn ($key) => ! is_string($key)) !== []
+                || count(array_unique($required)) !== count($required)) {
+                throw new InvalidArgumentException('Esquema con required no admitido.');
+            }
+        }
+        if (array_key_exists('properties', $schema)) {
+            if (! is_array($schema['properties']) || ($schema['properties'] !== [] && array_is_list($schema['properties']))) {
+                throw new InvalidArgumentException('Esquema con properties no admitido.');
+            }
+            foreach ($schema['properties'] as $sub) {
+                self::assertSubschema($sub);
+            }
+        }
+        if (array_key_exists('items', $schema)) {
+            self::assertSubschema($schema['items']);
+        }
+        if (array_key_exists('anyOf', $schema)) {
+            if (! is_array($schema['anyOf']) || ! array_is_list($schema['anyOf']) || $schema['anyOf'] === []) {
+                throw new InvalidArgumentException('Esquema con anyOf no admitido.');
+            }
+            foreach ($schema['anyOf'] as $sub) {
+                self::assertSubschema($sub);
+            }
+        }
+    }
+
+    private static function assertSubschema(mixed $schema): void
+    {
+        if (! is_array($schema) || ($schema !== [] && array_is_list($schema))) {
+            throw new InvalidArgumentException('Subesquema no admitido.');
+        }
+        self::assertSchema($schema);
+    }
+
+    private static function matchesSchema(array $schema, mixed $value): bool
+    {
         if (array_key_exists('enum', $schema) && ! in_array($value, $schema['enum'], true)) {
             return false;
         }
+        if (array_key_exists('anyOf', $schema)) {
+            $branchMatches = false;
+            foreach ($schema['anyOf'] as $branch) {
+                if (self::matchesSchema($branch, $value)) {
+                    $branchMatches = true;
+                    break;
+                }
+            }
+            if (! $branchMatches) {
+                return false;
+            }
+        }
 
         $tipos = (array) ($schema['type'] ?? []);
-        $tipoBien = false;
+        $tipoBien = ! array_key_exists('type', $schema);
         foreach ($tipos as $tipo) {
             $tipoBien = $tipoBien || match ($tipo) {
                 'object' => is_array($value) && ($value === [] || ! array_is_list($value)),
@@ -352,10 +531,12 @@ final class StudioLabPrompts
         if (! $tipoBien) {
             return false;
         }
-        if (array_key_exists('pattern', $schema)) {
-            if (! is_string($schema['pattern']) || ! is_string($value)) {
+        if (is_string($value) && array_key_exists('maxLength', $schema)) {
+            if (! mb_check_encoding($value, 'UTF-8') || mb_strlen($value, 'UTF-8') > $schema['maxLength']) {
                 return false;
             }
+        }
+        if (is_string($value) && array_key_exists('pattern', $schema)) {
             $matches = @preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~uD', $value);
             if ($matches === false) {
                 throw new InvalidArgumentException('Esquema con un patrón no admitido.');
@@ -365,7 +546,7 @@ final class StudioLabPrompts
             }
         }
 
-        if (is_array($value) && in_array('object', $tipos, true) && ($value === [] || ! array_is_list($value))) {
+        if (is_array($value) && ($value === [] || ! array_is_list($value))) {
             $propiedades = $schema['properties'] ?? [];
             $claves = array_map('strval', array_keys($value));
             if (($schema['additionalProperties'] ?? true) === false && array_diff($claves, array_map('strval', array_keys($propiedades))) !== []) {
@@ -377,15 +558,15 @@ final class StudioLabPrompts
                 }
             }
             foreach ($propiedades as $nombre => $sub) {
-                if (array_key_exists($nombre, $value) && ! self::conforms($sub, $value[$nombre])) {
+                if (array_key_exists($nombre, $value) && ! self::matchesSchema($sub, $value[$nombre])) {
                     return false;
                 }
             }
         }
 
-        if (is_array($value) && in_array('array', $tipos, true) && array_is_list($value) && isset($schema['items'])) {
+        if (is_array($value) && array_is_list($value) && isset($schema['items'])) {
             foreach ($value as $item) {
-                if (! self::conforms($schema['items'], $item)) {
+                if (! self::matchesSchema($schema['items'], $item)) {
                     return false;
                 }
             }
@@ -516,7 +697,29 @@ final class StudioLabPrompts
 
     public static function engineJudgeInstructions(array $target): string
     {
-        return self::engineJudgeEnabled($target) ? self::ENGINE_JUDGE_INSTRUCTIONS : self::JUDGE_INSTRUCTIONS;
+        if (! self::engineJudgeEnabled($target)) {
+            return self::JUDGE_INSTRUCTIONS;
+        }
+
+        return self::writingJudgeEnabled($target) ? self::writingJudgeInstructions() : self::ENGINE_JUDGE_INSTRUCTIONS;
+    }
+
+    public static function engineJudgeVersion(array $target = []): string
+    {
+        return self::writingJudgeEnabled($target) ? self::ENGINE_JUDGE_WRITING_VERSION : self::ENGINE_JUDGE_VERSION;
+    }
+
+    private static function writingJudgeEnabled(array $target): bool
+    {
+        return self::engineJudgeEnabled($target)
+            && ($target['engine']['generationProfile'] ?? null) === StudioLabEngineTransport::BOUNDED_LIST_TURN;
+    }
+
+    private static function writingJudgeInstructions(): string
+    {
+        return str_replace('Una pregunta de cierre no es obligatoria.',
+            'Una pregunta de cierre no es obligatoria. Los objetivos orientativos de prosa (aproximadamente 180 sin APP y 170 con APP, adaptados al espacio) no son limites ni minimos: una respuesta mas corta o mas larga puede ser correcta. Prioriza respuesta directa, utilidad y frases completas. Para una consulta directa de planes, valora la lista sin rodeos; no premies preambulos redundantes, beneficios genericos ni cierres comerciales que no aporten a la consulta. Distingue hechos existentes, hechos autorizados por el canal y hechos realmente desarrollados. Los defectos comerciales confirmados por el backend impiden atribuir una respuesta entregable al modelo; la ausencia de defectos no certifica semantica general ni elimina incertidumbre. Contrasta lo anunciado con el contenido de la respuesta completa: la lista oficial aporta nombres, precios y, cuando corresponde, duracion; no desarrolla beneficios por si sola. Anunciar secciones, beneficios, caracteristicas o explicaciones que no se desarrollan es una incoherencia observable; cita la evidencia y evaluala en los criterios aplicables recibidos, sin atribuir beneficios especificos inventados si no los hay. No confundas un encabezado breve, una frase cordial o una pregunta completa pertinente con relleno. Los beneficios, recomendaciones, comparaciones e informacion detallada pedidos y sustentados son utiles: no los penalices ni exijas omitirlos para abreviar. No uses una lista de palabras prohibidas ni un minimo de prosa para decidir calidad. Un cierre evidentemente inconcluso en borrador_modelo no es una simple preferencia de estilo: considera el defecto incomplete_ending si el backend lo informa y cita el texto original, sin completarlo ni puntuarlo. Evalua solo los criterios y reglas recibidos, sin añadir otros; conserva las decisiones comprobadas de lista, precios, registro y longitud.',
+            self::ENGINE_JUDGE_INSTRUCTIONS)."\nReglas del asesor que debe evaluar, sin redactar por él:\n".StudioLabEngineContext::commercialPolicyInstructions();
     }
 
     /**
@@ -551,7 +754,7 @@ final class StudioLabPrompts
         }
         $payload = self::judgePayload($target, $scenario, $catalog ?? StudioCatalog::toArray());
         $payload['tarea'] = 'Evalúa el candidato renderizado del motor y sus defectos comprobados; no atribuyas al modelo un respaldo.';
-        $payload['contrato_respuesta'] = self::ENGINE_JUDGE_VERSION;
+        $payload['contrato_respuesta'] = self::engineJudgeVersion($target);
         $payload['respuesta'] = $rendered;
         $payload['borrador_modelo'] = $raw;
         $payload['hechos_autorizados'] = $facts;
@@ -572,13 +775,31 @@ final class StudioLabPrompts
     }
 
     /**
-     * Una selección explícita del contexto autorizado, sin ids, precios,
-     * memoria, trazas ni datos de personas. Se conserva cada dato completo;
+     * Una selección explícita del contexto autorizado, sin precios,
+     * memoria, trazas ni datos de personas. El contrato actual conserva las
+     * referencias de plan y posiciones oficiales para resolver ordinales.
+     * Se conserva cada dato completo;
      * si no cabe, se declara la selección incompleta en vez de cortarlo.
      */
     public static function engineJudgeFacts(array $context, array $turn): array
     {
         $facts = ['plans' => [], 'gym' => [], 'incomplete' => false];
+        $selection = StudioLabEngineContext::judgePlanSelection($context, $turn);
+        $current = $selection['current'];
+        $ids = $selection['ids'];
+        if ($current) {
+            $facts['commercial_catalog'] = $selection['stamp'];
+            $facts['incomplete'] = $selection['incomplete'];
+            $policy = $context['commercial_turn_policy']['commercial_policy'] ?? null;
+            if (is_array($policy) && ($policy['contract'] ?? null) === 'ultron-commercial-policy/1') {
+                $candidate = $facts + ['commercial_policy' => $policy];
+                if (strlen(self::encode($candidate)) <= self::ENGINE_JUDGE_FACT_BYTES - 20) {
+                    $facts = $candidate;
+                } else {
+                    $facts['incomplete'] = true;
+                }
+            }
+        }
         $add = static function (string $group, array|string $fact) use (&$facts): void {
             $candidate = $facts;
             $candidate[$group][] = $fact;
@@ -588,18 +809,50 @@ final class StudioLabPrompts
                 $facts['incomplete'] = true;
             }
         };
-        $ids = is_array($turn['po'] ?? null) ? $turn['po'] : [];
-        foreach ((array) ($turn['catalog'] ?? []) as $plan) {
+        $rows = (array) ($turn['catalog'] ?? []);
+        if ($current) {
+            $indexed = array_column($rows, null, 'id');
+            $rows = [];
+            foreach (array_unique($ids) as $id) {
+                if (is_int($id) && isset($indexed[$id])) {
+                    $rows[] = $indexed[$id];
+                }
+            }
+        }
+        foreach ($rows as $plan) {
             if (! is_array($plan) || ! in_array($plan['id'] ?? null, $ids, true)) {
                 continue;
             }
             $selected = [];
-            foreach (['name', 'duration_days', 'benefits', 'access_classes', 'restrictions'] as $key) {
+            if ($current) {
+                $safe = StudioLabEngineFlow::commercialJudgePlanFacts($plan);
+                $plan = array_replace($plan, [
+                    'benefits' => array_column($safe['benefits'], 'text'),
+                    'benefits_available' => $safe['benefits_available'],
+                    'benefits_complete' => $safe['benefits_complete'],
+                    'conditions' => array_column($safe['conditions'], 'text'),
+                    'conditions_available' => $safe['conditions_available'],
+                    'limits' => $safe['limits'], 'conflicts' => $safe['conflicts'],
+                    'unresolved' => $safe['unresolved'], 'coherence_contract' => $safe['coherence_contract'],
+                ]);
+            }
+            $keys = $current
+                ? ['name', 'duration_days', 'benefits', 'benefits_available', 'benefits_complete', 'conditions', 'conditions_available', 'limits', 'conflicts', 'unresolved', 'coherence_contract']
+                : ['name', 'duration_days', 'benefits', 'access_classes', 'restrictions'];
+            foreach ($keys as $key) {
                 if (array_key_exists($key, $plan)) {
                     $selected[$key] = $plan[$key];
                 }
             }
+            if ($current) {
+                $selected['plan_ref'] = 'plan:'.$plan['id'];
+                $position = array_search($plan['id'], $turn['po'] ?? [], true);
+                $selected['list_position'] = $position === false ? null : $position + 1;
+            }
             $add('plans', $selected);
+            if ($current && (($plan['benefits_available'] ?? false) !== true || ($plan['benefits_complete'] ?? false) !== true || ($plan['conditions_available'] ?? false) !== true)) {
+                $facts['incomplete'] = true;
+            }
         }
         $inbound = mb_strtolower((string) ($turn['inbound'] ?? ''));
         $categories = ['business_identity'];

@@ -340,7 +340,7 @@ class UltronOriginReport extends Command
         return [
             'count' => count($todas),
             'by' => self::enOrden(self::frecuencias(array_column($todas, 'by')), UltronReplyOrigin::BYS),
-            'codes' => self::enOrden(self::frecuencias(array_merge([], ...array_column($todas, 'codes'))), UltronRegenerationNotes::CODES),
+            'codes' => self::enOrden(self::frecuencias(array_merge([], ...array_column($todas, 'codes'))), UltronRegenerationNotes::C9_CODES),
         ];
     }
 

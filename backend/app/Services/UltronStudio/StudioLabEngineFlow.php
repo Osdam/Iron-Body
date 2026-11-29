@@ -2,9 +2,20 @@
 
 namespace App\Services\UltronStudio;
 
+use App\Services\Marketing\Ultron\CommercialTurnPolicy;
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\Marketing\Ultron\Prompts\UltronPromptBase;
+use App\Services\Marketing\Ultron\UltronBenefitAttribution;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
+use App\Services\Marketing\Ultron\UltronCommercialEvidence;
+use App\Services\Marketing\Ultron\UltronCommercialLimitClaims;
+use App\Services\Marketing\Ultron\UltronCommitService;
+use App\Services\Marketing\Ultron\UltronDraftCheck;
+use App\Services\Marketing\Ultron\UltronDraftDefects;
 use App\Services\Marketing\Ultron\UltronListCriticGate;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
+use App\Services\Marketing\Ultron\UltronPlanCommercialFacts;
+use App\Services\Marketing\Ultron\UltronRegenerationNotes;
 use InvalidArgumentException;
 
 /**
@@ -51,7 +62,13 @@ use InvalidArgumentException;
  */
 final class StudioLabEngineFlow
 {
-    public const VERSION = '2026-11-24.1';
+    public const VERSION = '2026-11-25.7';
+
+    /** Pure bridge: laboratory prompts cannot depend directly on engine classes. */
+    public static function commercialJudgePlanFacts(array $plan): array
+    {
+        return UltronCommercialCatalog::planFacts($plan);
+    }
 
     /** La revisión del flujo que se porta. */
     public const FLOW_REV = 'S3';
@@ -209,7 +226,9 @@ final class StudioLabEngineFlow
     ];
 
     /** El vocabulario cerrado de la comprobación (Leer Comprobación). */
-    public const CHECK_CODES = ['register_tuteo', 'length_over_cap', 'plans_overview', 'benefit_misattributed', 'policy_greeting_sells', 'policy_active_goal_lost', 'policy_wrong_first_plan', 'policy_answer_without_fact', 'policy_general_info_only_discovery', 'policy_memory_turn_sells'];
+    public const HISTORICAL_CHECK_CODES = ['register_tuteo', 'length_over_cap', 'plans_overview', 'benefit_misattributed', 'policy_greeting_sells', 'policy_active_goal_lost', 'policy_wrong_first_plan', 'policy_answer_without_fact', 'policy_general_info_only_discovery', 'policy_memory_turn_sells'];
+
+    public const CHECK_CODES = UltronRegenerationNotes::C9_CODES;
 
     /** Las dimensiones del revisor (Leer Comprobación y Preparar Commit). */
     public const DIMENSIONS = ['relevance', 'empathy', 'naturalness', 'context_use', 'sales_judgment', 'pressure_control', 'next_step', 'question_discipline', 'repetition', 'phase_alignment', 'reference_resolution', 'novelty', 'customer_fit', 'progressive_disclosure', 'factuality', 'tool_consistency', 'memory_consistency', 'payment_safety', 'url_safety', 'app_factuality', 'handoff_leak', 'membership_factuality'];
@@ -276,15 +295,63 @@ final class StudioLabEngineFlow
      */
     public static function nodesHash(): string
     {
-        return hash('sha256', self::encode(['flowRev' => self::FLOW_REV, 'nodes' => self::NODES, 'connections' => self::CONNECTIONS, 'code' => self::PORTED_CODE_SHA256,
+        return hash('sha256', self::encode(['flowRev' => self::FLOW_REV, 'nodes' => self::NODES, 'connections' => self::CONNECTIONS, 'code' => self::PORTED_CODE_SHA256, 'checkCodes' => self::CHECK_CODES,
             'generation' => ['envelope' => UltronListTurnPrompts::ENVELOPE, 'contract' => UltronListTurnContract::CONTRACT,
                 'transport' => StudioLabEngineTransport::artifactDefinition(), 'criticGate' => hash('sha256', UltronListCriticGate::javascript()),
                 'roleSelector' => hash('sha256', UltronListTurnPrompts::javascript()),
-                'renderContract' => hash('sha256', UltronListTurnContract::javascript())],
+                'renderContract' => hash('sha256', UltronListTurnContract::javascript()),
+                'commercialStrategy' => hash('sha256', self::commercialStrategyJavascript()),
+                'commercialValidation' => self::commercialValidationDefinition()],
         ]));
     }
 
+    /** A queued measurement must also freeze the server's semantic authority. */
+    public static function commercialValidationDefinition(): array
+    {
+        $sources = [];
+        foreach ([UltronCommercialCatalog::class, UltronCommercialEvidence::class,
+            UltronBenefitAttribution::class, UltronCommitService::class,
+            UltronPlanCommercialFacts::class, UltronCommercialLimitClaims::class,
+            CommercialTurnPolicy::class, StudioLabEngineFlow::class,
+            UltronListTurnPrompts::class, UltronDraftCheck::class, UltronDraftDefects::class, UltronRegenerationNotes::class,
+            StudioLabEngineTransport::class, StudioLabEngineCheck::class,
+            StudioLabEngineContext::class, StudioLabPrompts::class] as $class) {
+            $file = (new \ReflectionClass($class))->getFileName();
+            $hash = is_string($file) ? hash_file('sha256', $file) : false;
+            if ($hash === false) {
+                throw new InvalidArgumentException('Cannot fingerprint the commercial validation contract.');
+            }
+            $sources[$class] = $hash;
+        }
+
+        return ['catalogue' => UltronCommercialCatalog::CONTRACT,
+            'planCoherence' => UltronPlanCommercialFacts::CONTRACT,
+            'facts' => UltronCommercialCatalog::FACTS_CONTRACT,
+            'evidence' => UltronCommercialEvidence::artifactDefinition(), 'sourceHashes' => $sources];
+    }
+
     // ── Los mensajes de cada nodo de OpenAI ────────────────────────────────
+
+    /** Full request for admission estimates, through the existing engine adapter. */
+    public static function requestBody(string $node, array $roles, array $decide, string $inbound, array $ran = [], array $input = []): array
+    {
+        $spec = self::NODES[$node] ?? throw new InvalidArgumentException('Nodo de OpenAI desconocido.');
+        $system = self::executionInstructions($node, $roles, (array) ($decide['context'] ?? []));
+        $user = self::encode(self::userPayload($node, $decide, $inbound, $ran, $input));
+
+        return StudioLabEngineTransport::forExecution($node, $system, $user);
+    }
+
+    /** The PHP caller uses the same canonical hash already verified by the n8n selector. */
+    public static function executionInstructions(string $node, array $roles, array $context): string
+    {
+        $role = self::NODES[$node]['role'] ?? throw new InvalidArgumentException('Nodo de OpenAI desconocido.');
+        $listTurn = UltronListTurnContract::fromPayload($context) !== null;
+        $observed = ! $listTurn && array_key_exists('commercial_runtime', $context)
+            ? ['mode' => 'studio', 'bundle_hash' => UltronPromptBase::bundleHash($roles)] : [];
+
+        return UltronListTurnPrompts::selectForExecution($role, (string) ($roles[$role] ?? ''), $listTurn, $context, $observed);
+    }
 
     /**
      * El segundo mensaje de un nodo de OpenAI (`values[1]`): el objeto que
@@ -325,6 +392,30 @@ final class StudioLabEngineFlow
             if ($valor[0]) {
                 $out[$clave] = $valor[1];
             }
+        }
+
+        if (array_key_exists('commercial_facts', $ctx)) {
+            // S2's materialised node descriptor stays historical. The new
+            // execution projection appends the same trusted field as S3,
+            // including an explicit null (JavaScript hasOwn semantics).
+            $out['commercial_facts'] = $ctx['commercial_facts'];
+        }
+        $commercialPolicy = $ctx['commercial_turn_policy']['commercial_policy'] ?? null;
+        if (is_array($commercialPolicy) && ($commercialPolicy['contract'] ?? null) === 'ultron-commercial-policy/1') {
+            // The critic's historical subset does not contain current P1-P4.
+            // Append only the server-derived versioned contract, identically in S3.
+            $out['commercial_turn_policy']['commercial_policy'] = $commercialPolicy;
+        }
+        if (array_key_exists('commercial_runtime', $ctx) && is_array($out['base_decision'] ?? null)) {
+            // Routing/scoring stay useful, but a previous responder's prose is
+            // not another source of official commercial facts for this model.
+            unset($out['base_decision']['reply']);
+        }
+        $facts = $ctx['commercial_facts'] ?? null;
+        if ($node !== self::STRATEGIST && is_array($facts) && ($facts['contract'] ?? null) === 'ultron-commercial-facts/1'
+            && is_array($facts['plans'] ?? null) && $facts['plans'] !== [] && is_array($out['active_plans'] ?? null)) {
+            $ids = array_column($facts['plans'], 'plan_id');
+            $out['active_plans'] = array_values(array_filter($out['active_plans'], static fn ($plan) => is_array($plan) && in_array($plan['id'] ?? null, $ids, true)));
         }
 
         if (UltronListTurnContract::fromPayload($ctx) !== null) {
@@ -511,7 +602,58 @@ final class StudioLabEngineFlow
         }
         $s['confidence'] = self::jsConfidence($s['confidence'] ?? null, array_key_exists('confidence', $s));
 
+        $adjusted = self::commercialStrategy($s, $contexto);
+        $s = $adjusted['strategy'];
+        $c = [...$c, ...$adjusted['corrections']];
+
         return ['strategy' => $s, 'corrections' => $c, 'context' => $decide, 'human_handoff_allowed' => $pide];
+    }
+
+    /** Validate the model's recommendation; never rewrite its reply text. */
+    public static function commercialStrategy(array $strategy, array $context): array
+    {
+        $policy = $context['commercial_turn_policy']['commercial_policy'] ?? null;
+        $corrections = [];
+        if (! is_array($policy) || ($policy['contract'] ?? null) !== 'ultron-commercial-policy/1'
+            || ($policy['recommendation']['requested'] ?? false) !== true) {
+            return ['strategy' => $strategy, 'corrections' => $corrections];
+        }
+        $recommendation = $policy['recommendation'];
+        $candidates = $recommendation['candidate_plan_ids'] ?? [];
+        if (($recommendation['mode'] ?? null) !== 'supported_candidates') {
+            $strategy['recommended_plan_id'] = null;
+            $strategy['recommendation_goal'] = 'none';
+            $strategy['conversation_goal'] = 'understand';
+            $strategy['next_best_action'] = 'answer';
+            $missing = $recommendation['missing'] ?? [];
+            $map = ['budget' => 'budget_signal', 'frequency' => 'time_constraints', 'frequency_scope' => 'time_constraints', 'visits_per_week' => 'time_constraints', 'needs' => 'objective', 'verified_benefit' => 'objective', 'preference' => 'class_interest', 'essential_customer_need_or_comparison_scope' => 'objective'];
+            $first = is_string($missing[0] ?? null) ? $missing[0] : '';
+            $strategy['information_needed'] = isset($map[$first]) ? [$map[$first]] : [];
+            $strategy['question_needed'] = $strategy['information_needed'] !== [];
+            $corrections[] = 'P2: recomendacion sin adecuacion verificada; aclarar sin elegir un plan';
+        } elseif (($strategy['recommended_plan_id'] ?? null) !== null
+            && ! in_array($strategy['recommended_plan_id'], $candidates, true)) {
+            $strategy['recommended_plan_id'] = null;
+            $strategy['recommendation_goal'] = 'none';
+            $corrections[] = 'P2: plan fuera de candidatos respaldados descartado';
+        }
+
+        return ['strategy' => $strategy, 'corrections' => $corrections];
+    }
+
+    /** Same narrow strategy projection in S3, after the historical validator. */
+    public static function commercialStrategyJavascript(): string
+    {
+        return '(function applyCommercialStrategy(strategy,context){'
+            .'const policy=context?.commercial_turn_policy?.commercial_policy;const corrections=[];'
+            .'if(!policy||policy.contract!=="ultron-commercial-policy/1"||policy.recommendation?.requested!==true)return {strategy,corrections};'
+            .'const r=policy.recommendation,candidates=r.candidate_plan_ids||[];'
+            .'if(r.mode!=="supported_candidates"){strategy.recommended_plan_id=null;strategy.recommendation_goal="none";strategy.conversation_goal="understand";strategy.next_best_action="answer";'
+            .'const map={budget:"budget_signal",frequency:"time_constraints",frequency_scope:"time_constraints",visits_per_week:"time_constraints",needs:"objective",verified_benefit:"objective",preference:"class_interest",essential_customer_need_or_comparison_scope:"objective"},first=typeof r.missing?.[0]==="string"?r.missing[0]:"";'
+            .'strategy.information_needed=Object.prototype.hasOwnProperty.call(map,first)?[map[first]]:[];strategy.question_needed=strategy.information_needed.length>0;'
+            .'corrections.push("P2: recomendacion sin adecuacion verificada; aclarar sin elegir un plan");'
+            .'}else if(strategy.recommended_plan_id!=null&&!candidates.includes(strategy.recommended_plan_id)){strategy.recommended_plan_id=null;strategy.recommendation_goal="none";corrections.push("P2: plan fuera de candidatos respaldados descartado");}'
+            .'return {strategy,corrections};})';
     }
 
     /**
@@ -526,7 +668,12 @@ final class StudioLabEngineFlow
      */
     public static function readCheck(int $k, array $composerJson, mixed $response): array
     {
-        return $composerJson + ['ultron_check' => self::readCheckBody($k, $response)];
+        $check = self::readCheckBody($k, $response);
+        if (in_array('catalog_changed', $check['codes'], true)) {
+            throw new InvalidArgumentException('catalog_changed: obtain a fresh signed context before generation.');
+        }
+
+        return $composerJson + ['ultron_check' => $check];
     }
 
     /** @return array{rewrite:bool,may_rewrite:bool,error:bool,codes:list<string>,issues:list<string>,notes:string} */
@@ -727,8 +874,7 @@ final class StudioLabEngineFlow
                 }
                 if (isset(self::NODES[$nodo])) {
                     $role = self::NODES[$nodo]['role'];
-                    $sistema = UltronListTurnPrompts::select($role, (string) ($roles[$role] ?? ''),
-                        UltronListTurnContract::fromPayload((array) ($decide['context'] ?? [])) !== null);
+                    $sistema = self::executionInstructions($nodo, $roles, (array) ($decide['context'] ?? []));
                     $usuario = self::encode(self::userPayload($nodo, $decide, $inbound, $ran, $entrada));
                     $enviados[$nodo] = ['system' => $sistema, 'user' => $usuario];
                     $r = $model($nodo, $sistema, $usuario);
@@ -759,7 +905,9 @@ final class StudioLabEngineFlow
                     }];
                 }
             } catch (InvalidArgumentException $e) {
-                if (! in_array($nodo, [self::VALIDATE, self::COMMIT], true)) {
+                $staleCatalog = in_array($nodo, [self::READ_1, self::READ_2], true)
+                    && str_starts_with($e->getMessage(), 'catalog_changed:');
+                if (! in_array($nodo, [self::VALIDATE, self::COMMIT], true) && ! $staleCatalog) {
                     throw $e;
                 }
 

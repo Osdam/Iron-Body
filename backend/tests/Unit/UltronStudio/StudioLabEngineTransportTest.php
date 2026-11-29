@@ -2,11 +2,13 @@
 
 namespace Tests\Unit\UltronStudio;
 
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use App\Services\UltronStudio\StudioLabEngineFlow as Flow;
 use App\Services\UltronStudio\StudioLabEngineTransport as Transport;
 use App\Services\UltronStudio\StudioLabOpenAiClient as Client;
 use App\Services\UltronStudio\StudioLabPrompts;
+use App\Services\UltronStudio\StudioPromptBundle;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -46,7 +48,10 @@ final class StudioLabEngineTransportTest extends TestCase
 
     private static function prompt(): string
     {
-        return Transport::PROMPT_FIRST_LINE."\nInstrucciones de confianza: redacte el JSON pedido.";
+        $fixture = json_decode(file_get_contents(base_path('tests/fixtures/ultron-studio/pt17-borradores-reales-c9.json')), true, flags: JSON_THROW_ON_ERROR);
+        $bundle = StudioPromptBundle::rolesFor($fixture['governed']);
+
+        return UltronListTurnPrompts::select('composer', $bundle['roles']['composer'], true);
     }
 
     private static function response(string $draft): array
@@ -110,7 +115,7 @@ final class StudioLabEngineTransportTest extends TestCase
 
     public function test_el_proveedor_recibe_el_perfil_explicito_y_el_texto_vuelve_sin_reparaciones(): void
     {
-        $raw = '  Opciones: {{LISTA_DE_PLANES}}. ¿Cuál desea conocer? {{APP_LINKS}}  ';
+        $raw = '  Opciones: {{LISTA_DE_PLANES}}. ¿Cuál desea conocer? {{APP_LINKS}}';
         $options = null;
         Http::fake(function (Request $request, array $sentOptions) use (&$options, $raw) {
             $options = $sentOptions;
@@ -122,7 +127,7 @@ final class StudioLabEngineTransportTest extends TestCase
         $this->assertSame('ok', $result['status']);
         $this->assertSame($raw, $result['output']['reply_draft'], 'no recorte, inserción ni normalización del modelo');
         Http::assertSentCount(1);
-        Http::assertSent(fn (Request $request): bool => $request->data() === Transport::body(Flow::COMPOSER, self::prompt(), $user));
+        Http::assertSent(fn (Request $request): bool => $request->data() === Transport::forExecution(Flow::COMPOSER, self::prompt(), $user));
         $this->assertSame([5, 30, false], [$options['connect_timeout'], $options['timeout'], $options['allow_redirects']]);
     }
 

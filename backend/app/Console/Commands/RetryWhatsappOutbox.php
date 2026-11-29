@@ -8,6 +8,7 @@ use App\Services\Marketing\WhatsappOutboxService;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Context;
+use Throwable;
 
 /**
  * Reintenta los mensajes salientes cuyo fallo era pasajero.
@@ -18,13 +19,14 @@ use Illuminate\Support\Facades\Context;
  * los definitivos (número sin WhatsApp, ventana de 24 h cerrada) quedan 'dead'
  * porque insistir no los arregla.
  *
- * Es seguro ejecutarlo de más: un mensaje con `meta_message_id` ya no se toca.
+ * Un mensaje con `meta_message_id` nunca se reenvía. La misma corrida puede
+ * conciliar el recibo local de los nuevos journals comerciales ya aceptados.
  */
 class RetryWhatsappOutbox extends Command
 {
     protected $signature = 'marketing:retry-outbox
-        {--limit= : Máximo de mensajes por corrida}
-        {--dry-run : Lista lo que se reintentaría sin enviar nada}';
+        {--limit= : Máximo por cola: envíos y conciliaciones locales}
+        {--dry-run : Lista envíos y recibos pendientes sin enviar ni conciliar}';
 
     protected $description = 'Reintenta los mensajes de WhatsApp que fallaron por causas transitorias.';
 
@@ -32,14 +34,39 @@ class RetryWhatsappOutbox extends Command
     {
         $limit = (int) ($this->option('limit') ?? config('marketing.outbox.retry_batch', 50));
         $due = $outbox->due(max(1, $limit));
+        $receiptsFailed = false;
 
-        if ($due->isEmpty()) {
+        if ($this->option('dry-run')) {
+            $receipts = $outbox->receiptsDue(max(1, $limit));
+        } else {
+            try {
+                $recovered = $outbox->recoverReceipts(max(1, $limit));
+                if ($recovered['considered'] > 0) {
+                    ChannelLog::info('outbox.receipt_recovery', $recovered);
+                    $this->info(sprintf('Recibos locales · registrados %d · pendientes %d', $recovered['recorded'], $recovered['pending']));
+                }
+            } catch (Throwable $e) {
+                // La conciliación de recibos es un arreglo local: si falla, no
+                // puede llevarse por delante el reintento de los 429/5xx de todo
+                // el tráfico. No se oculta: queda en el log (solo la clase; el
+                // mensaje de la excepción puede traer SQL y datos) y la orden
+                // termina con fallo después de reintentar.
+                $receiptsFailed = true;
+                ChannelLog::error('outbox.receipt_recovery_failed', ['error_class' => class_basename($e)]);
+                $this->error(sprintf('Recibos locales · la conciliación falló (%s); los reintentos de envío continúan.', class_basename($e)));
+            }
+        }
+
+        if ($due->isEmpty() && (! $this->option('dry-run') || $receipts->isEmpty())) {
             $this->info('No hay mensajes pendientes de reintento.');
 
-            return self::SUCCESS;
+            return $receiptsFailed ? self::FAILURE : self::SUCCESS;
         }
 
         if ($this->option('dry-run')) {
+            if ($receipts->isNotEmpty()) {
+                $this->table(['recibo local pendiente', 'estado'], $receipts->map(fn (MarketingMessage $m) => [$m->id, $m->status])->all());
+            }
             $this->table(
                 ['id', 'intentos', 'código', 'vencía'],
                 $due->map(fn (MarketingMessage $m) => [
@@ -91,6 +118,6 @@ class RetryWhatsappOutbox extends Command
             $due->count(), $sent, $stillFailing,
         ));
 
-        return self::SUCCESS;
+        return $receiptsFailed ? self::FAILURE : self::SUCCESS;
     }
 }

@@ -337,6 +337,7 @@ final class CommercialTurnPolicy
         array $activePlans,
         array $resolution,
         string $inbound,
+        bool $commercialC9 = false,
     ): array {
         $texto = SalesAgentDecisionSchema::normalize($inbound);
         $yaSaludamos = $memory->get('greeted') !== null;
@@ -591,7 +592,7 @@ final class CommercialTurnPolicy
             $siguientes = ['answer', 'confirm_commitment', 'wait'];
         }
 
-        return [
+        $policy = [
             'intent' => $intent,
             'commercial_phase' => $phase,
             'greet_required' => ! $yaSaludamos,
@@ -642,6 +643,280 @@ final class CommercialTurnPolicy
             // Una pregunta de memoria: se resuelve y se espera.
             'memory_mode' => $memoria,
         ];
+
+        return $commercialC9 ? self::withCommercialPolicy($policy, $activePlans, $inbound, $memory) : $policy;
+    }
+
+    /**
+     * Owner-approved P1-P4. Only callers with the current signed c9 catalogue
+     * opt in; the historical policy above stays byte-for-byte in its outputs.
+     * No revenue preference becomes a customer-need fact or an obligation.
+     */
+    private static function withCommercialPolicy(array $policy, array $activePlans, string $inbound, ConversationMemory $memory): array
+    {
+        $deferred = in_array($policy['intent'] ?? null, [...SalesIntents::STAFF_REVIEW_INTENTS,
+            SalesIntents::NOT_INTERESTED, SalesIntents::DO_NOT_CONTACT_REQUEST,
+            SalesIntents::PAYMENT_LINK_REQUEST, SalesIntents::HIGH_INTENT_CLOSE, SalesIntents::SPAM_LOW_QUALITY], true)
+            || ($policy['reception_mode'] ?? false) || ($policy['memory_mode'] ?? false)
+            || ($policy['goal_takes_turn'] ?? false)
+            || (new HumanHandoffAuthority)->peticionDeHumanoEn($inbound) !== null;
+        if ($deferred) {
+            // P2 never grants authority over a sensitive or already reserved
+            // turn. Keep its original decisions and defer commercial advice.
+            $commercial = UltronCommercialCatalog::decisionFacts($activePlans, $inbound, (array) ($policy['allowed_plan_ids'] ?? []));
+            $commercial['recommendation']['requested'] = false;
+            $commercial['recommendation']['mode'] = 'none';
+            $commercial['recommendation']['candidate_plan_ids'] = [];
+            $commercial['recommendation']['deferred_by_authority'] = true;
+            $policy['commercial_policy'] = $commercial;
+
+            return $policy;
+        }
+        // Reject the customer's actual previous option, never an arbitrary
+        // flagship solely because the customer asked for a cheaper option.
+        $forbidden = array_values(array_unique([...$memory->rejectedPlans(), ...($policy['rejected_plan_ids'] ?? [])]));
+        if (($policy['wants_alternative'] ?? false) && $memory->pendingPlanId() !== null) {
+            $forbidden[] = $memory->pendingPlanId();
+        }
+        if (is_int($policy['hard_required_plan'] ?? null)) {
+            $forbidden = array_values(array_diff($forbidden, [$policy['hard_required_plan']]));
+        }
+        $eligible = array_map('intval', array_column($activePlans, 'id'));
+        $policy['forbidden_plan_ids'] = array_values(array_unique(array_intersect($forbidden, $eligible)));
+        $policy['allowed_plan_ids'] = array_values(array_diff($eligible, $policy['forbidden_plan_ids']));
+        $commercial = UltronCommercialCatalog::decisionFacts($activePlans, $inbound,
+            (array) ($policy['allowed_plan_ids'] ?? []), self::confirmedNeedText($memory, $inbound));
+        if (($policy['required_plan_source'] ?? null) === 'commercial_priority') {
+            $policy['required_plan_id'] = null;
+            $policy['required_plan_source'] = null;
+        }
+        $policy['preferred_commercial_plan'] = null;
+        $recommendation = $commercial['recommendation'];
+        if ($recommendation['requested'] && ($policy['hard_required_plan'] ?? null) === null) {
+            // Restrict a recommendation, not the list of all official plans or
+            // a direct information query about an otherwise unsuitable plan.
+            $policy['allowed_plan_ids'] = $recommendation['candidate_plan_ids'];
+            $policy['required_facts'] = [];
+            $policy['forbidden_actions'] = array_values(array_diff((array) $policy['forbidden_actions'], ['plan_recommendation']));
+            if (! in_array('recommend_plan', $policy['allowed_next_actions'], true)) {
+                $policy['allowed_next_actions'][] = 'recommend_plan';
+            }
+            if ($recommendation['mode'] !== 'supported_candidates') {
+                $policy['allowed_next_actions'] = array_values(array_diff($policy['allowed_next_actions'], ['recommend_plan']));
+                $policy['forbidden_actions'][] = 'plan_recommendation';
+                // A relevant clarification is the requested answer when no
+                // supported fit exists. It must not trigger the old generic
+                // information-only discovery fallback.
+                $policy['answer_first'] = false;
+            }
+        }
+        $policy['commercial_policy'] = $commercial;
+
+        return $policy;
+    }
+
+    /**
+     * A previous verbatim customer question is usable only when complete and
+     * the new message merely asks for the recommendation. Inferred profiles,
+     * agent offers and truncated memory are not confirmed customer needs.
+     */
+    private static function confirmedNeedText(ConversationMemory $memory, string $inbound): string
+    {
+        $current = SalesAgentDecisionSchema::normalize($inbound);
+        if (preg_match('/^\W*(y\s+)?(cual\s+(me\s+)?(recomienda\w*|aconseja\w*|conviene|sirve)|que\s+(me\s+)?recomienda\w*)(\s+(entonces|por\s+favor))?\W*$/u', $current) !== 1) {
+            return '';
+        }
+        $prior = $memory->get('last_user_question');
+        $text = is_array($prior) ? ($prior['text'] ?? null) : null;
+
+        return is_array($prior) && ($prior['source'] ?? null) === 'lead_verbatim'
+            && is_string($text) && mb_check_encoding($text, 'UTF-8') && mb_strlen($text, 'UTF-8') < MemoryRedactor::MAX
+            // questionIn truncates before redaction; a long discarded tail
+            // can therefore look short after PII becomes a placeholder.
+            && preg_match('/\[(numero|correo|precio)\]/iu', $text) !== 1
+            ? $text : '';
+    }
+
+    /** Add the exact official list scope after selection, never guess all. */
+    public static function withOfferedPlans(array $policy, array $offeredIds): array
+    {
+        if (($policy['commercial_policy']['contract'] ?? null) !== UltronCommercialCatalog::POLICY_CONTRACT) {
+            return $policy;
+        }
+        $eligible = $policy['commercial_policy']['coverage']['eligible_plan_ids'];
+        $offered = array_values(array_unique(array_filter($offeredIds,
+            static fn ($id): bool => is_int($id) && in_array($id, $eligible, true))));
+        $policy['commercial_policy']['coverage']['offered_plan_ids'] = $offered;
+        $policy['commercial_policy']['coverage']['full_catalogue_represented'] = $eligible !== []
+            && array_diff($eligible, $offered) === [];
+
+        return $policy;
+    }
+
+    /**
+     * Conservative P1–P4 assertions on original prose, not a second writer.
+     * Unknown paraphrases/omissions stay unproven. Questions, quoted client
+     * text and URLs cannot become affirmative commercial evidence here.
+     * Existing evidence codes flow through the current closed protocol.
+     *
+     * @return list<array{code:string,kind:string,evidence:string}>
+     */
+    public static function commercialDefects(string $raw, array $policy, array $catalog, array $po = [], ?int $recommendedPlanId = null): array
+    {
+        if (! self::isCurrentCommercialPolicy($policy) || ! mb_check_encoding($raw, 'UTF-8')) {
+            return [];
+        }
+        $facts = $policy['commercial_policy'];
+        $visible = preg_replace(['~https?://[^\s<>]+~u', '/«[^»]*»|“[^”]*”|"[^"\n]*"/u', '/¿[^?]*\?|[^.!?\n]*\?/u'], ' ', $raw) ?? '';
+        $defects = [];
+        $add = static function (string $code, string $kind, string $evidence) use (&$defects): void {
+            $defects[$code.':'.$kind] = ['code' => $code, 'kind' => $kind, 'evidence' => $evidence];
+        };
+        if (($facts['requested']['additional_questions'] ?? []) !== [] && self::isOnlyPlanList($raw)) {
+            $add(self::VIOLACION_SIN_HECHO, 'requested_content_absent', $raw);
+        }
+        $coverage = $facts['coverage'];
+        $represented = array_values(array_unique([...array_filter($po, 'is_int'), ...self::plansNamedIn($visible, $catalog)]));
+        $actualAll = $coverage['eligible_plan_ids'] !== [] && array_diff($coverage['eligible_plan_ids'], $represented) === [];
+        foreach (preg_split('/[.!\n]+/u', $visible) ?: [] as $clause) {
+            $text = SalesAgentDecisionSchema::normalize($clause);
+            if ($text === '' || preg_match('/\b(no|nunca|ni|sin|todavia|pendiente|faltan?|falta|no todos|no son todos)\b/u', $text) === 1) {
+                continue;
+            }
+            if (! $actualAll && preg_match('/\b(?:estos\s+son|aqui\s+(?:tienes?|tiene[n]?|estan)|(?:te|le)\s+(?:muestro|presento|comparto)|(?:mostramos|presentamos))\s+(?:aqui\s+)?(?:todos\s+(?:los\s+)?planes|todas\s+las\s+(?:opciones|membresias))\b/u', $text) === 1) {
+                $add(UltronCommercialEvidence::ANNOUNCED_CONTENT_ABSENT, 'incomplete_catalogue_claimed_complete', trim($clause));
+            }
+            $targets = self::plansNamedIn($clause, $catalog);
+            if (preg_match('/\{\{PLAN_NAME\}\}/', $clause) === 1 && $recommendedPlanId !== null) {
+                $targets[] = $recommendedPlanId;
+            }
+            foreach ($po as $index => $id) {
+                $ordinal = [0 => 'primero', 1 => 'segundo', 2 => 'tercero'][$index] ?? null;
+                if ($ordinal !== null && preg_match('/\bel\s+'.$ordinal.'\b/u', $text) === 1) {
+                    $targets[] = $id;
+                }
+            }
+            $targets = array_values(array_unique(array_filter($targets, 'is_int')));
+            $assertsRecommendation = preg_match('/\b(?:le\s+|te\s+)?(?:recomiendo|aconsejo)\b|\b(?:es|resulta)\s+(?:el\s+)?(?:ideal|perfect[oa]|adecuad[oa])\s+para\s+(?:ti|usted|tus?|sus?)\b|\b(?:te|le)\s+conviene\b/u', $text) === 1;
+            if ($assertsRecommendation && $targets !== [] && ($facts['recommendation']['requested'] ?? false)) {
+                $allowed = $facts['recommendation']['candidate_plan_ids'];
+                if (($facts['recommendation']['mode'] ?? null) !== 'supported_candidates'
+                    || array_diff($targets, $allowed) !== []) {
+                    $add(UltronCommercialEvidence::UNSUPPORTED_COMMERCIAL_CLAIM, 'recommendation_without_verified_fit', trim($clause));
+                }
+            }
+            // Strict relative operators differ from a tied lowest-total
+            // superlative: A cheaper than B requires A<B, not A<=B.
+            foreach ([
+                -1 => '/\b(?:(?:es|resulta)\s+mas\s+(?:barat[oa]|economic[oa])|(?:cuesta|vale)\s+menos|(?:tiene|ofrece)\s+(?:un|el)\s+precio\s+(?:menor|mas\s+bajo))\s+que\b/u',
+                1 => '/\b(?:(?:es|resulta)\s+mas\s+car[oa]|(?:cuesta|vale)\s+mas|(?:tiene|ofrece)\s+(?:un|el)\s+precio\s+(?:mayor|mas\s+alto))\s+que\b/u',
+                0 => '/\b(?:(?:cuesta|vale)\s+(?:igual|lo\s+mismo)|(?:tiene|ofrece)\s+(?:(?:un|el)\s+precio\s+igual|el\s+mismo\s+precio))\s+que\b/u',
+            ] as $expected => $pattern) {
+                if (preg_match($pattern, $text, $relation, PREG_OFFSET_CAPTURE) !== 1) {
+                    continue;
+                }
+                $subjects = self::priceAssertionSubjects(substr($text, 0, $relation[0][1]), $catalog, $po, $recommendedPlanId);
+                $others = array_values(array_diff($targets, $subjects));
+                if (count($subjects) === 1 && count($others) === 1) {
+                    $actual = UltronCommercialCatalog::compareTotalPrices($catalog, $subjects[0], $others[0]);
+                    if ($actual !== null && $actual !== $expected) {
+                        $add(UltronCommercialEvidence::UNSUPPORTED_COMMERCIAL_CLAIM, 'false_relative_total_price', trim($clause));
+                    }
+                }
+            }
+            if (preg_match('/\b(?:es|tiene|resulta)\s+(?:el\s+)?(?:precio\s+)?mas\s+(?:barat[oa]|economic[oa]|bajo)\b|\b(?:es|tiene)\s+el\s+menor\s+precio\b/u', $text, $priceAssertion, PREG_OFFSET_CAPTURE) === 1) {
+                // In "A is cheapest among A and B", A is the subject while
+                // A+B is the scope. A second name cannot hide a false rank.
+                $subjects = self::priceAssertionSubjects(substr($text, 0, $priceAssertion[0][1]), $catalog, $po, $recommendedPlanId);
+                if ($subjects === [] && count($targets) === 1) {
+                    $subjects = $targets;
+                }
+                $scope = $facts['comparison']['scope_plan_ids'];
+                $global = UltronCommercialCatalog::hasGlobalComparisonScope($clause);
+                $namedSubset = count($targets) >= 2 && preg_match('/\bentre\b|\bmas\s+(?:barat[oa]|economic[oa]|bajo)\s+que\b/u', $text) === 1;
+                $deicticSubset = preg_match('/\bentre\s+(estos|esos|los)\s+(dos|2)\b/u', $text) === 1;
+                if ($global) {
+                    $scope = UltronCommercialCatalog::comparisonScope($clause, $catalog);
+                } elseif ($namedSubset) {
+                    $scope = $targets;
+                }
+                // A deictic subset without a known pair is ambiguous, not a
+                // proved global superlative. Do not fabricate a rejection.
+                $rank = $deicticSubset && count($scope) !== 2 ? [] : UltronCommercialCatalog::cheapestTotalPlanIds($catalog, $scope);
+                if (count($subjects) === 1 && $rank !== [] && in_array($subjects[0], $scope, true)
+                    && ! in_array($subjects[0], $rank, true)) {
+                    $add(UltronCommercialEvidence::UNSUPPORTED_COMMERCIAL_CLAIM, 'false_lowest_total_price', trim($clause));
+                }
+            }
+            if (count($targets) > 1 && preg_match('/\b(?:son\s+(?:equivalentes|iguales)|(?:ofrecen|tienen|incluyen)\s+lo\s+mismo|(?:mismo|igual)\s+alcance)\b/u', $text) === 1) {
+                $equivalent = false;
+                foreach ($facts['comparison']['equivalent_scope_groups'] as $group) {
+                    if (array_diff($targets, $group) === []) {
+                        $equivalent = true;
+                        break;
+                    }
+                }
+                if (! $equivalent && self::knownDifferentScope($targets, $catalog)) {
+                    $add(UltronCommercialEvidence::UNSUPPORTED_COMMERCIAL_CLAIM, 'different_plan_scopes_claimed_equivalent', trim($clause));
+                }
+            }
+            if (($facts['comparison']['unit_value_ranking_available'] ?? true) === false && $targets !== []
+                && preg_match('/\b(?:es|tiene|resulta)\s+(?:el\s+)?(?:mejor\s+valor|mas\s+(?:barat[oa]|economic[oa]))\s+(?:por\s+(?:mes|entrada)|mensual)\b/u', $text) === 1) {
+                $add(UltronCommercialEvidence::UNSUPPORTED_COMMERCIAL_CLAIM, 'unit_price_ranking_not_available', trim($clause));
+            }
+        }
+
+        return array_values($defects);
+    }
+
+    /** Only an official slot, or that slot with a structural list heading. */
+    private static function isOnlyPlanList(string $raw): bool
+    {
+        if (! str_contains($raw, '{{LISTA_DE_PLANES}}')) {
+            return false;
+        }
+        $rest = str_replace(['{{LISTA_DE_PLANES}}', '{{APP_LINKS}}'], '', $raw);
+        $normal = SalesAgentDecisionSchema::normalize($rest);
+        $normal = trim((string) preg_replace('/[\s:,.!;\-]+/u', ' ', $normal));
+        if ($normal === '') {
+            return true;
+        }
+
+        return preg_match('/^(?:(?:estos|estas)\s+son\s+|aqui\s+(?:estan|tiene|tienes)\s+|(?:le|te)\s+(?:presento|comparto|muestro)\s+|tenemos\s+)?(?:(?:nuestros|nuestras|los|las|estos|estas|sus)\s+)?(?:planes|opciones|precios|tarifas)(?:\s+(?:disponibles|oficiales))?$/u', $normal) === 1;
+    }
+
+    /** Resolve the grammatical subject before a supported price assertion. */
+    private static function priceAssertionSubjects(string $subjectProse, array $catalog, array $po, ?int $recommendedPlanId): array
+    {
+        $subjects = self::plansNamedIn($subjectProse, $catalog);
+        if (str_contains($subjectProse, '{{plan_name}}') && $recommendedPlanId !== null) {
+            $subjects[] = $recommendedPlanId;
+        }
+        foreach ($po as $index => $id) {
+            $ordinal = [0 => 'primero', 1 => 'segundo', 2 => 'tercero'][$index] ?? null;
+            if ($ordinal !== null && preg_match('/\bel\s+'.$ordinal.'\b/u', $subjectProse) === 1) {
+                $subjects[] = $id;
+            }
+        }
+
+        return array_values(array_unique(array_filter($subjects, 'is_int')));
+    }
+
+    /** Different official dimensions prove non-equivalence; absence does not. */
+    private static function knownDifferentScope(array $ids, array $catalog): bool
+    {
+        $byId = array_column($catalog, null, 'id');
+        $shapes = [];
+        foreach ($ids as $id) {
+            $p = $byId[$id] ?? null;
+            if ($p === null) {
+                return false;
+            }
+            $shapes[] = json_encode([(int) ($p['duration_days'] ?? 0), $p['access'] ?? null,
+                $p['access_classes'] ?? null], JSON_THROW_ON_ERROR);
+        }
+
+        return count(array_unique($shapes)) > 1;
     }
 
     /**
@@ -1074,8 +1349,28 @@ final class CommercialTurnPolicy
 
         return preg_match(self::PIDE_PANORAMA, $t) === 1
             && preg_match(self::FILTRO_DE_PLANES, $t) !== 1
-            && preg_match(self::NO_PIDE_EL_PANORAMA, $t) !== 1
-            && ! self::preguntaOtraCosa($inbound, $t);
+            && (self::isCurrentCommercialPolicy($policy)
+                ? self::allowsMixedOverview($inbound, $t)
+                : preg_match(self::NO_PIDE_EL_PANORAMA, $t) !== 1 && ! self::preguntaOtraCosa($inbound, $t));
+    }
+
+    public static function isCurrentCommercialPolicy(array $policy): bool
+    {
+        return ($policy['commercial_policy']['contract'] ?? null) === UltronCommercialCatalog::POLICY_CONTRACT;
+    }
+
+    /**
+     * P1 allows a real list request plus other informational needs. Payment,
+     * health, human handoff and a chosen/active-goal turn retain precedence.
+     * A negation of an unrelated need is not a rejection of the plan list.
+     */
+    private static function allowsMixedOverview(string $inbound, string $normalizado): bool
+    {
+        return preg_match('/\b(no|ni|nunca|tampoco)\s+(me\s+)?(interesan?|quiero|muestres?|envies?|mandes?)\b[^.!?]{0,25}\b(planes|membresias|precios|tarifas)\b/u', $normalizado) !== 1
+            && preg_match('/\bya\s+((los|las)\s+)?(vi|vimos|conozco|conocemos|revise|mire|tengo|tenemos)\b|\bya\s+me\s+((los|las)\s+)?(mandaron|enviaron|pasaron|dieron|llegaron)\b|\bdej(en|a|ar|e|o)\s+de\b/u', $normalizado) !== 1
+            && preg_match('/\b(lesion\w*|lesione|lastim\w*|duele|dolor\w*|rodilla|espalda|hernia|cirugia|operaron|operacion|fractur\w*|embaraz\w*|medic[oa]s?|enfermedad\w*)\b/u', $normalizado) !== 1
+            && preg_match(self::HABLA_DE_VISITA, $normalizado) !== 1
+            && (new HumanHandoffAuthority)->peticionDeHumanoEn($inbound) === null;
     }
 
     /**

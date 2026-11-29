@@ -80,7 +80,9 @@ final class UltronDraftDefects
      * preguntas no pueden saltar) y excluye el modo memoria; sin el dato no
      * salta en modo memoria (no lo exige); así que el máximo es la visita a
      * medias, el plan equivocado y dos de {sin el dato, solo preguntas,
-     * memoria}. 4 + 4 = 8. El corte es defensivo: por construcción no actúa.
+     * memoria}. 4 + 4 = 8 en el contrato histórico. Se conserva este tope
+     * de transporte: el cierre incompleto c9 se informa antes de la política
+     * y el commit lo comprueba además sobre el original sin depender del corte.
      */
     public const MAX_DEFECTS = 8;
 
@@ -95,7 +97,7 @@ final class UltronDraftDefects
      * @param  array<int,array<string,mixed>>|null  $knownPlans  con la lista del servidor, los planes del catálogo que conoce el servidor, se vendan o no (`knownPlans()`; revisión final, I1-a): el que no se vende ahora no se escribe a mano
      * @return list<array{code:string,detail:?string,issue:string,note:string}>
      */
-    public static function of(array $draft, string $expanded, array $sp, array $po, array $catalog, string $inbound, array $listTexts = [], ?array $knownPlans = null): array
+    public static function of(array $draft, string $expanded, array $sp, array $po, array $catalog, string $inbound, array $listTexts = [], ?array $knownPlans = null, mixed $commercialStamp = null, ?array $commercialPolicy = null): array
     {
         if (($sp['m'] ?? null) !== UltronPromptStamp::MODE_STUDIO) {
             return [];
@@ -171,6 +173,17 @@ final class UltronDraftDefects
             $defectos[] = self::defecto(UltronRegenerationNotes::PLANS_OVERVIEW, $detalle, $params);
         }
 
+        // c9: comprobar el original, antes de recortes o normalizaciones. Va
+        // antes de las reglas de política para que el corte defensivo no oculte
+        // un cierre incompleto en ninguna de las tres redacciones.
+        if (self::incompleteEnding($raw, $sp, $po) !== null) {
+            $defect = self::defecto(UltronRegenerationNotes::INCOMPLETE_ENDING, null, []);
+            if ($explicitContract) {
+                $defect['note'] = UltronRegenerationNotes::explicitListNote(UltronRegenerationNotes::INCOMPLETE_ENDING, null, $deLaLista);
+            }
+            $defectos[] = $defect;
+        }
+
         // (b) El tuteo.
         $tono = is_string($sp['t'] ?? null) ? $sp['t'] : null;
         if (UltronFormalReplies::aplica($tono)) {
@@ -195,7 +208,10 @@ final class UltronDraftDefects
         }
 
         // (d) El beneficio de otro plan: el primero, con el marcador si la frase nombra el plan por él.
-        $mal = UltronBenefitAttribution::misattributed($expanded, $catalog)[0] ?? null;
+        $attributions = UltronCommercialCatalog::enabled($sp) && UltronCommercialCatalog::readStamp($commercialStamp) !== null
+            ? UltronCommercialEvidence::misattributedWithOperativeSupport($expanded, $catalog)
+            : UltronBenefitAttribution::misattributed($expanded, $catalog);
+        $mal = $attributions[0] ?? null;
         if ($mal !== null) {
             $defectos[] = self::defecto(UltronRegenerationNotes::BENEFIT_MISATTRIBUTED, null, [
                 'PLAN' => self::comoSeNombra($mal['plan_id'], $raw, $po, $catalog),
@@ -203,7 +219,47 @@ final class UltronDraftDefects
             ]);
         }
 
-        return $defectos;
+        return [...self::commercialDefects($raw, $sp, $po, $catalog, $commercialStamp, $commercialPolicy, $draft['recommended_plan_id'] ?? null), ...$defectos];
+    }
+
+    /** Confirmed commercial evidence is a server defect, never a stylistic veto. */
+    public static function commercialDefects(string $raw, array $sp, array $po, array $catalog, mixed $stamp, ?array $policy = null, ?int $recommendedPlanId = null): array
+    {
+        if (! UltronCommercialCatalog::enabled($sp) || UltronCommercialCatalog::readStamp($stamp) === null) {
+            return [];
+        }
+        $out = [];
+        $evidences = UltronCommercialEvidence::inspect($raw, $catalog, $po,
+            ['resolved_plan_id' => $policy['hard_required_plan'] ?? null])['defects'];
+        foreach ($policy === null ? [] : CommercialTurnPolicy::commercialDefects($raw, $policy, $catalog, $po, $recommendedPlanId) as $defect) {
+            $defect['issue'] = in_array($defect['code'], ['announced_content_absent', CommercialTurnPolicy::VIOLACION_SIN_HECHO], true) ? 'relevance' : 'factuality';
+            $evidences[] = $defect;
+        }
+        foreach ($evidences as $evidence) {
+            $note = match ($evidence['code']) {
+                'commercial_limit_conflict' => 'LIMITE COMERCIAL CONTRADICHO: use exclusivamente los limites y condiciones coherentes de commercial_facts. Un beneficio descriptivo no anula entradas, vigencia, dias, franjas ni restricciones. No repita una frase en conflicto; si no hay un dato resuelto, reconozca esa limitacion. Conserve el marcador, el presupuesto y el original sin repararlo.',
+                CommercialTurnPolicy::VIOLACION_SIN_HECHO => 'RESPUESTA INCOMPLETA: ademas de la lista, responda las preguntas explicitas de commercial_policy.requested.additional_questions con hechos autorizados. Si falta el dato o no cabe todo, identifique que queda pendiente sin inventar. Respete presupuesto y marcadores; no repare el original.',
+                'announced_content_absent' => 'CONTENIDO ANUNCIADO AUSENTE: no anuncies beneficios, caracteristicas o explicaciones que no desarrolles. Responde con la lista oficial y los hechos pedidos. Una pregunta completa es opcional. Reescribe; no repares el original.',
+                'benefit_misattributed' => 'BENEFICIO DE OTRO PLAN: atribuye cada beneficio solo a su plan autorizado en commercial_facts. Conserva la lista oficial, el presupuesto y los marcadores.',
+                default => 'AFIRMACION COMERCIAL SIN RESPALDO: usa commercial_facts y commercial_policy para cada plan. Respeta adecuacion, alcance y base de comparacion oficiales; no confundas precio total con precio por unidad. Si falta un dato, reconoce la limitacion. Conserva lista, presupuesto y marcadores.',
+            };
+            if (! in_array($evidence['code'], array_column($out, 'code'), true)) {
+                $out[] = ['code' => $evidence['code'], 'detail' => null, 'issue' => $evidence['issue'], 'note' => $note];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Sólo el contrato de lista explícita firmado de Studio c9; c8 y Legacy conservan sus reglas. */
+    public static function incompleteEnding(string $raw, array $sp, array $po): ?string
+    {
+        if (($sp['o'] ?? null) !== 1 || ! UltronPlansOverview::requiresExplicitSlot($sp)
+            || (UltronPlansOverview::signedList($po) ?? []) === []) {
+            return null;
+        }
+
+        return UltronReplyEnding::defect($raw);
     }
 
     /**
@@ -310,11 +366,11 @@ final class UltronDraftDefects
      * @param  array<int,array<string,mixed>>  $catalog  `activePlans()`
      * @param  list<array<string,mixed>>  $defects  lo que la comprobación le encuentra
      */
-    public static function isListFinal(string $raw, array $sp, array $po, array $catalog, array $defects): bool
+    public static function isListFinal(string $raw, array $sp, array $po, array $catalog, array $defects, mixed $commercialStamp = null): bool
     {
         $servidor = UltronPlansOverview::serverList($sp);
 
-        return $defects === []
+        return $defects === [] && self::commercialDefects($raw, $sp, $po, $catalog, $commercialStamp) === []
             && $po !== []
             && UltronReplyFitter::plansListCap($sp, $po) !== null
             && UltronPlansOverview::verify($raw, $po, $catalog, $servidor, null, UltronPlansOverview::requiresExplicitSlot($sp)) === null

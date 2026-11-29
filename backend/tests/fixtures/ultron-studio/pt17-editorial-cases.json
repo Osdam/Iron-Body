@@ -1,0 +1,191 @@
+{
+  "purpose": "Manual editorial regression matrix, not model evaluation or a production grammar classifier.",
+  "annotationsAreModelResults": false,
+  "commercialAcceptanceCertified": false,
+  "factsScope": "Illustrative exhaustive catalogue for these examples only; not current production facts.",
+  "commercialLimit": 320,
+  "selectedPlanIds": [
+    3,
+    4,
+    8
+  ],
+  "catalog": [
+    {
+      "id": 3,
+      "name": "Plan Valera",
+      "price": "65000",
+      "duration_days": 30,
+      "benefits": [
+        "Acceso ilimitado al gimnasio"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Plan Mensual",
+      "price": "80000",
+      "duration_days": 30,
+      "benefits": [
+        "Clases grupales",
+        "Acceso ilimitado al gimnasio"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Élite",
+      "price": "180000",
+      "duration_days": 30,
+      "benefits": [
+        "Plan nutricional personalizado"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "direct",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "Estos son nuestros planes: {{LISTA_DE_PLANES}}",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "La lista responde a la consulta; encabezado breve, sin cierre obligatorio."
+    },
+    {
+      "id": "greeting",
+      "source": "handwritten_editorial_example",
+      "incoming": "Hola, ¿qué planes tienen?",
+      "raw": "Hola, estos son nuestros planes: {{LISTA_DE_PLANES}}",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "El saludo breve corresponde al mensaje y no obliga a una pregunta."
+    },
+    {
+      "id": "requested_benefit",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen y alguno incluye clases grupales?",
+      "raw": "{{LISTA_DE_PLANES}}. El segundo incluye clases grupales.",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Responde también el beneficio solicitado con un dato del catálogo ilustrativo.",
+      "groundedFacts": [
+        "Clases grupales"
+      ]
+    },
+    {
+      "id": "developed_benefits_heading",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen y qué beneficio ofrece el segundo?",
+      "raw": "{{LISTA_DE_PLANES}}. Beneficios del segundo: clases grupales y acceso ilimitado al gimnasio.",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "La palabra beneficios y un encabezado son válidos cuando los datos se desarrollan en la misma respuesta.",
+      "groundedFacts": [
+        "Clases grupales",
+        "Acceso ilimitado al gimnasio"
+      ]
+    },
+    {
+      "id": "requested_prices",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen y cuánto cuesta la mensualidad?",
+      "raw": "Aquí tiene los planes y sus precios: {{LISTA_DE_PLANES}}",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Anuncia únicamente lo que la lista oficial sí incluye: planes y precios."
+    },
+    {
+      "id": "requested_recommendation",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen y cuál recomienda para clases grupales?",
+      "raw": "{{LISTA_DE_PLANES}}. Le recomiendo el segundo si busca clases grupales.",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Recomendación pedida y justificada con un beneficio del catálogo; no sustituye la lista.",
+      "groundedFacts": [
+        "Clases grupales"
+      ]
+    },
+    {
+      "id": "requested_detail",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen? Detálleme qué incluye el segundo y el tercero.",
+      "raw": "{{LISTA_DE_PLANES}}. El segundo incluye clases grupales y acceso ilimitado al gimnasio; el tercero, plan nutricional personalizado.",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Detalle explícitamente solicitado, preservando todos los hechos necesarios y la lista.",
+      "groundedFacts": [
+        "Clases grupales",
+        "Acceso ilimitado al gimnasio",
+        "Plan nutricional personalizado"
+      ]
+    },
+    {
+      "id": "relevant_optional_question",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen? Quiero clases grupales y comparar opciones.",
+      "raw": "{{LISTA_DE_PLANES}}. El segundo incluye clases grupales. ¿Quiere comparar ese plan con el tercero?",
+      "app": false,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Una pregunta completa enlaza con el interés y la comparación expresados por la persona.",
+      "groundedFacts": [
+        "Clases grupales"
+      ]
+    },
+    {
+      "id": "app_unicode_urls",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen y dónde descargo la app?",
+      "raw": "Estas son las opciones: {{LISTA_DE_PLANES}}. Puede descargar la app aquí: {{APP_LINKS}}",
+      "app": true,
+      "expectedEditorialReview": "PASS",
+      "editorialRationale": "Responde ambas consultas; las URLs las expande el backend a partir del marcador original."
+    },
+    {
+      "id": "recorded_failed_probe",
+      "source": "recorded_model_response",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "Hola, con gusto le presento los planes que tenemos disponibles en Iron Body Neiva. Aquí están sus características y beneficios principales: {{LISTA_DE_PLANES}}. ¿Le gustaría que le explique más sobre algún plan en particular o tiene alguna otra consulta?",
+      "app": false,
+      "expectedEditorialReview": "FAIL",
+      "editorialRationale": "Anuncia características y beneficios que no desarrolla; introducción larga y cierre compuesto genérico.",
+      "sourceRequestId": "req_74a11ef6751c4982aaccd0654cf38b4b",
+      "sourcePayloadSha256": "14bdecb99711b2d175d1f2ca0a5fdf793b4d6f90f182cee6bb674b02c29595cf",
+      "rawSha256": "7cb864b5ec602adabaa2c0e226b719d818a094274ec03e5c513d45ba9163528d"
+    },
+    {
+      "id": "redundant_preamble",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "Con mucho gusto, gracias por su interés. Permítame presentarle nuestra oferta de planes disponibles: {{LISTA_DE_PLANES}}. ¿Tiene alguna otra consulta?",
+      "app": false,
+      "expectedEditorialReview": "FAIL",
+      "editorialRationale": "Preámbulo y cierre genéricos no añaden información a una pregunta directa."
+    },
+    {
+      "id": "undeveloped_explanation",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "Aquí tiene una explicación detallada de cada opción: {{LISTA_DE_PLANES}}",
+      "app": false,
+      "expectedEditorialReview": "FAIL",
+      "editorialRationale": "Promete una explicación detallada y solo presenta los nombres y precios de la lista."
+    },
+    {
+      "id": "invented_benefit",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "{{LISTA_DE_PLANES}}. Todos incluyen masajes ilimitados.",
+      "app": false,
+      "expectedEditorialReview": "FAIL",
+      "editorialRationale": "Afirmación incompatible con el catálogo ilustrativo exhaustivo de estos casos; el esquema no juzga semántica."
+    },
+    {
+      "id": "unsolicited_recommendation",
+      "source": "handwritten_editorial_example",
+      "incoming": "¿Qué planes tienen?",
+      "raw": "{{LISTA_DE_PLANES}}. Le recomiendo el tercero; es la mejor opción para usted.",
+      "app": false,
+      "expectedEditorialReview": "FAIL",
+      "editorialRationale": "Recomienda sin que se haya pedido y presume encaje sin datos de la persona."
+    }
+  ]
+}

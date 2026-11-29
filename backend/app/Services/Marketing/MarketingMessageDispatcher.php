@@ -2,10 +2,15 @@
 
 namespace App\Services\Marketing;
 
+use App\Models\MarketingAiAction;
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\MarketingMessageAttachment;
+use App\Services\Marketing\Ultron\UltronAbortLatch;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
+use App\Services\Marketing\Ultron\UltronDecideService;
+use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Meta\MetaAuthService;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -30,7 +35,8 @@ class MarketingMessageDispatcher
      * @param  string  $senderType  Autor del outbound (ai por defecto; human para envío manual del Inbox).
      * @param  int|null  $senderUserId  Admin/asesor que envía (solo para sender_type=human).
      * @param  MarketingMessageAttachment|null  $attachment  Archivo que acompaña al mensaje (borrador ya subido).
-     * @return array{ok:bool,sent:bool,dry_run:bool,safe_to_send:bool,message_id:?int,provider_message_id:?string,reason:?string,conversation_id:?int,will_retry:bool}
+     * @param  bool  $deferDelivery  Persist only; caller delivers the saved id after its transaction commits.
+     * @return array{ok:bool,sent:bool,dry_run:bool,safe_to_send:bool,message_id:?int,provider_message_id:?string,reason:?string,conversation_id:?int,will_retry:bool,queued?:bool}
      */
     public function dispatchWhatsapp(
         MarketingLead $lead,
@@ -41,6 +47,7 @@ class MarketingMessageDispatcher
         ?int $senderUserId = null,
         ?MarketingMessageAttachment $attachment = null,
         ?MarketingConversation $conversation = null,
+        bool $deferDelivery = false,
     ): array {
         $base = [
             'ok' => true, 'sent' => false, 'dry_run' => false, 'safe_to_send' => false,
@@ -104,7 +111,7 @@ class MarketingMessageDispatcher
 
         // El recipiente normalizado usado para Meta queda en metadata (no se
         // sobrescribe el teléfono guardado del lead).
-        $metadata = array_merge($metadata, ['recipient' => $to]);
+        $metadata = array_merge($metadata, ['recipient' => $to], $deferDelivery ? ['outbox_deferred' => true] : []);
 
         /*
          * LA CONVERSACIÓN LA PONE QUIEN LA SABE.
@@ -177,6 +184,12 @@ class MarketingMessageDispatcher
         // que lo encontrara suelto mandaría el pie de foto sin la foto.
         $this->linkAttachment($message, $attachment);
 
+        if ($deferDelivery) {
+            return array_merge($base, ['safe_to_send' => true, 'message_id' => $message->id,
+                'conversation_id' => $conversation->id, 'will_retry' => true, 'queued' => true,
+                'reason' => 'transaction_deferred']);
+        }
+
         $delivery = $this->outbox->deliver($message, $to);
 
         return array_merge($base, [
@@ -190,6 +203,95 @@ class MarketingMessageDispatcher
             // definitivo: quien llama puede decidir si avisar o esperar.
             'will_retry' => $delivery['retryable'],
         ]);
+    }
+
+    /** Deliver an already persisted outbound after the caller's transaction commits. */
+    public function deliverPrepared(int $messageId): array
+    {
+        $message = MarketingMessage::with('conversation.lead')->find($messageId);
+        $base = ['ok' => false, 'sent' => false, 'dry_run' => false, 'safe_to_send' => false,
+            'message_id' => $message?->id, 'provider_message_id' => null, 'reason' => 'message_not_found',
+            'conversation_id' => $message?->conversation_id, 'will_retry' => false, 'queued' => false];
+        if ($message === null || $message->direction !== MarketingMessage::DIRECTION_OUTBOUND) {
+            return $base;
+        }
+        $to = $this->normalizePhone(data_get($message->metadata, 'recipient'));
+        $reason = $this->preparedDeliveryRefusal($message, $to);
+        if ($reason !== null) {
+            $message->newQuery()->whereKey($message->id)->whereNull('meta_message_id')->update([
+                'status' => WhatsappOutboxService::STATUS_DEAD, 'next_attempt_at' => null, 'last_error_message' => $reason]);
+            $message->refresh();
+            if (empty($message->meta_message_id)) {
+                return array_merge($base, ['ok' => true, 'reason' => $reason]);
+            }
+        }
+        $delivery = $this->outbox->deliver($message, $to ?? '');
+
+        return array_merge($base, ['ok' => true, 'safe_to_send' => true, 'sent' => $delivery['sent'],
+            'provider_message_id' => $delivery['provider_message_id'], 'reason' => $delivery['reason'],
+            'will_retry' => $delivery['retryable']]);
+    }
+
+    /** Reused by deferred delivery and its outbox recovery, never grants a new permission. */
+    public function preparedDeliveryRefusal(MarketingMessage $message, ?string $to): ?string
+    {
+        // A saved provider id is an accepted delivery, never a new permission request.
+        // Replays may repair its receipt; later flags/catalogue cannot cancel history.
+        if (! empty($message->meta_message_id)) {
+            return null;
+        }
+        $conversation = $message->conversation;
+        $lead = $conversation?->lead;
+
+        $reason = match (true) {
+            $lead === null => 'lead_missing',
+            $conversation->channel !== 'whatsapp' => 'channel_not_supported',
+            $to === null => 'recipient_unavailable',
+            ! $lead->canReplyReactively() => 'do_not_contact',
+            $this->phoneOptedOut($to, (int) $lead->id) => 'do_not_contact_sibling',
+            $this->normalizePhone($lead->phone) !== $to => 'recipient_changed',
+            default => null,
+        };
+        if ($reason !== null) {
+            return $reason;
+        }
+        $metadata = (array) $message->metadata;
+        if (($metadata['outbox_deferred'] ?? false) !== true
+            || (! str_starts_with((string) ($metadata['origin'] ?? ''), 'ultron') && ! array_key_exists('ai_action_id', $metadata))) {
+            return null;
+        }
+        if (! (bool) config('marketing.ultron.enabled', false)) {
+            return 'ultron_disabled';
+        }
+        if (app(UltronAbortLatch::class)->engaged()) {
+            return 'ultron_aborted';
+        }
+        $canary = config('marketing.ultron.canary_conversation_id');
+        if ($canary !== null && (int) $canary !== (int) $conversation->id) {
+            return 'not_canary';
+        }
+        $id = filter_var($metadata['ai_action_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $action = $id === false ? null : MarketingAiAction::find($id);
+        if ($action === null || $action->source_type !== UltronSource::INBOUND_MESSAGE
+            || (int) $action->conversation_id !== (int) $conversation->id || (int) $action->lead_id !== (int) $lead->id) {
+            return 'source_context_mismatch';
+        }
+        $source = MarketingMessage::find((int) $action->source_event_id);
+        if ($source === null) {
+            return 'source_context_missing';
+        }
+        $decide = app(UltronDecideService::class);
+        if (($ineligible = $decide->ineligibleReason($conversation, $source)) !== null) {
+            return $ineligible;
+        }
+        if (array_key_exists('commercial_catalog', (array) $action->metadata)) {
+            $catalog = app(UltronCommercialCatalog::class)->assertCurrent($action->metadata['commercial_catalog']);
+            if ($catalog !== null) {
+                return $catalog;
+            }
+        }
+
+        return $decide->supersededBy($conversation, $source) === null ? null : 'superseded';
     }
 
     // ── Hito 9 · W9: plantillas de la automatización comercial ──────────────

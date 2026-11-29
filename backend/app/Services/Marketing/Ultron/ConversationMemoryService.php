@@ -153,6 +153,7 @@ final class ConversationMemoryService
         ?int $outboundMessageId,
         bool $esUltimoRecurso = false,
         ?string $tono = null,
+        ?array $acceptedPlans = null,
     ): ConversationMemory {
         $m = ConversationMemory::fromArray(is_array($conversation->memory) ? $conversation->memory : null);
         $at = now()->toIso8601String();
@@ -188,7 +189,7 @@ final class ConversationMemoryService
                 $m->recommend([$plan->id], $at);
             }
         }
-        foreach ($this->knowledge->activePlans() as $p) {
+        foreach ($acceptedPlans ?? $this->knowledge->activePlans() as $p) {
             $full = SalesAgentDecisionSchema::normalize((string) ($p['name'] ?? ''));
             $core = trim(preg_replace('/^plan\s+/u', '', $full) ?? '');
             if ($core === '') {

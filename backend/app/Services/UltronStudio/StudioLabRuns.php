@@ -799,13 +799,15 @@ final class StudioLabRuns
             'compiler' => StudioPromptBundle::compilerVersion(),
             'bundleHash' => $paquete['bundleHash'],
             'nodesHash' => StudioLabEngineFlow::nodesHash(),
+            'generationProfile' => StudioLabEngineTransport::BOUNDED_LIST_TURN,
             'model' => $modelo,
             'governed' => $gobernado,
             'version' => $objetivo['version']?->uuid,
             'contentHash' => $objetivo['contentHash'],
+            'commercialCatalog' => StudioLabEngineContext::currentCatalogueStamp($paquete['sp'] ?? []),
         ] + (StudioPromptBundle::compilerVersion() >= 9 ? [
-            'judgeVersion' => StudioLabPrompts::ENGINE_JUDGE_VERSION,
-            'judgeHash' => StudioLabPrompts::engineJudgeHash(),
+            'judgeVersion' => StudioLabPrompts::engineJudgeVersion(['engine' => ['compiler' => StudioPromptBundle::compilerVersion(), 'generationProfile' => StudioLabEngineTransport::BOUNDED_LIST_TURN]]),
+            'judgeHash' => StudioLabPrompts::engineJudgeHash(['engine' => ['compiler' => StudioPromptBundle::compilerVersion(), 'generationProfile' => StudioLabEngineTransport::BOUNDED_LIST_TURN]]),
         ] : []);
 
         return $objetivo;
@@ -899,8 +901,8 @@ final class StudioLabRuns
         $ctx = $this->engineContext->build($escenario, $paquete['sp']);
         $llamadas = [];
         foreach (StudioLabEngineFlow::NODES as $nodo => $spec) {
-            $usuario = StudioLabEngineFlow::encode(StudioLabEngineFlow::userPayload($nodo, $ctx['decide'], $ctx['inbound'], [], []));
-            $llamadas[] = StudioLabCost::engineCallEstimate($paquete['roles'][$spec['role']], $usuario, $spec['schema'], $spec['maxTokens'], $precios);
+            $body = StudioLabEngineFlow::requestBody($nodo, $paquete['roles'], $ctx['decide'], $ctx['inbound']);
+            $llamadas[] = StudioLabCost::engineRequestEstimate($body, $spec['maxTokens'], $precios);
         }
         $juez = StudioLabPrompts::engineJudgeEnabled($snapshot)
             ? StudioLabCost::estimatedInputTokens(StudioLabCost::callBytes(StudioLabPrompts::engineJudgeInstructions($snapshot), StudioLabPrompts::engineJudgeEstimateInput($snapshot, $escenario), StudioLabPrompts::judgeSchema()) + 2 * StudioLabPrompts::ENGINE_JUDGE_TEXT_MAX * 6 + StudioLabPrompts::ENGINE_JUDGE_FACT_BYTES)

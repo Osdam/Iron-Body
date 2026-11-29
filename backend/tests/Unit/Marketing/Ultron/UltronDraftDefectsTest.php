@@ -31,6 +31,24 @@ use PHPUnit\Framework\TestCase;
  */
 class UltronDraftDefectsTest extends TestCase
 {
+    public function test_el_cierre_incompleto_se_aplica_solo_a_la_lista_explicita_c9_firmada(): void
+    {
+        $raw = '{{LISTA_DE_PLANES}} ¿Le gustaría que le ayude a ver,';
+        $sp = self::SP + ['k' => 9];
+        $this->assertNotNull(D::incompleteEnding($raw, $sp, [3, 4, 8]));
+        foreach ([array_replace($sp, ['k' => 8]), array_replace($sp, ['k' => '9']), array_replace($sp, ['o' => 0]), array_replace($sp, ['m' => 'legacy'])] as $historical) {
+            $this->assertNull(D::incompleteEnding($raw, $historical, [3, 4, 8]));
+        }
+        $this->assertNull(D::incompleteEnding($raw, $sp, []));
+        $this->assertNull(D::incompleteEnding($raw, $sp, [3, 3]));
+        $expanded = O::render($raw, [3, 4, 8], self::TEXTOS, self::catalogo(), true, true)['text'];
+        $defects = D::of(['reply_draft' => $raw, 'intent' => SalesIntents::PRICING_QUESTION, 'tools_requested' => []], $expanded, $sp, [3, 4, 8], self::catalogo(), self::PANORAMA, self::TEXTOS);
+        $this->assertSame([N::INCOMPLETE_ENDING], array_column($defects, 'code'));
+        $this->assertSame('naturalness', $defects[0]['issue']);
+        $this->assertFalse(D::isListFinal($raw, $sp, [3, 4, 8], self::catalogo(), $defects), 'Un fallo blando del critico no puede ignorar el defecto determinista');
+        $this->assertSame($raw, '{{LISTA_DE_PLANES}} ¿Le gustaría que le ayude a ver,');
+    }
+
     private const SP = ['m' => 'studio', 'r' => null, 'h' => 'x', 'v' => 'v', 'c' => 'c', 'e' => 'e', 's' => 1, 'n' => 200, 't' => 'profesional', 'o' => 1];
 
     /** @return list<array{id:int,name:string,duration_days:int,benefits:list<string>}> */

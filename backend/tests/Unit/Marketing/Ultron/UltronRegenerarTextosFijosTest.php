@@ -37,8 +37,9 @@ use ReflectionClassConstant;
  *     prueba («Nombre ($65.000 COP)», uno con duración y «1 día»), y la lista
  *     que compone Laravel con el compilador 8 (en la ranura y sin ella).
  *
- * Cada nota del código está en el documento (ninguna se queda fuera) y ninguna
- * lleva llaves. Pura: sin base de datos (los `Plan` son instancias en memoria),
+ * Cada nota histórica está en el documento c8 y ninguna lleva llaves. La nueva
+ * nota de cierre c9 se verifica aparte: no reescribe esta evidencia aprobada.
+ * Pura: sin base de datos (los `Plan` son instancias en memoria),
  * sin config, sin reloj.
  */
 class UltronRegenerarTextosFijosTest extends TestCase
@@ -123,12 +124,29 @@ class UltronRegenerarTextosFijosTest extends TestCase
         return (new Plan)->forceFill(['name' => $nombre, 'price' => $precio, 'duration_days' => $dias]);
     }
 
+    public function test_la_unica_nota_posterior_c9_se_verifica_sin_regenerar_el_documento_historico(): void
+    {
+        $historicas = array_keys(self::notas());
+        $posteriores = array_values(array_filter(N::entries(), function (array $e) use ($historicas): bool {
+            $key = $e[1] === null ? $e[0] : $e[0].'/'.$e[1];
+
+            return ! in_array($key, $historicas, true);
+        }));
+        $literal = 'CIERRE INCOMPLETO: reescribe el mensaje completo y breve, respondiendo a la persona y conservando la lista oficial. Como mucho una pregunta completa, solo si aporta y cabe; si no, omitela antes de empezarla. No recortes, completes ni repares el borrador anterior.';
+        $this->assertSame([[N::INCOMPLETE_ENDING, null, [], $literal]], $posteriores);
+        $this->assertSame('naturalness', N::issue(N::INCOMPLETE_ENDING));
+        $this->assertSame($literal, N::note(N::INCOMPLETE_ENDING));
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($literal));
+    }
+
     public function test_los_textos_fijos_de_regenerar_que_aprueba_el_propietario(): void
     {
         $notas = self::notas();
 
-        // Ninguna nota del código se queda fuera del documento, ni sobra ninguna.
-        $claves = array_map(fn (array $e): string => $e[1] === null ? $e[0] : $e[0].'/'.$e[1], N::entries());
+        // El documento fija exclusivamente el contrato aprobado c8. La única
+        // entrada posterior está enumerada y verificada en la prueba siguiente.
+        $historicas = array_values(array_filter(N::entries(), fn (array $e): bool => $e[0] !== N::INCOMPLETE_ENDING));
+        $claves = array_map(fn (array $e): string => $e[1] === null ? $e[0] : $e[0].'/'.$e[1], $historicas);
         $this->assertSame($claves, array_keys($notas), 'cada nota de UltronRegenerationNotes, en su orden');
 
         $md = "# A4 · «Regenerar antes de sustituir» · Los textos fijos nuevos (para aprobar)\n\n";

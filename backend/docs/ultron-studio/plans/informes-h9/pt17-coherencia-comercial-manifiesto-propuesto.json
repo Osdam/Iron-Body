@@ -1,0 +1,1018 @@
+{
+  "schema": "pt17-commercial-coherence-proposed-manifest/1",
+  "status": "PROPOSED_NOT_DOCUMENTARY_AUTHORIZED",
+  "ownerApprovedNewProtectedBindings": false,
+  "references": {
+    "HEAD": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+    "main": "70e1b17563ca707aaa2327ceb48cad3e437948fd",
+    "origin/main": "e750dd2c77972a4055dcbd7524d533ed10af84bb"
+  },
+  "branch": "fix/pt17-limite-generacion",
+  "priorPackageCanonicalSha256": "23d57a5906c9ddef5a72439dcdae1aaeebce317d64957b102b37d9ebc10a7221",
+  "original106Preserved": "backend/storage/test-results/pt17-coherencia-comercial-20261125/before-manifest.json",
+  "priorAmendmentsUnmodified": true,
+  "guardsUnmodified": true,
+  "guardStatuses": {
+    "H9": "FAIL",
+    "MetaTemplateRoutesTest": "FAIL"
+  },
+  "declaredPackagePaths": 115,
+  "contentBindings": [
+    {
+      "path": "backend/app/Console/Commands/Marketing/UltronOriginReport.php",
+      "sha256": "1596f0ab6720298842bd2578c271a00b73e4742b2e037025787bf13740e23f9d",
+      "bytes": 26862
+    },
+    {
+      "path": "backend/app/Console/Commands/RetryWhatsappOutbox.php",
+      "sha256": "9b91606f62dad11c19c65db4915e2d48ee10901962afc5a2ee36165400f2bd42",
+      "bytes": 4254
+    },
+    {
+      "path": "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+      "sha256": "fef28ef8ccd346d317eb87996dbece6360b33bade58f2ec092ed6378bbc90d50",
+      "bytes": 30024
+    },
+    {
+      "path": "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+      "sha256": "adeb2c61182c2d82c0a06f8b9271dac75d55c69b3bfe726f1b4ac1e25a602326",
+      "bytes": 15745
+    },
+    {
+      "path": "backend/app/Jobs/SendUltronEventToN8n.php",
+      "sha256": "f3cdfcbffa740becebf18033ae194348c810491bd1b3d70a8317d9f04b1801c1",
+      "bytes": 5964
+    },
+    {
+      "path": "backend/app/Models/UltronStudio/StudioLabRun.php",
+      "sha256": "a28b09097c0a67ac00039210d9fb69c02eec03d6c8e3d28271618dfae1f2499f",
+      "bytes": 9835
+    },
+    {
+      "path": "backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+      "sha256": "f3301eeb8e3813c9d9980b0533a5c30ec5ad1c529807546a03f453735b8c4f4b",
+      "bytes": 26957
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+      "sha256": "c0f65383122d97e798f07d4f0c8653a3cf829ebc66fc074021d3613d183894cb",
+      "bytes": 83618
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+      "sha256": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931",
+      "bytes": 28087
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/LeadProfileService.php",
+      "sha256": "9931840dc7db9d429f5f378be7a501edfc647c1685c131a89976ec18b61efe55",
+      "bytes": 38254
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "sha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+      "bytes": 36432
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+      "sha256": "e53ab56990ccd24a4c27f7cea23e29a028580a70cfc7f96f41649bbce8be3ff5",
+      "bytes": 36106
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+      "sha256": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93",
+      "bytes": 11176
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+      "sha256": "96a225190e1c7ce9a8f867b128037afb1a04d1ffe1e2e8ad81f998d905f18599",
+      "bytes": 32679
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+      "sha256": "8aa8e8e4fd22975d08c6185cb7d7a588e2a77458f44d4b4ceeff4e509064ab9b",
+      "bytes": 32667
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "sha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+      "bytes": 351161
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "sha256": "96c9fde63f7db1514d6e02e935b146949a91d875d02e1f7ddd091253a1a3b713",
+      "bytes": 47475
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+      "sha256": "a3da942cf0fd6cb13788822be060f9b23fbe4183f21def9829fdbb5c306cbd35",
+      "bytes": 24104
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "sha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+      "bytes": 30116
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+      "sha256": "0e4c38dae51ab0a7ee3f14e4aae6cafae9ade47d0653b46c25783e8d736eea5a",
+      "bytes": 6772
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+      "sha256": "a141065b1cb87494f1661548c057cd9951b10b9a9d9e2d6c01aea7c6ac6af611",
+      "bytes": 11154
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "sha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+      "bytes": 31062
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationTrace.php",
+      "sha256": "549c17202cd5064add65263afebf173d7e0e33e9c0599a16e9cb6b4f874394e7",
+      "bytes": 5389
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+      "sha256": "449219365bca0dafe10019ebbbaa119cd056a336bb3d8846285080c3c0c60348",
+      "bytes": 8490
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php",
+      "sha256": "75616a3162156555d41f42491ff961c6f5a92fb96189098ec0708391010ee732",
+      "bytes": 18664
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronTurnPolicyReader.php",
+      "sha256": "3979e3d90b748dde16b2ce3a6f42592b08fc64f6fed55ad5d6abb1846da6b5e0",
+      "bytes": 4043
+    },
+    {
+      "path": "backend/app/Services/Marketing/WhatsappOutboxService.php",
+      "sha256": "31596a6be93006c3a41d7ff7a392238c5d296096d9ef1da8629e1734052e0f61",
+      "bytes": 34232
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabCost.php",
+      "sha256": "b5d346bf125e24f1547869b7a7d2ce65bd74827dd53900b0b541762a4d98e968",
+      "bytes": 11622
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCase.php",
+      "sha256": "82efdb11e7ff04ed60b61469817f0aa9a2325acfbb111c884d73190e01f4a7ca",
+      "bytes": 19028
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+      "sha256": "80a714f9fec1268f7ada7fec431646b7c8afadf947d7c7994f16e2eb2f798a1f",
+      "bytes": 30515
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+      "sha256": "23046c525a9df81c976bab994f8041440d2d52dde33f1afb020c8858ffbf8568",
+      "bytes": 28694
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+      "sha256": "5bf1c8f575ec2ddf797888514da6dead0ce8e6f6ead8fd76947e1a6eb098383c",
+      "bytes": 68567
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineTransport.php",
+      "sha256": "7dd96868844d340102334f33e817c2a1701958660771256c0bd250d2146268f0",
+      "bytes": 9758
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabOpenAiClient.php",
+      "sha256": "b8acd9ad92f40632a0fbdb0064e0920594bfe2f1d2f60aa0cc6fbb855fb00175",
+      "bytes": 16482
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabPrompts.php",
+      "sha256": "127dddb73ccf7dbcff55bff6c6f51e8d6adaf9d72c9b192631eadefd0ea6b675",
+      "bytes": 76407
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabRunner.php",
+      "sha256": "3c47819fbf64d56908c760f9af16271495cafa9b762e6f1e289d79765c353845",
+      "bytes": 49613
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabRuns.php",
+      "sha256": "244292690d73e1a3294f7977e0859ed4eb1db5d5a54d1259a096a739b9853225",
+      "bytes": 70268
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioListN8nFlow.php",
+      "sha256": "acd4a10183e298698abed1167d2817b978be0c9812664d01bb44c3141a737124",
+      "bytes": 18286
+    },
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+      "sha256": "d53552e8b19d2a1154ae99289bb12d71154ee30c170bc2e9eb65882aae6cbec6",
+      "bytes": 165741
+    },
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+      "sha256": "968c054d301c149e4bd6585e1d5789775017184d23c9e9a5274baa549411c761",
+      "bytes": 424918
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/enmienda-h9-whatsapp-pt17-p1-p4.md",
+      "sha256": "7ad946a3bcfa5dca5e6f4b33daa42e27f7d7f9f1a13350bd3df12f905a34987c",
+      "bytes": 34685
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json",
+      "sha256": "399406719cdaa44f7a23911552e6e75861590678f90c4cc6ba94513594baecbb",
+      "bytes": 2619
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-redaccion-completa-local.json",
+      "sha256": "dc60b1e4d3fba8f274bbae0c2faf599d65d95e903bb5d5557c14a168398b3ab5",
+      "bytes": 2620
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+      "sha256": "1a976be25fd4fd16f09f0088ecea847c80c61be9a8f645364b04bf16c62271f8",
+      "bytes": 94056
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-propuesta-h9.json",
+      "sha256": "8ee2a424855aa259c400b32da38960fdd111c93a2b5354f3ede263b639d7da77",
+      "bytes": 45518
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-enmienda.sha256",
+      "sha256": "f07c03af660ffff51d52e107c600441b8ba567a60ce4cb3ac47099a4b1a355fd",
+      "bytes": 539
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-autorizado.json",
+      "sha256": "ba7a12ae0af4c57a2544fb0296afa34e018a3003f37d84f9d7395841a5cd802c",
+      "bytes": 184549
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+      "sha256": "43bc19e25dabc0acf1e0d66b13a1cecaf5b07591131ee7e31b8f72190d1fd35e",
+      "bytes": 107419
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-propuesta-h9.json",
+      "sha256": "83f021c1a822911126f213641c20946ccdf9028ae61334735d1909f3d7d78530",
+      "bytes": 3234
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-coherencia-comercial-local.json",
+      "sha256": "fdc6306fb083b305619ce1f7b1dba288344036e94c8fb33236122a4665fbaee6",
+      "bytes": 50590
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-contrato-simplificado-local.json",
+      "sha256": "7773c515825daaacb9b9ddfc8fd6b0277014a06cdcaaf62490910a186d016401",
+      "bytes": 6271
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-arquitectura-local.json",
+      "sha256": "b6939e0c0299834d8d26c0fbacf615633d04fdac54c9d66fa13d65a9bebe2fa4",
+      "bytes": 4785
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-politica-comercial-propuesta.json",
+      "sha256": "8aab8213e6bab03beccd769d40999be0e8bc2c5348f3fbf2264bb53f074713a3",
+      "bytes": 3216
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-limite-generacion-local.md",
+      "sha256": "0c01290b2950cadd7a967e42a3b180fb883442a7eae6434a63772d5331a4f8f0",
+      "bytes": 9641
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-p1-p4-politicas-aprobadas-local.json",
+      "sha256": "17a348ecdc4e29b6df874694275a0484bfdb039669aadebd45089edf6ced0f1f",
+      "bytes": 3638
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-politicas-aceptacion-local.json",
+      "sha256": "25878d6de4e51cf6a94c5761378130a7922f8a07ccc83f3a29e54848ab39bbc5",
+      "bytes": 2970
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-redaccion-completa-local.json",
+      "sha256": "5c090c98fee5846354f6235a8c70f433ab2ddb8df2a882d1e54f63583fe62fd8",
+      "bytes": 9298
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-refinamiento-editorial-local.json",
+      "sha256": "0444326b6b4a015c516e2d6434884d92daf99e9d429f2cde7e4419ea56654fb8",
+      "bytes": 12687
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/MetaWebhookReplayExclusionTest.php",
+      "sha256": "6d2198b8e92f7668d54a1ab19f22f7ec37035bf7a77ffed52689ec61b40fb60c",
+      "bytes": 3730
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php",
+      "sha256": "dd7c1291676e7fd38cbf8aac92a982b3c1d908407f3fc5e7f1c57011077d4c20",
+      "bytes": 17581
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxPostgresConcurrencyTest.php",
+      "sha256": "f433d95d893d40574c99674e1e2785e98c538c59f22411e0c35041ad270042ce",
+      "bytes": 4365
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php",
+      "sha256": "03b0e9e36a3ca2c22dd7086e9507d02f310fecebcd28299894f72d254a76ed77",
+      "bytes": 32535
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+      "sha256": "ddd0831f14c6cf68af82bfa21ac513263f70d536ed9564a6f46cb58a2d5c7479",
+      "bytes": 18104
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogPgConsistencyTest.php",
+      "sha256": "11749722711df58ad7a6977219c9d6ccb6658ca0e3ead2b5eec0ab9be3457a6a",
+      "bytes": 7412
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php",
+      "sha256": "67416aae9fdb5a7775f3753dea55aab8309b42b5d77ac3664b00a0d3c0aaf48b",
+      "bytes": 7935
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCoherenceFlowTest.php",
+      "sha256": "e0d5033f2bfe40e6f115d57517e3858f28ae1d5c89ce5c8a80078a1d2ce0525c",
+      "bytes": 29039
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCommitPostgresConcurrencyTest.php",
+      "sha256": "b6f18c7621de6aa9cdadb51735be4dd8f7944d0808b8bb0e16f5a1892daa70fe",
+      "bytes": 13911
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialContractFlowTest.php",
+      "sha256": "3b07c98d4f8e32ed719cbcab6e5082823084bc00f86d68968ec18f3b6256e38c",
+      "bytes": 42082
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+      "sha256": "fb1a292a6e62685c9d9aa8ea5b2831804e2b0e634f6090e2735be0160da67154",
+      "bytes": 24706
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronIncompleteEndingFlowTest.php",
+      "sha256": "888ed7e0a00cb35803eef0903c4c57ccd235ae65815bc60b673dad4cab38427a",
+      "bytes": 13264
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronIndividualPlanBindingTest.php",
+      "sha256": "cffc1a0947540e1e58ce481d225af9bd8ca99c4e922b647f8c59d1455971f950",
+      "bytes": 10074
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronTransportTimeoutSemanticsTest.php",
+      "sha256": "39820028b6efed2cc2d518293b65674cf336d2dd78539047bd4a3cf4511eeb60",
+      "bytes": 4310
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/E2E/UltronStudioLabEngineE2ETest.php",
+      "sha256": "5857b2ae412f59b859d5c187d869c9a949e08ce7b653dbdfaaaa146630e0dd20",
+      "bytes": 14822
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioCommercialGeneralRuntimeTest.php",
+      "sha256": "e46b1a2393957bf735cb332bd00f26a184ed37b9851f31e1f347ec27cd7967b7",
+      "bytes": 19596
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioCommercialPoliciesRuntimeTest.php",
+      "sha256": "1801facd3d207a28645148a8842cea256d27be9345d7f0e8c15f2407125bfef3",
+      "bytes": 7612
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/StudioLabCommercialRenderSnapshotTest.php",
+      "sha256": "b56df3cdaf2afbd8e47e398a883686b3d365f1384573406faa2703b742f3d238",
+      "bytes": 5739
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioIntegrationsProbeTest.php",
+      "sha256": "2888fe59140b60ece34c702bca642d4710ab0197158c16af59a2731cb524a8b2",
+      "bytes": 14649
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php",
+      "sha256": "4bd7413dda9a65dd00338466ad1f2920411071b7c7648f2f316c97f059fc197a",
+      "bytes": 10060
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioLabEngineRunnerTest.php",
+      "sha256": "bf60e298e67f0eb1b35a58a6b5e41989293636e02e35344800e15b2327b45bc8",
+      "bytes": 26258
+    },
+    {
+      "path": "backend/tests/Support/HistoricalListTurn.php",
+      "sha256": "d48cd356da34174b30a6a6754f57f41a80e8fce657adec62704d939b57dc81e3",
+      "bytes": 5156
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC9Test.php",
+      "sha256": "a18836fd115a0b7df00712d1ecc615ed8552c57ac7f2f5d503cd71963efe0b6b",
+      "bytes": 34814
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+      "sha256": "13e2447c66c6b8ad07ff6efc53026b588eee1030b4c132e7b5d52331346721bd",
+      "bytes": 14841
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+      "sha256": "6d0e7cc9a15625e6fd838be3ccca6d7414ce19675441d0c116c19e8bf22d543f",
+      "bytes": 77539
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialCatalogTest.php",
+      "sha256": "6b1e918ff0396d28a8a9702f259416baccf32873fbfdaffa2e94e83ac82a18a2",
+      "bytes": 7628
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialEvidenceTest.php",
+      "sha256": "e24905fb2d30ce70d83bd44f1838ea986581bd83cb55ba78ca8abf77be5f8d32",
+      "bytes": 19571
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialLimitClaimsTest.php",
+      "sha256": "54658937278c2d8d5badac47fa21d0d9941a42444d072ec5640f4b022061fd84",
+      "bytes": 25500
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDeliveryJobExclusionTest.php",
+      "sha256": "bbae0d7da411402095b07c3d57260391ae82c876f81e9f31b1adda12c1f7ca40",
+      "bytes": 2971
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php",
+      "sha256": "695367280bbbf645af064e1005177a4e5127015dfe2b7fd54cf610bfa95b3e21",
+      "bytes": 25456
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronListReplySchemaTest.php",
+      "sha256": "932da098e7124c97208f5a524b015e403e672a85fa220784b22232b14427d967",
+      "bytes": 10782
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronListTurnExplicitSlotTest.php",
+      "sha256": "2f17c535d9fee9ee9565a08a62c195b4ef273d34648e85288142944ea5a5a24b",
+      "bytes": 5985
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronPlanCommercialFactsTest.php",
+      "sha256": "e5e39e53163ee6e6e2c2d7acb8b9e3d79e12f07b5ce071b682b41802b09c3418",
+      "bytes": 12203
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php",
+      "sha256": "88beec9867de790d8b27ec0cc707c2258e65626feaf8b0b49e40e47051d12318",
+      "bytes": 26342
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+      "sha256": "cbc115d46c62afc9c235e122c19b1cc5f0a55e2e28d0420e12e1613ffa0cfbc3",
+      "bytes": 19158
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php",
+      "sha256": "bfe4f65bc373b2c8c4f64af80e586a00fcb6ca58c76a6d7b37e3594e05c531b8",
+      "bytes": 9173
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEditorialRefinementTest.php",
+      "sha256": "5e821dcbe5853394389c26bd624b6a39a811ddd12588cbe8f9448eb0feb98350",
+      "bytes": 13042
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedC9CorpusTest.php",
+      "sha256": "bb917bba0b498974a587203596dc685f865627299b21f9af373fdaed90bed4b5",
+      "bytes": 22640
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineBoundedTransportTest.php",
+      "sha256": "f346d1b920fb29cda4d8ed0faaa184a7381eab18c547fbc17685e9cbf0d704b5",
+      "bytes": 9100
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php",
+      "sha256": "a930bec8439371a4b502a924f38631da3d8c7acd0a2aef8224ed2eaffb09fdd8",
+      "bytes": 36560
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php",
+      "sha256": "89f24216dc3fba7e49809bd91e52cc0d20b64e359ca74dbced03c528107f2966",
+      "bytes": 13212
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php",
+      "sha256": "116c0a1311adb3c65a3be24788d95438e98683d6359971e52830269a630d0c81",
+      "bytes": 9742
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabPromptsTest.php",
+      "sha256": "0ca2a5d1a57809a731fe39b267a1feb7dacfab15dc47d08fbef5b8bf337e39c4",
+      "bytes": 26717
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabReplyWritingQualityTest.php",
+      "sha256": "6f3e4a353cabaa41a1e1b7545a212d8cf94661aae4523117bf46f9e4c1be2126",
+      "bytes": 10159
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabSchemaValidatorTest.php",
+      "sha256": "72b94d98fd1bdeb9d03fe175910d7939539a6cf8dd8be275b7e21c94b5a9d24f",
+      "bytes": 10583
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php",
+      "sha256": "5f0ee398ddeaa22e8ab9ae5ffaee94ab381235cb14acf007ef9215f8fb52d95f",
+      "bytes": 30729
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/catalog-consistency-worker.php",
+      "sha256": "b53553f7e861f78ec88c40e740f65d227b49e0e95665e6593d9ffdb3fee0d717",
+      "bytes": 4523
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/outbox-concurrency-worker.php",
+      "sha256": "e4ce6863e67dff1cae1ef2c0023114f765b19d7e3c468d8137ad14adcad5464c",
+      "bytes": 2179
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/ultron-commercial-commit-worker.php",
+      "sha256": "9dc93de2fdbd30e502a01f26c44a504cd5ca3fda8525541e5c6ad195ba1fdd82",
+      "bytes": 5465
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.README.md",
+      "sha256": "fe769ffc218df69d0518ea95612aa9d88e2a45dff382d99e64a3e925b85b96ac",
+      "bytes": 1985
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c9.json",
+      "sha256": "bdd08a7e892e32b32a95d284a35a5b55791f9f79bd84498d796c76359b3eed4e",
+      "bytes": 94888
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.README.md",
+      "sha256": "7e01232ca0b7af038ae2aaca9720e5da073904dc88d292331f79d506c2a320f9",
+      "bytes": 1466
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.json",
+      "sha256": "3f56a5a910b160ea2ca4629853f00c52b0030b069f3e62b9f53015068861ea87",
+      "bytes": 7893
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/LEEME.md",
+      "sha256": "de08e34fffaba0936c73766a5d0090c8aed0590528f0ee6f9bdf745d04b6f99f",
+      "bytes": 10085
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/flujo-s3.json",
+      "sha256": "037595accf7d710726913309f979610df300ee2f75af60293a8eb91c9c5ec5e0",
+      "bytes": 511500
+    }
+  ],
+  "contentBindingsCanonicalSha256": "dbab28f6b6f20dbf6af429d3edec4e997b4014e3f9a76c756241058b8530f855",
+  "selfDescribingPathsNotRecursivelyHashed": [
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-manifiesto-propuesto.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-coherencia-comercial-propuesto.sha256"
+  ],
+  "newRevisionChanges": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "a8ae9775a3d776aa258703a93d0602c376b229bd1e11fccc8825a945e957b79e",
+      "afterSha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+      "afterBytes": 36432,
+      "patchSha256": "6dca39969ebda03b60745d4167c972ea1121b5c4deb089170b65ba4b281b366e",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/49a874ffc547e900.diff",
+      "protectedByH9": true,
+      "justification": "Explica precedencia de límites y cuarentena, intención y minimalidad; no intenta resolver semántica mediante más frases prohibidas."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "40b02ce6db2213a870a6fb6366c4830b267a17f955e645ba4972f4a1e57da817",
+      "afterSha256": "e53ab56990ccd24a4c27f7cea23e29a028580a70cfc7f96f41649bbce8be3ff5",
+      "afterBytes": 36106,
+      "patchSha256": "b82dfbc794d39279bf2c4d3fd9f4fc6a97e00cfde5ebf433335204a3e8c1c029",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/f962d952525b6cfa.diff",
+      "protectedByH9": true,
+      "justification": "Una captura incluye procedencia cruda de reglas; todas las proyecciones son coherentes y mínimas según intención; comparación/frecuencia usan days/windows reales, no claves inexistentes."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4",
+      "afterSha256": "96a225190e1c7ce9a8f867b128037afb1a04d1ffe1e2e8ad81f998d905f18599",
+      "afterBytes": 32679,
+      "patchSha256": "3eb96dc1bd68bd44ee57f461bcbb4233b6bafeaedc113ff5f2e3a34882a5092e",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/e8e0f8568150b882.diff",
+      "protectedByH9": true,
+      "justification": "Cuarentena no autoriza texto; detecta conflicto o falta de respaldo con sujetos verificados; conserva índices y permite hechos operativos atómicos comprobados sin inventar beneficios."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "8aa8e8e4fd22975d08c6185cb7d7a588e2a77458f44d4b4ceeff4e509064ab9b",
+      "afterBytes": 32667,
+      "patchSha256": "890d6f7bdbaeb88cd0453c874a14cc414fa16f992a2cb338bf309c1ebe77f767",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/2fd1c257c6c89164.diff",
+      "protectedByH9": true,
+      "justification": "Gramática dimensional acotada para comparar afirmaciones con entradas/vigencia/días/horas oficiales; distingue negaciones, citas, productos digitales y hechos operativos atómicos."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "51318218bf15cd431936f4a7b29b1a8837e7b14146f5480dec20790703da5bfc",
+      "afterSha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+      "afterBytes": 351161,
+      "patchSha256": "4f7e3780a42f97bf0d8072e52c83b557b2b8d7ccd8827b28f73d5a9c4642ff83",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/965f09e86dbf3930.diff",
+      "protectedByH9": true,
+      "justification": "Veto independiente sobre texto original y final renderizado, rollback antes del outbox; usa captura C9 interna coherente y token real verificado para soporte operativo atómico."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "7948a1cb3b8dfd43c16741b65f8779521aa8f4a94d2b2ddb3dd2613e5a692d3d",
+      "afterSha256": "96c9fde63f7db1514d6e02e935b146949a91d875d02e1f7ddd091253a1a3b713",
+      "afterBytes": 47475,
+      "patchSha256": "7994e35c6ab9d024d5925465c1c9ebcf70872b1d37cc3a59392d81f8682ba2ea",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/92c469b97ba035fe.diff",
+      "protectedByH9": true,
+      "justification": "Contexto mínimo desde la misma captura; resuelve referencias sin reexponer copia contradictoria mediante active_plans, overview o novelty."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "30397b5fe1d67acabbe416b98f6747361473eac45dd785e32aad455a55c13376",
+      "afterSha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+      "afterBytes": 30116,
+      "patchSha256": "4f39b4706ab9d828da08c43a727d5c29489b4208e4fb3d972485eebf3d371813",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a77876e951ae533d.diff",
+      "protectedByH9": true,
+      "justification": "Veto determinista C9 factuality en todos los intentos; filtro estrecho de atribución atómica válida; c8 y Legacy conservan detector original."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "a141065b1cb87494f1661548c057cd9951b10b9a9d9e2d6c01aea7c6ac6af611",
+      "afterBytes": 11154,
+      "patchSha256": "738b9d9ff4d24071b9769919123a556d0e65d7f2e012e21d50d97fcb6abf99ad",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/25be4c1be1f2c944.diff",
+      "protectedByH9": true,
+      "justification": "Separa originales, beneficios comunicables, restricciones, límites por dimensión, conflictos y datos ambiguos; no reescribe el CRM."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e",
+      "afterSha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+      "afterBytes": 31062,
+      "patchSha256": "f933c32c9a65a909170f0a8c01b56a57d4a355e2068d30a65cec8f1a046bfcb1",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/5c09e5869a733407.diff",
+      "protectedByH9": true,
+      "justification": "Código cerrado commercial_limit_conflict añadido únicamente al vocabulario C9; notas mantienen límites, marcadores y prioridad de hechos oficiales."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "2bc6eccbdf9974a07ee9acb33d685f5511e2d737679baac813c1454194442614",
+      "afterSha256": "23046c525a9df81c976bab994f8041440d2d52dde33f1afb020c8858ffbf8568",
+      "afterBytes": 28694,
+      "patchSha256": "8a60a39cfeea93cef38e92c102274977889ab917947ebf0b3997c6f6ef071e15",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a237b020afabd26f.diff",
+      "protectedByH9": false,
+      "justification": "Mismas proyecciones y misma autoridad que Laravel productivo; sólo entorno simulado local."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "904e72156b8506dd1f829edcf609f369087309f6a41abe91b56f12ff07e05b44",
+      "afterSha256": "5bf1c8f575ec2ddf797888514da6dead0ce8e6f6ead8fd76947e1a6eb098383c",
+      "afterBytes": 68567,
+      "patchSha256": "2e43a7c3b7eb4c3819a93ec973de7dde826363ac071fc7db3a6fde43d8c6b7e2",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/7e50d201ee7f63eb.diff",
+      "protectedByH9": false,
+      "justification": "Revisión trazable .7, fuentes de validación/final commit incluidas en fingerprint; puente puro del juez y eliminación de prosa legacy de base_decision sólo en C9 actual."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabPrompts.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "56d0473d7d17ab011f55964040b02a53bc60953938688e1c556ff437f7a38c3e",
+      "afterSha256": "127dddb73ccf7dbcff55bff6c6f51e8d6adaf9d72c9b192631eadefd0ea6b675",
+      "afterBytes": 76407,
+      "patchSha256": "8d556abd43f4e5b6e8f61b4afa8c83c1b89543257bfb70e5294ad5b94f744061",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/aef301e667144d5e.diff",
+      "protectedByH9": false,
+      "justification": "Juez recibe sólo hechos canónicos pertinentes y marca incompletitud; respeta frontera del adaptador sin dependencias directas nuevas al motor."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioListN8nFlow.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "581669d9100679e59b51aeb6df5bc75607d314707c97a47cd478b41afbded080",
+      "afterSha256": "acd4a10183e298698abed1167d2817b978be0c9812664d01bb44c3141a737124",
+      "afterBytes": 18286,
+      "patchSha256": "70a2121f17342f67f8c34292959138e8259afb956d72278890b2e94c0e97de8a",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/545ffed87b0be5fb.diff",
+      "protectedByH9": false,
+      "justification": "Generación oficial de S3 refleja la selección PHP y el contexto mínimo; grafo/credenciales/webhooks permanecen iguales."
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "unchanged-HEAD-preserved",
+      "beforeSha256": "feba029106410c6bad4f617537734a0346f32abb116ee3c40bc12796ed4c0e28",
+      "afterSha256": "03b0e9e36a3ca2c22dd7086e9507d02f310fecebcd28299894f72d254a76ed77",
+      "afterBytes": 32535,
+      "patchSha256": "1d7855182fdcd75c47da8c52bf6fdef0035ab3ba849824a4e58399bc9a7f2ad9",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/95f1c9d2f3b96b82.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogPgConsistencyTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "5a95e904011666912ee73c422f5ba23f24c89a9a0d12d01286a8cccc0d36b4dd",
+      "afterSha256": "11749722711df58ad7a6977219c9d6ccb6658ca0e3ead2b5eec0ab9be3457a6a",
+      "afterBytes": 7412,
+      "patchSha256": "4d8cc3509635e835e84cdb575f50ea2d3091d6566b88e0a773ced7b5df7e3283",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/66c61ae562b062da.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "a8f3cf87d013e0db9afd3a3c1993975461d8e58ac98e26702f216a75244a3ddb",
+      "afterSha256": "67416aae9fdb5a7775f3753dea55aab8309b42b5d77ac3664b00a0d3c0aaf48b",
+      "afterBytes": 7935,
+      "patchSha256": "1f8464d3b4af10d2d10a7447d23fcaa77404ae9724076ebd81305b4bb2f59735",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/1c4111ee1183052f.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialCoherenceFlowTest.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "e0d5033f2bfe40e6f115d57517e3858f28ae1d5c89ce5c8a80078a1d2ce0525c",
+      "afterBytes": 29039,
+      "patchSha256": "ea8cf6ab2c9b1b4c01ff74a9915031381c823cff8e3cefcd139f34752eb3f366",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/9acc154b066479f0.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC9Test.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "2191c08947af6a9d929eb894a26109af9d8735dcb9aff951511ed88c279721e1",
+      "afterSha256": "a18836fd115a0b7df00712d1ecc615ed8552c57ac7f2f5d503cd71963efe0b6b",
+      "afterBytes": 34814,
+      "patchSha256": "ff4a17049c3c36097e8f48c4fc99075159a222e97fad963797ead1aaceffcf79",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/431086b9e1905f7a.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "1b743aad440428e0b9feedb1a6b24867bd8acfa18cc1db28018c09089f2fa8a7",
+      "afterSha256": "6d0e7cc9a15625e6fd838be3ccca6d7414ce19675441d0c116c19e8bf22d543f",
+      "afterBytes": 77539,
+      "patchSha256": "14578e420a6c7a6e86a7fa385099a0f9d64c2ee9f9ca3e93e974722640214186",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/4ab1f73495d2ffc7.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialEvidenceTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "ba23f9f6c9353cb3a1cacc52cb6ddc11ed04994509df39ba4f7ba6f0d535af1c",
+      "afterSha256": "e24905fb2d30ce70d83bd44f1838ea986581bd83cb55ba78ca8abf77be5f8d32",
+      "afterBytes": 19571,
+      "patchSha256": "30929d5088a4b4054a73af46dd0db724a8fb29418edcb7c5da5a89669c2dcd86",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/281ac0437a5d3335.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronCommercialLimitClaimsTest.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "54658937278c2d8d5badac47fa21d0d9941a42444d072ec5640f4b022061fd84",
+      "afterBytes": 25500,
+      "patchSha256": "5cf250f770cf4ad8ddf6a9c3ec61842faf5de702fbaeb8d0650da3f85e441581",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/08c0627a35e6fc77.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronPlanCommercialFactsTest.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "e5e39e53163ee6e6e2c2d7acb8b9e3d79e12f07b5ce071b682b41802b09c3418",
+      "afterBytes": 12203,
+      "patchSha256": "16a98294645172ec3ce861b1445892048a7727d3e6fbf3d43f2fccd7659dcb51",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/87fcfe6065ea70a3.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "ae8a36d9cb635b7cde3bb91bbfe8713d5374cd009e43c5630eb7c98c1b43e5d2",
+      "afterSha256": "cbc115d46c62afc9c235e122c19b1cc5f0a55e2e28d0420e12e1613ffa0cfbc3",
+      "afterBytes": 19158,
+      "patchSha256": "a012fb8fd0d85a2326d3db5e7652e0655553835af44e25172a7c35acdcc30b78",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/bd9ebf1fd90447e5.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "16807e46bba2cfa8a20fac6a978b11b65f44969fffbefc35bc50853666ac0e57",
+      "afterSha256": "89f24216dc3fba7e49809bd91e52cc0d20b64e359ca74dbced03c528107f2966",
+      "afterBytes": 13212,
+      "patchSha256": "d8b18d857b1e6e480fc84ac9c9c70087ada2d40c28fb078511b52a873cb1a9c9",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/abc56e6da5136c0d.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "backend/tests/fixtures/marketing/catalog-consistency-worker.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "7006d3629ac81f71e22d73368f2c3463a41af657971bc8d550eafe93517219e3",
+      "afterSha256": "b53553f7e861f78ec88c40e740f65d227b49e0e95665e6593d9ffdb3fee0d717",
+      "afterBytes": 4523,
+      "patchSha256": "ed3a0ebddd169219ec0333f4f9915d65a976d4cf35cdd33e9c4cc406a7239487",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/7498ba393b86b8a0.diff",
+      "protectedByH9": false,
+      "justification": "Prueba/fixture de regresión y reproducción del defecto demostrado; no modifica escenarios oficiales ni umbrales. Ver suites, parches y métodos referenciados."
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/flujo-s3.json",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "e7f4fbcdf025ae29449a27a04df24f1660d88cee3c623147695abaa4ff19bd16",
+      "afterSha256": "037595accf7d710726913309f979610df300ee2f75af60293a8eb91c9c5ec5e0",
+      "afterBytes": 511500,
+      "patchSha256": "182660461cc29a93294a22eadbfff982720290adf5304b52c6c5a0d595349bfc",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/91ba2ea4767a01ca.diff",
+      "protectedByH9": false,
+      "justification": "Artefacto derivado exclusivamente por generador oficial, 53 nodos, inactivo y no disponible en MCP."
+    }
+  ],
+  "protectedChangesProposedForClosedApproval": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "a8ae9775a3d776aa258703a93d0602c376b229bd1e11fccc8825a945e957b79e",
+      "afterSha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+      "afterBytes": 36432,
+      "patchSha256": "6dca39969ebda03b60745d4167c972ea1121b5c4deb089170b65ba4b281b366e",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/49a874ffc547e900.diff",
+      "protectedByH9": true,
+      "justification": "Explica precedencia de límites y cuarentena, intención y minimalidad; no intenta resolver semántica mediante más frases prohibidas."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "40b02ce6db2213a870a6fb6366c4830b267a17f955e645ba4972f4a1e57da817",
+      "afterSha256": "e53ab56990ccd24a4c27f7cea23e29a028580a70cfc7f96f41649bbce8be3ff5",
+      "afterBytes": 36106,
+      "patchSha256": "b82dfbc794d39279bf2c4d3fd9f4fc6a97e00cfde5ebf433335204a3e8c1c029",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/f962d952525b6cfa.diff",
+      "protectedByH9": true,
+      "justification": "Una captura incluye procedencia cruda de reglas; todas las proyecciones son coherentes y mínimas según intención; comparación/frecuencia usan days/windows reales, no claves inexistentes."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4",
+      "afterSha256": "96a225190e1c7ce9a8f867b128037afb1a04d1ffe1e2e8ad81f998d905f18599",
+      "afterBytes": 32679,
+      "patchSha256": "3eb96dc1bd68bd44ee57f461bcbb4233b6bafeaedc113ff5f2e3a34882a5092e",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/e8e0f8568150b882.diff",
+      "protectedByH9": true,
+      "justification": "Cuarentena no autoriza texto; detecta conflicto o falta de respaldo con sujetos verificados; conserva índices y permite hechos operativos atómicos comprobados sin inventar beneficios."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialLimitClaims.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "8aa8e8e4fd22975d08c6185cb7d7a588e2a77458f44d4b4ceeff4e509064ab9b",
+      "afterBytes": 32667,
+      "patchSha256": "890d6f7bdbaeb88cd0453c874a14cc414fa16f992a2cb338bf309c1ebe77f767",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/2fd1c257c6c89164.diff",
+      "protectedByH9": true,
+      "justification": "Gramática dimensional acotada para comparar afirmaciones con entradas/vigencia/días/horas oficiales; distingue negaciones, citas, productos digitales y hechos operativos atómicos."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "51318218bf15cd431936f4a7b29b1a8837e7b14146f5480dec20790703da5bfc",
+      "afterSha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+      "afterBytes": 351161,
+      "patchSha256": "4f7e3780a42f97bf0d8072e52c83b557b2b8d7ccd8827b28f73d5a9c4642ff83",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/965f09e86dbf3930.diff",
+      "protectedByH9": true,
+      "justification": "Veto independiente sobre texto original y final renderizado, rollback antes del outbox; usa captura C9 interna coherente y token real verificado para soporte operativo atómico."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "7948a1cb3b8dfd43c16741b65f8779521aa8f4a94d2b2ddb3dd2613e5a692d3d",
+      "afterSha256": "96c9fde63f7db1514d6e02e935b146949a91d875d02e1f7ddd091253a1a3b713",
+      "afterBytes": 47475,
+      "patchSha256": "7994e35c6ab9d024d5925465c1c9ebcf70872b1d37cc3a59392d81f8682ba2ea",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/92c469b97ba035fe.diff",
+      "protectedByH9": true,
+      "justification": "Contexto mínimo desde la misma captura; resuelve referencias sin reexponer copia contradictoria mediante active_plans, overview o novelty."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "30397b5fe1d67acabbe416b98f6747361473eac45dd785e32aad455a55c13376",
+      "afterSha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+      "afterBytes": 30116,
+      "patchSha256": "4f39b4706ab9d828da08c43a727d5c29489b4208e4fb3d972485eebf3d371813",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/a77876e951ae533d.diff",
+      "protectedByH9": true,
+      "justification": "Veto determinista C9 factuality en todos los intentos; filtro estrecho de atribución atómica válida; c8 y Legacy conservan detector original."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronPlanCommercialFacts.php",
+      "status": "NEW",
+      "beforeSource": null,
+      "beforeSha256": null,
+      "afterSha256": "a141065b1cb87494f1661548c057cd9951b10b9a9d9e2d6c01aea7c6ac6af611",
+      "afterBytes": 11154,
+      "patchSha256": "738b9d9ff4d24071b9769919123a556d0e65d7f2e012e21d50d97fcb6abf99ad",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/25be4c1be1f2c944.diff",
+      "protectedByH9": true,
+      "justification": "Separa originales, beneficios comunicables, restricciones, límites por dimensión, conflictos y datos ambiguos; no reescribe el CRM."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "status": "MODIFIED",
+      "beforeSource": "approved-106-preserved",
+      "beforeSha256": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e",
+      "afterSha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+      "afterBytes": 31062,
+      "patchSha256": "f933c32c9a65a909170f0a8c01b56a57d4a355e2068d30a65cec8f1a046bfcb1",
+      "patchEvidence": "backend/storage/test-results/pt17-coherencia-comercial-20261125/delta-patches/5c09e5869a733407.diff",
+      "protectedByH9": true,
+      "justification": "Código cerrado commercial_limit_conflict añadido únicamente al vocabulario C9; notas mantienen límites, marcadores y prioridad de hechos oficiales."
+    }
+  ],
+  "sharedWhatsAppBytesChangedThisTask": false,
+  "integrationProductionAndSpendAuthorized": false
+}

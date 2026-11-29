@@ -29,6 +29,8 @@ use InvalidArgumentException;
  */
 final class StudioLabEngineCase
 {
+    public const CLASS_CATALOG_CHANGED = 'catalog_changed';
+
     /** Ninguna llamada del recorrido espera más que esto (diseño §6). */
     public const CALL_TIMEOUT_SECONDS = 15;
 
@@ -91,9 +93,13 @@ final class StudioLabEngineCase
      *
      * @throws InvalidArgumentException si el escenario no pasa el filtro de datos personales (no sale nada)
      */
-    public function run(array $bundle, array $scenario, StudioLabEngineModelClient $client, callable $clockMs, ?int $deadlineMs = null): array
+    public function run(array $bundle, array $scenario, StudioLabEngineModelClient $client, callable $clockMs, ?int $deadlineMs = null, mixed $expectedCatalog = null): array
     {
         $ctx = $this->context->build($scenario, $bundle['sp']);
+        if ($expectedCatalog !== null && StudioLabEngineContext::catalogueStamp($ctx['turn']['cc'] ?? null)
+            !== StudioLabEngineContext::catalogueStamp($expectedCatalog)) {
+            return self::catalogFailure($ctx, []);
+        }
         $inicio = $clockMs();
         $llamadas = [];
         $respuestas = [];
@@ -106,8 +112,17 @@ final class StudioLabEngineCase
                     // NB4: el caso agotó su plazo. Este nodo no se llama ni se cobra; el recorrido para con `timeout`.
                     return ['ok' => false, 'class' => StudioLabModelClient::CLASS_TIMEOUT];
                 }
+                try {
+                    $body = StudioLabEngineTransport::forExecution($nodo, $sistema, $usuario);
+                } catch (InvalidArgumentException) {
+                    // A local schema refusal must retain earlier paid calls.
+                    // Let walk return its failure normally; do not lose them
+                    // through the runner's whole-case blocked-input catch.
+                    return ['ok' => false, 'class' => StudioLabModelClient::CLASS_BAD_REQUEST];
+                }
                 $r = $client->completeEngine($nodo, $sistema, $usuario, $plazo);
-                $llamadas[] = ['node' => $nodo, 'role' => self::PATH[$nodo], 'result' => $r, 'inputBytes' => strlen($sistema) + strlen($usuario), 'maxTokens' => StudioLabEngineFlow::NODES[$nodo]['maxTokens']];
+                $llamadas[] = ['node' => $nodo, 'role' => self::PATH[$nodo], 'result' => $r,
+                    'inputBytes' => StudioLabCost::engineRequestBytes($body), 'maxTokens' => StudioLabEngineFlow::NODES[$nodo]['maxTokens']];
                 if (($r['class'] ?? null) !== null || ! is_array($r['output'] ?? null)) {
                     return ['ok' => false, 'class' => $r['class'] ?? StudioLabModelClient::CLASS_INVALID_OUTPUT];
                 }
@@ -131,6 +146,10 @@ final class StudioLabEngineCase
             return ['status' => 'error', 'class' => (string) ($recorrido['failure']['class'] ?? StudioLabModelClient::CLASS_INVALID_OUTPUT), 'calls' => $llamadas, 'reply' => null, 'engine' => null, 'findings' => [], 'turn' => $ctx['turn']];
         }
         if ($recorrido['status'] === 'failed') {
+            if (str_starts_with((string) ($recorrido['error'] ?? ''), 'catalog_changed:')) {
+                return self::catalogFailure($ctx, $llamadas);
+            }
+
             // Un Code que lanza (estrategia ilegible, ningún borrador): en n8n la ejecución falla y nadie contesta.
             return ['status' => 'error', 'class' => StudioLabModelClient::CLASS_INVALID_OUTPUT, 'calls' => $llamadas, 'reply' => null, 'engine' => null, 'findings' => [], 'turn' => $ctx['turn']];
         }
@@ -142,6 +161,9 @@ final class StudioLabEngineCase
             return ['status' => 'error', 'class' => StudioLabModelClient::CLASS_INVALID_OUTPUT, 'calls' => $llamadas, 'reply' => null, 'engine' => null, 'findings' => [], 'turn' => $ctx['turn']];
         }
         $final = $this->check->predict($ctx['turn'], $commit, $estrategia);
+        if (($final['cause'] ?? null) === 'catalog_changed') {
+            return self::catalogFailure($ctx, $llamadas);
+        }
         $engine = $this->block($recorrido, $respuestas, $ctx['turn'], $estrategia, $commit, $final, $ms);
 
         return [
@@ -157,6 +179,23 @@ final class StudioLabEngineCase
             'prediction' => $final,
             'authorized_facts' => StudioLabPrompts::engineJudgeFacts((array) ($ctx['decide']['context'] ?? []), $ctx['turn']),
         ]] : []);
+    }
+
+    /** Preserve original paid drafts and cost; a stale context is not a model fallback. */
+    private static function catalogFailure(array $ctx, array $calls): array
+    {
+        $drafts = [];
+        foreach ($calls as $call) {
+            if (in_array($call['node'], StudioLabEngineFlow::COMPOSERS, true)
+                && is_string($call['result']['output']['reply_draft'] ?? null)) {
+                $drafts[] = ['node' => $call['node'], 'text' => $call['result']['output']['reply_draft']];
+            }
+        }
+
+        return ['status' => 'error', 'class' => self::CLASS_CATALOG_CHANGED, 'calls' => $calls,
+            'reply' => null, 'findings' => [], 'turn' => $ctx['turn'],
+            'engine' => ['status' => 'blocked_context', 'drafts' => $drafts,
+                'catalog' => $ctx['turn']['cc'] ?? null, 'final' => ['origin' => 'blocked', 'cause' => self::CLASS_CATALOG_CHANGED]]];
     }
 
     /**

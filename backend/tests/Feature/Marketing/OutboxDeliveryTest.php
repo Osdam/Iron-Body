@@ -7,10 +7,16 @@ use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Services\Marketing\MarketingMessageDispatcher;
 use App\Services\Marketing\WhatsappOutboxService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -137,6 +143,45 @@ class OutboxDeliveryTest extends TestCase
     }
 
     /**
+     * Un corte de red (timeout, DNS) también es pasajero. Fuera del camino
+     * diferido del asesor conserva el reintento de siempre: no queda `dead`
+     * con «resultado desconocido», y la corrida de reintentos lo recoge.
+     */
+    public function test_a_transport_failure_is_retried_outside_the_deferred_path(): void
+    {
+        $requests = 0;
+        Http::fake(function () use (&$requests) {
+            $requests++;
+            if ($requests === 1) {
+                throw new ConnectionException('synthetic timeout; no network');
+            }
+
+            return Http::response(['messages' => [['id' => 'wamid.TRAS_EL_CORTE']]], 200);
+        });
+
+        $result = $this->send();
+
+        $this->assertFalse($result['sent']);
+        $this->assertTrue($result['will_retry']);
+        $this->assertSame('transport_error', $result['reason']);
+
+        $message = MarketingMessage::find($result['message_id']);
+        $this->assertNull(data_get($message->metadata, 'outbox_deferred'));
+        $this->assertSame(WhatsappOutboxService::STATUS_FAILED, $message->status);
+        $this->assertNotNull($message->next_attempt_at);
+        $this->assertTrue($message->next_attempt_at->isFuture());
+
+        // Vencida la espera, `marketing:retry-outbox` sí lo toca.
+        $message->forceFill(['next_attempt_at' => now()->subMinute()])->save();
+        $this->artisan('marketing:retry-outbox')->assertSuccessful();
+
+        $message->refresh();
+        $this->assertSame(2, $requests);
+        $this->assertSame(WhatsappOutboxService::STATUS_SENT, $message->status);
+        $this->assertSame('wamid.TRAS_EL_CORTE', $message->meta_message_id);
+    }
+
+    /**
      * Un número sin WhatsApp no mejora por insistir. Reintentarlo solo gasta
      * cuota y ensucia el inbox, así que muere en el primer intento.
      */
@@ -246,6 +291,50 @@ class OutboxDeliveryTest extends TestCase
         $message->refresh();
         $this->assertSame(WhatsappOutboxService::STATUS_SENT, $message->status);
         $this->assertSame('wamid.RESCATADO', $message->meta_message_id);
+    }
+
+    /**
+     * La misma corrida concilia los recibos locales del asesor. Si esa parte
+     * falla, el reintento de los 429/5xx de todo el tráfico se hace igual, y el
+     * fallo no se esconde: queda en el log —solo la clase de la excepción— y la
+     * orden termina con código distinto de cero.
+     */
+    public function test_a_failed_receipt_recovery_does_not_stop_the_retries_and_is_reported(): void
+    {
+        Http::fake(['graph.facebook.com/*' => Http::sequence()
+            ->push(['error' => ['message' => 'Rate limit hit', 'type' => 'OAuthException', 'code' => 130429]], 429)
+            ->push(['messages' => [['id' => 'wamid.RESCATADO']]], 200),
+        ]);
+        $message = MarketingMessage::find($this->send()['message_id']);
+        $message->forceFill(['next_attempt_at' => now()->subMinute()])->save();
+
+        // La consulta de recibos pendientes falla, como fallaría en la base.
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_contains($query->sql, 'receipt_retry_at')) {
+                throw new RuntimeException('fallo sintético de la consulta de recibos: texto-que-no-va-al-log');
+            }
+        });
+        $logs = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $e) use (&$logs): void {
+            $logs[] = $e->level.' '.$e->message.' '.json_encode($e->context, JSON_UNESCAPED_UNICODE);
+        });
+
+        $this->artisan('marketing:retry-outbox')
+            ->doesntExpectOutputToContain('texto-que-no-va-al-log')
+            ->assertFailed();
+
+        $message->refresh();
+        $this->assertSame(WhatsappOutboxService::STATUS_SENT, $message->status);
+        $this->assertSame('wamid.RESCATADO', $message->meta_message_id);
+
+        $fallo = array_values(array_filter($logs, fn (string $linea) => str_contains($linea, 'outbox.receipt_recovery_failed')));
+        $this->assertCount(1, $fallo);
+        $this->assertStringStartsWith('error ', $fallo[0]);
+        $this->assertStringContainsString('"error_class":"RuntimeException"', $fallo[0]);
+        $this->assertStringNotContainsString('texto-que-no-va-al-log', implode("\n", $logs));
+
+        // Sin nada ya que reintentar, el fallo de los recibos tampoco pasa por éxito.
+        $this->artisan('marketing:retry-outbox')->assertFailed();
     }
 
     /** Lo ya entregado nunca entra en la cola de reintentos. */

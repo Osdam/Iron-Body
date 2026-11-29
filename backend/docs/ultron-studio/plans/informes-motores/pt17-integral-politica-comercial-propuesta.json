@@ -1,0 +1,43 @@
+{
+  "status": "PROPOSAL_NOT_IMPLEMENTED_OR_APPROVED",
+  "scope": "Versioned Studio c9 commercial turn policy only; Legacy/c8 and published versions unchanged",
+  "reasonApprovalRequired": "Existing business policy deliberately excludes mixed panorama requests and may require the commercially preferred plan. Changing those governed choices is a commercial decision, not a length/parser fix. User requests preserving current rules and a versioned proposal when necessary.",
+  "sources": [
+    "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php:183",
+    "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php:462",
+    "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php:1066"
+  ],
+  "verifiedLimits": [
+    "A direct plans query plus classes can be routed outside the official-list contract by G1.",
+    "A recommendation with a configured preferred plan can reject a candidate matching a requested benefit; this is demonstrated with an explicit synthetic is_recommended=true fixture, not claimed as current live configuration.",
+    "Price-free context cannot determine the cheapest plan unless the server supplies a verified comparison fact.",
+    "A request for every benefit of many plans may not fit existing type/profile caps; do not expand or split silently."
+  ],
+  "proposal": [
+    {
+      "id": "P1",
+      "rule": "For an explicit eligible-plan list request with an additional benefits question, present the official list first and answer the additional authorised facts within the existing320 contract. Preserve money/security/handoff/active-goal precedence and specific-plan requests; do not turn every class question into a plan list."
+    },
+    {
+      "id": "P2",
+      "rule": "For requested recommendations, confirmed customer constraints supported by authorised catalogue facts constrain eligible recommendations before commercial preference; preferred plan remains the tie-breaker among compatible options. If compatibility cannot be established, acknowledge uncertainty instead of inventing a fit."
+    },
+    {
+      "id": "P3",
+      "rule": "Provide server-computed price comparison references only when relevant, without exposing price values to the LLM. State comparison scope and total-price basis; prices in reply remain backend-rendered. Do not equate cheapest total price with best value or cheapest monthly cost."
+    },
+    {
+      "id": "P4",
+      "rule": "When full requested coverage cannot fit the existing turn/profile cap, state the limitation honestly and request prioritisation when useful. Do not announce absent content, truncate, add hidden markers or split messages to manufacture a pass."
+    }
+  ],
+  "unchanged": [
+    "pattern+maxLength and264/231 where applicable",
+    "17/20 final and12/20 initial thresholds",
+    "320 for PT17, other profile/type caps",
+    "Eligibility and security authorities",
+    "No paid calls or production publication"
+  ],
+  "implementationState": "No change to governed business selection/routing applied yet. Deterministic evidence and catalogue consistency work independently.",
+  "approvalDoesNotAuthorize": "H9 waiver, API spend, commit/push, production deployment or commercial publication"
+}

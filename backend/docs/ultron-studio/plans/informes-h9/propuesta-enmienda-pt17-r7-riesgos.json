@@ -1,0 +1,114 @@
+{
+  "schema": "pt17-specific-amendment-proposal/1",
+  "id": "PT17-R7-RIESGOS-1",
+  "status": "PROPOSED_AWAITING_EXPLICIT_DOCUMENTARY_APPROVAL",
+  "ownerApproved": false,
+  "recordedAtUtc": "2026-11-29T01:55:16Z",
+  "baseCommit": "3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+  "origin": "Revisión independiente de riesgo en producción del 28-11-2026 (agente reviewer): hallazgos I1, I2 e I3. Dictamen del lead: ops/evidencia-h9/2026-11-28/01-dictamen-integracion-y-despliegue-r7.md (rama feat/ultron-studio-h9).",
+  "productBindingsCanonicalSha256": "7a40b93be861cf36f05bc0fe62e6c4cb0975fbcc1a83aaa9ec5b1bbb6ce5c09a",
+  "productChanges": [
+    {
+      "path": "backend/app/Console/Commands/RetryWhatsappOutbox.php",
+      "beforeSha256": "9b91606f62dad11c19c65db4915e2d48ee10901962afc5a2ee36165400f2bd42",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "39539b4bd3513a6622233083aef72b92f643abea2eb67583cf8fe1087acae339",
+      "afterBytes": 5140,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/04-I3-RetryWhatsappOutbox.php.patch",
+      "patchSha256": "7c4fd195b4451a3af646d4f7236936c6205c31cde1a8d2d3540f8d54806a36f5",
+      "protectedBy": "ninguna guarda de diff",
+      "finding": "I3",
+      "justification": "Un fallo de recoverReceipts() ya no impide el bucle de reintentos. No se oculta: queda en el log (solo la clase del error) y la orden termina con fallo después de reintentar."
+    },
+    {
+      "path": "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+      "beforeSha256": "adeb2c61182c2d82c0a06f8b9271dac75d55c69b3bfe726f1b4ac1e25a602326",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "ce7bf31686157df7643e3656984e0306f1a5c9fd000586818ed7e87ac2da3e18",
+      "afterBytes": 16125,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/02-I2-ProcessMetaWebhookEvent.php.patch",
+      "patchSha256": "7908332ae895653bba0aedee0bce75c11420d0b3601f7bf8f0e5af559bde61fe",
+      "protectedBy": "MetaTemplateRoutesTest",
+      "finding": "I2",
+      "justification": "El cerrojo WithoutOverlapping caduca a los 100 s: más que el --timeout de 60 s del worker de whatsapp y menos que su retry_after de 120 s, para que el reintento tras la muerte de un worker lo encuentre libre."
+    },
+    {
+      "path": "backend/app/Jobs/SendUltronEventToN8n.php",
+      "beforeSha256": "f3cdfcbffa740becebf18033ae194348c810491bd1b3d70a8317d9f04b1801c1",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "895ecbc17ec4e582000e54ac952919444aeb3f808c9135a1488ead902d1839ce",
+      "afterBytes": 6285,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/03-I2-SendUltronEventToN8n.php.patch",
+      "patchSha256": "6bc97f7a1b7cc8ae71142dcb17438619bf9c16a11b785fbb8eee87133509d414",
+      "protectedBy": "OutreachIsolationTest (H9)",
+      "finding": "I2",
+      "justification": "El cerrojo caduca a los 280 s: más que el --timeout de 120 s del worker commercial y menos que su retry_after de 300 s."
+    },
+    {
+      "path": "backend/app/Services/Marketing/WhatsappOutboxService.php",
+      "beforeSha256": "31596a6be93006c3a41d7ff7a392238c5d296096d9ef1da8629e1734052e0f61",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "fafb618560dc4537ef6579e15575022193b86dfde04c9c2b960fd1f1e66e86e8",
+      "afterBytes": 34784,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/01-I1-WhatsappOutboxService.php.patch",
+      "patchSha256": "4c473968ce4643b9214405c9a4b8d6bcc0527f026631a7723ca78c4c8f9a9b1c",
+      "protectedBy": "MetaTemplateRoutesTest",
+      "finding": "I1",
+      "justification": "El tratamiento «resultado desconocido, sin reintento» queda solo para el camino diferido del asesor (metadata.outbox_deferred). Cualquier otro saliente conserva el comportamiento de producción: un fallo de transporte se reintenta con recordFailure() y una excepción llega a quien llamó."
+    }
+  ],
+  "testBindingsCanonicalSha256": "7a8bc523f4599ca1d2d99111a78d0d228bd81f1ac652cba4f6617e873fff0cdc",
+  "testChanges": [
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php",
+      "beforeSha256": "dd7c1291676e7fd38cbf8aac92a982b3c1d908407f3fc5e7f1c57011077d4c20",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "69475ca33693472dd4f7fca1db5e992d36a62b338d58955527f4704e81d27b0b",
+      "afterBytes": 20108,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/06-pruebas-OutboxConcurrencyRecoveryTest.php.patch",
+      "patchSha256": "9f97445408df54e30de39910501a6692278ed289ee08bdfb5124c5d50d18af76",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/OutboxDeliveryTest.php",
+      "beforeSha256": "de70424ad0304e214fcc4b72f459bd6110477ee51a91f2ce46766982bddd2903",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "ed43ca90186c873d214b78410aba9334d2adc527fdf33efb201efbe4732c1786",
+      "afterBytes": 16033,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/05-pruebas-OutboxDeliveryTest.php.patch",
+      "patchSha256": "1c9d941597dee9aaf5e8591e9b87add062c88140563ea59f58b2d69723e1fe11",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDeliveryJobExclusionTest.php",
+      "beforeSha256": "bbae0d7da411402095b07c3d57260391ae82c876f81e9f31b1adda12c1f7ca40",
+      "beforeSource": "git:3fba11ccc2e15763766f0fd1f38db584390f8d8f",
+      "afterSha256": "f8a94a39314d74eb68c7070ca40ab8ef0907585665a3c3c79d84f4433b248bb2",
+      "afterBytes": 3943,
+      "patchEvidence": "backend/storage/test-results/pt17-r7-riesgos-20261128/07-pruebas-UltronDeliveryJobExclusionTest.php.patch",
+      "patchSha256": "6b4756b47ca4c4f2617ebb021ff442a24ca90720ca9f796c785796cea367669a",
+      "protectedBy": "ninguna guarda de diff"
+    }
+  ],
+  "allSevenBindingsCanonicalSha256": "ead89c10d893dc52a226e9b6b1dec666461e98f6de721e9876071336339e7d20",
+  "verification": {
+    "newTestsFailWithoutTheChange": true,
+    "neighbourTestFilesGreenSqlite": 33,
+    "criticalSealedSuiteWithFixes": "180 pruebas, 3 045 aserciones, OK (28-11-2026, lead)",
+    "postgres14": "due(), receiptsDue() y marketing:retry-outbox --dry-run ejecutados sobre PostgreSQL 14.24 en la base desechable del lanzador; mismas filas y orden que en SQLite",
+    "productionValuesForI2": "sin QUEUE_*_RETRY_AFTER en el .env de producción; workers reales: whatsapp --timeout=60 --tries=3; commercial --timeout=120 --tries=3 (leído el 29-11-2026 UTC, solo lectura)",
+    "guards": "Meta nombra exactamente los dos ficheros de WhatsApp sin confirmar; H9 sigue en FAIL; ninguna guarda modificada"
+  },
+  "residualDifferences": [
+    "I1: en el tráfico no diferido, una excepción dentro del envío se relanza como en producción; el intento que expira en vuelo queda «desconocido» a los 300 s (en producción quedaba atascado).",
+    "I1: reintentar tras un timeout puede duplicar un mensaje si Meta ya lo había aceptado. Es el comportamiento actual de producción, que se conserva a propósito.",
+    "I2: el caso de SendUltronEventToN8n se verificó con la prueba de configuración, no con una cola real."
+  ],
+  "notAuthorizedByThisProposal": [
+    "commit",
+    "merge a main",
+    "despliegue",
+    "publicación",
+    "gasto"
+  ]
+}

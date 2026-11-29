@@ -18,6 +18,7 @@ use App\Services\Marketing\SalesAgentOrchestratorService;
 use App\Services\Marketing\SalesIntents;
 use App\Services\Marketing\SalesPaymentReadinessService;
 use App\Services\Marketing\StaffReviewAuthority;
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptOffer;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptStamp;
 
@@ -88,6 +89,7 @@ class UltronDecideService
         private readonly HumanHandoffAuthority $handoff = new HumanHandoffAuthority,
         private readonly MarketingAgentSwitch $agentSwitch = new MarketingAgentSwitch,
         private readonly UltronPromptOffer $promptOffer = new UltronPromptOffer,
+        private readonly UltronCommercialCatalog $commercialCatalog = new UltronCommercialCatalog,
     ) {}
 
     /**
@@ -268,6 +270,10 @@ class UltronDecideService
             $recorte[$campo] = $politica[$campo] ?? null;
         }
 
+        if (isset($politica['commercial_policy'])) {
+            $recorte['commercial_policy'] = $politica['commercial_policy'];
+        }
+
         return $recorte;
     }
 
@@ -311,7 +317,7 @@ class UltronDecideService
      * @param  array<int,array<string,mixed>>  $activePlans
      * @return array{po:list<int>,overview:array{plans:list<array<string,mixed>>,price_asked:bool}}|null
      */
-    private function listaDelPanorama(?array $prompts, array $politica, array $resolution, array $activePlans, string $intent, string $inbound): ?array
+    private function listaDelPanorama(?array $prompts, array $politica, array $resolution, array $activePlans, string $intent, string $inbound, ?array $commercialSnapshot = null): ?array
     {
         $sp = is_array($prompts['sp'] ?? null) ? $prompts['sp'] : [];
         if (($sp['m'] ?? null) !== UltronPromptStamp::MODE_STUDIO || ($sp['o'] ?? null) !== 1
@@ -324,10 +330,12 @@ class UltronDecideService
         }
 
         $renderContract = UltronListTurnContract::build($sp, $po, $activePlans, $intent);
+        $overviewPlans = $commercialSnapshot === null ? $activePlans
+            : UltronCommercialCatalog::plansWithoutPrice($commercialSnapshot, $politica['commercial_policy'] ?? [], $inbound, $po);
 
         return ['po' => $po, 'overview' => [
             // Con la lista del servidor (`k` ≥ 8; PT-17, puerta 2, L1), sin `marker`: el modelo ve un solo sistema, la ranura (causa C3).
-            'plans' => UltronPlansOverview::items($po, $activePlans, ! UltronPlansOverview::serverList($sp)),
+            'plans' => UltronPlansOverview::items($po, $overviewPlans, ! UltronPlansOverview::serverList($sp)),
             'price_asked' => $intent === SalesIntents::PRICING_QUESTION || CommercialTurnPolicy::preguntaPorPrecio($inbound),
         ] + ($renderContract === null ? [] : ['render_contract' => $renderContract])];
     }
@@ -404,6 +412,18 @@ class UltronDecideService
         $phase = $this->currentPhase($conversation);
         $transitions = $this->phases->allowedTransitions($phase, $this->phaseContext($conversation, $message));
 
+        // The current Studio offer owns the opt-in. Legacy/c8 retain their
+        // original readers; c9 captures one value for references, selection,
+        // rendering budget and every model-facing catalogue projection.
+        $prompts = $negotiatePrompts ? $this->promptOffer->forConversation((int) $conversation->id) : null;
+        if ($prompts !== null) {
+            $prompts = UltronPromptOffer::forRuntime($prompts, $generationContract);
+        }
+        $commercialSnapshot = UltronCommercialCatalog::enabled((array) ($prompts['sp'] ?? []))
+            ? $this->commercialCatalog->capture() : null;
+        $commercialRuntime = $commercialSnapshot === null ? null
+            : UltronListTurnPrompts::runtimeAuthority((array) $prompts['sp'], UltronCommercialCatalog::stamp($commercialSnapshot));
+
         /*
          * MEMORIA ESTRUCTURADA Y REFERENTE. Tres hechos que Laravel calcula y
          * el modelo recibe resueltos: qué se entregó ya (para no repetirlo), a
@@ -413,9 +433,10 @@ class UltronDecideService
          * «traspaso» donde la persona había dicho «sí, explícame cómo empezar».
          */
         $memory = $this->memoryService->load($conversation);
-        $plansForMemory = $this->memoryService->sellablePlansForMemory();
+        $plansForMemory = $commercialSnapshot === null ? $this->memoryService->sellablePlansForMemory()
+            : UltronCommercialCatalog::memoryPlans($commercialSnapshot, (string) $message->body);
         $resolved = $this->references->resolve((string) $message->body, $memory, $plansForMemory);
-        $novelty = $this->novelty->guidance($memory, $plansForMemory, $resolved);
+        $novelty = $commercialSnapshot === null ? $this->novelty->guidance($memory, $plansForMemory, $resolved) : [];
         /*
          * UN SALUDO Y NADA MÁS ES UN SALUDO, diga lo que diga el clasificador
          * y traiga lo que traiga la memoria del lead. Se detecta aquí, con el
@@ -430,7 +451,7 @@ class UltronDecideService
         $canOfferLink = $this->canOfferLink((int) $conversation->id);
         $membershipFacts = $this->membership->forPrompt($conversation->lead);
         // Y una pregunta de memoria sobre la visita tampoco se decide con la temperatura del lead.
-        $memoriaPura = ! $saludoPuro && CommercialTurnPolicy::esTurnoDeMemoria($intentTurno, (string) $message->body, $this->knowledge->activePlans(), $resolved);
+        $memoriaPura = ! $saludoPuro && CommercialTurnPolicy::esTurnoDeMemoria($intentTurno, (string) $message->body, $commercialSnapshot['plans'] ?? $this->knowledge->activePlans(), $resolved);
         $strategyHints = StrategyContract::hints($customer, $resolved, $canOfferLink, $intentTurno, $payment, $membershipFacts, $saludoPuro, $memoriaPura);
         // El objetivo activo también como pista del estratega: es quien
         // decide la acción, y una visita a medias cambia la acción.
@@ -451,10 +472,6 @@ class UltronDecideService
          * para que el commit lo compare con lo que n8n dice haber aplicado.
          * Sin negociar no se llama: ni una consulta, ni una clave de más.
          */
-        $prompts = $negotiatePrompts ? $this->promptOffer->forConversation((int) $conversation->id) : null;
-        if ($prompts !== null) {
-            $prompts = UltronPromptOffer::forRuntime($prompts, $generationContract);
-        }
         /*
          * Y LA PREGUNTA SUGERIDA, EN EL REGISTRO PUBLICADO (apartado 4 del
          * cierre V2, H4-9, T-5): con la versión ofrecida en «profesional», de
@@ -471,9 +488,16 @@ class UltronDecideService
          * «regenerar antes de sustituir», ola 3). Sin oferta del Studio con el
          * parche del motor, no hay lista y el turno es el de siempre.
          */
-        $catalogo = $this->knowledge->activePlans();
-        $politica = CommercialTurnPolicy::decide($intentTurno, $phase, $memory, $catalogo, $resolved, (string) $message->body);
-        $panorama = $this->listaDelPanorama($prompts, $politica, $resolved, $catalogo, $intentTurno, (string) $message->body);
+        $catalogo = $commercialSnapshot['plans'] ?? $this->knowledge->activePlans();
+        $politica = CommercialTurnPolicy::decide($intentTurno, $phase, $memory, $catalogo, $resolved, (string) $message->body, $commercialSnapshot !== null);
+        $panorama = $this->listaDelPanorama($prompts, $politica, $resolved, $catalogo, $intentTurno, (string) $message->body, $commercialSnapshot);
+        $politica = CommercialTurnPolicy::withOfferedPlans($politica, $panorama['po'] ?? []);
+        $commercialIds = $commercialSnapshot === null ? [] : UltronCommercialCatalog::relevantIds(
+            $commercialSnapshot, $panorama['po'] ?? [], (string) $message->body, $resolved, $politica['commercial_policy'] ?? []);
+        if ($commercialSnapshot !== null) {
+            $novelty = $this->novelty->guidance($memory,
+                UltronCommercialCatalog::memoryPlans($commercialSnapshot, (string) $message->body, $commercialIds), $resolved);
+        }
         // Con la lista ofrecida, el turno responde con ella: ni recomendar uno ni preguntar (PT-17, L3; lo mismo en el laboratorio).
         $strategyHints = StrategyContract::conLaLista($strategyHints, $panorama !== null);
 
@@ -491,7 +515,8 @@ class UltronDecideService
                 'lifecycle_mode' => $strategyHints['lifecycle_mode'],
             ], 'payment_state' => (string) ($payment['state'] ?? 'none')] + ($prompts === null ? [] : ['sp' => $prompts['sp']])
                 // La lista que eligió el servidor, firmada: el commit sustituye `{{PLAN_k}}` por el plan k de ESTA lista.
-                + ($panorama === null ? [] : ['po' => $panorama['po']]),
+                + ($panorama === null ? [] : ['po' => $panorama['po']])
+                + ($commercialSnapshot === null ? [] : ['cc' => UltronCommercialCatalog::stamp($commercialSnapshot)]),
         );
 
         return [
@@ -544,7 +569,8 @@ class UltronDecideService
                 'strategy_hints' => $strategyHints,
                 'recent_messages' => $this->recentMessages($conversation),
                 'knowledge_base' => $this->knowledge->groupedForPrompt(),
-                'active_plans' => $this->plansWithoutPrice(),
+                'active_plans' => $commercialSnapshot === null ? $this->plansWithoutPrice()
+                    : UltronCommercialCatalog::plansWithoutPrice($commercialSnapshot, $politica['commercial_policy'] ?? [], (string) $message->body, $commercialIds),
                 /*
                  * Hechos del gimnasio que el modelo puede afirmar: clases con día y
                  * hora, cuántos entrenadores y de qué (nunca quiénes), y horario de
@@ -595,7 +621,7 @@ class UltronDecideService
                  *
                  * Va el id, nunca el precio: ULTRON sigue sin ver una cifra.
                  */
-                'default_plan_id' => $this->knowledge->defaultMonthlyPlan()?->id,
+                'default_plan_id' => $commercialSnapshot === null ? $this->knowledge->defaultMonthlyPlan()?->id : UltronCommercialCatalog::defaultPlanId($commercialSnapshot),
                 /*
                  * LO QUE EL TURNO YA TIENE DECIDIDO, ANTES DE REDACTAR.
                  *
@@ -627,6 +653,9 @@ class UltronDecideService
                  * arriba: es lo único que llega entero al redactor de S1 sin
                  * tocar n8n (plan del arquitecto §3 P-3, cambio 2).
                  */
+                ...($commercialSnapshot === null ? [] : ['commercial_facts' => UltronCommercialCatalog::forPrompt($commercialSnapshot,
+                    $commercialIds, $politica['commercial_policy'] ?? [], (string) $message->body)]),
+                ...($commercialRuntime === null ? [] : ['commercial_runtime' => $commercialRuntime]),
                 'commercial_turn_policy' => $this->politicaDelTurno($politica)
                     + ($panorama === null ? [] : ['plans_overview' => $panorama['overview']]),
                 /*

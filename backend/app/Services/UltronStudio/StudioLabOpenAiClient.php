@@ -139,7 +139,7 @@ final class StudioLabOpenAiClient implements StudioLabEngineModelClient, StudioL
             return self::result(self::CLASS_NOT_CONFIGURED);
         }
         try {
-            $cuerpo = StudioLabEngineTransport::body($node, $system, $user);
+            $cuerpo = StudioLabEngineTransport::forExecution($node, $system, $user);
         } catch (InvalidArgumentException) {
             // Defensa local: un prompt especializado sin su contrato no se
             // degrada al perfil Legacy ni sale al proveedor.

@@ -1,0 +1,61 @@
+{
+  "schema": "pt17-p1-p4-approved-local/1",
+  "status": "OWNER_APPROVED_LOCAL_IMPLEMENTATION_NOT_INTEGRATION_APPROVAL",
+  "authorizationSource": "Current owner message: ULTRON STUDIO — PT-17 — CIERRE DE POLÍTICAS P1–P4 Y BLOQUEOS",
+  "approvedPolicies": {
+    "P1": "Responder distintas necesidades, priorizando lo solicitado; no omitir preguntas importantes ni inventar para cubrir todo.",
+    "P2": "Recomendar por necesidades, preferencias, presupuesto y frecuencia verificables; nunca por mayores ingresos; preguntar breve cuando falte un dato esencial.",
+    "P3": "Comparar hechos oficiales: duración, entradas, precio total, unidad y condiciones; no equiparar alcances distintos.",
+    "P4": "Cobertura honesta dentro de los límites vigentes; reconocer lo pendiente, sin inventar, recortar, reparar, dividir ni ampliar criterios silenciosamente."
+  },
+  "implementation": {
+    "compiler": 9,
+    "commercialPolicyContract": "ultron-commercial-policy/1",
+    "generationProfile": "ultron-list-bounded/3",
+    "strictSchema": "pattern + maxLength unchanged",
+    "expectedRawCapsForHistoricalPT17Fixture": {
+      "withoutApp": 264,
+      "withApp": 231
+    },
+    "historicalPolicyDefault": "Existing CommercialTurnPolicy::decide outputs unchanged when current signed C9 opt-in is false.",
+    "commercialAcceptance": {
+      "finalMinimum": "17/20",
+      "initialMinimum": "12/20",
+      "cap": 320,
+      "severeErrors": 0,
+      "trims": 0,
+      "unjustifiedFallbacks": 0,
+      "counterQualification": "Existing commercial count excludes URLs; physical message length may exceed320."
+    }
+  },
+  "confirmedFixes": [
+    "Mixed eligible-list queries preserve explicit additional questions; list-only answer cannot become Gate2 advisory success when an additional question is proved absent.",
+    "Customer-fit candidate constraints supersede flagship ordering; no arbitrary flagship rejection in commit. Sensitive/paid/memory/greeting/active-goal authorities are preserved.",
+    "Server-derived total-price comparisons bind the stated global or pair scope; relative inequalities and ties validated with official values, no price values sent to model.",
+    "Canonical official benefit references bind the actual eligible plan; unsupported/ambiguous needs remain unverified.",
+    "Truncated or redacted memory is not reused as a complete customer need.",
+    "Current runtime strategist replaces contradictory default/first-plan instructions; historical signed bundles unchanged.",
+    "Current strategy validation is bound into runtime fingerprint; queued incompatible runs stop before model calls."
+  ],
+  "historicalPreservation": {
+    "previous89Manifest": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+    "previousPackageSeal": "6a8b1f87214a3c63c88d8f3284d71da8963fc31558fcf90bd14aac86a68894f5",
+    "historicalMeasuredVersion": "12df16e2-6f7d-45fc-8abf-9ca6bf4caef5",
+    "acceptanceState": "FAIL_CLOSED_NOT_RESUMED"
+  },
+  "authorizationDoesNotInclude": [
+    "Paid OpenAI calls",
+    "Commit/push/merge",
+    "Production writes or deployment",
+    "Changing Legacy or published n8n",
+    "New H9/WhatsApp exception"
+  ],
+  "remainingControls": [
+    "Final regression and independent review",
+    "Exact final package documentary guard authorization",
+    "New acceptance candidate real backend Draft creation and reviewer under separate authorized backend access",
+    "Fresh full-payload estimate, current admission budgets, express API-spend approval",
+    "Real commercial acceptance and final production checkpoint"
+  ],
+  "newCompileArchitecture": false
+}

@@ -10,9 +10,12 @@ use App\Models\UltronStudio\StudioLabRunCase;
 use App\Models\UltronStudio\StudioLabScenario;
 use App\Models\UltronStudio\StudioVersion;
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\UltronStudio\StudioLabCost;
 use App\Services\UltronStudio\StudioLabEngineCase;
+use App\Services\UltronStudio\StudioLabEngineContext;
 use App\Services\UltronStudio\StudioLabEngineFlow;
+use App\Services\UltronStudio\StudioLabEngineTransport;
 use App\Services\UltronStudio\StudioLabPrompts;
 use App\Services\UltronStudio\StudioLabRunner;
 use App\Services\UltronStudio\StudioLabRuns;
@@ -111,10 +114,20 @@ class UltronStudioLabEngineRunnerTest extends TestCase
         $this->assertSame($run->results_hash, StudioLabRuns::resultsHash($run, $run->cases()->get()), 'la huella se recalcula igual, con el bloque engine');
 
         // Lo que recibió cada nodo: el prompt compilado de su rol de ESTA versión, con un timeout de 15 s.
-        $roles = StudioPromptBundle::rolesFor($run->target_snapshot['engine']['governed'])['roles'];
+        $frozen = $run->target_snapshot['engine'];
+        $bundle = StudioPromptBundle::rolesFor($frozen['governed'], $frozen['version'], $frozen['contentHash']);
+        $roles = $bundle['roles'];
+        $scenario = StudioLabScenarios::contentOf(StudioLabScenario::query()->where('code', 'C-01')->sole());
+        $context = app(StudioLabEngineContext::class)->build($scenario, $bundle['sp'])['decide']['context'];
         foreach ($cliente->engineCalls as $l) {
             $role = StudioLabEngineFlow::NODES[$l['node']]['role'];
-            $this->assertSame(UltronListTurnPrompts::select($role, $roles[$role], false), $l['system'], 'en este escenario de saludo se invoca la variante general firmada');
+            $signed = json_decode($roles[$role], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame($signed['general'], UltronListTurnPrompts::select($role, $roles[$role], false), 'La selección histórica firmada conserva sus bytes.');
+            $this->assertSame(StudioLabEngineFlow::executionInstructions($l['node'], $roles, $context), $l['system']);
+            $this->assertStringStartsWith(UltronListTurnPrompts::GENERAL_MARK."\n", $l['system'], 'C9 actual sin lista usa su proyección comercial explícita.');
+            $body = StudioLabEngineTransport::forExecution($l['node'], $l['system'], $l['user']);
+            $this->assertSame($l['system'], $body['instructions']);
+            $this->assertSame(['user'], array_column($body['input'], 'role'), 'Los datos no comparten el canal de instrucciones.');
             $this->assertSame(StudioLabEngineCase::CALL_TIMEOUT_SECONDS, $l['timeout']);
         }
         $this->assertSame([0, 0], [$cliente->remaining(), count($cliente->engineScript)]);
@@ -129,8 +142,9 @@ class UltronStudioLabEngineRunnerTest extends TestCase
         $client = $this->script([]);
         $run = $this->launchEngine(['C-01']);
         $target = $run->target_snapshot;
-        $this->assertSame(StudioLabPrompts::ENGINE_JUDGE_VERSION, $target['engine']['judgeVersion']);
-        $this->assertSame(StudioLabPrompts::engineJudgeHash(), $target['engine']['judgeHash']);
+        $this->assertSame(StudioLabPrompts::engineJudgeVersion($target), $target['engine']['judgeVersion']);
+        $this->assertSame(StudioLabPrompts::engineJudgeHash($target), $target['engine']['judgeHash']);
+        $this->assertSame(StudioLabPrompts::ENGINE_JUDGE_WRITING_VERSION, $target['engine']['judgeVersion']);
         $target['engine']['judgeHash'] = str_repeat('0', 64);
         // Se prueba la defensa del worker con una copia en memoria, sin violar la inmutabilidad de la fila.
         $case = StudioLabRunCase::query()->where('run_id', $run->id)->sole();
@@ -142,6 +156,73 @@ class UltronStudioLabEngineRunnerTest extends TestCase
         $this->assertSame(['error', 'internal_error', [], 0], [$case->status, $case->error_code, $case->calls, (int) $case->cost_micros]);
         $this->assertSame([], $client->engineCalls);
         $this->assertSame([], $client->calls);
+        Http::assertNothingSent();
+    }
+
+    public function test_catalogo_congelado_al_crear_el_lote_detiene_un_cambio_antes_de_gastar(): void
+    {
+        $client = $this->script([]);
+        $run = $this->launchEngine(['C-01']);
+        $frozen = $run->target_snapshot;
+        $this->assertSame(UltronCommercialCatalog::CONTRACT,
+            $frozen['engine']['commercialCatalog']['contract']);
+        Plan::query()->whereKey(4)->update(['price' => 81000]);
+
+        $run = $this->drain($run->uuid);
+        $case = StudioLabRunCase::query()->where('run_id', $run->id)->sole();
+        $this->assertSame(['stopped', 'catalog_changed'], [$run->status, $run->stop_reason]);
+        $this->assertSame(['error', 'catalog_changed', null, null, [], 0],
+            [$case->status, $case->error_code, $case->reply, $case->outcome, $case->calls, (int) $case->cost_micros]);
+        $this->assertSame(['blocked', 'catalog_changed'], array_values($case->engine['final']));
+        $this->assertSame([], $case->engine['drafts']);
+        $this->assertSame($frozen, $run->target_snapshot, 'No se reescribe el catálogo histórico para admitir el caso.');
+        $this->assertSame([], $client->engineCalls);
+        $this->assertSame([], $client->calls);
+        Http::assertNothingSent();
+    }
+
+    public static function catalogChangesDuringGeneration(): array
+    {
+        return ['primer Composer' => [2], 'tercer crítico, después del último check' => [7]];
+    }
+
+    #[DataProvider('catalogChangesDuringGeneration')]
+    public function test_cambio_de_catalogo_durante_generacion_conserva_borradores_y_coste_sin_juez_ni_fallback(int $atCall): void
+    {
+        $client = $this->script([]);
+        $client->engineScript = [
+            self::paso(StudioLabEngineFlow::STRATEGIST, self::estrategia(), [3000, 200]),
+            self::paso(StudioLabEngineFlow::COMPOSER, self::borrador(self::DE_USTED), [4000, 60]),
+            self::paso(StudioLabEngineFlow::CRITIC, self::revisor('fail'), [3500, 40]),
+            self::paso(StudioLabEngineFlow::RETRY, self::borrador(self::DE_USTED.' Con gusto.'), [4100, 50]),
+            self::paso(StudioLabEngineFlow::CRITIC_2, self::revisor('fail'), [3500, 40]),
+            self::paso(StudioLabEngineFlow::RETRY_2, self::borrador('Buenas tardes. ¿Le cuento?'), [4100, 50]),
+            self::paso(StudioLabEngineFlow::CRITIC_3, self::revisor('pass'), [3500, 40]),
+        ];
+        $client->whileEngineWaiting = static function (int $n) use ($atCall): void {
+            if ($n === $atCall) {
+                Plan::query()->whereKey(4)->update(['benefits' => json_encode(['Beneficio actualizado durante la generación'])]);
+            }
+        };
+
+        $run = $this->drain($this->launchEngine(['C-01'])->uuid);
+        $case = StudioLabRunCase::query()->where('run_id', $run->id)->sole();
+        $this->assertSame(['stopped', 'catalog_changed'], [$run->status, $run->stop_reason]);
+        $this->assertSame(['error', 'catalog_changed', null, null],
+            [$case->status, $case->error_code, $case->reply, $case->outcome]);
+        $this->assertSame(['blocked', 'catalog_changed'], array_values($case->engine['final']));
+        $this->assertCount($atCall === 2 ? 1 : 3, $case->engine['drafts']);
+        $this->assertSame(self::DE_USTED, $case->engine['drafts'][0]['text'], 'Se conserva el borrador original, sin reparación.');
+        $this->assertCount($atCall, $case->calls);
+        $this->assertCount($atCall, $client->engineCalls);
+        $this->assertGreaterThan(0, (int) $case->cost_micros);
+        $this->assertSame((int) $case->cost_micros, (int) $run->cost_micros);
+        $expected = array_sum(array_map(static fn (array $call): int => StudioLabCost::actualMicros([
+            'inputTokens' => $call['inputTokens'], 'outputTokens' => $call['outputTokens'], 'reasoningTokens' => 0,
+        ], $run->prices), $case->calls));
+        $this->assertSame($expected, (int) $case->cost_micros, 'Las llamadas completadas se liquidan una sola vez.');
+        $this->assertSame([], $client->calls, 'Un contexto obsoleto no se paga al juez.');
+        $this->assertNotContains('judge', array_column($case->calls, 'role'));
         Http::assertNothingSent();
     }
 

@@ -84,7 +84,90 @@ final class StudioListN8nFlowTest extends TestCase
                 $this->assertTrue($actual['ok'], ($actual['error'] ?? '').' '.$name);
                 $user = Flow::encode(Flow::userPayload($name, $decide, '¿Qué planes tienen?', $ran, $inputs[$name]));
                 $instructions = UltronListTurnPrompts::select($spec['role'], $roles[$spec['role']], $listTurn);
-                $this->assertSame(Transport::body($name, $instructions, $user), $actual['result'][0]['json']['ultron_request']['body'], $name.' list='.(int) $listTurn);
+                $this->assertSame(Transport::forExecution($name, $instructions, $user), $actual['result'][0]['json']['ultron_request']['body'], $name.' list='.(int) $listTurn);
+            }
+        }
+    }
+
+    public function test_all_seven_s3_payloads_receive_the_same_authorised_commercial_facts_as_php(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        [$decide, $ran, $roles, $inputs, $lookup] = self::context(true);
+        $facts = ['contract' => 'ultron-commercial-facts/1', 'catalog_hash' => str_repeat('a', 64),
+            'plans' => [['plan_id' => 7, 'name' => 'Inicial', 'duration_days' => 30,
+                'benefits_available' => true, 'conditions_available' => true,
+                'benefits' => [['ref' => 'plan:7:benefit:'.hash('sha256', 'Acceso a pesas'), 'text' => 'Acceso a pesas']],
+                'conditions' => []]]];
+        $decide['context']['commercial_facts'] = $facts;
+        $lookup['Pedir Contexto al CRM'] = $decide;
+        $lookup[Flow::VALIDATE]['context'] = $decide;
+        $ran[Flow::VALIDATE]['context'] = $decide;
+        $inputs[Flow::STRATEGIST] = $decide;
+        $inputs[Flow::COMPOSER]['context'] = $decide;
+        foreach (Flow::NODES as $name => $spec) {
+            $actual = self::execute($nodes[S3::prepareName($name)]['parameters']['jsCode'], $inputs[$name], $lookup);
+            $this->assertTrue($actual['ok'], $name);
+            $user = Flow::encode(Flow::userPayload($name, $decide, '¿Qué planes tienen?', $ran, $inputs[$name]));
+            $instructions = UltronListTurnPrompts::select($spec['role'], $roles[$spec['role']], true);
+            $expected = Transport::forExecution($name, $instructions, $user);
+            $this->assertSame($expected, $actual['result'][0]['json']['ultron_request']['body'], $name);
+            $payload = json_decode($expected['input'][0]['content'][0]['text'], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame($facts, $payload['commercial_facts']);
+            $this->assertArrayNotHasKey('price', $payload['commercial_facts']['plans'][0]);
+        }
+    }
+
+    public function test_new_facts_are_an_execution_extension_without_mutating_historical_s2_keys_even_when_null(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        foreach ([false, true] as $listTurn) {
+            [$decide, $ran, $roles, $inputs, $lookup] = self::context($listTurn);
+            $historical = [];
+            foreach (Flow::NODES as $name => $spec) {
+                $this->assertNotContains('commercial_facts', $spec['keys'], 'The S2 descriptor remains byte-compatible.');
+                $historical[$name] = Flow::userPayload($name, $decide, '¿Qué planes tienen?', $ran, $inputs[$name]);
+                $this->assertArrayNotHasKey('commercial_facts', $historical[$name]);
+            }
+            $decide['context']['commercial_facts'] = null;
+            $lookup['Pedir Contexto al CRM'] = $decide;
+            $lookup[Flow::VALIDATE]['context'] = $decide;
+            $ran[Flow::VALIDATE]['context'] = $decide;
+            $inputs[Flow::STRATEGIST] = $decide;
+            $inputs[Flow::COMPOSER]['context'] = $decide;
+            foreach (Flow::NODES as $name => $spec) {
+                $payload = Flow::userPayload($name, $decide, '¿Qué planes tienen?', $ran, $inputs[$name]);
+                $this->assertArrayHasKey('commercial_facts', $payload);
+                $this->assertNull($payload['commercial_facts']);
+                $without = $payload;
+                unset($without['commercial_facts']);
+                $this->assertSame($historical[$name], $without);
+                $actual = self::execute($nodes[S3::prepareName($name)]['parameters']['jsCode'], $inputs[$name], $lookup);
+                $this->assertTrue($actual['ok'], $name);
+                $instructions = UltronListTurnPrompts::select($spec['role'], $roles[$spec['role']], $listTurn);
+                $this->assertSame(Transport::forExecution($name, $instructions, Flow::encode($payload)),
+                    $actual['result'][0]['json']['ultron_request']['body'], $name);
+            }
+        }
+    }
+
+    public function test_a_changed_catalogue_stops_both_real_readers_before_another_model_call(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        foreach ([1 => [Flow::READ_1, Flow::COMPOSER], 2 => [Flow::READ_2, Flow::RETRY]] as $attempt => [$reader, $composer]) {
+            $draft = self::model(['reply_draft' => '{{LISTA_DE_PLANES}}']);
+            $response = ['statusCode' => 200, 'body' => [
+                'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
+                'pass' => false, 'defects' => [['code' => 'catalog_changed']], 'issues' => ['context_use'],
+                'notes' => 'Obtenga un contexto nuevo.', 'may_rewrite' => false, 'rewrite' => false,
+            ]];
+            $actual = self::execute($nodes[$reader]['parameters']['jsCode'], $response, [$composer => $draft]);
+            $this->assertFalse($actual['ok']);
+            $this->assertStringContainsString('catalog_changed', $actual['error']);
+            try {
+                Flow::readCheck($attempt, $draft, $response);
+                $this->fail('PHP must stop on the same stale catalogue.');
+            } catch (InvalidArgumentException $exception) {
+                $this->assertStringContainsString('catalog_changed', $exception->getMessage());
             }
         }
     }
@@ -118,8 +201,49 @@ final class StudioListN8nFlowTest extends TestCase
             $bad['output'][0]['content'][0]['text'] = json_encode(array_replace($output, ['reply_draft' => $invalid]));
             $badResponses[] = $bad;
         }
+        $replySchema = $prepared['ultron_request']['body']['text']['format']['schema']['properties']['reply_draft'];
+        $this->assertArrayHasKey('anyOf', $replySchema);
+        $plain = $replySchema['anyOf'][0];
+        $app = $replySchema['anyOf'][1];
+        foreach ([
+            str_repeat('👩', $plain['maxLength'] - mb_strlen('{{LISTA_DE_PLANES}}') + 1).'{{LISTA_DE_PLANES}}',
+            str_repeat('ñ', $app['maxLength'] - mb_strlen('{{LISTA_DE_PLANES}}{{APP_LINKS}}') + 1).'{{LISTA_DE_PLANES}}{{APP_LINKS}}',
+            '{{LISTA_DE_PLANES}}{{APP_LINKS}} texto posterior',
+        ] as $invalid) {
+            $bad = $response;
+            $bad['output'][0]['content'][0]['text'] = json_encode(array_replace($output, ['reply_draft' => $invalid]), JSON_UNESCAPED_UNICODE);
+            $badResponses[] = $bad;
+        }
+        foreach (['\\ud800', '\\udfff'] as $orphan) {
+            $bad = $response;
+            $bad['output'][0]['content'][0]['text'] = '{"reply_draft":"'.$orphan.'{{LISTA_DE_PLANES}}","uses_price_placeholder":true,"questions_asked":0,"plans_mentioned":2}';
+            $badResponses[] = $bad;
+        }
         foreach ($badResponses as $bad) {
             $this->assertFalse(self::execute($code, $bad, $lookup)['ok']);
+        }
+    }
+
+    public function test_ending_defect_survives_both_real_s3_readers_with_php_parity(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        $raw = 'Estos son los planes: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a ver,';
+        $draft = self::model(['reply_draft' => $raw, 'questions_asked' => 0, 'plans_mentioned' => 3]);
+        foreach ([1 => [Flow::READ_1, Flow::COMPOSER], 2 => [Flow::READ_2, Flow::RETRY]] as $attempt => [$reader, $composer]) {
+            $response = ['statusCode' => 200, 'body' => [
+                'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
+                'pass' => false, 'defects' => [['code' => 'incomplete_ending', 'detail' => null]],
+                'issues' => ['naturalness'], 'notes' => 'Reescriba una respuesta completa; la pregunta es opcional.',
+                'may_rewrite' => true, 'rewrite' => true,
+            ]];
+            $result = self::execute($nodes[$reader]['parameters']['jsCode'], $response, [$composer => $draft]);
+            $this->assertTrue($result['ok']);
+            $actual = $result['result'][0]['json'];
+            $this->assertSame($draft['output'], $actual['output']);
+            $this->assertSame(Flow::readCheckBody($attempt, $response), $actual['ultron_check']);
+            $this->assertSame(['incomplete_ending'], $actual['ultron_check']['codes']);
+            $this->assertTrue($actual['ultron_check']['rewrite']);
+            $this->assertFalse($actual['ultron_check']['error']);
         }
     }
 
@@ -213,6 +337,7 @@ final class StudioListN8nFlowTest extends TestCase
             'lista con fallo real del revisor' => [true, true, $hard, false, true],
             'lista con reescritura del servidor' => [true, true, $base, true, true],
             'lista con tercer borrador' => [true, true, $base, true, true],
+            'lista con tercer borrador por cierre inconcluso' => [true, true, $base, true, true],
             'lista con servidor caído' => [true, true, $soft, false, true],
         ] as $label => [$listTurn, $regeneration, $firstCritic, $serverRewrite, $expectsRetry]) {
             [$decide, , $roles] = self::context($listTurn);
@@ -241,10 +366,11 @@ final class StudioListN8nFlowTest extends TestCase
             $decide['context']['active_plans'] = [['id' => 7], ['id' => 11]];
             $draft = ['reply_draft' => $listTurn ? '{{LISTA_DE_PLANES}}' : 'Respuesta general sintética.', 'uses_price_placeholder' => $listTurn, 'questions_asked' => 0, 'plans_mentioned' => $listTurn ? 2 : 0];
             $pins = [Flow::STRATEGIST => self::model($strategy), Flow::COMPOSER => self::model($draft), Flow::CRITIC => self::model($firstCritic), Flow::RETRY => self::model($draft), Flow::CRITIC_2 => self::model($base)];
+            $ending = str_contains($label, 'inconcluso');
             $check = static fn (int $attempt, bool $rewrite): array => ['statusCode' => 200, 'body' => [
                 'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
-                'pass' => ! $rewrite, 'defects' => $rewrite ? [['code' => 'length_over_cap', 'detail' => null]] : [],
-                'issues' => $rewrite ? ['progressive_disclosure'] : [], 'notes' => $rewrite ? 'Más breve, conserve la ranura.' : '',
+                'pass' => ! $rewrite, 'defects' => $rewrite ? [['code' => $ending ? 'incomplete_ending' : 'length_over_cap', 'detail' => null]] : [],
+                'issues' => $rewrite ? [$ending ? 'naturalness' : 'progressive_disclosure'] : [], 'notes' => $rewrite ? 'Reescriba completo, conserve la ranura.' : '',
                 'may_rewrite' => $rewrite, 'rewrite' => $rewrite,
                 'budget' => ['max_drafts' => 3, 'elapsed_s' => 4, 'reason' => $rewrite ? null : 'list_final'],
             ]];
@@ -268,9 +394,18 @@ final class StudioListN8nFlowTest extends TestCase
                 $actual = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
                 $this->assertSame('done', $actual['status'], $label.': '.($actual['error'] ?? ''));
                 $this->assertSame($lab['order'], $actual['order'], $label);
-                $this->assertSame($lab['sent'], $actual['sent'], $label);
+                // walk() passes the original signed roles to its model client;
+                // the current transport projects writing guidance on the wire.
+                $wireMessages = [];
                 foreach ($lab['sent'] as $name => $messages) {
-                    $this->assertSame(Transport::body($name, $messages['system'], $messages['user']), $actual['requests'][$name], $label.' '.$name);
+                    $request = Transport::forExecution($name, $messages['system'], $messages['user']);
+                    $wireMessages[$name] = isset($request['instructions'])
+                        ? ['system' => $request['instructions'], 'user' => $request['input'][0]['content'][0]['text']]
+                        : ['system' => $request['input'][0]['content'][0]['text'], 'user' => $request['input'][1]['content'][0]['text']];
+                }
+                $this->assertSame($wireMessages, $actual['sent'], $label);
+                foreach ($lab['sent'] as $name => $messages) {
+                    $this->assertSame(Transport::forExecution($name, $messages['system'], $messages['user']), $actual['requests'][$name], $label.' '.$name);
                 }
                 $this->assertSame(array_keys($lab['bodies']), array_keys($actual['bodies']), $label);
                 foreach ($actual['bodies'] as $name => $body) {
@@ -279,6 +414,13 @@ final class StudioListN8nFlowTest extends TestCase
                 $this->assertSame($lab['commit']['reply_draft'], $actual['commit']['proposal']['reply_draft'], $label);
                 $this->assertSame($lab['commit']['attempt'], $actual['commit']['critic']['attempt'], $label);
                 $this->assertSame($lab['commit']['critic'], $actual['commit']['critic'], $label);
+                // These synthetic replies have no usage. S3 records null;
+                // the PHP runner adds tokens after walk(), rather than here.
+                $regeneration = $lab['commit']['regeneration'];
+                $this->assertSame(is_array($regeneration) ? $regeneration + ['tokens' => null] : null, $actual['commit']['regeneration'] ?? null, $label);
+                if ($ending) {
+                    $this->assertSame(['incomplete_ending'], $actual['commit']['regeneration']['rewrites'][1]['codes']);
+                }
                 $this->assertSame($expectsRetry, in_array(Flow::RETRY, $actual['order'], true), $label);
                 $this->assertSame($firstCritic, $actual['ran'][Flow::CRITIC]['output'][0]['content'][0]['text'] ?? $firstCritic, 'el arbitraje no reescribe el veredicto del revisor');
             }

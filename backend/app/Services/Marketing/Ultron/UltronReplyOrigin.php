@@ -274,7 +274,7 @@ final class UltronReplyOrigin
             }
             $codigos = [];
             foreach (is_array($r['codes'] ?? null) ? $r['codes'] : [] as $c) {
-                if (is_string($c) && in_array($c, UltronRegenerationNotes::CODES, true) && ! in_array($c, $codigos, true)) {
+                if (is_string($c) && in_array($c, UltronRegenerationNotes::C9_CODES, true) && ! in_array($c, $codigos, true)) {
                     $codigos[] = $c;
                 }
             }
@@ -319,7 +319,7 @@ final class UltronReplyOrigin
             [$codigo, $detalle] = is_string($c) ? array_pad(explode('/', $c, 2), 2, null) : [null, null];
             $delVocabulario = $codigo === UltronRegenerationNotes::PLANS_OVERVIEW
                 ? in_array($detalle, UltronRegenerationNotes::DETAILS, true)
-                : $detalle === null && in_array($codigo, UltronRegenerationNotes::CODES, true);
+                : $detalle === null && in_array($codigo, UltronRegenerationNotes::C9_CODES, true);
             if ($delVocabulario && ! in_array($c, $codigos, true)) {
                 $codigos[] = $c;
             }

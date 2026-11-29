@@ -179,10 +179,13 @@ class StudioLabEngineFlowParityTest extends TestCase
         $codigo = array_map(static fn (string $n): string => hash('sha256', $nodos[$n]['parameters']['jsCode']), array_combine(array_keys(F::PORTED_CODE_SHA256), array_keys(F::PORTED_CODE_SHA256)));
         $this->assertSame(hash('sha256', F::encode([
             'flowRev' => F::FLOW_REV, 'nodes' => $desdeElFlujo, 'connections' => $aristas, 'code' => $codigo,
+            'checkCodes' => F::CHECK_CODES,
             'generation' => ['envelope' => UltronListTurnPrompts::ENVELOPE, 'contract' => UltronListTurnContract::CONTRACT,
                 'transport' => StudioLabEngineTransport::artifactDefinition(), 'criticGate' => hash('sha256', UltronListCriticGate::javascript()),
                 'roleSelector' => hash('sha256', UltronListTurnPrompts::javascript()),
-                'renderContract' => hash('sha256', UltronListTurnContract::javascript())],
+                'renderContract' => hash('sha256', UltronListTurnContract::javascript()),
+                'commercialStrategy' => hash('sha256', F::commercialStrategyJavascript()),
+                'commercialValidation' => F::commercialValidationDefinition()],
         ])), F::nodesHash(), 'the current seal adds explicit c9 semantics to the preserved node graph');
     }
 
