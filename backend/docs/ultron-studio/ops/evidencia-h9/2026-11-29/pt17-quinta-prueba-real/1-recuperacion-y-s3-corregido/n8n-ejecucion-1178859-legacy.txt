@@ -1,0 +1,27 @@
+── extracto tomado a las 2026-11-29 21:52:39 UTC · ejecución 1178859 del flujo PT17C9S3C1e01463
+fila (id | flujo | estado | modo | inicio UTC | fin UTC | segundos | reintento de | borrada):
+   1178859 | PT17C9S3C1e01463 | success | webhook | 2026-11-29 21:11:28.106 | 21:11:41.513 | 13.41 | - | -
+versión del flujo con la que corrió: - · nombre: Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1) · huella md5 de los datos: 46028a872165c632de122bb988c7ddb0
+recorrido (orden | desde el inicio | duración | estado | nodo | elementos por salida | campos de la lista cerrada):
+   último nodo: Responder al CRM · error de la ejecución: ninguno · nodos ejecutados: 21
+     0      +0ms      1ms success  Entrada ULTRON                                 salidas [1]  
+     1      +1ms     52ms success  Normalizar Evento                              salidas [1]  
+     2     +53ms   3976ms success  Pedir Contexto al CRM                          salidas [1,0]  · superseded=false ok=true studio_prompts.mode="legacy"
+     3   +4030ms      1ms success  Mensaje superado?                              salidas [0,1]  · superseded=false ok=true studio_prompts.mode="legacy"
+     4   +4031ms    150ms success  Elegir Prompts                                 salidas [1]  · superseded=false ok=true
+     5   +4182ms    137ms success  Preparar Responses · Strategist                salidas [1]  · ultron_request.profile="n8n-response-values/1" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=700
+     6   +4319ms   3552ms success  Responses API · Strategist                     salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=15350 usage.output_tokens=148
+     7   +7871ms     22ms success  Strategist                                     salidas [1]  · usage.input_tokens=15350 usage.output_tokens=148
+     8   +7893ms     22ms success  Validar Estrategia                             salidas [1]  
+     9   +7915ms     32ms success  Preparar Responses · Composer                  salidas [1]  · ultron_request.profile="n8n-response-values/1" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=600
+    10   +7948ms   2334ms success  Responses API · Composer                       salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=14537 usage.output_tokens=61
+    11  +10282ms     21ms success  Composer                                       salidas [1]  · usage.input_tokens=14537 usage.output_tokens=61
+    12  +10303ms      2ms success  ¿Comprobar 1?                                  salidas [0,1]  · usage.input_tokens=14537 usage.output_tokens=61
+    13  +10305ms     52ms success  Preparar Responses · Critic Comercial          salidas [1]  · ultron_request.profile="n8n-response-values/1" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=400
+    14  +10357ms   1818ms success  Responses API · Critic Comercial               salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=11630 usage.output_tokens=83
+    15  +12175ms     23ms success  Critic Comercial                               salidas [1]  · usage.input_tokens=11630 usage.output_tokens=83
+    16  +12199ms      2ms success  Critic aprueba?                                salidas [1,0]  · usage.input_tokens=11630 usage.output_tokens=83
+    17  +12201ms     46ms success  Preparar Commit                                salidas [1,0]  · prompts.mode="legacy" prompts.flow_rev="S3" prompts.bundle_hash="3f6a5674ad37037f7456d9f84dc8920a0b9f37a9c5e7e90b7d07c3685a86c902"
+    18  +12247ms   1140ms success  Ejecutar en el CRM                             salidas [1,0]  · statusCode=200 body.ok=true body.outcome="sent"
+    19  +13387ms      1ms success  Commit OK?                                     salidas [1,0]  · statusCode=200 body.ok=true body.outcome="sent"
+    20  +13388ms      3ms success  Responder al CRM                               salidas [1]  · statusCode=200 body.ok=true body.outcome="sent"

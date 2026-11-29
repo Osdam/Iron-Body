@@ -1,0 +1,35 @@
+── 2026-11-29 21:47:55 UTC · 16:47:55 en Bogotá
+── 1. la cadena de publicaciones, comprobada por el servidor
+   Llave del motor: canary · estado: applied
+   Cabeza: entrada 7 (publish, 2026-11-29T21:47:02+00:00) · verifica
+   Canario: «Prueba de aceptación 7 · profesional 200 · c9.8» (d11d7485-29aa-464a-a639-c91347653446)
+   Resto: Legacy
+   La publicación vigente cuadra con el motor.
+   código de la comprobación: 0
+── 2. la entrada nueva de la cadena
+   entrada 7 · publish · versión interna 9 · Desarrolladores (Super Admin, cuenta 27) · 2026-11-29 21:47:02 UTC · puerta del laboratorio: {"mode":"required","runUuid":"0dfb2e5e-fd98-482f-8cbd-42f336d236e4","verdictId":4,"promptVersion":"2026-11-12.6"} · reconocido: {"noEffect":[],"previewHash":"a7f7e4678fadf6579da9bd467cdb305f2bec781804f4bd414dc6d9768dd28747"}
+   motivo de la entrada 6 (reversión): Se libera el canario para publicar «Prueba de aceptación 7 · profesional 200 · c9.8» (quinta prueba real). La versión 3 ya no se aplicaba: el motor la ofrecía en Legacy por el cambio de compilador.
+── 3. versiones: las dos de la prueba y cualquiera en canario o publicada
+   4 | 39cfae9f | Prueba de aceptación 3 · profesional 200 | ROLLED_BACK | 11-29 21:43:05
+   9 | d11d7485 | Prueba de aceptación 7 · profesional 200 · c9.8 | CANARY | 11-29 21:47:02
+── 4. traza: lo que el motor ofrece ahora
+   modo studio · motivo None · versión d11d7485 · paquete 863bc1f6 · canaria configurada: True · compilador 9
+── 5. salud
+   errores desde las 21:07:52: 0 · freno: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno. · workers:  14 RUNNING  · cola: vacía
+   mensajes en la #978 desde las 21:12: 0 · salientes a otras conversaciones con origen ULTRON desde las 21:07: 0
+── 6. sonda de la oferta del motor (solo lectura)
+[1] compilador desplegado: 9 · versión «Prueba de aceptación 7 · profesional 200 · c9.8» (CANARY) · huella del paquete que compila hoy: 863bc1f617e179a7
+    strategist        33473 bytes · sha256 25381672e2a1785a · tope de longitud: no · registro: no · texto de la lista de planes: sí
+    composer          34668 bytes · sha256 8e799bafbe0b04d4 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    critic            21091 bytes · sha256 496753dbd3b8c503 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    composer_retry    32420 bytes · sha256 f40628d94668aaf9 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    critic_retry      20742 bytes · sha256 fe97b17ca55e316c · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+[2] llave de prompts: canary · lo que decide ofrecería ahora:
+    a la conversación CANARIA .................. studio · versión d11d7485 · huella 863bc1f6 · motivo -
+    a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+    a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    a las 20 conversaciones no canarias más recientes ... 20 × legacy · out_of_scope · versión -
+    conversación canaria configurada: 978 · canaria de pago: 978
+[3] publicaciones del Studio: 7 · cabeza: entrada 7 (publish, 2026-11-29 21:47:02 UTC)
+    versiones por estado: APPROVED=4 · CANARY=1 · DRAFT=1 · ROLLED_BACK=3
+transacción de solo lectura deshecha; no se ha escrito nada

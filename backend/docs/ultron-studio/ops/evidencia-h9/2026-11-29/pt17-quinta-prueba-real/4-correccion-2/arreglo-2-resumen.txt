@@ -1,0 +1,4 @@
+marketing: código 0 · OK, but some tests were skipped! Tests: 3181, Assertions: 31293, Skipped: 14. 
+guardas: código 1 · FAILURES! Tests: 149, Assertions: 202949, Failures: 1. 
+paridad-y-studio: código 0 · OK (280 tests, 5935 assertions) 
+fin · 22:20:59 UTC

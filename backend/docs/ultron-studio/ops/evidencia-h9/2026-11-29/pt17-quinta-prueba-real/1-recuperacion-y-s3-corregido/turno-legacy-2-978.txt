@@ -1,0 +1,22 @@
+── 21:12:56 UTC · 16:12:56 en Bogotá · conversación #978 desde 2026-11-29 21:07:00 UTC
+── 1. mensajes (id | sentido | quién | estado | hora UTC | caracteres | intentos | error)
+   9270 | inbound | lead |  | 21:11:27 | 4 | 0 | -
+   9271 | outbound | ai | read | 21:11:40 | 156 | 1 | -
+── 2. textos
+   [9270 · inbound · 21:11:27] Hola
+   [9271 · outbound · 21:11:40] Buenas tardes, bienvenido a Iron Body, que gusto atenderte. Cuéntame, ¿qué te gustaría conocer o cómo te puedo acompañar hoy en tu proceso de entrenamiento?
+── 3. de dónde salió cada respuesta (metadatos de los salientes)
+   [9271] claves: ai_action_id,kind,origin,outbox_delivery,recipient
+   [9271] {"kind": "reply", "origin": "ultron", "recipient": "…6026", "ai_action_id": 9065, "outbox_delivery": {"claim": "77351848-91f2-42b3-9567-6cf02fc6ef6e", "state": "accepted", "protocol": "whatsapp-outbox/2", "started_at": "2026-11-29T21:11:40+00:00", "finished_at": "2026-11-29T21:11:41+00:00"}}
+── 4. traza de las instrucciones (últimos turnos)
+   ahora: modo legacy · motivo compiler_changed · versión None · paquete None · compilador 9
+   turno 2026-11-29T21:11Z · declarado {'state': 'applied', 'version8': '39cfae9f'} · ofrecido {'mode': 'legacy', 'reason': 'compiler_changed', 'version8': None, 'bundle8': None} · observado {'mode': 'legacy', 'bundle8': '3f6a5674', 'flowRev': 'S3'} · estado legacy
+── 5. informe de origen de la conversación desde esa hora
+   respuestas: 1 · trazadas: 0 · escritas por el modelo: 1 · al primer intento: 1 · regeneradas: 0 · recortadas: 0 · texto del servidor: 0
+   reescrituras: {"count": 0, "by": [], "codes": []} · respaldos: {"count": 0, "pct": 0.0, "by_reason": [], "policy_codes": [], "recovery_reasons": [], "critic_server": {"by": [], "codes": []}}
+   latencia (s): {"samples": 1, "p50": 13, "p95": 13, "max": 13} · llamadas al modelo: {"samples": 1, "mean": 3.0, "max": 3} · comprobaciones del servidor: {"samples": 0, "mean": null, "max": null} · trabajo: {"events": 1, "retried": 0, "max_attempts": 1} · fuera: 0
+── 6. n8n: ejecuciones del flujo publicado desde esa hora (id | estado | modo | inicio UTC | segundos)
+   1178859 | success | webhook | 21:11:28 | 13
+   dueño del webhook: PT17C9S3C1e01463 · ejecuciones con error del flujo desde esa hora: 0
+── 7. salud
+   errores nuevos: 0 · failed_jobs: 4 (nuevos: 0) · cola: vacía · workers:  14 RUNNING 

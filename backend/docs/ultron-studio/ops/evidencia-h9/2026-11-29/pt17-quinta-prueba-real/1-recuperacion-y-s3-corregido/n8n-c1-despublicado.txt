@@ -1,0 +1,9 @@
+── 21:04:06 UTC · 16:04:06 en Bogotá · n8n sano: 200
+   PT17C9S3C1e01463 | Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1) | activo=false | publicada=- | guardada=7bef452f | 17:51:21
+   PT17C9S3ENe01463 | Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1 · EN | activo=false | publicada=- | guardada=bcb9f3a6 | 17:51:29
+   PT17C9S3R833ad2c | Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8) | activo=false | publicada=- | guardada=96b9d9e1 | 16:29:46
+   PT17C9S3RB0943da | Iron Body - ULTRON - Commercial Advisor (Studio S3 · contrato inicial · RESPALDO) | activo=false | publicada=- | guardada=4b5609ac | 16:29:50
+   PT17C9S3cebafe46 | Iron Body - ULTRON - Commercial Advisor (Studio S3 · contrato inicial) | activo=false | publicada=- | guardada=aa037a79 | 05:03:20
+   webhooks de la ruta iron-body-ultron: 0 · dueño: (ninguno)
+   ejecuciones en vuelo de los tres flujos: 0 · cola de Laravel: vacía · failed_jobs: 4
+VERIFICADO: el flujo actual está despublicado, la ruta no tiene webhook y los otros dos siguen inactivos

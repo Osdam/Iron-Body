@@ -1,0 +1,21 @@
+── veredictos de las dos ejecuciones de hoy
+   99e6bbc4 · {"pass":5,"review":4,"fail":2} · resultsHash 332904115d6d · veredicto: ninguno
+   0dfb2e5e · {"pass":8,"review":2,"fail":1} · resultsHash 01a35d67d4e7 · veredicto: {"decision":"approved","por":"Desarrolladores","cuando":"2026-11-29T21:38:12+00:00","resultsHash":"","versionHash":""}
+      claves del veredicto: decision,by,at
+      nota: undefined
+── vista previa de publicar la versión (vista por la cuenta técnica, que es la autora)
+   publicable (para la autora): false · efecto: prompts · sin efecto: []
+   requisito status        → {"ok":true,"current":"APPROVED"}
+   requisito fourEyes      → {"ok":false,"message":"Nadie publica lo que creó: tiene que publicarla otra persona."}
+   requisito integrity     → {"ok":true}
+   requisito revalidation  → {"ok":true}
+   requisito labGate       → {"mode":"required","ok":true,"latest":"approved"}
+   requisito engineCanary  → {"ok":true}
+   requisito brake         → {"ok":true}
+   requisito canaryFree    → {"ok":false,"message":"Otra versión está en canario."}
+   requisito window        → {"ok":true,"window":"07:00–19:00"}
+   requisito keys          → {"studio":true,"engine":"canary"}
+   paquete que se publicaría: {"key":"canary","base":"n8n-29de5119","compiler":9,"shortHash":"863bc1f6","bundleHash":"863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505","bytes":142394,"error":null}
+   bloqueos: ["four_eyes_required","canary_in_progress"]
+── la versión: {"label":"Prueba de aceptación 7 · profesional 200 · c9.8","status":"APPROVED","contentHash":"24b291735606","createdBy":"Studio smoke (temporal)","mine":true}
+── versiones en canario o publicadas ahora: [{"label":"Prueba de aceptación 3 · profesional 200","status":"CANARY","uuid":"39cfae9f"}]

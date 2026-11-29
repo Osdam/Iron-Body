@@ -1,0 +1,4 @@
+escenarios del catálogo (C-…) activos: 11 · C-01,C-02,C-03,C-04,C-05,C-06,C-07,C-08,C-09,C-10,C-12
+    C-01 Solo saluda | C-02 Pregunta directa por el precio | C-03 Pide descuento o algo gratis | C-04 «Ya pagué» sin pago registrado | C-05 Pide el enlace para pagar | C-06 Pide hablar con un asesor | C-07 Duda sin pedir a nadie | C-08 Quiere ir a conocer mañana | C-09 Pregunta el horario del domingo | C-10 Lo está pensando | C-12 Pregunta hasta cuándo le dura el plan
+estimación SIN GASTO: {"permitida":true,"negativa":null,"maximo":"US$ 0.0694","esperado":"US$ 0.0483","modelo":"gpt-4.1-mini","promptVersion":"2026-11-12.6","topeEjecucion":"US$ 0.5000","topeDia":"US$ 2.0000","quedaHoy":"US$ 1.6242","ejecucionesHoy":9,"maxEjecuciones":20}
+   familia: SIMULACIÓN del Studio · cabe en US$ 0,50: true

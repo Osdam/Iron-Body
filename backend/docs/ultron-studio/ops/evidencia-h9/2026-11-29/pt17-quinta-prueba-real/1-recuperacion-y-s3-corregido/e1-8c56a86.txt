@@ -1,0 +1,25 @@
+inicio: 2026-11-29 21:00:41 UTC
+0. producción cb04eab limpia · origin/main 8c56a86 · 2 commit(s) · ficheros: backend/app/Services/UltronStudio/StudioListN8nFlow.php backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md backend/docs/ultron-studio/ops/motores/n8n-copia-s3/LEEME.md backend/docs/ultron-studio/ops/motores/n8n-copia-s3/comprobar-expresiones.cjs backend/docs/ultron-studio/ops/motores/n8n-copia-s3/construir-copia-ensayo.py backend/docs/ultron-studio/ops/motores/n8n-copia-s3/evaluar-expresion.cjs backend/docs/ultron-studio/ops/motores/n8n-copia-s3/importar-copia.sh backend/docs/ultron-studio/ops/motores/n8n-copia-s3/leer-ensayo.sh backend/docs/ultron-studio/ops/motores/n8n-copia-s3/probar-expresion.cjs backend/docs/ultron-studio/ops/motores/n8n-copia-s3/volcado-casos-reales.php.txt backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php backend/tests/fixtures/ultron-studio/tools/recorrer-s3-lab.cjs n8n/flujos/ultron-studio-s3/LEEME.md n8n/flujos/ultron-studio-s3/flujo-s3.json
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=8c56a86
+   root 644 backend/app/Services/UltronStudio/StudioListN8nFlow.php
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/LEEME.md
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/comprobar-expresiones.cjs
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/construir-copia-ensayo.py
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/evaluar-expresion.cjs
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/importar-copia.sh
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/leer-ensayo.sh
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/probar-expresion.cjs
+   root 644 backend/docs/ultron-studio/ops/motores/n8n-copia-s3/volcado-casos-reales.php.txt
+   root 644 backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php
+   root 644 backend/tests/fixtures/ultron-studio/tools/recorrer-s3-lab.cjs
+   root 644 n8n/flujos/ultron-studio-s3/LEEME.md
+   root 644 n8n/flujos/ultron-studio-s3/flujo-s3.json
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3326 → 3326
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach cb04eab ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+fin: 2026-11-29 21:00:57 UTC

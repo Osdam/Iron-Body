@@ -1,0 +1,14 @@
+── 2026-11-29 22:54:57 UTC · de dónde salió el horario (hecho kb:schedule:20)
+   tablas: marketing_knowledge_items 
+   marketing_knowledge_items: id,category,key,title,content,priority,is_active,valid_from,valid_until,source,metadata,created_at,updated_at,origin,review_status,submitted_by,submitted_at,reviewed_by,reviewed_at
+── el elemento 20 de marketing_knowledge_items
+   {"id": 20, "key": "schedule.opening_hours", "title": "Horario general de atencion", "origin": "server", "source": "server", "content": "Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00 a. m. a 2:00 p. m. Domingos de 8:00 a. m. a 2:00 p. m. Festivos de 8:00 a. m. a 2:00 p. m. Este es el horario de apertura del gimnasio, no el horario de las clases.", "category": "schedule", "metadata": {"windows": {"lunes": ["05:00", "22:00"], "jueves": ["05:00", "22:00"], "martes": ["05:00", "22:00"], "sabado": ["08:00", "14:00"], "domingo": ["08:00", "14:00"], "viernes": ["05:00", "22:00"], "miercoles": ["05:00", "22:00"]}}, "priority": 10, "is_active": true, "created_at": "2026-09-20T03:52:37", "updated_at": "2026-09-21T16:13:50", "valid_from": null, "reviewed_at": "2026-09-20T03:52:42", "reviewed_by": "[persona]", "valid_until": null, "submitted_at": null, "submitted_by": "[persona]
+── otros elementos de horario activos
+   19 · Horarios de atención · Horario real confirmado de Iron Body Neiva.
+   20 · Horario general de atencion · Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00 a. m. a 2:00 p. m. Domingos de 8:00 a. m. a 2:00 p. m. Festivos de 8:00 a. m. a 2:00 p. m. Este es el horario de apertura del gimnasio, no e
+   21 · Día de cortesía · Iron Body ofrece un día de cortesía a quien quiere conocer y probar el gimnasio antes de decidirse. Sirve para resolver dudas: conocer las instalaciones, ver el ambiente y entrenar una vez. El asesor 
+── estado tras los tres turnos
+   pasada del vigía 2026-11-29 22:45:05  terminada
+   pasada del vigía 2026-11-29 22:50:04  terminada
+   errores desde las 22:44:45: 0 · freno: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno. · incidentes con actividad desde las 22:44:45: 0 · failed_jobs: 4 · eventos a ULTRON desde las 22:44:45: 3 (de otras conversaciones: 0) · salientes de ULTRON a otras conversaciones: 0
+   ejecuciones de n8n del flujo desde las 22:44:45: 3 (con error: 0)

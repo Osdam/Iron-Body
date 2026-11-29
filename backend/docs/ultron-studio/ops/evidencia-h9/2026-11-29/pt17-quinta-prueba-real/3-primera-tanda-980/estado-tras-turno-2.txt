@@ -1,0 +1,11 @@
+── 2026-11-29 22:08:46 UTC · 17:08:46 en Bogotá
+── vigía desde las 21:54:45
+   pasada 2026-11-29 21:55:03  terminada
+   pasada 2026-11-29 22:00:10  terminada
+   pasada 2026-11-29 22:05:03  terminada
+   errores desde las 21:54:45: del vigía 0 · otros 0 · freno: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno.
+── incidentes con actividad desde las 21:54:45 (id | clase | estado | gravedad | ocurrencias | primera vez | última vez)
+   5 | ultron.turn.recovered | open | medium | 1 | 11-29 22:05:03 | 11-29 22:05:03
+   (sin filas = ninguno)
+── salud: failed_jobs 4 · cola vacía · workers  14 RUNNING · eventos a ULTRON de otras conversaciones desde las 21:54:45: 0
+── ¿dónde se guarda strategy_goal? columnas con ese nombre en la base: ninguna

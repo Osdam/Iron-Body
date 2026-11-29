@@ -1,0 +1,45 @@
+── 2026-11-29 21:05:51 UTC · 16:05:51 en Bogotá · anterior #931 · nueva #978 · cambio a las 2026-11-29 20:50:30 UTC
+── 1. la conversación nueva es del mismo número
+   CORRECTO · mismo prospecto en las dos conversaciones (prospecto #3)
+   teléfono del prospecto: 12 cifras, termina en 6026 · id de WhatsApp termina en 6026 · canal whatsapp · no contactar: false
+   CORRECTO · entrantes de la anterior que no son del propio prospecto (0)
+   CORRECTO · los dos «Hola» sin respuesta son de ese prospecto y siguen en la anterior (2)
+   CORRECTO · prospectos con ese número (1)
+   CORRECTO · el prospecto admite respuesta (no contactar) (false)
+── 2. la conversación nueva está en blanco y lista
+   CORRECTO · estado (open)
+   CORRECTO · canal (whatsapp)
+   CORRECTO · IA encendida y sin relevo humano (true/false)
+   CORRECTO · fase comercial (NEW_LEAD)
+   CORRECTO · mensajes en la nueva (0)
+   CORRECTO · acciones del asesor en la nueva (0)
+   CORRECTO · eventos en la nueva (0)
+   memoria comercial de la nueva: 0 claves con contenido · claves: 25
+   CORRECTO · claves de memoria con contenido (0)
+── 3. la anterior quedó cerrada y la nueva es la única abierta de ese número
+   CORRECTO · estado de la anterior (closed)
+   CORRECTO · conversaciones abiertas de ese número en WhatsApp (978)
+   CORRECTO · la más reciente de ese número (donde caerá el próximo mensaje) (978)
+   CORRECTO · mensajes que conserva la anterior (8)
+── 4. la canaria apunta a la nueva (configuración que usan la API y los workers; se leen dos claves exactas)
+   CORRECTO · canaria en la configuración en caché (978)
+   CORRECTO · canaria de pago en la configuración en caché (978)
+   CORRECTO · dueño y permisos de la configuración en caché (www-data:www-data 600)
+── 5. el freno sigue puesto (no se toca)
+   CORRECTO · paradas abiertas (1)
+   parada 3 · orphaned_turn · puesta 11-29 17:00:14 · soltada: no
+── 6. el vigía desde el cambio
+   pasadas del planificador desde el cambio:
+      2026-11-29 20:55:03  terminada
+      2026-11-29 21:00:10  terminada
+      2026-11-29 21:05:03  terminada
+   pasadas: 3 · errores del vigía: 0 · otros errores: 0 · último error del vigía de hoy: 2026-11-29 20:50:04 UTC
+   CORRECTO · el vigía ha pasado 3 vez/veces desde el cambio
+   CORRECTO · errores del vigía desde el cambio (0)
+   CORRECTO · otros errores desde el cambio (0)
+   incidente 4: open · 47 ocurrencias · última vez 20:50:04 (no debe avanzar después del cambio)
+   CORRECTO · incidentes con ocurrencias nuevas desde el cambio (0)
+── 7. salud
+   workers:  14 RUNNING  · cola: vacía · failed_jobs: 4
+   CORRECTO · workers que no están RUNNING (0)
+── RESULTADO: TODO CORRECTO

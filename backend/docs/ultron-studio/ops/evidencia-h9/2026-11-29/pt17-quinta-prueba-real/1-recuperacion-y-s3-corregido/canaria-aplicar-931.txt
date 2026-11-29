@@ -1,0 +1,23 @@
+inicio: 2026-11-29 20:50:26 UTC
+respaldo del .env y del id anterior: /root/respaldos/canaria-20261129-205028
+creada la conversación #978 (en blanco, NEW_LEAD) y cerrada la #931
+NUEVA=978
+workers tras el reinicio: 14 y, diez segundos después, 14 RUNNING (antes: 14 de 14)
+=== DESPUÉS ===
+variables: MARKETING_ULTRON_CANARY_CONVERSATION_ID=978 (1 línea) · MARKETING_ULTRON_PAYMENT_CANARY_CONVERSATION_ID=978 (1 línea)
+ficheros: www-data:www-data 600 /var/www/api/backend/.env www-data:www-data 600 bootstrap/cache/config.php 
+workers:      14 RUNNING 
+opcache de FPM (validate_timestamps): (sin línea = 1, el valor por defecto)
+configuración en caché: canario=978 · canario de pago=978 · ULTRON encendido
+canaria #978: open · whatsapp · IA sí · relevo humano no · fase NEW_LEAD · 0 mensajes · último - UTC
+conversaciones del mismo prospecto y canal: #2 closed, #19 closed, #223 closed, #225 closed, #236 closed, #237 closed, #252 closed, #254 closed, #261 closed, #273 closed, #882 closed, #931 closed, #978 open
+abiertas: 1
+  Llave del motor: canary · estado: applied
+  Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+  Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+  Resto: Legacy
+  La publicación vigente cuadra con el motor.
+  FRENO PUESTO desde 2026-11-29 17:00:14.
+    motivo:     orphaned_turn
+CANARIO MOVIDO A LA CONVERSACIÓN #978. Vuelta atrás: bash -s -- revertir 978 931   (respaldo: /root/respaldos/canaria-20261129-205028)
+código del guion: ? · fin: 2026-11-29 20:50:53 UTC

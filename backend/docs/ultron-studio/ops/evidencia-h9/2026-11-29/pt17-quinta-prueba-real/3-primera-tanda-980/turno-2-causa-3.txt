@@ -1,0 +1,17 @@
+── 22:06:01 UTC · 1. planes del CRM (id | nombre | precio | días | activo | vendible | archivado)
+   25 | PLAN DÍA | 10000.00 | 1 | t | true | -
+   24 | PLAN SEPTIEMBRE | 1.00 | 2 | t | false | -
+   2 | Plan Semana | 45000.00 | 7 | t | true | -
+   3 | Plan Valera | 65000.00 | 30 | t | true | -
+   14 | PROMO X4 | 75000.00 | 30 | t | true | -
+   4 | Plan Mensual | 80000.00 | 30 | t | true | -
+   8 | Élite | 180000.00 | 30 | t | true | -
+   5 | Trimestre | 210000.00 | 90 | t | true | -
+   9 | Pro | 499000.00 | 90 | t | true | -
+   6 | Semestre | 390000.00 | 180 | t | true | -
+   10 | Prime | 950000.00 | 180 | t | true | -
+   7 | Anualidad | 624000.00 | 365 | t | true | -
+   11 | Evolution | 1800000.00 | 365 | t | true | -
+── 2. tablas del laboratorio
+ultron_studio_lab_events ultron_studio_lab_run_cases ultron_studio_lab_runs ultron_studio_lab_scenarios ultron_studio_lab_verdicts 
+   tabla de casos: ultron_studio_lab_run_cases · columnas: id:bigint, run_id:bigint, position:smallint, scenario_id:bigint, scenario_code:character varying, scenario_revision:integer, scenario_snapshot:json, status:character varying, outcome:character varying, error_code:character varying, reply:text, checks:json, judge:json, calls:json, budget_day:date, reserved_micros:bigint, cost_micros:bigint, overrun_micros:bigint, input_tokens:integer, output_tokens:integer, started_at:timestamp without time zone, finished_at:timestamp without time zone, created_at:timestamp without time zone, updated_at:timestamp without time zone, engine:json

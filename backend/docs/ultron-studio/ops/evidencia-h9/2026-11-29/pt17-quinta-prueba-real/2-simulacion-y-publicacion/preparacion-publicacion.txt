@@ -1,0 +1,35 @@
+── preparación de la publicación · 2026-11-29T16:31:38.730Z ──
+[estado] publishing: {"available":true,"code":null,"message":"Se puede publicar en canario: el motor lee la cadena solo en la conversación canaria."}
+[estado] engine.publication: {"envScope":"canary","head":{"uuid":"7e064cea-0847-40b0-90fd-8ec3ccac3bb7","seq":5,"action":"publish","at":"2026-11-22T13:58:15+00:00","signatureOk":true},"canary":{"versionUuid":"39cfae9f-19a1-44bd-8d8e-f9f3327fed81","label":"Prueba de aceptación 3 · profesional 200"},"rest":null,"drift":[],"state":"applied"}
+[estado] engine.prompts: {"key":"canary","current":{"mode":"legacy","version":null,"bundleHash":null,"reason":"compiler_changed"}}
+[estado] lifecycle: [{"status":"DRAFT","label":"Creada, sin enviar","reachable":true},{"status":"VALIDATING","label":"Validando","reachable":false,"reason":"La validación es inmediata: ninguna versión queda en este estado."},{"status":"VALIDATED","label":"Validada, espera revisión","reachable":true},{"status":"REVIEW_REQUIRED","label":"Con avisos · espera revisión","reachable":true},{"status":"APPROVED","label":"Aprobada","reachable":true},{"status":"REJECTED","label":"Rechazada","reachable":true},{"status":"CANARY… · can: {"view":true,"editDraft":true,"manageRules":true,"approve":true,"publish":true,"rollback":true}
+[vista previa] publishable: false · effect: prompts · noEffect: []
+   requisito status: {"ok":true,"current":"APPROVED"}
+   requisito fourEyes: {"ok":false,"message":"Nadie publica lo que creó: tiene que publicarla otra persona."}
+   requisito integrity: {"ok":true}
+   requisito revalidation: {"ok":true}
+   requisito labGate: {"mode":"required","ok":false,"latest":null,"message":"Sin veredicto del laboratorio sobre esta huella."}
+   requisito engineCanary: {"ok":true}
+   requisito brake: {"ok":true}
+   requisito canaryFree: {"ok":false,"message":"Otra versión está en canario."}
+   requisito window: {"ok":true,"window":"07:00–19:00"}
+   requisito keys: {"studio":true,"engine":"canary"}
+[vista previa] prompts: {"key":"canary","base":"n8n-29de5119","compiler":9,"shortHash":"863bc1f6","bundleHash":"863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505","baseline":false,"bytes":142394,"error":null}
+[vista previa] cambios: [{"param":"persona.tone"},{"param":"persona.maxChars"}]
+[vista previa] otras claves: versionUuid,contentHash,previewHash,publishable,params,noEffect,requirements,blocking,effect,prompts
+[versión] {"label":"Prueba de aceptación 7 · profesional 200 · c9.8","status":"APPROVED","contentHash":"24b29173","claves":["uuid","label","status","statusLabel","contentHash","shortHash","catalogVersion","createdBy","mine","createdAt","submittedAt","warnings","blocking","review","engineReads","note","content","lastValidation","integrityOk","actions","publications"]}
+[ejecución de la medición] 200 {"uuid":"aba5edab-5a5c-4a5e-8463-98f78f5e8293","status":"completed","mode":"openai","fidelity":"Recorrido del motor: los cinco prompts compilados de la versión, el modelo y los parámetros de los nodos del flujo S2 de n8n, la comprobación del servidor y hasta dos reescrituras, como en el WhatsApp real. Lo que no es igual: la persona y la memoria son sintéticas (un primer contacto), no hay commit ni envío (si saldría el texto del modelo o un respaldo es una predicción con la regla del commit), el juez de los criterios es del laboratorio y cada escenario es una muestra (el redactor tiene temperatura 0,7, como el motor).","target":{"kind":"version","uuid":"d11d7485-29aa-464a-a639-c91347653446","label":"Prueba de aceptación 7 · profesional 200 · c9.8","shortHash":"24b29173"},"verdict":null,"claves":["uuid","status","statusLabel","stopReason","budgetCap","expired","cancelRequested","target","m…
+   ejecución e67371f0 · completed · openai  · casos 1 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución d05f0878 · completed · openai  · casos 1 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución 23920bfa · completed · openai  · casos 5 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución 4c7ec2d3 · completed · openai  · casos 1 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución f9b072be · completed · openai  · casos 5 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución 9c2a84f0 · completed · openai  · casos 1 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución 9422369b · completed · openai  · casos 5 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución 8e22cb96 · completed · openai  · casos 1 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución aba5edab · completed · openai  · casos 5 · objetivo Prueba de aceptación 7 · profesional 200 · c9.8 · revisable: undefined  · veredicto: null
+   ejecución aeb8c6a3 · completed · openai  · casos 1 · objetivo Prueba de aceptación 6 · profesional 200 · c9.7 · revisable: undefined  · veredicto: null
+   ejecución 975e1cac · completed · openai  · casos 1 · objetivo Prueba de aceptación 6 · profesional 200 · c9.7 · revisable: undefined  · veredicto: null
+   ejecución a0c2205f · completed · openai  · casos 5 · objetivo Prueba de aceptación 6 · profesional 200 · c9.7 · revisable: undefined  · veredicto: null
+[escenarios activos] 17 · C-01,C-02,C-03,C-04,C-05,C-06,C-07,C-08,C-09,C-10,C-12,E-001,E-002,E-003,E-004,E-005,E-006
+[estimación SIN GASTO · simulación del Studio (como la de la prueba A)] → 422 {"max":"?","esperado":"?","fidelity":null,"hoy":{"queda":"?"}} {"message":"scenario uuids no puede llevar más de 12 elementos.","errors":{"scenarioUuids":["scenario uuids no puede llevar más de 12 elementos."]}}

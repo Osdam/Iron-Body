@@ -1,0 +1,59 @@
+── huella tomada a las 2026-11-29 19:23:59 UTC
+── A. mensajes de la conversación #931 (id | sentido | quién | estado | creado | actualizado | huella de la fila)
+   8618 | inbound | lead |  | 11-22 16:47:57 | 11-22 16:47:58 | 1b8405c19ba41fd78c964c837cacce0c
+   8619 | outbound | ai | read | 11-22 16:48:11 | 11-22 16:48:14 | b1f56bdbb19e6c10d39f7086dd2838f1
+   8620 | inbound | lead |  | 11-22 16:49:13 | 11-22 16:49:14 | 3f9015f51d315364c453a93cec6cf36f
+   8621 | outbound | ai | read | 11-22 16:49:28 | 11-22 16:49:32 | 65a0a5732fdcf9d90d81f022178f6c3d
+   8627 | inbound | lead |  | 11-22 17:06:37 | 11-22 17:06:38 | a88ae0e05c222c3349acf505142568bf
+   8628 | outbound | ai | read | 11-22 17:06:51 | 11-22 17:06:54 | 1adea4e80b670c584460dd54d8822277
+   9264 | inbound | lead |  | 11-29 16:49:14 | 11-29 16:49:14 | 328ef25fc1f820cc0d703d2896fc2b7d
+   9265 | inbound | lead |  | 11-29 16:50:02 | 11-29 16:50:02 | 9e21071457a1b0693b702d29bd443585
+HUELLA mensajes 8 filas 138c7bfb6d63e711f838c78380f819cc
+── B. eventos hacia ULTRON de los dos entrantes (id | mensaje | estado | creado | huella de la fila)
+   205 | 9264 | failed | 11-29 16:49:14 | 570e37c842dd80daf25539e1dedb2fbb
+   206 | 9265 | failed | 11-29 16:50:02 | 02e0467f0ae1d4a9e175204a0b3087b3
+HUELLA eventos 5 filas 447bd658e9300aa2040af5b824a6fe76
+── C. acciones del asesor en la conversación
+HUELLA acciones 8 filas e89a677cf950a4ab343e91ebdcd3bded · de los dos entrantes: 0
+── D. trabajos fallidos (id | cola | falló | huella de la fila)
+   1 | commercial | 09-17 02:00:30 | 68756639c3798da1b41ccc65ef4ae8d5
+   2 | commercial | 09-17 02:08:12 | f71375cd65a3964188b0b5510660333a
+   3 | commercial | 11-29 16:51:08 | c3a9125dcd41bf0242be59c0fe158bb0
+   4 | commercial | 11-29 16:51:53 | ce0281416fde3ec088199429437e5841
+HUELLA trabajos_fallidos 4 filas a20d5434b02e06cdca2a24849d412b23
+── E. paradas del freno (id | motivo | puesto | soltado | huella de la fila)
+   1 | manual | 09-20 07:21:46 | 09-20 14:32:44 | c001ac231d40fe5dc484c6feb28c105d
+   2 | orphaned_turn | 09-21 18:45:03 | 09-22 01:39:25 | 715ba4a606306c632fce46ab6397a319
+   3 | orphaned_turn | 11-29 17:00:14 | PUESTO | ca72c45c8e0d0654f91ca22d33fe6bcd
+HUELLA freno 3 filas 8a93a51b105e997c65c203bcf98ce3ad
+── F. incidentes (id | clase | estado | ocurrencias | primera vez | última vez | huella de la fila)
+   1 | backup_unhealthy | resolved | 1 | 08-08 15:48:16 | 08-08 15:48:16 | 213c2e905f48fdd25abfbef07567b9db
+   2 | ultron.decide.http_422 | resolved | 1 | 09-17 01:14:35 | 09-17 01:14:35 | 93be9b36cb4d27fe85c760bb00498ac8
+   3 | ultron.decide.unhandled | resolved | 1 | 09-17 02:25:44 | 09-17 02:25:44 | 84f3e57e7ad16f32a74ad4de2fbbad2e
+   4 | ultron.turn.orphaned | open | 29 | 11-29 17:00:14 | 11-29 19:20:04 | 7f3199a4ac40982370c1ab6a127f624d
+   5 | ultron.turn.recovered | open | 4 | 09-28 14:40:03 | 09-28 14:55:03 | 88b36a3dcd7c0f3fc128b115115c10e5
+   6 | voice_webhook_unhealthy | open | 1 | 11-18 16:05:14 | 11-18 16:05:14 | 9afac3cf173cf0f3c4f80c0b45f66aae
+   7 | voice_webhook_unhealthy | open | 1 | 11-18 17:05:24 | 11-18 17:05:24 | 5872e5527c07baca41fc7408dac78201
+   8 | integrations_drift | open | 1 | 11-24 15:30:06 | 11-24 15:30:06 | 66b3f118a743569a028400af9344f390
+   9 | voice_brake | open | 1 | 11-24 18:10:06 | 11-24 18:10:06 | 91ac5d96da8b35e0ad85634561fd0635
+   10 | ultron.critic.unhandled | open | 6 | 11-29 16:49:28 | 11-29 16:51:53 | c50f7d8ea9d956578931906608353551
+HUELLA incidentes_salvo_el_4 9 filas 903dc201292176137c813afc561e1a0d
+HUELLA incidente_4 open · 29 ocurrencias · última vez 19:20:04 · 7f3199a4ac40982370c1ab6a127f624d
+HUELLA incidente_4_evidencia c4ddcfb8354b450175ebabab0bce2f62
+HUELLA sucesos_de_incidentes 14 filas 1df191dc6066ed90df6f7e5c9aee6fcf
+── G. n8n: ejecuciones del flujo PT17C9S3R833ad2c desde 2026-11-29 16:45:00 (id | estado | modo | inicio | fin)
+   1166102 | error | webhook | 16:49:15 | 16:49:28
+   1166104 | error | webhook | 16:49:48 | 16:49:58
+   1166106 | error | webhook | 16:50:02 | 16:50:12
+   1166108 | error | webhook | 16:50:32 | 16:50:41
+   1166110 | error | webhook | 16:50:58 | 16:51:08
+   1166112 | error | webhook | 16:51:41 | 16:51:53
+HUELLA n8n_ejecuciones 6 filas 9820afa6da3b684f766fb3976c3a6d2d
+HUELLA n8n_datos 6 filas 18fe5047b9aeebca1e23d1728205c23e
+── H. la conversación #931 (lo único que el cambio debe tocar: estado y fecha de cierre)
+   estado open · cerrada - · IA true · relevo false · fase NEW_LEAD · último mensaje 11-29 16:50:02
+HUELLA conversacion_memoria 1681b2442e91a1b56aa419ab2bf69ed5
+HUELLA conversacion_resto 6d93fb35fa236a455e355d5ea4847a85
+── I. registro de Laravel: errores del vigía de hoy
+HUELLA registro_vigia 29 errores · primero 17:00:14 · último 19:20:04
+HUELLA registro_otros_errores 6 desde las 16:45

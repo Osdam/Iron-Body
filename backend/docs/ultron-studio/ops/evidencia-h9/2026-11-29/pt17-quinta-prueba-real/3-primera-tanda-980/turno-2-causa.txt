@@ -1,0 +1,24 @@
+── 2026-11-29 22:04:00 UTC · n8n, ejecución 1178861: por qué el CRM contestó 422
+   commit 1 → estado 422 · claves del cuerpo: message,errors
+      code: undefined · message: proposal.strategy goal no puede tener más de 60 caracteres. · ok: undefined
+      campo proposal.strategy_goal → ["proposal.strategy goal no puede tener más de 60 caracteres."]
+   forma del commit enviado (9 claves de primer nivel):
+      source_type:texto[15] · source_event_id:number=9276 · conversation_id:number=980 · proposal.strategy_goal:texto[75] · proposal.next_state:texto[8] · proposal.intent:texto[16] · proposal.reply_draft:texto[162] · proposal.recommended_plan_id:number=3 · proposal.main_barrier:null · proposal.next_best_action:texto[6] · proposal.confidence:number=0.95 · proposal.tools_requested:lista[0] · proposal.staff_review_reason:null · proposal.conversation_goal:texto[10] · proposal.information_needed:lista[0] · proposal.question_needed:boolean=false · proposal.response_goal:texto[80] · proposal.buying_signal:texto[4] · proposal.closing_opportunity:boolean=false · proposal.payment_opportunity:boolean=false · proposal.app_support_opportunity:boolean=false · proposal.recommendation_goal:texto[4] · proposal.human_handoff_requested:boolean=false · proposal.human_handoff_reason:null · proposal.human_handoff_evidence:null · critic.verdict:texto[4] · critic.attempt:number=1 · critic.score:number=1 · critic.notes:texto[439] · critic.issues:lista[0] · critic.hard_fail:null · prompts.mode:texto[6] · prompts.bundle_hash:texto[64] · prompts.reason:null · prompts.flow_rev:texto[2] · prompts.execution_id:texto[7] · regeneration.contract:texto[14] · regeneration.drafts:number=1 · regeneration.critics:number=1 · regeneration.checks:number=1 · regeneration.check_errors:number=0 · regeneration.rewrites:lista[0] · regeneration.tokens.input:number=29514 · regeneration.tokens.output:number=356
+   clasificación: {"crm_status":422,"crm_code":"validation_error","crm_message":"proposal.strategy goal no puede tener más de 60 caracteres.","clase":"contrato","rendirse":true,"conservar":false,"ya_se_rindio":false,"retryable":false,"conversation_id":980,"source_event_id":9276}
+   commit 2 (rendición) → estado 200 · {"ok":true,"ai_action_id":9071,"outcome":"curated_fallback","fallback_mode":"SAFE_CURATED_REPLY","message_id":9277,"provider_message_id":"wamid.…","reply_final":"Claro. Algunos planes de un mes: Plan Valera, $65.000 COP; Plan Mensual, $80.000 COP; Élite, $180.000 COP. También hay p"}
+── acciones del entrante 9276 (id | tipo | estado | hora | claves)
+   9070 | inbound_skipped | skipped | 22:01:31 | reason
+   9071 | reply | executed | 22:01:42 | commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,discarded_draft,fallback_mode,intent,knowledge_version,length,message_id,needs_staff_review,next_phase,origin,outbound,previous_phase,recovery,risk_flags,studio,studio_prompts,tools_requested
+── la rendición, según la acción
+   recovery: {"reason": "validation_error", "attempt": 2}
+── llamadas de n8n al CRM en el turno (hora · ruta · código · bytes)
+   22:01:34 · /api/internal/marketing/ai/decide · 200 · 181932
+   22:01:39 · /api/internal/marketing/ai/check · 200 · 225
+   22:01:42 · /api/internal/marketing/ai/commit · 422 · 194
+   22:01:43 · /api/internal/marketing/ai/commit · 200 · 520
+── registro del canal entre las 22:01:25 y las 22:01:50 (clase del aviso y campos sin texto)
+(standard_in) 1: syntax error
+(standard_in) 1: illegal character: :
+(standard_in) 1: syntax error
+(standard_in) 1: illegal character: :
+── errores de Laravel en ese intervalo: 

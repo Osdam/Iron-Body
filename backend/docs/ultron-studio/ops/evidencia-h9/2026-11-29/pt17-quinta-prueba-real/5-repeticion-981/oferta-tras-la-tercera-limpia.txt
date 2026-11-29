@@ -1,0 +1,18 @@
+── 2026-11-29 22:45:53 UTC · otras conversaciones desde el cambio (22:44:45 UTC)
+   cerradas que no son la 980: 0 · creadas que no son la 981: 0 · modificadas que no son la 980 ni la 981: 0 · abiertas del prospecto #3: 981
+── sonda de la oferta del motor (solo lectura)
+[1] compilador desplegado: 9 · versión «Prueba de aceptación 7 · profesional 200 · c9.8» (CANARY) · huella del paquete que compila hoy: 863bc1f617e179a7
+    strategist        33473 bytes · sha256 25381672e2a1785a · tope de longitud: no · registro: no · texto de la lista de planes: sí
+    composer          34668 bytes · sha256 8e799bafbe0b04d4 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    critic            21091 bytes · sha256 496753dbd3b8c503 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    composer_retry    32420 bytes · sha256 f40628d94668aaf9 · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+    critic_retry      20742 bytes · sha256 fe97b17ca55e316c · tope de longitud: sí · registro: sí · texto de la lista de planes: sí
+[2] llave de prompts: canary · lo que decide ofrecería ahora:
+    a la conversación CANARIA .................. studio · versión d11d7485 · huella 863bc1f6 · motivo -
+    a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+    a una conversación que no existe ........... legacy · versión - · huella - · motivo out_of_scope
+    a las 20 conversaciones no canarias más recientes ... 20 × legacy · out_of_scope · versión -
+    conversación canaria configurada: 981 · canaria de pago: 981
+[3] publicaciones del Studio: 7 · cabeza: entrada 7 (publish, 2026-11-29 21:47:02 UTC)
+    versiones por estado: APPROVED=4 · CANARY=1 · DRAFT=1 · ROLLED_BACK=3
+transacción de solo lectura deshecha; no se ha escrito nada

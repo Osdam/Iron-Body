@@ -1,0 +1,13 @@
+ejecución: {"uuid":"99e6bbc4-7c99-4a71-bf42-9f448a4207f4","status":"completed","mode":"openai","model":"gpt-4.1-mini","promptVersion":"2026-11-12.6","coste":"?","resultsHash":"33290411","objetivo":"Prueba de aceptación 7 · profesional 200 · c9.8","veredicto":null}
+  casos: 11 {"fail":2,"review":4,"pass":5}
+    1 · fail · C-01 
+    2 · review · C-02 
+    3 · review · C-03 
+    4 · pass · C-04 
+    5 · pass · C-05 
+    6 · pass · C-06 
+    7 · pass · C-07 
+    8 · fail · C-08 
+    9 · review · C-09 
+    10 · pass · C-10 
+    11 · review · C-12 

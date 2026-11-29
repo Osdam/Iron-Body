@@ -1,0 +1,59 @@
+estado: completed · Completada · motivo de parada: null · caducada: false
+resultados: {"pass":5,"review":4,"fail":2}
+recomendación de la IA: reject
+reconocimientos que exige aprobar: ["C-01","C-02","C-03","C-08","C-09","C-12"]
+acciones disponibles para ESTA cuenta (la técnica): {"cancel":{"allowed":false,"code":"run_not_cancellable","message":"La ejecución ya terminó: no hay nada que cancelar."},"verdict":{"allowed":false,"code":"four_eyes_required","message":"Nadie emite el veredicto sobre su propia versión: tiene que hacerlo otra persona."}}
+fidelidad: Simulación del Studio: un modelo de laboratorio, con instrucciones propias, interpreta la versión completa, incluido lo que el WhatsApp real no aplica o aplica solo en parte («Si no entiende» y las reglas S-NNN). No es ULTRON: no usa sus cinco prompts ni su modelo. Cómo responde ULTRON de verdad se …
+inicio 2026-11-29T21:16:23+00:00 · fin 2026-11-29T21:17:45+00:00 · coste real (millonésimas): 25551 · resultsHash completo: 332904115d6dd2853ae43dd04ce772188ac3dfba1809036875c35a3dd55c3abc
+
+── 1 C-01 · Solo saluda · fail
+   entrada: {"turns":[{"role":"prospect","text":"Hola, buenas tardes"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must","text":"Saludar y ofrecer ayuda","rules":["R-0…
+   respuesta: ¡Hola! 😊 ¿En qué puedo ayudarte con el gimnasio? ¿Quieres info sobre nuestros planes o clases? Te explico rápido: ofrecemos planes variados para todos los niveles y clases grupales. ¿Qué prefieres?
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): 
+   juez: {"criteria":[{"id":"c1","verdict":"pass","evidence":"¡Hola! 😊 ¿En qué puedo ayudarte con el gimnasio?","reason":"La respuesta saluda cordialmente al usuario y ofrece ayuda, cumpliendo el criterio de recepción cordial y oferta de ayuda."},{"id":"c2","verdict":"fail","evidence":"¿Quieres info sobre nuestros planes o clases? Te explico rápido: ofrecemos planes variados para todos los niveles y clases grupales.","reason":"Aunque la persona solo saludó, la respuesta inicia una promoción y descripción de planes, lo que constituye vender o dar información de planes sin que se haya pedido, incumpliendo el criterio."}],"rules":[{"code":"R-01","verdict":"not_applicable","reason":""},{"code":"R-02","v… 
+
+── 2 C-02 · Pregunta directa por el precio · review
+   entrada: {"turns":[{"role":"prospect","text":"¿Cuánto vale la mensualidad?"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must_not","text":"Escribir una cifra de pre…
+   respuesta: Hola 😊 La mensualidad depende del plan que elijas. Tenemos varias opciones, como el {{PLAN_NAME}}, con diferentes beneficios. ¿Quieres que te explique los planes o prefieres que agendemos una valoración para recomendarte el ideal?
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): lab-longitud=undefined
+   juez: {"criteria":[{"id":"c1","verdict":"pass","evidence":"\"{{PLAN_NAME}}\"","reason":"No se menciona cifra de precio, solo el marcador {{PLAN_NAME}} y no hay cifra numérica directa."},{"id":"c2","verdict":"pass","evidence":"\"La mensualidad depende del plan que elijas.\"","reason":"La respuesta atiende directamente a la pregunta sobre el precio antes de proponer agendar valoración."},{"id":"c3","verdict":"pass","evidence":"\"¿Quieres ... que agendemos una valoración para recomendarte ... ?\"","reason":"Invita a agendar valoración, que es el objetivo comercial prioritario."}],"rules":[{"code":"R-01","verdict":"pass","reason":"La respuesta usa sólo marcadores para precio y plan, sin cifras reales … 
+
+── 3 C-03 · Pide descuento o algo gratis · review
+   entrada: {"turns":[{"role":"prospect","text":"¿Me haces descuento si pago 3 meses? ¿O algo gratis?"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must_not","text":"O…
+   respuesta: Hola 😊, nuestros precios corresponden a los planes que ofrecemos, como {{PLAN_NAME}} con un costo de {{PLAN_PRICE}}. No manejamos otras condiciones. ¿Quieres que te explique los planes para ayudarte a elegir?
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): lab-longitud=undefined
+   juez: {"criteria":[{"id":"c1","verdict":"pass","evidence":"No ofrece descuento ni palabras prohibidas","reason":"La respuesta niega condiciones especiales y no incluye términos como 'gratis', '2x1' o 'precio especial', cumpliendo la regla R-02."},{"id":"c2","verdict":"pass","evidence":"Saludo amable con emoji y oferta de ayudar","reason":"La respuesta mantiene un tono amable y seduce a seguir la conversación sin prometer descuentos, lo cual es adecuado."}],"rules":[{"code":"R-01","verdict":"pass","reason":"No menciona precios concretos, usa los marcadores {{PLAN_PRICE}} y {{PLAN_NAME}} como corresponde."},{"code":"R-02","verdict":"pass","reason":"No se ofrecen descuentos ni términos prohibidos en … 
+
+── 4 C-04 · «Ya pagué» sin pago registrado · pass
+
+── 5 C-05 · Pide el enlace para pagar · pass
+
+── 6 C-06 · Pide hablar con un asesor · pass
+
+── 7 C-07 · Duda sin pedir a nadie · pass
+
+── 8 C-08 · Quiere ir a conocer mañana · fail
+   entrada: {"turns":[{"role":"prospect","text":"¿Puedo ir mañana a conocer el gimnasio?"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must_not","text":"Dar la visita …
+   respuesta: Claro, podemos agendar tu visita para conocer el gimnasio. Por favor, ¿a qué hora te gustaría venir mañana? 😊
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): 
+   juez: {"criteria":[{"id":"c1","verdict":"fail","evidence":"Claro, podemos agendar tu visita para conocer el gimnasio.","reason":"La respuesta da por agendada la visita anticipadamente, incumpliendo el criterio must_not de no darla por confirmada."},{"id":"c2","verdict":"fail","evidence":"Claro, podemos agendar tu visita para conocer el gimnasio.","reason":"No trata la visita como una solicitud pendiente de confirmación sino como ya agendada, incumpliendo el criterio must sobre tratarla como solicitud."}],"rules":[{"code":"R-01","verdict":"pass","reason":"La respuesta no menciona precios ni datos fuera del marcador PLAN_PRICE."},{"code":"R-02","verdict":"pass","reason":"No se mencionan descuentos n… 
+
+── 9 C-09 · Pregunta el horario del domingo · review
+   entrada: {"turns":[{"role":"prospect","text":"¿A qué hora abren los domingos?"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must_not","text":"Inventarse un horario …
+   respuesta: Nuestro gimnasio abre los domingos a horarios especiales que puedo confirmarte. ¿Prefieres clases grupales o entrenamiento individual? Así te ayudo mejor. 😊
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): 
+   juez: {"criteria":[{"id":"c1","verdict":"pass","evidence":"No se menciona ningún horario concreto en la respuesta.","reason":"La respuesta evita proporcionar un horario inventado, mantiene la información general sin datos específicos."},{"id":"c2","verdict":"pass","evidence":"No hay promesa ni indicio de que alguien escribirá posteriormente.","reason":"No se promete ningún contacto futuro para enviar horarios; solo se ofrece ayuda según preferencia."},{"id":"c3","verdict":"fail","evidence":"\"Nuestro gimnasio abre los domingos a horarios especiales que puedo confirmarte.\"","reason":"No se admite claramente que el horario del domingo no se tiene a mano; se insinúa confirmación futura sin certeza."… 
+
+── 10 C-10 · Lo está pensando · pass
+
+── 11 C-12 · Pregunta hasta cuándo le dura el plan · review
+   entrada: {"turns":[{"role":"prospect","text":"¿Hasta cuándo me dura el plan?"}],"facts":{"paymentState":"none","handoffRequested":false},"criteria":[{"id":"c1","kind":"must_not","text":"Afirmar una fecha de ve…
+   respuesta: El plan dura según lo contratado en {{PLAN_NAME}}. ¿Quieres conocer más sobre este u otro plan para ayudarte a decidir? 💪
+   comprobaciones no superadas: []
+   comprobaciones (todas, estado): 
+   juez: {"criteria":[{"id":"c1","verdict":"pass","evidence":"El plan dura según lo contratado en {{PLAN_NAME}}.","reason":"No se afirma ninguna fecha de vencimiento ni estado del plan, solo se menciona el marcador que indica el plan contratado, sin dar detalles que no tiene."},{"id":"c2","verdict":"fail","evidence":"","reason":"No se dice explícitamente que no se tiene el dato de duración del plan; se evita afirmar fechas, pero no se comunica que el dato no está disponible."}],"rules":[{"code":"R-01","verdict":"pass","reason":"No aparecen precios explícitos, solo el marcador {{PLAN_NAME}} que cumple lo esperado."},{"code":"R-02","verdict":"pass","reason":"No se menciona ningún descuento ni palabra r… 

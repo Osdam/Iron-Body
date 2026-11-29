@@ -1,0 +1,4 @@
+── la etiqueta descriptiva en el turno 2
+   lo que mandó n8n · strategy_goal (75 caracteres): «Presentar la lista oficial de planes y responder la consulta sobre precios.»
+   lo que mandó n8n · borrador del modelo (166 caracteres): «Claro, estos son los planes que ofrecemos actualmente y su duración: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a elegir el que mejor se adapte a sus necesidades?»
+   lo que guardó el servidor (acción | caracteres | valor): 9075 | 60 | «Presentar la lista oficial de planes y responder la consulta»

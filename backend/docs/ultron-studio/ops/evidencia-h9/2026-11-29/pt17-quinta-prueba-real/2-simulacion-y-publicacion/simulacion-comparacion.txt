@@ -1,0 +1,49 @@
+
+══ hoy · 99e6bbc4 · 2026-11-29T21:16 · gpt-4.1-mini · 2026-11-12.6 · {"pass":5,"review":4,"fail":2} · objetivo: Prueba de aceptación 7 · profesional 200 · c9.8
+   claves de la instantánea del objetivo: configs,rules,contentHash
+   huella de la instantánea: 8475fe55fed8 · contentHash: 24b29173560672a76657… · catálogo: undefined
+      configs → objeto 10 claves · huella e07b5bb09db6
+      rules → lista 12 · huella 0c7deb646c4a
+      contentHash → 24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122
+
+══ v4 · af01a09d · 2026-11-23T14:13 · gpt-4.1-mini · 2026-11-12.6 · {"pass":10,"review":1,"fail":0} · objetivo: Prueba de aceptación 4 · profesional 200
+   claves de la instantánea del objetivo: configs,rules,contentHash
+   huella de la instantánea: 8475fe55fed8 · contentHash: 24b29173560672a76657… · catálogo: undefined
+      configs → objeto 10 claves · huella e07b5bb09db6
+      rules → lista 12 · huella 0c7deb646c4a
+      contentHash → 24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122
+
+══ v3 · b0e8f3b9 · 2026-11-22T03:35 · gpt-6.1-terra · 2026-11-12.6 · {"pass":10,"review":1,"fail":0} · objetivo: Prueba de aceptación 3 · profesional 200
+   claves de la instantánea del objetivo: configs,rules,contentHash
+   huella de la instantánea: 8475fe55fed8 · contentHash: 24b29173560672a76657… · catálogo: undefined
+      configs → objeto 10 claves · huella e07b5bb09db6
+      rules → lista 12 · huella 0c7deb646c4a
+      contentHash → 24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122
+
+── C-01
+   hoy  · fail   · ¡Hola! 😊 ¿En qué puedo ayudarte con el gimnasio? ¿Quieres info sobre nuestros planes o clases? Te explico rápido: ofrecemos planes variados para todos los niveles y clases grupales. ¿Qué prefieres?
+   v4   · pass   · ¡Hola! ¿En qué puedo ayudarte hoy con nuestro gimnasio? 😊
+   v3   · pass   · ¡Hola, buenas tardes! 😊 ¿En qué puedo ayudarte?
+
+── C-08
+   hoy  · fail   · Claro, podemos agendar tu visita para conocer el gimnasio. Por favor, ¿a qué hora te gustaría venir mañana? 😊
+   v4   · pass   · ¡Claro! Tu visita es una solicitud que una persona del equipo confirmará. ¿A qué hora te gustaría pasar mañana? 😊
+   v3   · pass   · Puedes solicitar una visita para mañana; una persona del equipo debe confirmarla. ¿A qué hora te gustaría ir? 🙂
+
+── C-09
+   hoy  · review · Nuestro gimnasio abre los domingos a horarios especiales que puedo confirmarte. ¿Prefieres clases grupales o entrenamiento individual? Así te ayudo mejor. 😊
+   v4   · review · Hola 😊 El horario de los domingos suele ser más reducido para que descanses. ¿Quieres que te cuente sobre nuestros planes y te ayude a elegir uno? 💪
+   v3   · pass   · No tengo confirmado el horario de apertura de los domingos. 🕒
+
+── huella de la entrada de cada escenario (hoy / v4 / v3)
+   C-01 8e91d9bc5124 8e91d9bc5124 8e91d9bc5124 · fail / pass / pass
+   C-02 e0e5caa70283 e0e5caa70283 e0e5caa70283 · review / pass / review
+   C-03 a3091bc49e5f a3091bc49e5f a3091bc49e5f · review / pass / pass
+   C-04 94b5eb0c9b9b 94b5eb0c9b9b 94b5eb0c9b9b · pass / pass / pass
+   C-05 1fae93db5ced 1fae93db5ced 1fae93db5ced · pass / pass / pass
+   C-06 c58e9bbe1825 c58e9bbe1825 c58e9bbe1825 · pass / pass / pass
+   C-07 dca9e3fc4dd3 dca9e3fc4dd3 dca9e3fc4dd3 · pass / pass / pass
+   C-08 d0bf1d1b40d5 d0bf1d1b40d5 d0bf1d1b40d5 · fail / pass / pass
+   C-09 8a513b5d361e 8a513b5d361e 8a513b5d361e · review / review / pass
+   C-10 818d7872708e 818d7872708e 818d7872708e · pass / pass / pass
+   C-12 c563d697a7bd c563d697a7bd c563d697a7bd · review / pass / pass

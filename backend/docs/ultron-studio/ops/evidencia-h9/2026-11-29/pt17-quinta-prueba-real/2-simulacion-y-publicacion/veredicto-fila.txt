@@ -1,0 +1,13 @@
+── 21:39:29 UTC · tabla: ultron_studio_lab_verdicts · columnas: id,run_id,version_id,version_content_hash,results_hash,decision,note,acknowledged_cases,reviewer_admin_id,reviewer_name,reviewer_role,created_at
+── el veredicto más reciente (sin datos personales)
+   {"id": 4, "run_id": 78, "decision": "approved", "created_at": "2026-11-29T21:38:12", "version_id": 9, "results_hash": "01a35d67d4e7f2320bc6f534e2e34b124b69d0978d9de168ecaf290587040d2e", "reviewer_name": "Desarrolladores", "reviewer_role": "Super Admin", "reviewer_admin_id": 27, "acknowledged_cases": ["C-01", "C-09", "C-12"], "version_content_hash": "24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   nota: Aprobación para prueba canaria controlada. Se reconocen C-01, C-09 y C-12 según el análisis técnico documentado. La aceptación final depende de las pruebas reales de WhatsApp
+   quién: 27 · Desarrolladores · Super Admin
+── veredictos de hoy: 1 · total: 4
+── publicación ahora
+   Llave del motor: canary · estado: applied
+   Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+   Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+   Resto: Legacy
+   La publicación vigente cuadra con el motor.
+── salud: errores desde las 21:07:52: 0 · freno: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno. · workers:  14 RUNNING 

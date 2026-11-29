@@ -1,0 +1,6 @@
+── 16:44:43 UTC · 11:44:43 en Bogotá · n8n sano: 200
+   PT17C9S3R833ad2c | Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8) | activo=false | publicada=- | guardada=96b9d9e1 | 16:29:46
+   PT17C9S3RB0943da | Iron Body - ULTRON - Commercial Advisor (Studio S3 · contrato inicial · RESPALDO) | activo=false | publicada=- | guardada=4b5609ac | 16:29:50
+   PT17C9S3cebafe46 | Iron Body - ULTRON - Commercial Advisor (Studio S3 · contrato inicial) | activo=false | publicada=- | guardada=aa037a79 | 05:03:20
+   webhooks de la ruta iron-body-ultron: 0 · dueño: (ninguno)
+   ejecuciones en vuelo de los tres flujos: 0 · cola de Laravel: vacía · failed_jobs: 2

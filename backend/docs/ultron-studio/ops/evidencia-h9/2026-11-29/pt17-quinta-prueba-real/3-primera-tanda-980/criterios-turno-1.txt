@@ -1,0 +1,59 @@
+── 2026-11-29 22:00:03 UTC · conversación #980 desde 2026-11-29 21:55:00 UTC
+── turnos (entrante | hora | saliente | hora | segundos | caracteres | estado del saliente | intentos del evento | estado del evento)
+   9274 | 21:58:31 | 9275 | 21:58:43 | 12 | 166 | read | 1 | sent
+── acción 9068 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9069 · entrante 9274 · reply · executed · 21:58:43
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,origin,outbound,plans_mentioned,previous_phase,price_enriched,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1178860", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   source: "external_draft"
+   intent: "greeting"
+   strategy: {"buying_signal": "none", "response_goal": "Saludar cordialmente y abrir la conversación para que [nombre] exprese cómo podemos ayudarle hoy", "question_needed": false, "conversation_goal": "understand", "information_needed": [], "closing_opportunity": false, "payment_opportunity": false, "recommendation_goal": "none", "app_support_opportunity": false}
+   length: {"to": 166, "cap": 200, "from": 166, "action": "fit", "dropped": 0}
+   register: {"found": [], "action": "ok", "expected": "usted"}
+   regeneration: {"checks": 1, "drafts": 1, "tokens": {"input": 44155, "output": 277}, "critics": 1, "rewrites": [], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje saluda cordialmente, usa el nombre del cliente correctamente, y abre la conversación de forma natural sin presionar ni vender. Es adecuado para un saludo inicial en recepción.", "score": 0.95, "issues": [], "attempt": 1, "verdict": "pass", "hard_fail": null}
+   price_enriched: false
+   plans_mentioned: 0
+   risk_flags: []
+   tools_requested: []
+   saliente: id 9275 · {"sent": true, "dry_run": false, "message_id": 9275, "delivery_status": "sent", "provider_message_id": "wamid.…"}
+── memoria de la conversación (claves con contenido y precios entregados)
+   claves: facts_delivered,greeted,initial_welcome_delivered,last_agent_question,last_reference_resolution,updated_at · fase NEW_LEAD
+   precios entregados: [] · planes tratados: [] · hechos entregados: [{"at": "2026-11-29T21:58:44+00:00", "key": "kb:brand_copy:26", "message_id": 9275}]
+── contadores mecánicos del canario desde esa hora (A2)
+   ACTA DEL CANARIO — conversación 980 · 1 turnos · desde 2026-11-29 21:55:00
+   
+   ── TURNO 1 ── 2026-11-29T21:58:31+00:00 ── latencia 12s
+     entra    : Hola, buenas tardes
+     decide   : intent=greeting · objetivo=understand · siguiente=check_in
+     contexto : referente=none · temp=COLD · ciclo=PROSPECT · fase=NEW_LEAD → NEW_LEAD
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje saluda cordialmente, usa el nombre del cliente correctamente, y abre la conversación de forma natural sin presionar ni vender. Es adecuado para un saludo inicial en recepción.","score":0.95,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=[]
+     presencia: leido=sí escribiendo=sí en 702.46 ms · respuesta en 12000 ms
+     sale     : [reply] Muy buenas tardes, [nombre]. Bienvenido a Iron Body Neiva, donde queremos convertirnos en su mejor experiencia de entrenamiento. Cuénteme, ¿cómo le puedo ap...
+   
+   LO QUE SE CUENTA (tiene que ser CERO)
+     traspasos_no_autorizados           0
+     horarios_aplazados_en_una_persona  0
+     planes_no_vendibles                0
+     precios_que_no_son_del_catalogo    0
+     enlaces_no_oficiales               0
+     datos_personales                   0
+     negaciones_de_un_cobro_disponible  0
+     (no se vigilan por ambiguos, su nombre está dentro de uno vendible: mensual)
+   
+   LO QUE JUZGA UNA PERSONA (evidencia, no nota)
+     veredictos_del_critic            : 1 turnos con veredicto
+        turno 1: {"notes":"El mensaje saluda cordialmente, usa el nombre del cliente correctamente, y abre la conversación de forma natural sin presionar ni vender. Es adecuado para un saludo inicial en recepción.","score":0.95,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+     referentes_resueltos             : 1=none
+     similitud_con_respuestas_previas : sin dato
+     turnos_con_revision_humana       : ninguno
+     traspasos_autorizados            : ninguno (los pidió la persona)
+     turnos_bloqueados                : ninguno
+   
+   CANARIO SIN HALLAZGOS MECANICOS. Falta la lectura humana de los 1 turnos.

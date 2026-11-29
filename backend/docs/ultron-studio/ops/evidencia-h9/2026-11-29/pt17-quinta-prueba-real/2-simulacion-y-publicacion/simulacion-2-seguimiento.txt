@@ -1,0 +1,2 @@
+21:25:25 UTC · 200 · completed · casos terminados 11/11
+21:25:25 UTC · resultados: {"pass":8,"review":2,"fail":1} · IA: reject · coste real: 0.0251 US$ · resultsHash: 01a35d67d4e7

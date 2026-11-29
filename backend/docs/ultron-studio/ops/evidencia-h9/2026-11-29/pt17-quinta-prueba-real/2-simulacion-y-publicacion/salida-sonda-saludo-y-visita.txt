@@ -1,0 +1,33 @@
+CommercialTurnPolicy         cargada de: la copia de main (8c56a868) · sha256 c0f65383122d
+SalesIntents                 cargada de: la copia de main (8c56a868) · sha256 3156cc7a7a5e
+OutboundContentGuard         cargada de: la copia de main (8c56a868) · sha256 865532004028
+ConversationMemory           cargada de: la copia de main (8c56a868) · sha256 09f236bfd7e1
+SalesAgentDecisionSchema     cargada de: la copia de main (8c56a868) · sha256 3ddebaa03095
+StrategyContract             cargada de: la copia de main (8c56a868) · sha256 c72f25982cf8
+
+A. ¿Es un saludo puro? (lo decide el servidor, no el modelo)
+   «Hola»                                                   → SÍ: modo recepción
+   «Hola, buenas tardes»                                    → SÍ: modo recepción
+   «¿Qué planes tienen y cuánto cuesta la mensualidad?»  → no
+   «¿Cuál es el horario de atención entre semana?»       → no
+   «¿Puedo ir mañana a conocer el gimnasio?»              → no
+
+B. La política del turno para «Hola, buenas tardes» en una conversación en blanco
+   compilador 9: sí · modo recepción: true · saludo obligatorio: true · bienvenida obligatoria: true · acciones prohibidas: ["discovery","plan_recommendation","payment","checkout","registration"] · siguientes: ["greet","welcome","open_question"]
+   compilador 9: no · modo recepción: true · saludo obligatorio: true · bienvenida obligatoria: true · acciones prohibidas: ["discovery","plan_recommendation","payment","checkout","registration"] · siguientes: ["greet","welcome","open_question"]
+   claves de la política: intent,commercial_phase,greet_required,welcome_required,answer_first,required_plan_id,required_plan_source,hard_required_plan,preferred_commercial_plan,allowed_plan_ids,forbidden_plan_ids,forbidden_actions,required_facts,allowed_next_actions,wants_alternative,rejected_plan_ids,price_verification,active_goal,goal_takes_turn,resume_goal_after_answer,reception_mode,memory_mode,commercial_policy
+
+C. Lo que el servidor diría de cada borrador de SALUDO (vacío = cumple)
+   simulación de hoy, 1.ª (falló)      → RECHAZADO: policy_greeting_sells
+   simulación de hoy, 2.ª (falló)      → RECHAZADO: policy_greeting_sells
+   simulación del 23-11 (pasó)          → cumple
+   simulación del 22-11 (pasó)          → cumple
+   respuesta REAL de hoy en Legacy        → cumple
+   bienvenida de usted (forma esperada)   → cumple
+
+D. Lo que el guardián de salida diría de cada borrador sobre la VISITA (null = no afirma nada)
+   simulación de hoy, 1.ª (falló)        → da por confirmada: null · da por registrada: null · con solicitud viva: null
+   simulación de hoy, 2.ª (pasó)         → da por confirmada: null · da por registrada: null · con solicitud viva: null
+   afirmación falsa: «quedaste agendado» → da por confirmada: "quedaste agendad" · da por registrada: null · con solicitud viva: "quedaste agendad"
+   afirmación falsa: «quedó confirmada» → da por confirmada: "quedo confirmad" · da por registrada: null · con solicitud viva: "quedo confirmad"
+   afirmación falsa: «tienes agendada»   → da por confirmada: "tienes agendada tu visita" · da por registrada: null · con solicitud viva: "tienes agendada tu visita"

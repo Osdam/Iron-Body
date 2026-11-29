@@ -1,0 +1,38 @@
+── 2026-11-29 20:46:45 UTC · 15:46:45 en Bogotá · código cb04eab7
+── 1. frenos, toda la historia (id | motivo | lo accionó | puesto UTC | soltado UTC | lo soltó | nota | evidencia)
+   1 | manual | claude (fix bloqueante PaymentFactGuard) | 09-20 07:21:46 | 09-20 14:32:44 | claude | Bloqueante cerrado y verificado en producción: la coordinada temporal ya no desarma el guard de pago | {"note": "Coordinada temporal desarma claims_payment_received y accepts_receipt_as_proof; se suelta al desplegar el arreglo"}
+   2 | orphaned_turn | ultron:turn-watchdog | 09-21 18:45:03 | 09-22 01:39:25 | Claude Opus 5 - 429 por cubo compartido, aislado en e690ff8 | - | {"incident_id": 4, "message_ids": [1059, 1058, 1057], "conversation_id": 237}
+   3 | orphaned_turn | ultron:turn-watchdog | 11-29 17:00:14 | PUESTO | - | - | {"incident_id": 4, "message_ids": [9265, 9264], "conversation_id": 931}
+── 2. incidentes abiertos o reconocidos (id | clase | estado | gravedad | ocurrencias | primera vez | última vez | reconocido | resuelto)
+   4 | ultron.turn.orphaned | open | high | 46 | 11-29 17:00 | 11-29 20:45:05 | - | -
+   5 | ultron.turn.recovered | open | medium | 4 | 09-28 14:40 | 09-28 14:55:03 | - | -
+   6 | voice_webhook_unhealthy | open | medium | 1 | 11-18 16:05 | 11-18 16:05:14 | - | -
+   7 | voice_webhook_unhealthy | open | medium | 1 | 11-18 17:05 | 11-18 17:05:24 | - | -
+   8 | integrations_drift | open | high | 1 | 11-24 15:30 | 11-24 15:30:06 | - | -
+   9 | voice_brake | open | high | 1 | 11-24 18:10 | 11-24 18:10:06 | - | -
+   10 | ultron.critic.unhandled | open | high | 6 | 11-29 16:49 | 11-29 16:51:53 | - | -
+── 3. incidentes ya cerrados: cómo se cerraron (id | clase | estado | resuelto | resolución)
+   3 | ultron.decide.unhandled | resolved | 09-17 02:34 | -
+   2 | ultron.decide.http_422 | resolved | 09-17 01:41 | -
+   1 | backup_unhealthy | resolved | 08-08 15:48 | -
+── 4. quién ha cambiado el estado de un incidente alguna vez (actor | veces | último)
+   system | 14 | 11-29 17:00
+── 5. evidencia viva del incidente de turnos sin desenlace
+   4 | 46 | 2 | {"orphans": 2, "pending": 0, "oldest_at": "2026-11-29T16:49:14+00:00", "message_ids": [9265, 9264], "grace_minutes": 10, "conversation_ids": [931]} | ["message:9265", "message:9264"]
+── 6. los dos entrantes (id | conversación | sentido | quién | estado | hora UTC)
+   9264 | 931 | inbound | lead |  | 11-29 16:49:14
+   9265 | 931 | inbound | lead |  | 11-29 16:50:02
+   salientes posteriores en la conversación: 0 · mensajes posteriores de cualquier sentido: 0
+── 7. sus eventos hacia ULTRON (id | mensaje | estado | desenlace del decide | creado UTC | error)
+   205 | 9264 | failed | - | 11-29 16:49:14 | job_failed:ConnectionException
+   206 | 9265 | failed | - | 11-29 16:50:02 | job_failed:ConnectionException
+   salen de la ventana de seis horas del vigía a las: 22:49:14 y 22:50:02 UTC
+   acciones registradas para esos entrantes (desenlaces): 0
+── 8. la conversación (id | estado | IA | relevo humano | origen del relevo | cerrada | último mensaje UTC | mensajes)
+   931 | open | t | f | - | - | 11-29 16:50:02 | 8
+   conversaciones del mismo prospecto en WhatsApp: #2 closed, #19 closed, #223 closed, #225 closed, #236 closed, #237 closed, #252 closed, #254 closed, #261 closed, #273 closed, #882 closed, #931 open
+── 9. registro desde las 17:00 UTC
+   errores del vigía: 46 · primero y tres últimos (UTC): 17:00:14 20:45:05  / 20:35:03 20:40:04 20:45:05 
+   otros errores (no del vigía): 0
+── 10. salud
+   failed_jobs: 4 · cola: vacía · workers:  14 RUNNING 

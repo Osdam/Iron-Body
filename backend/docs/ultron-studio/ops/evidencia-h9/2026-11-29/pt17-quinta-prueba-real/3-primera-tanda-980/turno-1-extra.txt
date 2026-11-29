@@ -1,0 +1,8 @@
+── 22:00:34 UTC · la otra acción de la conversación (9068)
+   9068 | 980 | - | - | inbound_skipped | skipped | 21:58:32 | {"reason": "auto_analyze_disabled"}
+── el vigía y el freno tras el turno 1
+   pasada 2026-11-29 21:55:03  terminada
+   pasada 2026-11-29 22:00:10  terminada
+   errores desde las 21:54:45: del vigía 0 · otros 0 · freno: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno.
+   eventos a ULTRON desde las 21:54:45: 1 · de conversaciones que no son la 980: 0 · salientes de ULTRON a otras conversaciones: 0
+   llamadas de n8n al CRM en el turno (ruta código × veces): /api/internal/marketing/ai/check 200 ×1 · /api/internal/marketing/ai/commit 200 ×1 · /api/internal/marketing/ai/decide 200 ×1 · 

@@ -1,0 +1,16 @@
+── ANTES · 2026-11-29 21:07:51 UTC · código 8c56a868
+   paradas abiertas: 1 (id 3) · canaria configurada: 978 · canaria de pago: 978 · ULTRON: true
+   huella de la parada 3 sin los campos de la liberación: 56120dd18e6de0d6bad01e909b3948ab · huella de las paradas 1 y 2: bdf40fb2e64fe4db37d67a7100b85a19
+── SOLTAR · 2026-11-29 21:07:52 UTC
+Freno 3 soltado por [firma del propietario].
+  Ojo: soltar el freno NO enciende ULTRON. Eso lo decide MARKETING_ULTRON_ENABLED.
+   código del mando: 0
+── DESPUÉS · 2026-11-29 21:07:52 UTC
+FRENO SUELTO. ULTRON funciona según sus interruptores de entorno.
+   código del estado: 0 (0 = freno suelto)
+   la parada 3 ahora (id | motivo | lo accionó | puesta | soltada | la soltó):
+      3 | orphaned_turn | ultron:turn-watchdog | 11-29 17:00:14 | 11-29 21:07:52 | [firma del propietario]
+   nota registrada: Turno canario del 29-11 sin respuesta por un defecto del flujo S3 de n8n (la condición «Critic aprueba?» no era evaluable). Corregido en 8af28534 (main 8c56a868), verificado dentro de n8n y publicado como PT17C9S3C1e01463. Conversación #931 cerrada; canaria en la #978.
+   evidencia que conserva: {"incident_id": 4, "message_ids": [9265, 9264], "conversation_id": 931}
+   la parada 3 conserva motivo, hora, quién la accionó y evidencia: sí · paradas 1 y 2 sin cambios: sí · paradas en total: 3 · abiertas: 0
+   la nota registrada es la aprobada: sí · la firma es la aprobada: sí

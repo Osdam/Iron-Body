@@ -1,0 +1,16 @@
+######## paridad-y-studio · empieza 22:20:35 UTC · 8 fichero(s)
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: ~/Documents/Dev/IRON_BODY/_worktrees/pt17-contrato-inicial/Iron-Body/backend/phpunit.xml
+
+...............................................................  63 / 280 ( 22%)
+............................................................... 126 / 280 ( 45%)
+............................................................... 189 / 280 ( 67%)
+............................................................... 252 / 280 ( 90%)
+............................                                    280 / 280 (100%)
+
+Time: 00:24.458, Memory: 125.00 MB
+
+OK (280 tests, 5935 assertions)
+######## paridad-y-studio · termina 22:20:59 UTC · código 0

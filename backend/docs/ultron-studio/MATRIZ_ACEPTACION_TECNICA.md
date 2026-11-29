@@ -44,11 +44,11 @@ Cerrados (100 %). El laboratorio de simulación, la publicación en canario, la 
 | Función | Estado | Evidencia | Qué falta |
 |---|---|---|---|
 | La versión publicada se aplica a la conversación canaria (instrucciones del Studio, flujo S2) | **OPERATIVO Y PROBADO** (solo canario) | Real: tercera y cuarta prueba, los tres turnos `applied` con la huella de la versión 3 (`a4-evidencia/162`, `164`, `165`) | — |
-| Tope de longitud (200) y trato de usted | **OPERATIVO Y PROBADO** (solo canario) | Real: 104, 199 y 183 caracteres; sin tuteo en lo enviado | — |
+| Tope de longitud (200) y trato de usted | **OPERATIVO Y PROBADO** (solo canario) | Real: 104, 199 y 183 caracteres; sin tuteo en lo enviado. Quinta prueba (29-11-2026): 116, 222 y 148, sin tuteo. **El turno de planes lleva su tope propio de 320** (aceptado en PT-17); el propietario decidió el 29-11 que rige en ese turno en vez de los 200 del criterio A3 original, sin cambiar otras reglas (`ops/evidencia-h9/2026-11-29/02-pt17-quinta-prueba-real.md`) | — |
 | «Regenerar antes de sustituir»: comprobación del servidor, notas de reescritura y hasta tres borradores | **OPERATIVO Y PROBADO** (solo canario) | Real: turnos de saludo y de horario escritos por el modelo; el de planes, comprobado y reescrito dos veces | — |
 | Diagnóstico de quién escribió cada respuesta y por qué se descartó un borrador | **OPERATIVO Y PROBADO** | Producción: `ultron:origin-report` con la causa exacta del respaldo en la cuarta prueba | — |
 | El texto fijo de respaldo como última red | **OPERATIVO Y PROBADO** | Real: turno 2 de las pruebas tercera y cuarta, con los precios del catálogo | — |
-| **El turno «¿qué planes tienen?» escrito por el modelo** | **ACEPTADO EN EL LABORATORIO CON OBSERVACIONES** (PT-17; 29-11-2026, compilador 9 revisión `.8`: 20 de 20 finales y 17 de 20 primeros borradores; veredicto del propietario). **La prueba real sigue pendiente**: la cuarta falló en ese turno y la quinta exige cambiar S3 y publicar la versión | Batería, seguridad y revisión final sin bloqueantes; la forma pedida (175 caracteres, tres planes) pasa la comprobación del servidor con el catálogo de producción | Medirlo con el modelo real en el laboratorio; autorizar el despliegue; publicar una versión nueva; quinta prueba real |
+| **El turno «¿qué planes tienen?» escrito por el modelo** | **OPERATIVO Y PROBADO** (solo canario; **PT-17 ACEPTADO el 29-11-2026**). Quinta prueba real, en la repetición: lo escribió el modelo al primer borrador, sin respaldo, con tres planes y sus precios del CRM (222 caracteres, 10 s). Antes: la cuarta prueba real falló en ese turno (22-11-2026); se aceptó en el laboratorio con observaciones (compilador 9 revisión `.8`: 20 de 20 finales y 17 de 20 primeros borradores); y en la primera tanda de la quinta prueba salió otra vez con el texto de respaldo (el commit contestó 422 por la etiqueta `strategy_goal`; corregido ese día, `aac0871a`) | Real: `ops/evidencia-h9/2026-11-29/02-pt17-quinta-prueba-real.md` (`plans_overview` válido con los planes 3, 4 y 8; `prices_delivered` en la memoria). Batería, seguridad y revisión final sin bloqueantes | Las siete observaciones de redacción del laboratorio siguen siendo límites conocidos; una se vio en real (anuncia una duración que la lista no muestra) |
 | Frases prohibidas de las reglas del Studio | **OPERATIVO** en el compilador; sin prueba real (la versión publicada no lleva frases) | Batería; 29 917 frases candidatas contra las anclas, 0 fallos (seguridad de PT-17) | Una prueba real con una versión que lleve frases |
 | Condiciones previas a ampliar más allá del canario (PT-15): la lista de planes no tapa otra pregunta y la comprobación del borrador tiene su propio cupo | **EN INTEGRACIÓN** | Batería (19 730, dentro de la integración); 304 y 6 pruebas propias que caen con el código de antes; Legacy byte a byte; revisión final y seguridad, 0 bloqueantes | Autorizar su despliegue. Antes de ampliar: valorar los tres huecos de la regla de la lista (`MATRIZ_CIERRE_V2.md` §11.2) y corregir el orden del limitador y el secreto (PT-19) |
 | Ampliar el Studio a más conversaciones | **BLOQUEADO** | — | La aceptación del turno de planes y la decisión del propietario, por etapas |
@@ -167,13 +167,13 @@ Cerrados (100 %). El laboratorio de simulación, la publicación en canario, la 
 | PT-14 | Quién gobierna lo que Sofía dice de los planes | CERRADO (las dos protecciones, A y B); sin desplegar | `diseno-arq-pt14.md`, `informe-backend-pt14.md`, `informe-security-pt14.md`, `informe-reviewer-pt14.md` (rama `cierre/voz-catalogo`) |
 | PT-15 | Condiciones previas a ampliar WhatsApp | CERRADO | `informe-backend-pt15-condiciones.md`, `informe-reviewer-pt15.md`, `informe-security-pt15.md` |
 | PT-16 | Cobro manual con IVA adicional | CERRADO | `informe-reviewer-pt17-pt16.md`, parte B |
-| PT-17 | Instrucciones del turno de planes (compilador 5; hoy, compilador 9 revisión `.8`) | CERRADO en lo técnico; **medición ACEPTADA por el propietario con observaciones el 29-11-2026**; falta la quinta prueba real | `informe-security-pt17.md`, `informe-reviewer-pt17-pt16.md` |
+| PT-17 | Instrucciones del turno de planes (compilador 5; hoy, compilador 9 revisión `.8`) | CERRADO en lo técnico; medición aceptada por el propietario con observaciones el 29-11-2026; **quinta prueba real SUPERADA el 29-11-2026: ACEPTADO Y CERRADO por el propietario** | `informe-security-pt17.md`, `informe-reviewer-pt17-pt16.md`; `ops/evidencia-h9/2026-11-29/02-pt17-quinta-prueba-real.md` |
 | PT-18 | El identificador del socio en autorizaciones y quejas | CERRADO | `informe-apisec-ids.md`, `informe-reviewer-ids.md`; batería completa del lote 4 |
 | PT-19 | Las puertas internas contaban la petición antes de comprobar el secreto (anterior a este trabajo; en producción) | CERRADO en lo técnico (autorizado por el propietario el 22-11); sin desplegar | `informe-backend-pt19-puertas-internas.md`, `informe-apisec-pt19.md` (rama `cierre/puertas-internas`); evidencia del defecto: `ops/evidencia-h9/2026-11-22/10-…` |
 
 ## 4. Lo que solo demuestra una prueba real
 
-1. Que el modelo escriba el turno de planes con una lista válida (laboratorio con el modelo real y quinta prueba).
+1. Que el modelo escriba el turno de planes con una lista válida (laboratorio con el modelo real y quinta prueba). **Demostrado el 29-11-2026 en la quinta prueba real.**
 2. El audio en los dos sentidos, la voz de Sofía, la latencia y el corte por duración de una llamada.
 3. Una acción automática real de la automatización (WhatsApp con plantilla o llamada): hoy cerrada por diseño.
 4. La clasificación de una respuesta real y el seguimiento.
@@ -185,7 +185,7 @@ Cerrados (100 %). El laboratorio de simulación, la publicación en canario, la 
 | Qué | Para qué |
 |---|---|
 | Autorizar el despliegue del lote 5 y de su pantalla, y decidir el modelo del laboratorio | Medir el turno de planes sin WhatsApp |
-| Aprobar los seis textos nuevos y autorizar el despliegue del compilador 5; publicar una versión nueva; quinta prueba | Aceptar el apartado 4 |
+| Aprobar los seis textos nuevos y autorizar el despliegue del compilador 5; publicar una versión nueva; quinta prueba. **Hecho el 29-11-2026: quinta prueba superada; del apartado 4 queda el bloque E** | Aceptar el apartado 4 |
 | Autorizar el despliegue del lote 4 y de sus pantallas; fijar el texto legal con su asesoría | Autorizaciones de contacto y quejas |
 | Autorización específica del lote 3; después, A0 a A3 del runbook | Voz y primera llamada |
 | Autorizar la unidad de voz (el lote 3 con PT-14, ya decidido e implementado) | Llamar a clientes reales |

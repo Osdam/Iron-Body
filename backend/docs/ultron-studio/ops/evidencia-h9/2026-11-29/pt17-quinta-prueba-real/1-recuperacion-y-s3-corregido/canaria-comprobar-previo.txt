@@ -1,0 +1,24 @@
+── 20:46:58 UTC · tiempo en marcha de los workers
+      2 RUNNING 0:12:25
+      1 RUNNING 0:33:24
+      1 RUNNING 0:31:37
+      1 RUNNING 0:12:28
+      1 RUNNING 0:12:27
+      1 RUNNING 0:12:26
+── comprobar (solo lectura)
+variables: MARKETING_ULTRON_CANARY_CONVERSATION_ID=931 (1 línea) · MARKETING_ULTRON_PAYMENT_CANARY_CONVERSATION_ID=931 (1 línea)
+ficheros: www-data:www-data 600 /var/www/api/backend/.env www-data:www-data 600 bootstrap/cache/config.php 
+workers:      14 RUNNING 
+opcache de FPM (validate_timestamps): (sin línea = 1, el valor por defecto)
+configuración en caché: canario=931 · canario de pago=931 · ULTRON encendido
+canaria #931: open · whatsapp · IA sí · relevo humano no · fase NEW_LEAD · 8 mensajes · último 2026-11-29 16:50 UTC
+conversaciones del mismo prospecto y canal: #2 closed, #19 closed, #223 closed, #225 closed, #236 closed, #237 closed, #252 closed, #254 closed, #261 closed, #273 closed, #882 closed, #931 open
+abiertas: 1
+  Llave del motor: canary · estado: applied
+  Cabeza: entrada 5 (publish, 2026-11-22T13:58:15+00:00) · verifica
+  Canario: «Prueba de aceptación 3 · profesional 200» (39cfae9f-19a1-44bd-8d8e-f9f3327fed81)
+  Resto: Legacy
+  La publicación vigente cuadra con el motor.
+  FRENO PUESTO desde 2026-11-29 17:00:14.
+    motivo:     orphaned_turn
+«aplicar 931» crearía una conversación en blanco del mismo prospecto, cerraría la #931 y pondría las dos variables en el id nuevo.

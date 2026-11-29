@@ -1,0 +1,13 @@
+{
+ "pruebas": "con el controlador sin corregir, el caso real falla con el mismo 422 de producción (4 fallos de 59); corregido, `UltronCommercialContractFlowTest` da 60 pruebas y 1 122 aserciones en verde. `tests/Feature/Marketing` entero (ejecutado antes de añadir la última prueba, que pidió la revisión): 3 181 pruebas y 31 293 aserciones en verde, con las 14 omitidas de siempre. Paridad del motor, `StudioListN8nFlowTest` y `UltronCommit*`: 280 pruebas y 5 935 aserciones en verde. Guardas estáticas: 148 de 149; el rojo es la puerta de diff del H9, que en la rama se compara con un `origin/main` atrasado y solo pasa sobre `main`. Pint, en verde.",
+ "revisiones": "independiente (`reviewer`), APROBADO CON OBSERVACIONES, sin bloqueantes; seguridad (`api-security-specialist`), SATISFACTORIA CON OBSERVACIONES, sin bloqueantes. Atendida la observación común: una prueba de que, con la etiqueta larga, un campo ajeno al contrato sigue tumbando el commit (`unexpected_fields`). Documentadas y no corregidas, por no ampliar el alcance: el recorte no deja marca de que ocurrió, y puede partir una palabra o separar una letra de su tilde. Preexistente y fuera de alcance, anotado por seguridad: la puerta no tiene tope de cuerpo propio y el acta imprime la etiqueta sin neutralizar el formato de consola.",
+ "resumenFila": "Pruebas: sin la corrección el caso real falla con el mismo 422 y con ella pasa; 60 pruebas del archivo, 3 181 de Marketing y 280 de paridad y commit, en verde. Revisión independiente y de seguridad, una pasada cada una, sin bloqueantes.",
+ "leadOnFinalTreeUtc": "2026-11-29T22:22:29Z",
+ "redBeforeFix": "Tests: 59, Failures: 4 (HTTP 422: «The proposal.strategy goal field must not be greater than 60 characters.»)",
+ "greenAfterFix": "OK (60 tests, 1122 assertions)",
+ "marketingFeatureSuite": "OK, 3181 tests, 31293 assertions, 14 skipped (antes de la última prueba añadida)",
+ "parityAndCommitTests": "OK (280 tests, 5935 assertions)",
+ "staticGuards": "149 tests, 1 failure: OutreachIsolationTest (puerta de diff del H9 frente a un origin/main local atrasado); pasa sobre el merge real",
+ "independentReview": "reviewer, solo lectura, una pasada: APROBADO CON OBSERVACIONES, sin bloqueantes",
+ "securityReview": "api-security-specialist, solo lectura, una pasada: SATISFACTORIA CON OBSERVACIONES, sin bloqueantes"
+}

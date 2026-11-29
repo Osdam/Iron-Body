@@ -1,0 +1,31 @@
+── 2026-11-29 23:01:46 UTC · estado final (solo lectura)
+── código servido: aac0871a · workers: 14 RUNNING
+── incidentes abiertos (id | clave | estado | gravedad | ocurrencias | primera | última)
+   4 | - | open | high | 47 | 2026-11-29T17:00 | 2026-11-29T20:50
+   5 | - | open | medium | 4 | 2026-11-29T22:05 | 2026-11-29T22:20
+   6 | - | open | medium | 1 | 2026-11-18T16:05 | 2026-11-18T16:05
+   7 | - | open | medium | 1 | 2026-11-18T17:05 | 2026-11-18T17:05
+   8 | - | open | high | 1 | 2026-11-24T15:30 | 2026-11-24T15:30
+   9 | - | open | high | 1 | 2026-11-24T18:10 | 2026-11-24T18:10
+   10 | - | open | high | 6 | 2026-11-29T16:49 | 2026-11-29T16:51
+── incidentes en total: 10 · con actividad desde las 22:44:45: 0
+── trabajos fallidos (id | cola | cuándo)
+   1 | commercial | 09-17 02:00:30
+   2 | commercial | 09-17 02:08:12
+   3 | commercial | 11-29 16:51:08
+   4 | commercial | 11-29 16:51:53
+── eventos de la mañana (id | mensaje | estado)
+   205 | 9264 | failed
+   206 | 9265 | failed
+── paradas del freno (id | motivo | accionada | soltada | por)
+   1 | manual | 2026-09-20T07:21:46 | 2026-09-20T14:32:44 | claude
+   2 | orphaned_turn | 2026-09-21T18:45:03 | 2026-09-22T01:39:25 | Claude Opus 5 - 429 por cubo compartido, aislado en e690ff8
+   3 | orphaned_turn | 2026-11-29T17:00:14 | 2026-11-29T21:07:52 | [firma del propietario]
+── freno ahora: FRENO SUELTO. ULTRON funciona según sus interruptores de entorno.
+── conversaciones del prospecto canario (id | estado | mensajes)
+   931 | closed | 8
+   978 | closed | 2
+   980 | closed | 4
+   981 | open | 6
+── errores de producción desde las 22:44:45: 0
+── pasadas del vigía desde las 22:44:45: 4 · terminadas: 4

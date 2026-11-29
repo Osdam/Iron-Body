@@ -1,0 +1,51 @@
+── huella tomada a las 2026-11-29 22:45:35 UTC
+── A. mensajes de la conversación #980 (id | sentido | quién | estado | creado | actualizado | huella de la fila)
+   9274 | inbound | lead |  | 11-29 21:58:31 | 11-29 21:58:32 | 9187447e81bc071b5923fc6ca46c1fe1
+   9275 | outbound | ai | read | 11-29 21:58:43 | 11-29 21:58:46 | 2537b053f2869388062eaf6b3f218154
+   9276 | inbound | lead |  | 11-29 22:01:30 | 11-29 22:01:31 | 307c92971712ad46d42c099ca25e7536
+   9277 | outbound | ai | read | 11-29 22:01:42 | 11-29 22:01:46 | d946099c02da45bd4626c9253182082e
+HUELLA mensajes 4 filas 88bf128ae1f611833a69d06ef7ece3ba
+── B. eventos hacia ULTRON de los dos entrantes (id | mensaje | estado | creado | huella de la fila)
+   208 | 9274 | sent | 11-29 21:58:31 | 9edf9e72e2b82a5c96db95825c439c80
+   209 | 9276 | sent | 11-29 22:01:30 | b19278ab5615e90f1cccb0d9eaded1c3
+HUELLA eventos 2 filas 15c6256c29c1e6009ceaf6ce80fa595a
+── C. acciones del asesor en la conversación
+HUELLA acciones 4 filas ea0ef820198056e5c7d3657d5a5d1e28 · de los dos entrantes: 2
+── D. trabajos fallidos (id | cola | falló | huella de la fila)
+   1 | commercial | 09-17 02:00:30 | 68756639c3798da1b41ccc65ef4ae8d5
+   2 | commercial | 09-17 02:08:12 | f71375cd65a3964188b0b5510660333a
+   3 | commercial | 11-29 16:51:08 | c3a9125dcd41bf0242be59c0fe158bb0
+   4 | commercial | 11-29 16:51:53 | ce0281416fde3ec088199429437e5841
+HUELLA trabajos_fallidos 4 filas a20d5434b02e06cdca2a24849d412b23
+── E. paradas del freno (id | motivo | puesto | soltado | huella de la fila)
+   1 | manual | 09-20 07:21:46 | 09-20 14:32:44 | c001ac231d40fe5dc484c6feb28c105d
+   2 | orphaned_turn | 09-21 18:45:03 | 09-22 01:39:25 | 715ba4a606306c632fce46ab6397a319
+   3 | orphaned_turn | 11-29 17:00:14 | 11-29 21:07:52 | 589035c90e58302747a6928abcd3a92d
+HUELLA freno 3 filas 6d521b71bf38b6dccdb0d5fdd4449977
+── F. incidentes (id | clase | estado | ocurrencias | primera vez | última vez | huella de la fila)
+   1 | backup_unhealthy | resolved | 1 | 08-08 15:48:16 | 08-08 15:48:16 | 213c2e905f48fdd25abfbef07567b9db
+   2 | ultron.decide.http_422 | resolved | 1 | 09-17 01:14:35 | 09-17 01:14:35 | 93be9b36cb4d27fe85c760bb00498ac8
+   3 | ultron.decide.unhandled | resolved | 1 | 09-17 02:25:44 | 09-17 02:25:44 | 84f3e57e7ad16f32a74ad4de2fbbad2e
+   4 | ultron.turn.orphaned | open | 47 | 11-29 17:00:14 | 11-29 20:50:04 | 74c0c6ed06d0e905a3bb42393e1cf152
+   5 | ultron.turn.recovered | open | 4 | 11-29 22:05:03 | 11-29 22:20:04 | 7814a12b0199b678d1235f27f76384cb
+   6 | voice_webhook_unhealthy | open | 1 | 11-18 16:05:14 | 11-18 16:05:14 | 9afac3cf173cf0f3c4f80c0b45f66aae
+   7 | voice_webhook_unhealthy | open | 1 | 11-18 17:05:24 | 11-18 17:05:24 | 5872e5527c07baca41fc7408dac78201
+   8 | integrations_drift | open | 1 | 11-24 15:30:06 | 11-24 15:30:06 | 66b3f118a743569a028400af9344f390
+   9 | voice_brake | open | 1 | 11-24 18:10:06 | 11-24 18:10:06 | 91ac5d96da8b35e0ad85634561fd0635
+   10 | ultron.critic.unhandled | open | 6 | 11-29 16:49:28 | 11-29 16:51:53 | c50f7d8ea9d956578931906608353551
+HUELLA incidentes_salvo_el_4 9 filas 806dcd3f5ebfd05d935b46d009ca681e
+HUELLA incidente_4 open · 47 ocurrencias · última vez 20:50:04 · 74c0c6ed06d0e905a3bb42393e1cf152
+HUELLA incidente_4_evidencia c4ddcfb8354b450175ebabab0bce2f62
+HUELLA sucesos_de_incidentes 15 filas f0f8a4358450b6c387ba16a2438e689e
+── G. n8n: ejecuciones del flujo PT17C9S3C1e01463 desde 2026-11-29 21:55:00 (id | estado | modo | inicio | fin)
+   1178860 | success | webhook | 21:58:32 | 21:58:44
+   1178861 | success | webhook | 22:01:31 | 22:01:43
+HUELLA n8n_ejecuciones 2 filas f5882444389c45cec47d9d84d1ae84cf
+HUELLA n8n_datos 2 filas f293076f6ec2d26edddd954fb72c1c3a
+── H. la conversación #980 (lo único que el cambio debe tocar: estado y fecha de cierre)
+   estado closed · cerrada 11-29 22:44:45 · IA true · relevo false · fase NEW_LEAD · último mensaje 11-29 22:01:42
+HUELLA conversacion_memoria 3944f5379313c2d521f4a7ae7f45da0d
+HUELLA conversacion_resto ef49696b8cdb70e865060879b7782f07
+── I. registro de Laravel: errores del vigía de hoy
+HUELLA registro_vigia 47 errores · primero 17:00:14 · último 20:50:04
+HUELLA registro_otros_errores 6 desde las 16:45

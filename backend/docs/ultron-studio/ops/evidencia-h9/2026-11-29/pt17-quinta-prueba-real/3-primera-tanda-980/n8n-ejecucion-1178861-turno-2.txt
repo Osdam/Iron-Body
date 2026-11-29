@@ -1,0 +1,35 @@
+── extracto tomado a las 2026-11-29 22:03:18 UTC · ejecución 1178861 del flujo PT17C9S3C1e01463
+fila (id | flujo | estado | modo | inicio UTC | fin UTC | segundos | reintento de | borrada):
+   1178861 | PT17C9S3C1e01463 | success | webhook | 2026-11-29 22:01:31.107 | 22:01:43.593 | 12.49 | - | -
+versión del flujo con la que corrió: - · nombre: Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1) · huella md5 de los datos: 9fdb364df157a68fc1a2aedb85dfc032
+recorrido (orden | desde el inicio | duración | estado | nodo | elementos por salida | campos de la lista cerrada):
+   último nodo: Responder al CRM · error de la ejecución: ninguno · nodos ejecutados: 29
+     0      +0ms      0ms success  Entrada ULTRON                                 salidas [1]  
+     1      +0ms     25ms success  Normalizar Evento                              salidas [1]  
+     2     +25ms   2991ms success  Pedir Contexto al CRM                          salidas [1,0]  · superseded=false ok=true studio_prompts.mode="studio" regeneration.contract="ultron-regen/1"
+     3   +3016ms      1ms success  Mensaje superado?                              salidas [0,1]  · superseded=false ok=true studio_prompts.mode="studio" regeneration.contract="ultron-regen/1"
+     4   +3017ms     48ms success  Elegir Prompts                                 salidas [1]  · superseded=false ok=true regeneration.contract="ultron-regen/1"
+     5   +3065ms     36ms success  Preparar Responses · Strategist                salidas [1]  · ultron_request.profile="ultron-list-bounded/3" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=700
+     6   +3101ms   3760ms success  Responses API · Strategist                     salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=9803 usage.output_tokens=182
+     7   +6862ms     22ms success  Strategist                                     salidas [1]  · usage.input_tokens=9803 usage.output_tokens=182
+     8   +6884ms     30ms success  Validar Estrategia                             salidas [1]  
+     9   +6914ms     35ms success  Preparar Responses · Composer                  salidas [1]  · ultron_request.profile="ultron-list-bounded/3" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=600
+    10   +6949ms   1603ms success  Responses API · Composer                       salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=9948 usage.output_tokens=62
+    11   +8552ms     20ms success  Composer                                       salidas [1]  · usage.input_tokens=9948 usage.output_tokens=62
+    12   +8572ms      1ms success  ¿Comprobar 1?                                  salidas [1,0]  · usage.input_tokens=9948 usage.output_tokens=62
+    13   +8573ms    116ms success  Comprobar Borrador 1                           salidas [1]  · statusCode=200 body.ok=true
+    14   +8690ms    148ms success  Leer Comprobación 1                            salidas [1]  · usage.input_tokens=9948 usage.output_tokens=62 ultron_check.rewrite=false ultron_check.codes=[]
+    15   +8838ms      1ms success  ¿Reescribir 1?                                 salidas [0,1]  · usage.input_tokens=9948 usage.output_tokens=62 ultron_check.rewrite=false ultron_check.codes=[]
+    16   +8839ms    188ms success  Preparar Responses · Critic Comercial          salidas [1]  · ultron_request.profile="ultron-list-bounded/3" ultron_request.body.model="gpt-4.1-mini" ultron_request.body.max_output_tokens=400
+    17   +9027ms   2270ms success  Responses API · Critic Comercial               salidas [1]  · model="gpt-4.1-mini-2025-04-14" status="completed" usage.input_tokens=9763 usage.output_tokens=112
+    18  +11297ms     92ms success  Critic Comercial                               salidas [1]  · usage.input_tokens=9763 usage.output_tokens=112
+    19  +11389ms      0ms success  Critic aprueba?                                salidas [1,0]  · usage.input_tokens=9763 usage.output_tokens=112
+    20  +11389ms    152ms success  Preparar Commit                                salidas [1,0]  · regeneration.contract="ultron-regen/1" prompts.mode="studio" prompts.flow_rev="S3" prompts.bundle_hash="863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"
+    21  +11541ms     69ms success  Ejecutar en el CRM                             salidas [1,0]  · statusCode=422
+    22  +11610ms      1ms success  Commit OK?                                     salidas [0,1]  · statusCode=422
+    23  +11611ms     15ms success  Clasificar Fallo del Commit                    salidas [1]  · rendirse=true crm_status=422
+    24  +11626ms      4ms success  Rendirse?                                      salidas [1,0]  · rendirse=true crm_status=422
+    25  +11630ms     17ms success  Preparar Rendicion                             salidas [1]  
+    26  +11647ms    814ms success  Ejecutar en el CRM                             salidas [1,0]  · statusCode=200 body.ok=true body.outcome="curated_fallback" body.fallback_mode="SAFE_CURATED_REPLY"
+    27  +12462ms      0ms success  Commit OK?                                     salidas [1,0]  · statusCode=200 body.ok=true body.outcome="curated_fallback" body.fallback_mode="SAFE_CURATED_REPLY"
+    28  +12462ms      3ms success  Responder al CRM                               salidas [1]  · statusCode=200 body.ok=true body.outcome="curated_fallback" body.fallback_mode="SAFE_CURATED_REPLY"

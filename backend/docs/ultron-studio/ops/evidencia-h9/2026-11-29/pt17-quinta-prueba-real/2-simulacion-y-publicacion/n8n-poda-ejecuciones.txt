@@ -1,0 +1,18 @@
+── 2026-11-29 21:51:28 UTC
+── 1. ¿siguen en n8n? (id | estado | inicio | borrada)
+   1178859 | success | 21:11:28 | -
+   (sin filas arriba de la 1178859 = ya no existen)
+── 2. lo que guarda n8n ahora
+   ejecuciones: 10001 · id más antiguo 1168859 (11-29 18:41:13 UTC) · más reciente 1178859 · marcadas para borrar: 1
+   las marcadas para borrar van de 1168859 a 1168859 · marcadas entre 21:19:55 y 21:19:55
+   ejecuciones por hora de hoy (UTC): 18h=1466 19h=4366 20h=4168 21h=1
+── 3. reglas de retención del contenedor de n8n (solo estas claves exactas)
+   contenedor: n8n-n8n-1
+   EXECUTIONS_DATA_PRUNE=(sin definir: valor por defecto de n8n)
+   EXECUTIONS_DATA_MAX_AGE=(sin definir: valor por defecto de n8n)
+   EXECUTIONS_DATA_PRUNE_MAX_COUNT=(sin definir: valor por defecto de n8n)
+   EXECUTIONS_DATA_HARD_DELETE_BUFFER=(sin definir: valor por defecto de n8n)
+   EXECUTIONS_DATA_SAVE_ON_ERROR=(sin definir: valor por defecto de n8n)
+   EXECUTIONS_DATA_SAVE_ON_SUCCESS=(sin definir: valor por defecto de n8n)
+   N8N_VERSION=(sin definir: valor por defecto de n8n)
+── 4. contenedores de n8n: n8n-n8n-1 (Up 6 days) n8n-postgres-1 (Up 6 days) 

@@ -1,0 +1,17 @@
+ejecuciones del laboratorio listadas: 77
+de la SIMULACIÓN del Studio (no del recorrido del motor): 13
+  2026-11-29T21:16 · 99e6bbc4 · completed · gpt-4.1-mini · 2026-11-12.6 · casos 11 · {"pass":5,"review":4,"fail":2} · IA: reject · veredicto: null · objetivo: Prueba de aceptación 7 · profesional 200 · c9.8
+  2026-11-23T14:13 · af01a09d · completed · gpt-4.1-mini · 2026-11-12.6 · casos 11 · {"pass":10,"review":1,"fail":0} · IA: review · veredicto: null · objetivo: Prueba de aceptación 4 · profesional 200
+  2026-11-22T03:35 · b0e8f3b9 · completed · gpt-6.1-terra · 2026-11-12.6 · casos 11 · {"pass":10,"review":1,"fail":0} · IA: review · veredicto: approved · objetivo: Prueba de aceptación 3 · profesional 200
+  2026-11-13T16:52 · 2488221e · completed · gpt-6.1-terra · 2026-11-12.6 · casos 11 · {"pass":10,"review":1,"fail":0} · IA: review · veredicto: approved · objetivo: Prueba de aceptación 2 · profesional 200
+  2026-11-12T20:56 · 7ba8862a · completed · gpt-6.1-terra · 2026-11-12.6 · casos 11 · {"pass":10,"review":1,"fail":0} · IA: review · veredicto: null · objetivo: Línea base del código
+  2026-11-12T20:54 · a6169238 · completed · gpt-6.1-terra · 2026-11-12.6 · casos 11 · {"pass":10,"review":1,"fail":0} · IA: review · veredicto: approved · objetivo: Prueba de aceptación · profesional 200
+  2026-11-12T20:45 · c4c00943 · completed · gpt-6.1-terra · 2026-11-12.5 · casos 11 · {"pass":8,"review":2,"fail":1} · IA: reject · veredicto: null · objetivo: Prueba de aceptación · profesional 200
+  2026-11-12T20:38 · f327948e · completed · gpt-6.1-terra · 2026-11-12.4 · casos 11 · {"pass":10,"review":0,"fail":1} · IA: reject · veredicto: null · objetivo: Prueba de aceptación · profesional 200
+  2026-11-12T20:27 · 60d28f46 · completed · gpt-6.1-terra · 2026-11-12.3 · casos 11 · {"pass":7,"review":2,"fail":2} · IA: reject · veredicto: null · objetivo: Prueba de aceptación · profesional 200
+  2026-11-12T20:14 · ac9720a0 · completed · gpt-6.1-terra · 2026-11-12.2 · casos 11 · {"pass":9,"review":1,"fail":1} · IA: reject · veredicto: null · objetivo: Prueba de aceptación · profesional 200
+  2026-11-11T19:22 · 7d0d104e · completed · gpt-6.1-terra · 2026-10-19.1 · casos 11 · {"pass":1,"review":6,"fail":4} · IA: reject · veredicto: null · objetivo: Línea base del código
+  2026-11-11T19:17 · f5361d87 · completed · gpt-6.1-terra · 2026-10-19.1 · casos 11 · {"pass":0,"review":7,"fail":4} · IA: reject · veredicto: null · objetivo: Prueba de aceptación · profesional 200
+  2026-11-02T01:02 · 2d25ed20 · completed · gpt-6.1-terra · 2026-10-19.1 · casos 2 · {"pass":0,"review":2,"fail":0} · IA: review · veredicto: null · objetivo: Línea base del código
+estado del laboratorio: {"model":"gpt-4.1-mini","promptVersion":"2026-11-12.6","budget":{"timezone":"America/Bogota","day":"2026-11-29","dailyCapMicros":2000000,"spentMicros":401399,"reservedMicros":0,"remainingMicros":1598601,"runCapMicros":500000,"runsToday":10,"maxRunsPerDay":20}}
+claves del estado: enabled,mode,configured,reasons,model,promptVersion,catalog,fidelity,budget,limits,can

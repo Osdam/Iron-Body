@@ -1,0 +1,13 @@
+── 2026-11-29 17:51:17 UTC · n8n 2.26.7 · copia de clase «publicable»
+0. fichero de PT17C9S3C1e01463: OK (suma, id, nombre, inactivo, 53 nodos, 12 con credencial, 11 HTTP salientes, webhook y ajustes de su clase)
+   flujo publicado (PT17C9S3R833ad2c): versión activa 96b9d9e1-0f48-479b-9bd4-5ed5ff0c9823 · webhook vivo: POST iron-body-ultron PT17C9S3R833ad2c
+   PT17C9S3C1e01463 no existe todavía
+1. importador de PT17C9S3C1e01463 (código 0): Successfully imported 1 workflow. [PostHog] `sendFeatureFlags` is deprecated and will be removed in a future major version. Pass a `flags` snapshot from `posthog.evaluateFlags(...)` instead — it avoids a second `/flags` request per captur
+2. flujo publicado INTACTO (misma versión activa, borrador, nodos, conexiones y ajustes)
+   webhook vivo intacto: POST iron-body-ultron PT17C9S3R833ad2c · webhooks con esa ruta: 1
+3. PT17C9S3C1e01463:
+   PT17C9S3C1e01463 | Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1) | activo=false | publicada=(sin publicar) | guardada=7bef452f | nodos=53 | archivado=false
+   credenciales por nodo: 12
+   disponible en MCP: false · proyecto: TEt5qxIcC0S7DedW workflow:owner · historial: 1 · webhooks a su nombre: 0
+   exportado tal como quedó: /root/n8n-s3-r8/exportado-PT17C9S3C1e01463.json (480166 bytes)
+COPIA IMPORTADA, INACTIVA Y COMPROBADA

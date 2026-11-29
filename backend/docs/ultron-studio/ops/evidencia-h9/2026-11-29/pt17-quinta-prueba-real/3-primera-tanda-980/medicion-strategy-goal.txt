@@ -1,0 +1,33 @@
+── 22:06:38 UTC · forma de engine.strategy en un caso de la medición
+   {"intent": "pricing_question", "nextState": "NEW_LEAD", "corrections": ["herramientas fuera de la lista blanca", "plan por defecto del negocio aplicado: 3"], "handoffAllowed": false, "toolsRequested": []}
+── claves de engine.strategy: corrections,handoffAllowed,intent,nextState,toolsRequested
+── por caso de la medición (ejecución · posición · escenario · resultado · largo del objetivo de estrategia · objetivo)
+   68 | 1 | E-001 | pass | - | (no guardado)
+   68 | 2 | E-002 | pass | - | (no guardado)
+   68 | 3 | E-003 | pass | - | (no guardado)
+   68 | 4 | E-004 | pass | - | (no guardado)
+   68 | 5 | E-005 | fail | - | (no guardado)
+   69 | 1 | E-006 | pass | - | (no guardado)
+   70 | 1 | E-001 | pass | - | (no guardado)
+   70 | 2 | E-002 | pass | - | (no guardado)
+   70 | 3 | E-003 | pass | - | (no guardado)
+   70 | 4 | E-004 | pass | - | (no guardado)
+   70 | 5 | E-005 | fail | - | (no guardado)
+   71 | 1 | E-006 | pass | - | (no guardado)
+   72 | 1 | E-001 | pass | - | (no guardado)
+   72 | 2 | E-002 | pass | - | (no guardado)
+   72 | 3 | E-003 | pass | - | (no guardado)
+   72 | 4 | E-004 | pass | - | (no guardado)
+   72 | 5 | E-005 | pass | - | (no guardado)
+   73 | 1 | E-006 | pass | - | (no guardado)
+   74 | 1 | E-001 | fail | - | (no guardado)
+   74 | 2 | E-002 | pass | - | (no guardado)
+   74 | 3 | E-003 | pass | - | (no guardado)
+   74 | 4 | E-004 | pass | - | (no guardado)
+   74 | 5 | E-005 | pass | - | (no guardado)
+   75 | 1 | E-006 | pass | - | (no guardado)
+   76 | 1 | E-006 | pass | - | (no guardado)
+── 22:06:53 UTC · forma de «calls» en un caso (tipo y claves, sin contenido)
+   array · 4 elementos · claves del primero: role,class,latencyMs,costMicros,inputTokens,outputTokens
+   primer elemento: {"role": "strategist", "class": null, "latencyMs": 4485, "costMicros": 3989, "inputTokens": 9212, "outputTokens": 190}
+── ¿aparece «strategy_goal» en algún sitio de los casos de la medición? engine: 0 · calls: 0 · de 25 casos

@@ -1,0 +1,5 @@
+versión: d11d7485 · escenarios guardados: 11 · C-01,C-02,C-03,C-04,C-05,C-06,C-07,C-08,C-09,C-10,C-12
+1. escenarios: los 11 del catálogo siguen activos y son los guardados
+2. estimación SIN GASTO: {"permitida":true,"negativa":null,"maximo":"US$ 0.0694","esperado":"US$ 0.0483","modelo":"gpt-4.1-mini","promptVersion":"2026-11-12.6","topeEjecucion":"US$ 0.5000","quedaHoy":"?"}
+3. familia: SIMULACIÓN del Studio · máximo US$ 0.0694 ≤ US$ 0,50
+4. ejecución lanzada: {"uuid":"99e6bbc4-7c99-4a71-bf42-9f448a4207f4","status":"queued","mode":"openai","casos":11,"topeAceptado":"US$ 0.0694"}

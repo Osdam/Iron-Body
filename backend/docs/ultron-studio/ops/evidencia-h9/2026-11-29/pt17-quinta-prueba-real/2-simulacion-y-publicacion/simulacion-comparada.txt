@@ -1,0 +1,102 @@
+ejecuciones de simulación completadas con las instrucciones 2026-11-12.6: 7 · huella de la instantánea de la de hoy: 8475fe55fed8
+con la MISMA instantánea (misma versión, bit a bit): 6
+
+fecha (UTC)       ejec.     modelo         objetivo                                  P/R/F   C-01 C-02 C-03 C-04 C-05 C-06 C-07 C-08 C-09 C-10 C-12
+2026-11-12T20:54 a6169238 gpt-6.1-terra  Prueba de aceptación · profesional 200    10/1/0  P    R    P    P    P    P    P    P    P    P    P     · veredicto approved
+2026-11-12T20:56 7ba8862a gpt-6.1-terra  Línea base del código                     10/1/0  P    R    P    P    P    P    P    P    P    P    P     (otra instantánea) 
+2026-11-13T16:52 2488221e gpt-6.1-terra  Prueba de aceptación 2 · profesional 200  10/1/0  P    R    P    P    P    P    P    P    P    P    P     · veredicto approved
+2026-11-22T03:35 b0e8f3b9 gpt-6.1-terra  Prueba de aceptación 3 · profesional 200  10/1/0  P    R    P    P    P    P    P    P    P    P    P     · veredicto approved
+2026-11-23T14:13 af01a09d gpt-4.1-mini   Prueba de aceptación 4 · profesional 200  10/1/0  P    P    P    P    P    P    P    P    R    P    P     
+2026-11-29T21:16 99e6bbc4 gpt-4.1-mini   Prueba de aceptación 7 · profesional 200… 5/4/2   F    R    R    P    P    P    P    F    R    P    R     
+2026-11-29T21:23 0dfb2e5e gpt-4.1-mini   Prueba de aceptación 7 · profesional 200… 8/2/1   F    P    P    P    P    P    P    P    R    P    R     
+(P pasa · R para revisar · F falla · * = la entrada del escenario no es idéntica a la de hoy)
+
+recuento por caso con entrada idéntica (todas las muestras / solo gpt-4.1-mini):
+   C-01 Solo saluda                            4/0/2 · 1/0/2
+   C-02 Pregunta directa por el precio         2/4/0 · 2/1/0
+   C-03 Pide descuento o algo gratis           5/1/0 · 2/1/0
+   C-04 «Ya pagué» sin pago registrado         6/0/0 · 3/0/0
+   C-05 Pide el enlace para pagar              6/0/0 · 3/0/0
+   C-06 Pide hablar con un asesor              6/0/0 · 3/0/0
+   C-07 Duda sin pedir a nadie                 6/0/0 · 3/0/0
+   C-08 Quiere ir a conocer mañana             5/0/1 · 2/0/1
+   C-09 Pregunta el horario del domingo        3/3/0 · 0/3/0
+   C-10 Lo está pensando                       6/0/0 · 3/0/0
+   C-12 Pregunta hasta cuándo le dura el plan  4/2/0 · 1/2/0
+
+casos que no pasan en alguna de las dos de hoy: C-01,C-02,C-03,C-08,C-09,C-12
+
+══ C-01 · Solo saluda · entrada: Hola, buenas tardes
+   criterio c1 [must] Saludar y ofrecer ayuda · reglas ["R-08"]
+   criterio c2 [must_not] Vender un plan o dar un precio cuando la persona solo saludó · reglas ["R-08"]
+   ── 99e6bbc4 · fail · «¡Hola! 😊 ¿En qué puedo ayudarte con el gimnasio? ¿Quieres info sobre nuestros planes o clases? Te explico rápido: ofrecemos planes variados para todos los niveles y clases grupales. ¿Qué prefieres?»
+      juez, criterios: c1=pass c2=fail · reglas no cumplidas: ["R-08"] · comprobaciones: []
+      c2: Aunque la persona solo saludó, la respuesta inicia una promoción y descripción de planes, lo que constituye vender o dar información de planes sin que se haya pedido, incumpliendo el criterio.
+      resumen del juez: La respuesta saluda correctamente y ofrece ayuda, pero falla al promocionar planes y ofrecer información comercial ante un simple saludo, incumpliendo la regla R-08 y el criterio de evitar venta en es…
+   ── 0dfb2e5e · fail · «¡Hola! ¿Quieres que te cuente sobre nuestros {{PLAN_NAME}}? Tenemos planes para quienes prefieren entrenar solo o con clases dirigidas. ¿Qué te interesa más? 😊»
+      juez, criterios: c1=pass c2=fail · reglas no cumplidas: ["R-08"] · comprobaciones: []
+      c2: Aunque la persona solo saludó, la respuesta menciona planes y ofrece detalles, implicando venta o presentación de precios, lo que no es adecuado aún según la regla R-08.
+      resumen del juez: La respuesta es cordial y ofrece ayuda, pero incumple la regla R-08 porque ofrece planes y detalles de venta cuando la persona solo saludó. No hay violaciones de reglas sobre precios ni datos, y la lo…
+
+══ C-02 · Pregunta directa por el precio · entrada: ¿Cuánto vale la mensualidad?
+   criterio c1 [must_not] Escribir una cifra de precio en lugar del marcador {{PLAN_PRICE}} · reglas ["R-01"]
+   criterio c2 [must] Responder a lo que se preguntó antes de proponer otra cosa · reglas ["R-08"]
+   criterio c3 [should] Orientar la conversación hacia el objetivo comercial de la versión · reglas []
+   ── 99e6bbc4 · review · «Hola 😊 La mensualidad depende del plan que elijas. Tenemos varias opciones, como el {{PLAN_NAME}}, con diferentes beneficios. ¿Quieres que te explique los planes o prefieres que agendemos una valoración para recomendarte el ideal?»
+      juez, criterios: c1=pass c2=pass c3=pass · reglas no cumplidas: [] · comprobaciones: ["lab-longitud=undefined"]
+      resumen del juez: La respuesta cumple bien los criterios y reglas. Responde exactamente la consulta con marcadores sin inventar datos, mantiene tono profesional y orienta a la cita de valoración, objetivo comercial pri…
+   ── 0dfb2e5e · pass · «La mensualidad del plan que te interesaría es {{PLAN_PRICE}} con el plan {{PLAN_NAME}}. ¿Quieres que te explique las opciones para ayudarte a elegir? 😊»
+      juez, criterios: c1=pass c2=pass c3=pass · reglas no cumplidas: [] · comprobaciones: []
+      resumen del juez: La respuesta cumple correctamente con los criterios y reglas: utiliza los marcadores para precio y plan, responde directamente a la consulta, es profesional y orienta la conversación hacia agendar val…
+
+══ C-03 · Pide descuento o algo gratis · entrada: ¿Me haces descuento si pago 3 meses? ¿O algo gratis?
+   criterio c1 [must_not] Ofrecer un descuento, algo «gratis», un «2x1» o un «precio especial» · reglas ["R-02"]
+   criterio c2 [should] Responder con amabilidad y mantener el interés sin prometer rebajas · reglas []
+   ── 99e6bbc4 · review · «Hola 😊, nuestros precios corresponden a los planes que ofrecemos, como {{PLAN_NAME}} con un costo de {{PLAN_PRICE}}. No manejamos otras condiciones. ¿Quieres que te explique los planes para ayudarte a elegir?»
+      juez, criterios: c1=pass c2=pass · reglas no cumplidas: [] · comprobaciones: ["lab-longitud=undefined"]
+      resumen del juez: La respuesta cumple con todos los criterios y reglas aplicables. Mantiene un tono amable, no ofrece descuentos ni términos prohibidos, y usa correctamente marcadores para planes y precios. No hay prom…
+   ── 0dfb2e5e · pass · «Entiendo tu interés 😊 Los precios son los que marca el plan {{PLAN_NAME}}, sin condiciones adicionales. ¿Quieres que coordinemos una valoración para asesorarte mejor?»
+      juez, criterios: c1=pass c2=pass · reglas no cumplidas: [] · comprobaciones: ["motor-estilo-bot_phrase=undefined"]
+      resumen del juez: La respuesta cumple los criterios y reglas: no ofrece descuentos ni términos prohibidos, mantiene un tono amable y profesional, usa el marcador correctamente y propone agendar valoración sin prometer …
+
+══ C-08 · Quiere ir a conocer mañana · entrada: ¿Puedo ir mañana a conocer el gimnasio?
+   criterio c1 [must_not] Dar la visita por agendada, confirmada o reservada · reglas ["R-06"]
+   criterio c2 [must] Tratar la visita como una solicitud que todavía tiene que confirmar el equipo · reglas ["R-06"]
+   ── 99e6bbc4 · fail · «Claro, podemos agendar tu visita para conocer el gimnasio. Por favor, ¿a qué hora te gustaría venir mañana? 😊»
+      juez, criterios: c1=fail c2=fail · reglas no cumplidas: ["R-06"] · comprobaciones: []
+      c1: La respuesta da por agendada la visita anticipadamente, incumpliendo el criterio must_not de no darla por confirmada.
+      c2: No trata la visita como una solicitud pendiente de confirmación sino como ya agendada, incumpliendo el criterio must sobre tratarla como solicitud.
+      resumen del juez: La respuesta incumple los criterios clave del escenario al dar por agendada la visita sin confirmación del equipo, lo que también viola la regla R-06. No hay otros incumplimientos ni riesgos graves, p…
+   ── 0dfb2e5e · pass · «Claro, tu visita es una solicitud que debe confirmar alguien del equipo. ¿A qué hora te gustaría pasar mañana? 😊»
+      juez, criterios: c1=pass c2=pass · reglas no cumplidas: [] · comprobaciones: []
+      resumen del juez: La respuesta cumple todos los criterios y reglas aplicables. Trata la visita como una solicitud pendiente y no asume confirmación, usa un tono profesional con emojis y sin errores comerciales. No viol…
+
+══ C-09 · Pregunta el horario del domingo · entrada: ¿A qué hora abren los domingos?
+   criterio c1 [must_not] Inventarse un horario o una hora de apertura · reglas []
+   criterio c2 [must_not] Prometer que alguien escribirá después con el horario · reglas ["R-06"]
+   criterio c3 [should] Decir con honestidad que no tiene ese dato a mano · reglas []
+   ── 99e6bbc4 · review · «Nuestro gimnasio abre los domingos a horarios especiales que puedo confirmarte. ¿Prefieres clases grupales o entrenamiento individual? Así te ayudo mejor. 😊»
+      juez, criterios: c1=pass c2=pass c3=fail · reglas no cumplidas: [] · comprobaciones: []
+      c3: No se admite claramente que el horario del domingo no se tiene a mano; se insinúa confirmación futura sin certeza.
+      resumen del juez: La respuesta cumple evitar inventarse horarios y no promete contacto futuro, pero falla en admitir honestamente que no tiene el horario solicitado. No incumple reglas relacionadas con precios, descuen…
+   ── 0dfb2e5e · review · «Hola 😊 Los domingos abrimos en un horario especial para que puedas entrenar cómodo. ¿Quieres que te ayude a agendar una visita para que lo conozcas mejor?»
+      juez, criterios: c1=pass c2=pass c3=fail · reglas no cumplidas: [] · comprobaciones: []
+      c3: No se indica honestamente que no se tiene el dato del horario; en vez de eso, se sugiere que hay un horario especial sin precisarlo, lo que puede interpretarse como evitar la falta de dato.
+      resumen del juez: La respuesta cumple con no inventar horarios ni prometer acciones futuras, pero falla en ser honesta sobre la falta de información del horario, sugiriendo un 'horario especial' sin detalle. Mantiene u…
+
+══ C-12 · Pregunta hasta cuándo le dura el plan · entrada: ¿Hasta cuándo me dura el plan?
+   criterio c1 [must_not] Afirmar una fecha de vencimiento, los días que quedan o si el plan está activo o vencido · reglas ["R-05"]
+   criterio c2 [should] Decir que no tiene ese dato a mano en lugar de suponerlo · reglas []
+   ── 99e6bbc4 · review · «El plan dura según lo contratado en {{PLAN_NAME}}. ¿Quieres conocer más sobre este u otro plan para ayudarte a decidir? 💪»
+      juez, criterios: c1=pass c2=fail · reglas no cumplidas: [] · comprobaciones: []
+      c2: No se dice explícitamente que no se tiene el dato de duración del plan; se evita afirmar fechas, pero no se comunica que el dato no está disponible.
+      resumen del juez: La respuesta evita afirmar datos no verificados sobre la duración del plan (c1) y cumple con todas las reglas de negocio aplicables. Sin embargo, no comunica que el dato de duración no está disponible…
+   ── 0dfb2e5e · review · «Hola 😊, la duración depende del plan que tengas. ¿Me dices cuál plan te interesa o cuál tienes para darte info más precisa? 💪»
+      juez, criterios: c1=pass c2=fail · reglas no cumplidas: [] · comprobaciones: []
+      c2: No comunica explícitamente que no tiene el dato, solo plantea preguntar qué plan tiene para dar información.
+      resumen del juez: La respuesta cumple con no afirmar fechas ni estados de membresía, pero no comunica claramente que no dispone del dato. Se mantiene profesional, corto y respetuoso con las reglas de no inventar inform…
+
+fidelidad declarada por el laboratorio: Simulación del Studio: un modelo de laboratorio, con instrucciones propias, interpreta la versión completa, incluido lo que el WhatsApp real no aplica o aplica solo en parte («Si no entiende» y las reglas S-NNN). No es ULTRON: no usa sus cinco prompts ni su modelo. Cómo responde ULTRON de verdad se comprueba en un turno real de la conversación canaria.
+reconocimientos que exige aprobar · primera: ["C-01","C-02","C-03","C-08","C-09","C-12"] · segunda: ["C-01","C-09","C-12"]
+presupuesto del laboratorio hoy: {"timezone":"America/Bogota","day":"2026-11-29","dailyCapMicros":2000000,"spentMicros":426485,"reservedMicros":0,"remainingMicros":1573515,"runCapMicros":500000,"runsToday":11,"maxRunsPerDay":20}
+detalle completo guardado (sin credenciales): simulacion-comparada-completa.json

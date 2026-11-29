@@ -1,0 +1,17 @@
+tests/Feature/Marketing/MetaWebhookReplayExclusionTest.php
+tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php
+tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
+tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php
+tests/Feature/Marketing/UltronCommercialCatalogSnapshotTest.php
+tests/Feature/Marketing/UltronCommercialCoherenceFlowTest.php
+tests/Feature/Marketing/UltronCommercialContractFlowTest.php
+tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php
+tests/Feature/Marketing/UltronIndividualPlanBindingTest.php
+tests/Feature/Marketing/UltronTransportTimeoutSemanticsTest.php
+tests/Feature/UltronStudio/StudioCommercialGeneralRuntimeTest.php
+tests/Feature/UltronStudio/StudioCommercialPoliciesRuntimeTest.php
+tests/Feature/UltronStudio/StudioLabCommercialRenderSnapshotTest.php
+tests/Feature/UltronStudio/UltronStudioEngineReadOnlyTest.php
+tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php
+tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php
+tests/Unit/UltronStudio/StudioListN8nFlowTest.php

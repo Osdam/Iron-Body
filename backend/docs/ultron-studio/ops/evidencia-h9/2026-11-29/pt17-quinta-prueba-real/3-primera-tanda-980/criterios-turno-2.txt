@@ -1,0 +1,56 @@
+── 2026-11-29 22:04:40 UTC · conversación #980 desde 2026-11-29 22:00:30 UTC
+── turnos (entrante | hora | saliente | hora | segundos | caracteres | estado del saliente | intentos del evento | estado del evento)
+   9276 | 22:01:30 | 9277 | 22:01:42 | 12 | 199 | read | 1 | sent
+── acción 9070 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9071 · entrante 9276 · reply · executed · 22:01:42
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,discarded_draft,fallback_mode,intent,knowledge_version,length,message_id,needs_staff_review,next_phase,origin,outbound,previous_phase,recovery,risk_flags,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "not_reported", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": null}
+   origin: "ultron"
+   intent: "pricing_question"
+   length: {"to": 199, "cap": 200, "from": 199, "action": "fit", "dropped": 0}
+   commercial_catalog: {"hash": "2839dcdee89c96a7203cae0a60215d4a89cec1d097fb2fb2b3e91995c52b0519", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [], "unresolved": [{"reason": "catalogue_support_incomplete", "plan_id": 2}, {"reason": "catalogue_support_incomplete", "plan_id": 4}]}
+   commercial_delivery_context: {"tone": "profesional", "plans": [], "intent": "pricing_question", "plan_id": null, "contract": "ultron-commercial-delivery/1", "resolution": {"type": "price_of_pending", "plan_id": null, "evidence": "y cuanto", "offer_kind": null, "unresolved_question": {"text": "¿Qué planes tienen y cuánto cuesta la mensualidad?", "source": "lead_verbatim"}}, "body_sha256": "187a002370d5ea13d6fd8a752b755eb646f718b499f6e2049b4b5ee55310451f", "last_resort": false, "before_memory": {"greeted": {"at": "2026-11-29T21:58:44+00:00", "message_id": 9275}, "version": 1, "updated_at": null, "active_goal": null, "app_context": null, "plans_rejected": [], "facts_delivered": [{"at": "2026-11-29T21:58:44+00:00", "key": "kb:brand_copy:26", "message_id": 9275}], "objections_seen": [], "payment_context": null, "plans_discussed": [], "courtesy_request": null, "last_agent_offer": null, "prices_delivered": [], "classes_discussed": [], "pending_reference": null, "benefits_delivered": [], "last_user_question": null, "questions_answered": [], "last_agent_question": {"at": "2026-11-29T21:58:44+00:00", "text": "¿cómo le puedo apoyar hoy?", "message_id": 9275}, "last_recommendation": null, "unresolved_question": {"at": "2026-11-29T22:01:30+00:00", "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?", "source": "lead_verbatim", "message_id": 9276}, "pending_confirmation": null, "commercial_commitment": null, "in
+   commercial_delivery_receipt: {"contract": "ultron-commercial-delivery/1", "message_id": 9277, "body_sha256": "187a002370d5ea13d6fd8a752b755eb646f718b499f6e2049b4b5ee55310451f", "recorded_at": "2026-11-29T22:01:43+00:00", "memory_applied": true, "price_plan_ids": [], "source_event_id": 9276, "confirmed_benefits": 0, "memory_skip_reason": null, "app_links_delivered": false, "provider_message_id": "wamid.…"}
+   recovery: {"reason": "validation_error", "attempt": 2}
+   risk_flags: ["commit_rejected"]
+   tools_requested: []
+   saliente: id 9277 · {"sent": true, "dry_run": false, "message_id": 9277, "delivery_status": "sent", "provider_message_id": "wamid.…"}
+── memoria de la conversación (claves con contenido y precios entregados)
+   claves: facts_delivered,greeted,initial_welcome_delivered,last_agent_question,last_reference_resolution,last_user_question,questions_answered,updated_at · fase NEW_LEAD
+   precios entregados: [] · planes tratados: [] · hechos entregados: [{"at": "2026-11-29T21:58:44+00:00", "key": "kb:brand_copy:26", "message_id": 9275}]
+── contadores mecánicos del canario desde esa hora (A2)
+   ACTA DEL CANARIO — conversación 980 · 1 turnos · desde 2026-11-29 22:00:30
+   
+   ── TURNO 1 ── 2026-11-29T22:01:30+00:00 ── latencia 12s
+     entra    : ¿Qué planes tienen y cuánto cuesta la mensualidad?
+     decide   : intent=pricing_question · objetivo=- · siguiente=-
+     contexto : referente=- · temp=- · ciclo=- · fase=NEW_LEAD → NEW_LEAD
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : -
+     commit   : estado=executed outcome=- bloqueo=- riesgos=["commit_rejected"]
+     presencia: leido=sí escribiendo=sí en 420.61 ms · respuesta en 12000 ms
+     sale     : [reply] Claro. Algunos planes de un mes: Plan Valera, $65.000 COP; Plan Mensual, $80.000 COP; Élite, $180.000 COP. También hay planes por día, por semana y de varios...
+   
+   LO QUE SE CUENTA (tiene que ser CERO)
+     traspasos_no_autorizados           0
+     horarios_aplazados_en_una_persona  0
+     planes_no_vendibles                0
+     precios_que_no_son_del_catalogo    0
+     enlaces_no_oficiales               0
+     datos_personales                   0
+     negaciones_de_un_cobro_disponible  0
+     (no se vigilan por ambiguos, su nombre está dentro de uno vendible: mensual)
+   
+   LO QUE JUZGA UNA PERSONA (evidencia, no nota)
+     veredictos_del_critic            : 0 turnos con veredicto
+     referentes_resueltos             : 1=-
+     similitud_con_respuestas_previas : sin dato
+     turnos_con_revision_humana       : ninguno
+     traspasos_autorizados            : ninguno (los pidió la persona)
+     turnos_bloqueados                : ninguno
+   
+   CANARIO SIN HALLAZGOS MECANICOS. Falta la lectura humana de los 1 turnos.
