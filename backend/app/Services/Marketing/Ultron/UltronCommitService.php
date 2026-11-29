@@ -35,6 +35,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -218,6 +219,7 @@ class UltronCommitService
      */
     public function commit(array $payload): array
     {
+        unset($payload['_defer_delivery'], $payload['_catalog_snapshot'], $payload['_commercial_stamp'], $payload['_commercial_evidence'], $payload['_commercial_po'], $payload['_commercial_policy']);
         $conversationId = (int) $payload['conversation_id'];
         $idempotencyKey = (string) $payload['idempotency_key'];
 
@@ -235,7 +237,103 @@ class UltronCommitService
         // ingesta y el job del agente: así ULTRON entra en la exclusión mutua
         // que ya existe en lugar de esquivarla por llegar vía HTTP.
         return Cache::lock('marketing:conversation:'.$conversationId, self::LOCK_TTL_SECONDS)
-            ->block(self::LOCK_WAIT_SECONDS, fn () => $this->execute($payload));
+            ->block(self::LOCK_WAIT_SECONDS, fn () => $this->executeWithCommercialTransaction($payload));
+    }
+
+    /** New signed pure-answer turns persist state and outbox before any network delivery. */
+    private function executeWithCommercialTransaction(array $payload): array
+    {
+        $peek = $this->tokens->peek($payload['decide_token'] ?? null, (int) $payload['conversation_id'], (int) $payload['source_event_id']);
+        $extra = $peek['extra'] ?? [];
+        $tools = (array) ($payload['proposal']['tools_requested'] ?? []);
+        $atomic = ($peek['valid'] ?? false) && isset($extra['cc'])
+            && UltronCommercialCatalog::enabled((array) ($extra['sp'] ?? []))
+            && ! in_array($payload['proposal']['intent'] ?? null, SalesIntents::PAYMENT_INTENTS, true)
+            && array_diff($tools, [SalesIntents::TOOL_APP_LINKS_SEND]) === [];
+        if (! $atomic) {
+            return $this->execute($payload);
+        }
+
+        $snapshot = null;
+        $result = DB::transaction(function () use ($payload, &$snapshot): array {
+            MarketingConversation::query()->whereKey((int) $payload['conversation_id'])->lockForUpdate()->first();
+            $snapshot = app(UltronCommercialCatalog::class)->capture(lockRows: true);
+
+            return $this->execute($payload + ['_defer_delivery' => true, '_catalog_snapshot' => $snapshot]);
+        }, 1);
+        $action = isset($result['ai_action_id']) ? MarketingAiAction::find($result['ai_action_id']) : null;
+        if ($action === null || ($action->metadata['outbound']['reason'] ?? null) !== 'transaction_deferred'
+            || ! is_int($result['message_id'] ?? null)) {
+            return $result;
+        }
+
+        // The transaction is committed. A crash here leaves a recoverable queued
+        // outbox, not an action without a message and not a second network send.
+        $send = $this->dispatcher->deliverPrepared($result['message_id']);
+        if (($send['reason'] ?? null) === 'delivery_in_progress') {
+            $send['queued'] = true;
+        }
+        $outcome = $send['sent'] || $send['dry_run']
+            ? (isset($result['fallback_mode']) ? 'curated_fallback' : ($send['dry_run'] ? 'dry_run' : 'sent'))
+            : (($send['queued'] ?? false) ? 'queued' : 'failed');
+        $this->finalise($action->fresh(), $outcome, $send);
+        $result['outcome'] = $outcome;
+        $result['provider_message_id'] = $send['provider_message_id'];
+        // Outbox reconciles the durable receipt. A failed receipt remains
+        // explicitly pending; it must never turn an accepted POST into a retry.
+
+        return $result;
+    }
+
+    /** Save accepted delivery facts, not a second source for future generation. */
+    private function stageCommercialDelivery(MarketingAiAction $action, array $payload, array $context): void
+    {
+        if (($payload['_defer_delivery'] ?? false) !== true || ! is_array($payload['_catalog_snapshot'] ?? null)) {
+            return;
+        }
+        $snapshot = $payload['_catalog_snapshot'];
+        $body = $context['body'];
+        unset($context['body']);
+        $po = $payload['_commercial_po'] ?? [];
+        $resolvedPrice = false;
+        if (str_contains((string) ($payload['proposal']['reply_draft'] ?? ''), '{{PLAN_PRICE}}')) {
+            foreach ($snapshot['plans'] as $entry) {
+                if ($entry['id'] === ($context['plan_id'] ?? null)
+                    && str_contains($body, $this->replies->formatCop((float) $entry['price']))) {
+                    $resolvedPrice = true;
+                }
+            }
+        }
+        if (! $resolvedPrice && ! in_array($context['plan_id'] ?? null, CommercialTurnPolicy::plansNamedIn($body, $snapshot['plans']), true)) {
+            $context['plan_id'] = null;
+        }
+        $evidence = UltronCommercialEvidence::inspect($body, $snapshot['plans'], $po,
+            ['resolved_plan_id' => $payload['_commercial_policy']['hard_required_plan'] ?? $context['plan_id'] ?? null]);
+        $policyDefects = CommercialTurnPolicy::commercialDefects($body,
+            $payload['_commercial_policy'] ?? [], $snapshot['plans'], $po, $payload['proposal']['recommended_plan_id'] ?? null);
+        $policyDefects = [...$evidence['defects'], ...$policyDefects];
+        if ($policyDefects !== []) {
+            // Dispatch is only staged inside the transaction. A confirmed
+            // final defect rolls the action/outbox/state back before any POST.
+            throw UltronCommitException::make($policyDefects[0]['code'], 'El texto final contradice los hechos comerciales autorizados.', 422,
+                ['kind' => $policyDefects[0]['kind']]);
+        }
+        $rows = [];
+        foreach ($snapshot['plans'] as $entry) {
+            $explicit = array_values(array_filter($evidence['developed'], static fn ($fact) => ($fact['binding'] ?? null) === 'explicit_plan' && ($fact['plan_id'] ?? null) === $entry['id']));
+            $item = UltronPlansOverview::item((new Plan)->forceFill($entry));
+            if (! str_contains($body, $item) && $entry['id'] !== ($context['plan_id'] ?? null) && $explicit === []) {
+                continue;
+            }
+            $indices = array_column($explicit, 'benefit_index');
+            $rows[] = ['id' => $entry['id'], 'name' => $entry['name'], 'price' => $entry['price'],
+                'duration_days' => $entry['duration_days'],
+                'benefits' => array_values(array_intersect_key($entry['benefits'], array_flip($indices)))];
+        }
+        $meta = (array) $action->metadata;
+        $meta['commercial_delivery_context'] = ['contract' => 'ultron-commercial-delivery/1',
+            'body_sha256' => hash('sha256', $body), 'plans' => $rows] + $context;
+        $action->forceFill(['metadata' => $meta])->save();
     }
 
     /** @return array<string,mixed> */
@@ -356,8 +454,9 @@ class UltronCommitService
          * Una lectura por commit, aquí: después de las tres puertas —lo que el
          * interruptor, el freno o el canario rechazan no deja fila, así que no
          * hay nada que sellar— y antes de la elegibilidad, que es el primer
-         * camino que escribe. Fuera de toda transacción: este servicio no abre
-         * ninguna antes de `persist()`.
+         * camino que escribe. El recorrido histórico no abre transacción aquí;
+         * la nueva respuesta comercial pura sí comparte transacción con outbox,
+         * sin ejecutar HTTP dentro de ella.
          *
          * NO ES UNA PUERTA. El lector nunca lanza y nada de lo que devuelve
          * cambia lo que hace este commit: en este hito el motor solo SELLA.
@@ -404,6 +503,38 @@ class UltronCommitService
                 422,
                 ['reason' => $token['reason']],
             );
+        }
+
+        $commercialSnapshot = null;
+        if (isset($token['extra']['cc']) && UltronCommercialCatalog::enabled((array) ($token['extra']['sp'] ?? []))) {
+            $canonicalKey = trim((string) $message->meta_message_id);
+            $canonicalKey = $canonicalKey !== '' ? $canonicalKey : 'msg:'.$message->id;
+            if (! hash_equals($canonicalKey, $idempotencyKey)) {
+                throw UltronCommitException::make('source_key_mismatch', 'La clave no corresponde al mensaje firmado.', 422);
+            }
+            $sameSource = MarketingAiAction::query()->where('conversation_id', $conversationId)
+                ->where('source_type', $payload['source_type'])->where('source_event_id', $sourceEventId)->first();
+            if ($sameSource !== null) {
+                throw UltronCommitException::make('already_committed', 'El mensaje ya tiene una decisión registrada.', 409,
+                    ['ai_action_id' => (int) $sameSource->id]);
+            }
+            $commercialSnapshot = $payload['_catalog_snapshot'] ?? app(UltronCommercialCatalog::class)->capture();
+            if (($catalogReason = UltronCommercialCatalog::mismatch($token['extra']['cc'], $commercialSnapshot)) !== null) {
+                throw UltronCommitException::make('stale_decision', 'El catálogo cambió; solicite un contexto nuevo.', 422,
+                    ['reason' => $catalogReason]);
+            }
+            $payload['_commercial_stamp'] = UltronCommercialCatalog::stamp($commercialSnapshot);
+            $payload['_catalog_snapshot'] = $commercialSnapshot;
+            $payload['_commercial_po'] = UltronPlansOverview::signedList($token['extra']['po'] ?? null) ?? [];
+            $policyRead = app(UltronTurnPolicyReader::class)->read($conversation, (string) $message->body,
+                (string) ($proposal['intent'] ?? SalesIntents::UNKNOWN), $commercialSnapshot['plans'], true);
+            $payload['_commercial_policy'] = CommercialTurnPolicy::withOfferedPlans($policyRead['policy'], $payload['_commercial_po']);
+            $payload['_commercial_evidence'] = UltronCommercialEvidence::inspect((string) ($proposal['reply_draft'] ?? ''),
+                $commercialSnapshot['plans'], $payload['_commercial_po'],
+                ['resolved_plan_id' => $payload['_commercial_policy']['hard_required_plan'] ?? null]);
+            $payload['_commercial_evidence']['defects'] = [...$payload['_commercial_evidence']['defects'],
+                ...CommercialTurnPolicy::commercialDefects((string) ($proposal['reply_draft'] ?? ''),
+                    $payload['_commercial_policy'], $commercialSnapshot['plans'], $payload['_commercial_po'], $proposal['recommended_plan_id'] ?? null)];
         }
 
         /*
@@ -476,6 +607,18 @@ class UltronCommitService
             return $this->handleRecovery($conversation, $message, $payload, $currentPhase, $rendicion, $studio, $studioPrompts, $turno, (array) ($token['extra'] ?? []));
         }
 
+        if ($commercialSnapshot !== null && ($confirmed = $payload['_commercial_evidence']['defects'][0] ?? null) !== null) {
+            return $this->safeFallback($conversation, $message, $payload, $currentPhase, $studio, $studioPrompts, [
+                'flag' => $confirmed['code'], 'origin' => 'ultron_recovery_fallback', 'log' => 'ultron.commit.commercial_evidence',
+                'metadata' => [
+                    'recovery' => ['reason' => $confirmed['code'], 'attempt' => (int) ($critic['attempt'] ?? 1)],
+                    'quality' => ['code' => $confirmed['code'], 'kind' => $confirmed['kind']],
+                    'discarded_draft_check' => $this->causaDeterminista($conversation, $message, $payload, (array) $token['extra']),
+                    'critic' => CriticContract::forMetadata($critic),
+                ],
+            ], $turno, (array) $token['extra']);
+        }
+
         // ── Camino del critic fallido ─────────────────────────────────────────
         /*
          * EL VETO ACOTADO DEL REVISOR (PT-17, puerta 1, L4; decisión P-1 del
@@ -493,6 +636,27 @@ class UltronCommitService
             && $this->avisoDelRevisor($conversation, $message, $payload, $critic, $turno, (array) ($token['extra'] ?? []));
         if (CriticContract::isFail($critic) && ! $avisoDelRevisor) {
             return $this->handleCriticFailure($conversation, $message, $payload, $currentPhase, $studio, $studioPrompts, $turno, (array) ($token['extra'] ?? []));
+        }
+
+        // El tercer Composer no pasa de nuevo por ai/check. Validar también
+        // con critic PASS el ORIGINAL firmado, antes de adaptar, recortar o
+        // ejecutar herramientas. Nunca completar ni puntuar una frase rota.
+        $signed = (array) ($token['extra'] ?? []);
+        $list = UltronPlansOverview::isMoneyTurn((string) ($proposal['intent'] ?? ''), (array) ($proposal['tools_requested'] ?? []))
+            ? [] : (UltronPlansOverview::signedList($signed['po'] ?? null) ?? []);
+        $ending = UltronDraftDefects::incompleteEnding((string) ($proposal['reply_draft'] ?? ''), (array) ($signed['sp'] ?? []), $list);
+        if ($ending !== null) {
+            return $this->safeFallback($conversation, $message, $payload, $currentPhase, $studio, $studioPrompts, [
+                'flag' => UltronRegenerationNotes::INCOMPLETE_ENDING,
+                'origin' => 'ultron_recovery_fallback',
+                'log' => 'ultron.commit.incomplete_ending',
+                'metadata' => [
+                    'recovery' => ['reason' => UltronRegenerationNotes::INCOMPLETE_ENDING, 'attempt' => (int) ($critic['attempt'] ?? 1)],
+                    'quality' => ['code' => UltronRegenerationNotes::INCOMPLETE_ENDING, 'reason' => $ending],
+                    'discarded_draft_check' => $this->causaDeterminista($conversation, $message, $payload, $signed),
+                    'critic' => CriticContract::forMetadata($critic),
+                ],
+            ], $turno, $signed);
         }
 
         // 8) La propuesta se convierte en el objeto de decisión canónico. Un
@@ -827,10 +991,12 @@ class UltronCommitService
             (string) $sanitized['intent'],
             $currentPhase,
             $memoriaPrevia,
-            $this->knowledge->activePlans(),
+            $commercialSnapshot['plans'] ?? $this->knowledge->activePlans(),
             $resolution,
             (string) $message->body,
+            $commercialSnapshot !== null,
         );
+        $policy = CommercialTurnPolicy::withOfferedPlans($policy, $payload['_commercial_po'] ?? []);
 
         /*
          * Un turno de MEMORIA sólo contesta: la persona preguntó por su visita.
@@ -871,7 +1037,7 @@ class UltronCommitService
                     ($policy['required_plan_id'] !== null && in_array($policy['required_plan_source'] ?? null, ['named_by_person', 'resolved_reference'], true))
                         ? $policy['required_plan_id']
                         : (($memoriaPrevia->get('last_recommendation')['plan_ids'][0] ?? null)
-                            ?? CommercialTurnPolicy::planInsignia($this->knowledge->activePlans())),
+                            ?? ($commercialSnapshot === null ? CommercialTurnPolicy::planInsignia($this->knowledge->activePlans()) : null)),
                 ]);
 
             foreach ($rechazados as $rechazado) {
@@ -1569,6 +1735,11 @@ class UltronCommitService
          */
         $recuperado = ($decision['recovered_reply'] ?? false) === true;
 
+        if (($payload['_defer_delivery'] ?? false) === true && in_array((string) $sanitized['intent'], SalesIntents::PAYMENT_INTENTS, true)) {
+            throw UltronCommitException::make('commercial_turn_requires_external_effect',
+                'El turno requiere un recorrido de pago; no se ejecuta dentro de la transacción de respuesta.', 409);
+        }
+
         $cobro = $recuperado
             ? null
             : $this->checkoutDecision($conversation, $lead, $decision, $plan, (string) $sanitized['intent'], $resolution, $replyFinal);
@@ -1667,7 +1838,9 @@ class UltronCommitService
          * aguas arriba, en el Critic y el Composer de reintento; esto es el
          * suelo, no el primer intento.
          */
-        $catalogo = $this->knowledge->activePlans();
+        // Current signed c9 rows already belong to this transaction/capture.
+        // Do not mix a later legacy projection into the final factual veto.
+        $catalogo = $payload['_catalog_snapshot']['plans'] ?? $this->knowledge->activePlans();
 
         /*
          * UNA EXCUSA INVENTADA SOBRE EL PRECIO NO SALE.
@@ -1836,7 +2009,13 @@ class UltronCommitService
          * traza (`metadata.benefits`) lleva los planes y el ÍNDICE del
          * beneficio, nunca su texto.
          */
-        if ($turno['studio'] && ($malAtribuidos = UltronBenefitAttribution::misattributed($replyFinal, $catalogo)) !== []) {
+        $malAtribuidos = $turno['studio'] ? (
+            UltronCommercialCatalog::enabled((array) ($token['extra']['sp'] ?? []))
+            && UltronCommercialCatalog::readStamp($payload['_commercial_stamp'] ?? null) !== null
+                ? UltronCommercialEvidence::misattributedWithOperativeSupport($replyFinal, $catalogo)
+                : UltronBenefitAttribution::misattributed($replyFinal, $catalogo)
+        ) : [];
+        if ($malAtribuidos !== []) {
             $incumple[] = self::VIOLACION_BENEFICIO;
             ChannelLog::info('ultron.commit.benefit_misattributed', [
                 'conversation_id' => (int) $conversation->id, 'count' => count($malAtribuidos),
@@ -2190,7 +2369,19 @@ class UltronCommitService
             ['kind' => 'reply', 'origin' => 'ultron', 'ai_action_id' => $action->id],
             MarketingMessage::SENDER_AI,
             conversation: $conversation,
+            deferDelivery: ($payload['_defer_delivery'] ?? false) === true,
         );
+        $journalPlan = $planQueSalio;
+        if ($turno['studio'] && $replyFinal !== $antesDelControl && $journalPlan !== null
+            && ! in_array((int) $journalPlan->id, CommercialTurnPolicy::plansNamedIn($replyFinal, $catalogo), true)) {
+            $journalPlan = null;
+        }
+        $this->stageCommercialDelivery($action, $payload, [
+            'body' => $replyFinal, 'intent' => (string) $sanitized['intent'], 'tone' => $turno['tono'],
+            'resolution' => $resolution, 'last_resort' => ($decision['recovered_reply'] ?? false) === true,
+            'plan_id' => $journalPlan?->id, 'before_memory' => $memoriaAlEntrar->toArray(),
+            'app_links_delivered' => $enlaces !== null && ($enlaces['status'] ?? null) === 'executed' && self::llevaLosEnlaces($replyFinal),
+        ]);
 
         $outcome = $send['sent'] ? 'sent' : ($send['dry_run'] ? 'dry_run' : 'failed');
         $this->finalise($action, $outcome, $send);
@@ -2362,7 +2553,7 @@ class UltronCommitService
                 'intent' => (string) ($proposal['intent'] ?? ''),
                 'recommended_plan_id' => $proposal['recommended_plan_id'] ?? null,
                 'tools_requested' => array_values((array) ($proposal['tools_requested'] ?? [])),
-            ]);
+            ], $firmado['cc'] ?? null);
         } catch (Throwable $e) {
             try {
                 ChannelLog::warning('ultron.commit.discarded_draft_check_failed', [
@@ -2417,7 +2608,7 @@ class UltronCommitService
                 'intent' => (string) ($proposal['intent'] ?? ''),
                 'recommended_plan_id' => $proposal['recommended_plan_id'] ?? null,
                 'tools_requested' => array_values((array) ($proposal['tools_requested'] ?? [])),
-            ]);
+            ], $firmado['cc'] ?? null);
         } catch (Throwable $e) {
             try {
                 ChannelLog::warning('ultron.commit.critic_advisory_check_failed', [
@@ -2839,7 +3030,13 @@ class UltronCommitService
             ['kind' => 'reply', 'origin' => $causa['origin'], 'ai_action_id' => $action->id],
             MarketingMessage::SENDER_AI,
             conversation: $conversation,
+            deferDelivery: ($payload['_defer_delivery'] ?? false) === true,
         );
+        $this->stageCommercialDelivery($action, $payload, [
+            'body' => (string) $curado, 'intent' => $intent, 'tone' => $turno['tono'],
+            'resolution' => $resolution, 'last_resort' => false, 'plan_id' => null,
+            'before_memory' => $memoriaPrevia->toArray(), 'app_links_delivered' => false,
+        ]);
 
         $outcome = $send['sent'] || $send['dry_run'] ? 'curated_fallback' : 'failed';
         $this->finalise($action, $outcome, $send);
@@ -3052,7 +3249,13 @@ class UltronCommitService
             ['kind' => 'reply', 'origin' => 'ultron', 'ai_action_id' => $action->id],
             MarketingMessage::SENDER_AI,
             conversation: $conversation,
+            deferDelivery: ($payload['_defer_delivery'] ?? false) === true,
         );
+        $this->stageCommercialDelivery($action, $payload, [
+            'body' => $texto, 'intent' => $intent, 'tone' => $delStudio['tono'],
+            'resolution' => $resolution, 'last_resort' => false, 'plan_id' => null,
+            'before_memory' => $memoriaPrevia->toArray(), 'app_links_delivered' => false,
+        ]);
         $outcome = $send['sent'] ? 'sent' : ($send['dry_run'] ? 'dry_run' : 'failed');
         $this->finalise($action, $outcome, $send);
 
@@ -3273,6 +3476,8 @@ class UltronCommitService
             'tools_requested' => $decision['tools_requested'] ?? [],
             'needs_staff_review' => $decision['needs_staff_review'] ?? false,
             'knowledge_version' => $this->knowledge->version(),
+            'commercial_catalog' => $payload['_commercial_stamp'] ?? null,
+            'commercial_evidence' => $payload['_commercial_evidence'] ?? null,
             // Contrato H5 §A4.5. Con la llave en `off` es null y el filtro de
             // nulos de abajo lo quita: la fila queda como antes del Hito 5.
             'studio' => $studio,
@@ -4656,6 +4861,37 @@ class UltronCommitService
 
     private function finalise(MarketingAiAction $action, string $outcome, array $send): void
     {
+        if (isset($action->metadata['commercial_catalog'])) {
+            DB::transaction(function () use ($action, $outcome, $send): void {
+                $current = MarketingAiAction::query()->whereKey($action->id)->lockForUpdate()->firstOrFail();
+                $metadata = (array) $current->metadata;
+                // A late local result must not regress a receipt already recorded
+                // by a different outbox worker after provider acceptance.
+                if (isset($metadata['commercial_delivery_receipt'])) {
+                    return;
+                }
+                $message = isset($send['message_id']) ? MarketingMessage::find($send['message_id']) : null;
+                if ($message !== null && (int) ($message->metadata['ai_action_id'] ?? 0) === (int) $current->id
+                    && (int) $message->conversation_id === (int) $current->conversation_id
+                    && $message->direction === MarketingMessage::DIRECTION_OUTBOUND
+                    && ! empty($message->meta_message_id) && in_array($message->status, ['sent', 'delivered', 'read'], true)) {
+                    // Provider acceptance is durable before receipt reconciliation.
+                    // Preserve it without inventing a completed memory update.
+                    $metadata['outbound'] = ['message_id' => (int) $message->id, 'sent' => true, 'dry_run' => false,
+                        'provider_message_id' => $message->meta_message_id, 'delivery_status' => $message->status];
+                    $current->forceFill(['status' => 'executed', 'metadata' => $metadata])->save();
+
+                    return;
+                }
+                $metadata['outbound'] = array_filter([
+                    'message_id' => $send['message_id'], 'sent' => $send['sent'], 'dry_run' => $send['dry_run'],
+                    'provider_message_id' => $send['provider_message_id'], 'reason' => $send['reason'],
+                ], static fn ($value) => $value !== null);
+                $current->forceFill(['status' => $outcome === 'failed' ? 'failed' : 'executed', 'metadata' => $metadata])->save();
+            }, 1);
+
+            return;
+        }
         $meta = is_array($action->metadata) ? $action->metadata : [];
         $meta['outbound'] = array_filter([
             'message_id' => $send['message_id'],

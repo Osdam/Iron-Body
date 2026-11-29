@@ -6,9 +6,11 @@ use App\Models\MarketingAutomationEvent;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Http;
@@ -23,7 +25,7 @@ use Throwable;
  *
  * NUNCA registra el secreto, la firma completa ni el cuerpo del mensaje.
  */
-class SendUltronEventToN8n implements ShouldQueue
+class SendUltronEventToN8n implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -31,6 +33,9 @@ class SendUltronEventToN8n implements ShouldQueue
 
     /** Espera creciente: si n8n está caído, no se insiste cada veinte segundos. */
     public array $backoff = [20, 60, 180];
+
+    /** Covers the bounded retries, including their backoff. */
+    public int $uniqueFor = 600;
 
     public function __construct(public int $eventId)
     {
@@ -44,6 +49,11 @@ class SendUltronEventToN8n implements ShouldQueue
     public function uniqueId(): string
     {
         return 'ultron-event:'.$this->eventId;
+    }
+
+    public function middleware(): array
+    {
+        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(300)];
     }
 
     public function handle(MarketingAgentSwitch $agentSwitch): void

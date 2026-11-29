@@ -1,0 +1,55 @@
+{
+  "schema": "pt17-p1-p4-closed-scope-proposal/1",
+  "proposalId": "PT17-P1-P4-H9-PROPUESTA-1",
+  "status": "PROPOSED_UNAPPROVED",
+  "recordedAtUtc": "2026-11-25T18:10:26.398540+00:00",
+  "ownerApprovalRecorded": false,
+  "formalExceptionGranted": false,
+  "businessP1P4Approved": true,
+  "noCommitPushMergeDeployOrPaidCallsByThisDocument": true,
+  "commercialPT17Accepted": false,
+  "manifestPath": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+  "externalSeal": "backend/storage/test-results/pt17-policies-20261125/p1-p4-inventory-external-seal.json",
+  "counts": {
+    "packagePaths": 101,
+    "modified": 47,
+    "new": 54,
+    "deleted": 0,
+    "h9Protected": 19,
+    "sharedWhatsappProtected": 3,
+    "newPathsOutsidePrevious89": 12,
+    "omittedPrevious89": 0
+  },
+  "canonicalInventorySha256": "23d57a5906c9ddef5a72439dcdae1aaeebce317d64957b102b37d9ebc10a7221",
+  "canonicalProtectedDeltaSha256": "26296447a5e217a3208a5e4996e149971f98838c2514424787d82314528c3078",
+  "canonicalSharedWhatsappDeltaSha256": "07f0b25b82fd51378e3dcee770e60724742ddc0964f565bd352c7dee57d2a2db",
+  "before89Audit": {
+    "manifestPath": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+    "manifestSha256": "1a976be25fd4fd16f09f0088ecea847c80c61be9a8f645364b04bf16c62271f8",
+    "canonicalInventorySha256": "6a8b1f87214a3c63c88d8f3284d71da8963fc31558fcf90bd14aac86a68894f5",
+    "auditPath": "backend/storage/test-results/pt17-policies-20261125/guard-review.json",
+    "auditSha256": "622b654a0acc2d519c88d34be76d34e56349f7fca41f3c666944417d0380c174",
+    "historicalDocumentAndFixtureRecordsVerified": true
+  },
+  "guardAnalysisPath": "backend/storage/test-results/pt17-policies-20261125/guard-review.json",
+  "needOwnerDecision": "Approve only the final manifest closed H9 protected delta and separate sharedWhatsApp delta by exact hashes, retaining original red results. Not approval for future changes, API spend, Git operations or production.",
+  "precedent": [
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md:637",
+      "quote": "Cualquier diferencia posterior exige nueva revisión y autorización del alcance; no se actualiza silenciosamente el inventario."
+    },
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md:638",
+      "quote": "No se añade una lista de excepciones, no se omite la prueba y no se introduce una línea base de fallos tolerados."
+    }
+  ],
+  "procedure": [
+    "Freeze reviewed exact source and all regression evidence; preserve old14/89 manifests.",
+    "Obtain explicit closed-scope documentary owner approval for current H9 and sharedWhatsApp exact changes.",
+    "Only after approval append new H5/PT17/H9 and WhatsApp scope records; never rewrite old entries or guard tests.",
+    "Request separate Git authority; none granted now. A clean authorized feature commit may naturally clear Meta HEAD-diff, not H9.",
+    "After separate authorized actual-main incorporation, update origin/main legitimately and run all original guards. Preserve red preintegration evidence. No skipped or fabricated PASS."
+  ],
+  "readyForIntegration": false,
+  "readyForProduction": false
+}

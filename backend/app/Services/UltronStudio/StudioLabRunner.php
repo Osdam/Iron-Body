@@ -539,10 +539,20 @@ final class StudioLabRunner
         $precios = ['input' => (int) ($run->prices['input'] ?? 0), 'output' => (int) ($run->prices['output'] ?? 0)];
         $maxJuez = (int) ($run->prices['judgeMaxOutputTokens'] ?? StudioLabConfig::DEFAULT_JUDGE_MAX_OUTPUT_TOKENS);
         $reserva = (int) $caso->reserved_micros;
+        // Never reinterpret an old or incompatible queued run under a new
+        // decoder contract. Completed historical rows remain immutable.
+        if (($motor['generationProfile'] ?? null) !== StudioLabEngineTransport::BOUNDED_LIST_TURN
+            || ($motor['nodesHash'] ?? null) !== StudioLabEngineFlow::nodesHash()
+            || ($motor['flowVersion'] ?? null) !== StudioLabEngineFlow::VERSION
+            || $run->prompt_version !== StudioLabEngineFlow::promptVersion()) {
+            $this->settle($run, $caso, self::errorValues(self::CLASS_INTERNAL_ERROR, [], 0, $reserva));
+
+            return StudioLabOutcome::EFFECT_CONTINUE;
+        }
         if (StudioLabPrompts::engineJudgeEnabled($target)
-            && (($motor['judgeVersion'] ?? null) !== StudioLabPrompts::ENGINE_JUDGE_VERSION
+            && (($motor['judgeVersion'] ?? null) !== StudioLabPrompts::engineJudgeVersion($target)
                 || ! is_string($motor['judgeHash'] ?? null)
-                || ! hash_equals(StudioLabPrompts::engineJudgeHash(), $motor['judgeHash']))) {
+                || ! hash_equals(StudioLabPrompts::engineJudgeHash($target), $motor['judgeHash']))) {
             $this->settle($run, $caso, self::errorValues(self::CLASS_INTERNAL_ERROR, [], 0, $reserva));
 
             return StudioLabOutcome::EFFECT_CONTINUE;
@@ -570,9 +580,18 @@ final class StudioLabRunner
             return StudioLabOutcome::EFFECT_CONTINUE;
         }
 
+        if (StudioLabEngineContext::catalogueEnabled($paquete['sp'] ?? [])
+            && StudioLabEngineContext::catalogueStamp($motor['commercialCatalog'] ?? null) === null) {
+            // A new c9 run must freeze its authority before the first paid
+            // request. Do not reinterpret an incomplete historical snapshot.
+            $this->settle($run, $caso, self::errorValues(self::CLASS_INTERNAL_ERROR, [], 0, $reserva));
+
+            return StudioLabOutcome::EFFECT_CONTINUE;
+        }
+
         $cliente = $this->engineClient($run, $target);
         try {
-            $r = app(StudioLabEngineCase::class)->run($paquete, $escenario, $cliente, $this->clockMs, $limite);
+            $r = app(StudioLabEngineCase::class)->run($paquete, $escenario, $cliente, $this->clockMs, $limite, $motor['commercialCatalog'] ?? null);
         } catch (InvalidArgumentException) {
             // El filtro de datos personales cambió desde que se creó: no se envía nada.
             $this->settle($run, $caso, self::errorValues(self::CLASS_BLOCKED_INPUT, [], 0, $reserva));
@@ -580,11 +599,14 @@ final class StudioLabRunner
             return StudioLabOutcome::EFFECT_CONTINUE;
         }
         $llamadas = array_map(fn (array $l): array => $this->call($run, $caso, $l['role'], $l['result']['class'] ?? null, $l['result'],
-            StudioLabCost::callEstimate(intdiv((int) $l['inputBytes'], 3) + 1, (int) $l['maxTokens'], $precios)['maxMicros'], $precios), $r['calls']);
+            StudioLabCost::callEstimate(StudioLabCost::estimatedInputTokens((int) $l['inputBytes']), (int) $l['maxTokens'], $precios)['maxMicros'], $precios), $r['calls']);
 
         if ($r['status'] !== 'done') {
             $clase = (string) $r['class'];
             $valores = self::errorValues($clase, $llamadas, array_sum(array_column($llamadas, 'costMicros')), $reserva);
+            if ($clase === StudioLabEngineCase::CLASS_CATALOG_CHANGED) {
+                $valores['engine'] = $r['engine'];
+            }
         } else {
             $reply = (string) $r['reply'];
             $hallazgos = [
@@ -625,6 +647,10 @@ final class StudioLabRunner
 
         if (! $this->settle($run, $caso, $valores)) {
             return StudioLabOutcome::EFFECT_CONTINUE;
+        }
+
+        if ($clase === StudioLabEngineCase::CLASS_CATALOG_CHANGED) {
+            return StudioLabOutcome::EFFECT_STOP.'catalog_changed';
         }
 
         return StudioLabOutcome::callEffect($clase, $this->streakBefore((int) $run->id, (int) $caso->position));

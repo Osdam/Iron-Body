@@ -1,0 +1,245 @@
+{
+  "title": "PT-17 · refinamiento editorial controlado local",
+  "date": "2026-11-25",
+  "verdict": "READY_LOCAL_FOR_SEPARATELY_AUTHORIZED_MINIMAL_MODEL_VALIDATION",
+  "integrationVerdict": "NOT_READY_H9_PENDING",
+  "pt17CommercialStatus": "NOT_APPROVED",
+  "scope": "Local editorial refinement only; no new compiler or architecture, production access, paid calls, commit, push, merge or deployment.",
+  "demonstratedFacts": [
+    {
+      "fact": "Real probe completed and met schema, slots, price/order and <=320 commercial limit, without truncation or repair.",
+      "numbers": {
+        "raw": 254,
+        "proseBefore": 140,
+        "officialList": 75,
+        "proseAfter": 95,
+        "proseTotal": 235,
+        "expanded": 310
+      },
+      "source": "backend/storage/test-results/pt17-calidad-real-20261125/solicitud-01-validacion.json",
+      "requestId": "req_74a11ef6751c4982aaccd0654cf38b4b"
+    },
+    {
+      "fact": "The original announced characteristics and principal benefits but supplied only names/prices and a generic closing. No specific fabricated benefit was demonstrated.",
+      "evidence": "Aquí están sus características y beneficios principales: {{LISTA_DE_PLANES}}",
+      "source": "backend/storage/test-results/pt17-calidad-real-20261125/solicitud-01-editorial.json"
+    },
+    {
+      "fact": "Authorised benefit facts were present in context. Existing guidance already said to avoid long introductions/generic benefits, but lacked an explicit announcement/content correspondence rule and direct-list operational priority.",
+      "source": "backend/storage/test-results/pt17-refinamiento-editorial-20261125/baseline-local/backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php"
+    },
+    {
+      "fact": "Historical first probe used only Composer. Critic/judge instruction findings are code review findings, not evidence that either actually approved this response. Old critic treated remaining editorial improvements as pass with notes; judge had only general anti-filler guidance."
+    }
+  ],
+  "hypothesesNotEstablished": [
+    "Why the stochastic model ignored the existing general concision advice; learned boilerplate or instruction salience are possible explanations, not demonstrated internal causes.",
+    "The new explicit editorial rule will improve actual model outputs; requires a separately authorized real observation."
+  ],
+  "changes": [
+    {
+      "files": [
+        "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php"
+      ],
+      "why": "Replace current runtime editorial projection, preserve historical signed envelopes. Direct plan questions get the official list without redundant introductions; forbid announcing absent sections, benefits, characteristics or explanations. Preserve requested grounded detail and optional pertinent questions. Critic compares whole response, marks absent announced content relevance with evidence and no invented hard_fail; cosmetic suggestions remain advisory."
+    },
+    {
+      "files": [
+        "backend/app/Services/UltronStudio/StudioLabPrompts.php"
+      ],
+      "why": "Current judge applies the same correspondence and usefulness checks within existing supplied criteria/rules. No keyword blacklist, prose minimum, extra criterion or penalty for legitimate detail."
+    },
+    {
+      "files": [
+        "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+        "backend/tests/Feature/UltronStudio/UltronStudioLabEngineGenerationProfileTest.php"
+      ],
+      "why": "Editorial revision motor-S3-c9-2026-11-25.4 and current judge 2026-11-25.2 prevent interpreting old frozen runs as this new guide. Compiler9 and technical profile ultron-list-bounded/3 stay unchanged; no new architecture."
+    },
+    {
+      "files": [
+        "n8n/flujos/ultron-studio-s3/flujo-s3.json",
+        "n8n/flujos/ultron-studio-s3/LEEME.md"
+      ],
+      "why": "Regenerate local S3 exclusively through official unchanged generator; verify full request/walk parity, active=false and availableInMCP=false. Document current editorial contract and unchanged Gate2 limit."
+    },
+    {
+      "files": [
+        "backend/tests/Unit/UltronStudio/StudioLabEditorialRefinementTest.php",
+        "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.json",
+        "backend/tests/fixtures/ultron-studio/pt17-editorial-cases.README.md",
+        "backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+        "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+        "backend/tests/Unit/UltronStudio/StudioLabEngineJudgeTest.php"
+      ],
+      "why": "14 human-labelled examples (9 expected PASS/5 FAIL), separate duration positive, complete raw preservation and schema/backend transport tests; prompt/judge protections and historical signatures unchanged. Negative semantic examples can pass every deterministic technical check. These labels are not executed LLM verdicts."
+    }
+  ],
+  "preserved": {
+    "schema": "pattern + maxLength",
+    "schemaFactoryByteIdentical": true,
+    "pt17RawNoApp": 264,
+    "pt17RawWithApp": 231,
+    "pt17FinalLimit": 320,
+    "proseBudget": {
+      "noApp": 245,
+      "withApp": 199
+    },
+    "softTargets": {
+      "noApp": 180,
+      "withApp": 170,
+      "areHardLimits": false
+    },
+    "markers": [
+      "{{LISTA_DE_PLANES}}",
+      "{{APP_LINKS}}"
+    ],
+    "compiler": 9,
+    "generationProfile": "ultron-list-bounded/3",
+    "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "historicalJudgeHash": "e88cbee7f41baa7b9701a333aa6bd08dfed7814af7cac0e685128f8a6c82fdae",
+    "gates1And2Unchanged": true,
+    "endingAndFinalCommitChecksUnchanged": true,
+    "noAutomaticRepairOrInsertion": true,
+    "pt17Acceptance": {
+      "finals": ">=17/20",
+      "firstDrafts": ">=12/20",
+      "seriousDefects": 0,
+      "truncations": 0,
+      "unjustifiedFallbacks": 0
+    },
+    "legacySofiaCataloguePricesAndPublicationsUntouched": true
+  },
+  "tests": {
+    "method": "Latest testcase by class/name; overlapping executions not summed.",
+    "runs": [
+      {
+        "file": "editorial-integracion-junit.xml",
+        "tests": 113,
+        "failures": 0
+      },
+      {
+        "file": "contratos-aislamiento-junit.xml",
+        "tests": 256,
+        "failures": 1
+      },
+      {
+        "file": "matriz-revisada-junit.xml",
+        "tests": 31,
+        "failures": 0
+      }
+    ],
+    "uniqueCases": 374,
+    "counts": {
+      "pass": 373,
+      "failure": 1
+    },
+    "assertions": 177418,
+    "nonPassing": [
+      {
+        "class": "Tests.Feature.UltronStudio.OutreachIsolationTest",
+        "test": "test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros",
+        "source": "contratos-aislamiento-junit.xml",
+        "status": "failure",
+        "assertions": 12
+      }
+    ]
+  },
+  "editorialMatrix": {
+    "manualLabelsAreNotExecutedSemanticJudgments": true,
+    "cases": 14,
+    "expectedPositiveLabels": 9,
+    "expectedNegativeLabels": 5,
+    "separateDurationPositive": true,
+    "executableMatrixTests": 31,
+    "matrixAssertions": 543,
+    "coverage": [
+      "Direct list without CTA or period",
+      "Brief relevant greeting",
+      "Requested grounded benefits, including heading Beneficios with real content",
+      "Prices from official list only",
+      "Requested recommendation and detailed comparison",
+      "Unknown requested fact admitted without invention",
+      "APP and Unicode; official URLs resolved only from original marker",
+      "Official nonmonthly duration under developed header",
+      "Original 310-character failed response copied exactly",
+      "Redundant preamble and generic irrelevant closing",
+      "Announced but undeveloped explanation/benefits",
+      "Unsupported invented benefit as a manual negative"
+    ],
+    "technicalNegativeExamplesRemainAdmissible": true
+  },
+  "compatibility": {
+    "phpS3Parity": "PASS",
+    "sourceS2SemanticHash": "0555d4c755d4b350b445cba69401eaa9245b4934d3547cd77e2b70a5f5a1f515",
+    "s3SemanticHash": "4fa4e0ce7026cc58cd97bf0cad04e2867929c7cde203ec445a4d2e6c8733d192",
+    "s3LocalActive": false,
+    "s3LocalAvailableInMCP": false,
+    "remoteRuntimeVerified": false
+  },
+  "historicalIntegrity": {
+    "priorManifestsUnmodified": 9,
+    "verifiedEntries": 404,
+    "changedLiveSourceEntriesResolvedAgainstExactPreTaskSnapshot": 9,
+    "explanation": "Older manifests can include live code. Those intentionally changed files are verified against exact pre-task archived bytes, not misreported as matching the new worktree. Historical measurement/probe files and seals are unchanged.",
+    "resolutionMap": "backend/storage/test-results/pt17-refinamiento-editorial-20261125/sellos-previos-resueltos.json"
+  },
+  "h9": {
+    "status": "FAIL_ORIGINAL_UNCHANGED_GUARD",
+    "base": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "head": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+    "guard": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374",
+    "guardSha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a",
+    "trackedProtectedDifferences": [
+      "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+      "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php",
+      "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptOffer.php",
+      "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptsN8nFlow.php",
+      "backend/app/Services/Marketing/Ultron/Prompts/UltronRegenN8nFlow.php",
+      "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+      "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+      "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "backend/app/Services/Marketing/Ultron/UltronListCriticGate.php",
+      "backend/app/Services/Marketing/Ultron/UltronListTurnContract.php",
+      "backend/app/Services/Marketing/Ultron/UltronPlansOverview.php",
+      "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php"
+    ],
+    "untrackedProtectedPathsRelativeBackend": [
+      "app/Services/Marketing/Ultron/UltronListReplySchema.php",
+      "app/Services/Marketing/Ultron/UltronReplyEnding.php"
+    ],
+    "secondUntrackedAssertionNotReachedBecauseFirstDiffAssertionFails": true,
+    "guardChanged": false,
+    "baseChanged": false,
+    "waiverGrantedForThisCorrection": false,
+    "previousAmendmentNotExtended": true,
+    "integrationVerdict": "NOT_READY_H9_PENDING",
+    "note": "Keep original guard and evidence; separate closed-scope documentary review/authorization required before integration."
+  },
+  "risks": [
+    "Instruction changes do not guarantee semantic quality or compliance; offline tests cannot certify a stochastic model.",
+    "Gate2 preserves advisory handling of non-hard editorial critic failures on a backend-clean list; no semantic backend veto has been added or claimed.",
+    "One complete question with alternatives is still one question. Soft180/170 targets are not failure thresholds.",
+    "A brief greeting or heading is allowed. Benefits, recommendations, comparisons and details requested and grounded remain useful; no blanket word/heading ban.",
+    "No new API compatibility, billing or commercial acceptance is certified. Historical measured c9 remains FAIL; cancelled lots remain closed."
+  ],
+  "nextStep": "Fresh revision25.4 payloads and reference estimate are prepared offline. Request separate explicit authorization before any minimum model-quality check. Do not reuse the old25.3 paid authorization or proceed to full acceptance/integration on offline results.",
+  "evidenceDirectory": "backend/storage/test-results/pt17-refinamiento-editorial-20261125",
+  "inventory": "backend/storage/test-results/pt17-refinamiento-editorial-20261125/inventario-local.json",
+  "independentReview": "backend/storage/test-results/pt17-refinamiento-editorial-20261125/revision-independiente.json",
+  "paidCalls": 0,
+  "sshCalls": 0,
+  "commitsPushesMergesDeployments": 0,
+  "futureProbePreparedOffline": {
+    "requests": 2,
+    "automaticRetries": 0,
+    "paidCallsAuthorized": false,
+    "firstTechnicalAndEditorialPassRequiredBeforeSecond": true,
+    "frozenReferenceEstimatedMaxMicros": 14725,
+    "frozenReferenceEstimatedMaxUSD": "0.014725",
+    "source": "backend/storage/test-results/pt17-refinamiento-editorial-20261125/plan-compatibilidad-no-autorizado.json",
+    "freshBudgetAdmissionAndExplicitAuthorizationRequired": true
+  }
+}

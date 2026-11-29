@@ -1,0 +1,836 @@
+{
+  "schema": "pt17-integral-h9-proposal/1",
+  "proposalId": "PT17-INTEGRAL-H9-PROPUESTA-1",
+  "status": "PROPOSED_UNAPPROVED",
+  "recordedAtUtc": "2026-11-25T17:02:01.958716+00:00",
+  "purpose": "Prepare the legitimate closed-scope H9 procedure; neither grant an exception nor convert an existing failing assertion into PASS.",
+  "ownerApprovalRecorded": false,
+  "formalExceptionGranted": false,
+  "commitPushMergeDeploymentExecuted": false,
+  "paidCallsExecutedByThisDocument": 0,
+  "references": {
+    "historicalComparisonBase": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "currentWorktreeHead": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+    "currentLocalOriginMain": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "remoteMainObserved": "4b7be9dd1780226a0febdc229dbe8f760cc25482",
+    "remoteObservationEvidence": "backend/storage/test-results/pt17-integral-local-20261125/preflight-git-remoto-solo-lectura.json",
+    "remoteObservationAtUtc": "2026-11-25T15:02:08.288272+00:00",
+    "remoteObservationReadOnly": true,
+    "referencesChangedForThisProposal": false,
+    "isolatedIntegrationClone": "backend/storage/test-results/pt17-c9-main-integracion",
+    "isolatedHead": "4b7be9dd1780226a0febdc229dbe8f760cc25482",
+    "isolatedOriginMain": "4b7be9dd1780226a0febdc229dbe8f760cc25482",
+    "integrationTree": "12c6cb7cd040309be1db55292f2cdc40f09eaf2a",
+    "currentHeadTree": "12c6cb7cd040309be1db55292f2cdc40f09eaf2a",
+    "treesEqual": true
+  },
+  "comparisonMethod": {
+    "requestedComparison": "actual main4b tree versus current worktree, including untracked files",
+    "outerObjectStoreContainsMerge": false,
+    "reasonForEquivalentReadOnlyMethod": "The outer checkout may not contain merge4b; the legitimate isolated clone does. Its main4b tree equals outerHEADdcd tree exactly, so git diff HEAD in the outer worktree is a byte-equivalent tracked comparison against actual main4b. Untracked files are enumerated separately. No refs are moved or fetched.",
+    "trackedCommand": [
+      "git",
+      "diff",
+      "--name-only",
+      "-z",
+      "HEAD"
+    ],
+    "untrackedCommand": [
+      "git",
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+      "-z"
+    ],
+    "protectedCommandsRunFrom": "backend",
+    "preliminaryOnly": false,
+    "workingSourcesStillChanging": false,
+    "noFinalHashesUntilFinalReview": false,
+    "freezeMeaning": "Functional source and all current tracked/untracked package bytes frozen as proposed inventory; no owner approval or guard waiver."
+  },
+  "historicalC9": {
+    "approvedPackageFiles": 94,
+    "base": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+    "approvedCommit": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+    "mergedMain": "4b7be9dd1780226a0febdc229dbe8f760cc25482",
+    "tree": "12c6cb7cd040309be1db55292f2cdc40f09eaf2a",
+    "mergeParents": [
+      "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+      "dcd0f16a9506044f0665f39c9dd02788a55e94c2"
+    ],
+    "originalAmendment": "PT17-C9-H9-1",
+    "originalProtectedFiles": 14,
+    "originalAmendmentAndSealsMustRemainUnchanged": true,
+    "priorMergeResultEvidence": "backend/storage/test-results/pt17-c9-main-integracion-4b7be9dd-resultado.json",
+    "postLegitimateMergeGuards": {
+      "tests": 72,
+      "assertions": 193287,
+      "failures": 0,
+      "errors": 0,
+      "scope": "70 H9 +2 W9; verified historical logs, not a fresh execution"
+    },
+    "verifiedLogHashes": [
+      {
+        "path": "backend/storage/test-results/pt17-c9-main-integracion/backend/storage/test-results/pt17-c9-post-main-h9.xml",
+        "sha256": "b7b7d43643e02e5af4a64a086d29326827d5ac006f3432afcbd6ca36c1224921"
+      },
+      {
+        "path": "backend/storage/test-results/pt17-c9-main-integracion/backend/storage/test-results/pt17-c9-post-main-h9.txt",
+        "sha256": "1fdc903692c8efeced371c0b964de7eadb8df082069db61b4ad668c30b40a14b"
+      },
+      {
+        "path": "backend/storage/test-results/pt17-c9-main-integracion/backend/storage/test-results/pt17-c9-post-main-w9.xml",
+        "sha256": "43d01b593a96086ff21038f62f98e3eba5c5448b5a7f21ec6d8945eef7bcf556"
+      },
+      {
+        "path": "backend/storage/test-results/pt17-c9-main-integracion/backend/storage/test-results/pt17-c9-post-main-w9.txt",
+        "sha256": "5e6f851fd1fd8f32bc71464672dc054c26324c084addb8d6b3b99b8456610351"
+      }
+    ],
+    "historicalPreMergeFail": {
+      "path": "backend/storage/test-results/pt17-c9-final-combined.xml",
+      "sha256": "d3b6617dc81316c8343ef3d8d658602f8d22755ab843555328ac7aedfbbcb22f",
+      "tests": 8443,
+      "assertions": 492742,
+      "failures": 1,
+      "skipped": 279,
+      "unchanged": true
+    },
+    "interpretation": "Original C9 was incorporated and its original guards passed in the legitimate integration clone. The outside checkout deliberately retains its older origin/main. Its present expected diff is not proof that the old C9 integration failed. The approved94 are history, not a request to reapprove or reintegrate all94."
+  },
+  "originalGuard": {
+    "path": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php",
+    "method": "test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros",
+    "trackedAssertionLine": 374,
+    "untrackedAssertionLine": 376,
+    "gitBaseMethodLine": 998,
+    "gitWorkingDirectoryLine": 1013,
+    "protectedZonesLines": [
+      160,
+      165
+    ],
+    "sha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a",
+    "unchangedAgainstHead": true,
+    "currentExpectedStatus": "FAIL_AGAINST_OUTER_HISTORICAL_ORIGIN_MAIN",
+    "doNotClaimFreshPass": true,
+    "untrackedAssertionNotReachedWhenTrackedDiffAssertionFails": true,
+    "protectedZones": [
+      "app/Services/Marketing/Ultron",
+      "app/Jobs/SendUltronEventToN8n.php",
+      "app/Http/Controllers/Api/Internal",
+      "routes/marketing.php",
+      "config/marketing.php",
+      "app/Services/Automation",
+      "config/automation.php",
+      "app/Services/Commercial",
+      "app/Jobs/Commercial",
+      "app/Observers/Commercial",
+      "config/commercial.php",
+      "app/Services/Otp",
+      "app/Services/Sms",
+      "config/otp.php"
+    ],
+    "newDeltaProtectedPaths": [
+      {
+        "path": "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "current_C9_closed_trace_vocabulary_without_decision_authority",
+        "baseGitBlob": "a9a9dc781df3be121c618898b9e66fba1d064dba",
+        "baseSha256": "e64ad3e9ed6b8ff7b089ab6f266d9de86fd4609b52214e71f01bd31f49973ac4",
+        "finalHash": "fef28ef8ccd346d317eb87996dbece6360b33bade58f2ec092ed6378bbc90d50",
+        "finalDiffHash": "d6804c4670ce5fc498ca584212548a476700d22503dacbd6a3e2b2e74357dba3",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Jobs/SendUltronEventToN8n.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "worker_overlap_and_event_idempotence",
+        "baseGitBlob": "31fad74304bf1bc1b10e270ce0c5ee58fc1a5e3e",
+        "baseSha256": "c4b866c57ba41a862a9a089163598bef9852b851f0a2f79eba14986fb1ea655e",
+        "finalHash": "f3cdfcbffa740becebf18033ae194348c810491bd1b3d70a8317d9f04b1801c1",
+        "finalDiffHash": "f41f0825fabdd50f133505db473eac0cf82a86b7e879d3fb7b9e8d68e5e54a41",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "accepted_delivery_snapshot_projection",
+        "baseGitBlob": "594cae09eb660663b419a603332c06e0ddb74c6a",
+        "baseSha256": "a31e6f7772b2ba659fc5168fbc0d39c9464234d243f80a2b6c42a05253ab69da",
+        "finalHash": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931",
+        "finalDiffHash": "60e2e7daeddb2d08dc6d0c69bc349f16e0201daec4e50a2dd36606b120355626",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/LeadProfileService.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "accepted_delivery_projection_and_safe_error_logging",
+        "baseGitBlob": "b7f932f9052ed64434bffce5e343f0a020804b72",
+        "baseSha256": "6c7fce508dcc9f3a076722d606a6865bd2ba2ce09a11d2b5e36814bdc3952c76",
+        "finalHash": "9931840dc7db9d429f5f378be7a501edfc647c1685c131a89976ec18b61efe55",
+        "finalDiffHash": "4d0dc85c1931d8b86ebc96b736939438c9b0b6fc1fb8439d92818b2008e2e213",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "current_generation_projection_preserving_historical_bundle",
+        "baseGitBlob": "6430bd66cc69890b5b0ffe74f1acae35e71b62d8",
+        "baseSha256": "7f7da5f47dbebc1b18fab675c8792e10e4de8ff31149c8d95829323966f7d56f",
+        "finalHash": "21d0171bd95cbbf9ca21e08bfbdccbbaa04b795e9bbd83393b4ef6132efbd2bb",
+        "finalDiffHash": "0fba92cf38532ffdcf1a877e8b090093008f2b060d778c696d7aa173cbb96986",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialCatalog.php",
+        "gitStatus": "new_untracked",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "channel_eligible_single_snapshot_and_versioned_facts",
+        "baseGitBlob": null,
+        "baseSha256": null,
+        "finalHash": "144da72b5cb8e5ecdad61dfeaaf1eb61da8d75d0f5178ec3f2699387358e70f4",
+        "finalDiffHash": "a7218f569202388292cc2e8a85f41906d59572dc71d8904ce26ae0686e394a6a",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+        "gitStatus": "new_untracked",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "durable_idempotent_receipt_and_ordered_memory_reconciliation",
+        "baseGitBlob": null,
+        "baseSha256": null,
+        "finalHash": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93",
+        "finalDiffHash": "082dac2dd3d2cf788a5b87221e2ed0aebe6e8476c4d45e0efd37eb10ae31a05d",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommercialEvidence.php",
+        "gitStatus": "new_untracked",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "conservative_A_B_C_evidence_with_explicit_uncertainty",
+        "baseGitBlob": null,
+        "baseSha256": null,
+        "finalHash": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4",
+        "finalDiffHash": "24cc3a1eb4618b1a82025f7cfeed3c243c8b945faca7e45c85006e228a5853ce",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "confirmed_semantic_defects_catalogue_fence_atomic_prepare_delivery_receipt",
+        "baseGitBlob": "5982e0cc267f8f74ea0b17191aa159bc96ac0cf2",
+        "baseSha256": "52764baeb5ab43696b987384b8ee42459d2116290764d5569360e0d6e8adfafa",
+        "finalHash": "ef189abcebfc634ee17e97b98ddb1e491a089b25b6c50f4f510f7af6869e0095",
+        "finalDiffHash": "8168f4558069f39f85075301024f5e608cfaf5c0dd5ccf21cad5bae2abf29cc1",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "single_authorised_catalogue_capture_signed_stamp_and_relevant_facts",
+        "baseGitBlob": "08ff333a506b5d52e8fa3bc82c5c78bb5fe9c711",
+        "baseSha256": "541498ebbbcf093d3b2e404a79f90ddc6aa1d71efc40b334e317cebdf8b4c2f6",
+        "finalHash": "72df822a8f20a97927d02193a6ced2a0f868590aab17147fee19f0189e37d8cb",
+        "finalDiffHash": "bc3a270a1eeb9ac36a38a38621cf3c42fcd57794b4254cfbbf91b6d1eb6d5a54",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "signed_catalogue_check_and_confirmed_commercial_defects",
+        "baseGitBlob": "77891f856c8ee1096fffeff5087dbae88e638a94",
+        "baseSha256": "35b6610904693eb1d6fedc2adc482527d1a94c07b4a6f35e4402167033627d6d",
+        "finalHash": "ee20aae4a55bee8832dd07a69b3d16a53b5d9a8410545c3488e55b7656e9d8d6",
+        "finalDiffHash": "3d14c3969c5d9471eab30ba94bad7257eed176bdcbafd355ce24b5a2b317e286",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "semantic_evidence_blocks_clean_list_advisory_path",
+        "baseGitBlob": "131e26fca9711007d033fe178cd5e6780192f90b",
+        "baseSha256": "b9fee4dcc835cceee2df9f82279df048035d84a39abe19b4597d7c23a3be66b8",
+        "finalHash": "508bd09358b5c08c43f8f8ae27fa07811838f4c0b6cb8a3d6d35b2c74e46c01f",
+        "finalDiffHash": "3da96502ce5117ab7e3dd8ff4c7d93cf5de26375571ed0dd0d1c0a3347785ad2",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php",
+        "gitStatus": "new_untracked",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "simplified_formal_pattern_and_maxLength_contract",
+        "baseGitBlob": null,
+        "baseSha256": null,
+        "finalHash": "0e4c38dae51ab0a7ee3f14e4aae6cafae9ade47d0653b46c25783e8d736eea5a",
+        "finalDiffHash": "21be9a165ff5697283ce1d752d01500840cadff7b6000b22931451d74b7f4f89",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": true,
+        "classification": "shared_confirmed_defect_codes_and_compact_regeneration_guidance",
+        "baseGitBlob": "0c89b8c5766352d9f4fc94c8e8bdafbf725754d8",
+        "baseSha256": "cc02d56838b741ad8c1a2e6f440a4fc4dd3fe77e86819d4814b88ed6c364c4f0",
+        "finalHash": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e",
+        "finalDiffHash": "421dfcdd540662b137913811cc36bcf077bd6bcd7fd6fb371378ffeea75255c3",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationTrace.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "preserve_current_server_rewrite_trace_codes",
+        "baseGitBlob": "e55a140c676803eb8f73400b0d5eecd299626294",
+        "baseSha256": "a1631b6c8cd6fe0cd78e296b0d6c2a5f2d8d5da594a0e6c51d982079fefcfb11",
+        "finalHash": "549c17202cd5064add65263afebf173d7e0e33e9c0599a16e9cb6b4f874394e7",
+        "finalDiffHash": "86d406432d6dbf4738c9c0ba94e3e770ec362bbcdf7e473479602feea7e1a5b0",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+        "gitStatus": "new_untracked",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "conservative_incomplete_original_prose_validation",
+        "baseGitBlob": null,
+        "baseSha256": null,
+        "finalHash": "449219365bca0dafe10019ebbbaa119cd056a336bb3d8846285080c3c0c60348",
+        "finalDiffHash": "fbcae60e08b54f22f6898df532243100b311232821f11e7ed04074760d625e25",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      },
+      {
+        "path": "backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php",
+        "gitStatus": "modified",
+        "historicallyInC9ProtectedSet": false,
+        "classification": "preserve_current_rewrite_and_discarded_check_audit_codes",
+        "baseGitBlob": "3e782015414ce85e3bf1676f839fa0c2452c9e3d",
+        "baseSha256": "2595e4ff9d8f4831401fa3a7248d044a06680a450be120e026fc5f9f1df92034",
+        "finalHash": "75616a3162156555d41f42491ff961c6f5a92fb96189098ec0708391010ee732",
+        "finalDiffHash": "53c4cf82a2aae8ed6acb56d0e9261ddda26f690e4fefc0a4e8c5df88b5f9d52f",
+        "approvalStatus": "PENDING_OWNER_CLOSED_SCOPE_APPROVAL"
+      }
+    ]
+  },
+  "precedents": [
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md:637",
+      "id": "A410-3",
+      "verbatim": "Cualquier diferencia posterior exige nueva revisión y autorización del alcance; no se actualiza silenciosamente el inventario.",
+      "application": "New protected differences need a reviewed final closed manifest and owner authorisation; prior C9 scope does not cover changed bytes or new files."
+    },
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md:638",
+      "id": "A410-4",
+      "verbatim": "No se añade una lista de excepciones, no se omite la prueba y no se introduce una línea base de fallos tolerados.",
+      "application": "Keep tests and literal reference origin/main intact. Documentary authority is not a green PHPUnit assertion."
+    },
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md:641",
+      "id": "A410-7",
+      "verbatim": "Después de una incorporación real autorizada a main, actualizar legítimamente la referencia y ejecutar las guardas originales.",
+      "quotationNote": "The source renders main in backticks; quotation preserves its words.",
+      "application": "An ordinary feature-branch push alone cannot remove the H9 diff; use the legitimate merged reference after authorised incorporation."
+    },
+    {
+      "source": "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md:1675",
+      "id": "L9-125",
+      "summary": "Closed PT17-C9-H9-1 documentary exception:14 paths bound to concrete bytes/changes, no future expansion, no guard/base changes, historical FAIL retained, separate incorporation authority required.",
+      "verbatim": "No amplía la autorización a otros cambios ni modifica §3, §9.3, `OutreachIsolationTest`, otras guardas o la referencia."
+    }
+  ],
+  "currentUserAuthority": {
+    "localEngineeringAuthorised": true,
+    "interpretation": "The current mission authorises local implementation, review, tests and preparation. It explicitly requires the existing formal exception process and does not supply final reviewed path/hash approval for an as-yet-changing package.",
+    "relevantUserRequirements": [
+      "Queda autorizado preparar e implementar el paquete completo localmente.",
+      "No amplíes excepciones sin procedimiento formal.",
+      "Cuando las verificaciones obligatorias hayan pasado y H9 esté resuelto formalmente.",
+      "Detente ante una excepción que requiera aprobación."
+    ],
+    "paidSpendingAuthorityForNewMeasurement": false,
+    "productionChangeAuthority": false
+  },
+  "closedScopeProcedure": [
+    {
+      "step": 1,
+      "action": "Finish all authorised local changes; preserve exact pre-task bytes and all historical failures/evidence. Do not alter H5/H9 historical entries, guards or references."
+    },
+    {
+      "step": 2,
+      "action": "Freeze the complete new package and protected delta against the actually observed main tree. Record each path, change, current SHA256, preimage SHA256/Git blob and diff SHA256; new paths have no base blob. Use a separate canonical package manifest and seal with no self-hash cycle."
+    },
+    {
+      "step": 3,
+      "action": "Independently review every protected change and shared delivery impact. Attach exact deterministic tests, PostgreSQL concurrency results and all remaining failures. No skipped/softened H9 assertion or hidden fallback success."
+    },
+    {
+      "step": 4,
+      "action": "Present this final89-file proposed manifest,17 H9-protected changes, the3 separately shared-WhatsApp-protected changes and all seals to the owner. Obtain explicit closed-scope documentary authorisation before any append-only approval record or Git operation; neither failing guard is waived or relabelled PASS."
+    },
+    {
+      "step": 5,
+      "action": "Only after explicit approval, append new authorised H5/PT17 and H9 records including the3 shared WhatsApp changes and their guard meaning. Preserve old PT17-C9-H9-1 and prior81-file proposal evidence byte-for-byte; keep approval record/document envelope separate from the frozen source manifest, as in the historical precedent."
+    },
+    {
+      "step": 6,
+      "action": "Recheck actual remote main without mutation and all automatic deployment risks before any authorised Git incorporation. If main differs from the frozen reviewed base, stop and review the new delta/conflicts; do not force-push or manipulate references."
+    },
+    {
+      "step": 7,
+      "action": "Follow the owner-authorised commit/push/integration sequence with the exact package, preserving history and rollback. Keep pre-integration H9 FAIL as an expected documented historical state; branch push alone is not H9 PASS."
+    },
+    {
+      "step": 8,
+      "action": "After actual authorised incorporation into main, legitimately fetch remote main in the integration clone; verify approved tree and clean checkout, then run original H9/UltronEngineIsolationTest/related guards plus unchanged MetaTemplateRoutesTest. The latter compares working tree toHEAD and does not certify production health. A failure blocks further steps; do not edit guards or refs to clear it."
+    },
+    {
+      "step": 9,
+      "action": "Commercial acceptance and production remain separate. No new paid measurement without explicit budget authority; no publication, S3 activation, Legacy traffic switch or deployment without its mandatory acceptance and final production checkpoint."
+    }
+  ],
+  "ownerDecisionNeededAfterFinalFreeze": {
+    "pending": true,
+    "decision": "Approve only the frozen89-file package documentary scope:17 identified H9-protected changes plus3 separately identified shared WhatsApp changes, bound to their hashes; retain pre-integration FAIL for both original diff guards and require legitimate post-integration original guards. No future-change, paid-call or production authorisation.",
+    "finalManifestAndSealRequiredFirst": false,
+    "doesNotApproveFutureChanges": true,
+    "doesNotApprovePaidCallsOrProduction": true,
+    "manifestPath": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+    "canonicalProtectedDeltaSha256": "33fbb51e77c63c452bf89d6934a4604dfa4542c0af685a0c55c3fae50ba51eaf",
+    "exactEnvelopeSealPath": "backend/storage/test-results/pt17-integral-local-20261125/h9-proposed-inventory-seal.json",
+    "canonicalSharedWhatsappDeltaSha256": "299f8ffb846d351b6da47a8c9b06218385942c82dd21a5f2ddfcc49cada0a4a2"
+  },
+  "statusSummary": {
+    "localWorkMayContinue": true,
+    "formalH9Closure": "PENDING_OWNER_APPROVAL_OF_FROZEN_PROPOSED_SCOPE",
+    "originalC9IntegrationHistoricalStatus": "VERIFIED_POST_MERGE_GUARDS_PASS_72",
+    "currentOutsideCheckoutGuardStatus": "FAIL_EXPECTED_NO_WAIVER",
+    "integrationNow": "NOT_READY",
+    "commercialPT17": "FAIL_HISTORICAL_MEASUREMENT_CLOSED_NEW_ACCEPTANCE_NOT_EXECUTED",
+    "production": "NOT_AUTHORISED_BY_THIS_PROPOSAL",
+    "finalSourceFreezeRecorded": true,
+    "fullCurrentSuiteResult": "External parent evidence records original full run, all failures and final affected reruns; this integrity inventory does not certify their results or hide either diff guard.",
+    "sharedWhatsappGuard": "FAIL_EXPECTED_THREE_DECLARED_HEAD_DIFFS_NO_WAIVER"
+  },
+  "proposedNewPackage": {
+    "manifestPath": "backend/docs/ultron-studio/plans/informes-h9/pt17-integral-manifiesto-propuesto.json",
+    "canonicalInventorySha256": "6a8b1f87214a3c63c88d8f3284d71da8963fc31558fcf90bd14aac86a68894f5",
+    "canonicalProtectedDeltaSha256": "33fbb51e77c63c452bf89d6934a4604dfa4542c0af685a0c55c3fae50ba51eaf",
+    "counts": {
+      "packagePaths": 89,
+      "trackedModified": 43,
+      "newUntrackedIncludingEnvelopes": 46,
+      "deleted": 0,
+      "renamed": 0,
+      "protectedDelta": 17,
+      "protectedModified": 12,
+      "protectedNew": 5,
+      "historicalC9Protected": 14,
+      "protectedOverlapWithHistorical14": 7,
+      "newProtectedOutsideHistorical14": 10,
+      "unclassified": 0
+    },
+    "exactEnvelopeSealPath": "backend/storage/test-results/pt17-integral-local-20261125/h9-proposed-inventory-seal.json",
+    "ownerApproved": false,
+    "protectedScopeDiffersFromOriginal14": "The original14 protected paths are not these17 protected changes, and unchanged path names never extend approval to different bytes. The original94 package and old evidence are preserved, not relabelled as this new package."
+  },
+  "guardAndHistoricalRecordIntegrity": [
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+      "sha256": "aab46a094c9b0f7654907c9811d57cd1d063a5bb062e4cbd518f47f7d240677f",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+      "sha256": "d4edc740576b2c29d02de85a0b34faa98a74fe6fada9e5acc9af967b0be6e60a",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/motores/verificar-flujo-s2.cjs",
+      "sha256": "8a4b63db41204714ce89c9edf2257ea25364871c85f201408a89e8c1179898cf",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/motores/verificar-flujo.cjs",
+      "sha256": "b4f0d40785556c38b9c04f026eb6d0e1c56f24dc014795b1a05aba806b5a9fc1",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/PLANTILLAS_META_PLAN.md",
+      "sha256": "10513e6e4f4f06e2571e74beb7eeb65d06764a821101ea821db637aa961ec81d",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/enmienda-h9-pt17-c9.md",
+      "sha256": "07a3502e1ed15205e30ddf804fa3e3255f2f6f2e260c54cf00854b385937a90c",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-c9-manifiesto-autorizado.json",
+      "sha256": "a4e0d2dd1b5323965be97d85442bade0ce02da688b6e3908016c5e76a7c499cb",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/MetaTemplates/MetaTemplateRoutesTest.php",
+      "sha256": "13c6f0216bd02c2e89d8512fa05adaccfc08a7aa7abc30b7dce3272b88f0e057",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php",
+      "sha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronEngineIsolationTest.php",
+      "sha256": "b3cceb61b6adcd4c24609473c31e40dd906205ec99faf08fd09cf1adb652e551",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/tests/Feature/UltronStudio/UltronStudioEngineReadOnlyTest.php",
+      "sha256": "6c331db036cb21afc37d3bc62efc3d2c375887c091235142c4bf0b70b5ab5ca8",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabIsolationTest.php",
+      "sha256": "baa5347aa8f91944972da0dfffbbb7a00c43a47c3686450dc507409580172643",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/LEEME.md",
+      "sha256": "78bf33a24acaa962e3902d629b9c3b20e1668a6ef0ae0b6e04413e9686a90fc8",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/decidir-intento-3.js",
+      "sha256": "09adcd8606d0f12f0060c9a728021564607d8348c0441ce4f184eea3059eeb19",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-404.json",
+      "sha256": "81f00f0c0f40dec4e7b7e36ae768f04c40d772d6cc5297ba7e3e7e1e3f12c75b",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-422.json",
+      "sha256": "3c69531880d7b2009ba17a9adf8abc6ba31d4772b43a26482150c8ecd67ad596",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-error-de-red.json",
+      "sha256": "d60d9aef7a9e5b6b77f84a197a3d209a702ca9de3bf129d3c32e46cce12304d2",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-legacy.json",
+      "sha256": "4bf6557553497b974ba2b6bcbb5bb29203f335347d8e561c999c002200e2155b",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-mal-formada.json",
+      "sha256": "bfbbd3ed9ca187130619ad1c762987711576cc1515843d7f7a71450558d6de23",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-pasa.json",
+      "sha256": "b122a158e2499affb6c95accb0a7f269412ee0ab6da1df8a81b3ad4aab06f11b",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/check-reescribe.json",
+      "sha256": "59e8123d9987ea554fe6bdfc9fb468273a3f586f039dc8eee9d1dedf4f37aaa4",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/decide-legacy.json",
+      "sha256": "5dd18e06c2eb84de5ec01180c9ee2d9430cd654f8fcb2c29d122dfbfaaa23541",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/fixtures/decide-studio.json",
+      "sha256": "6df3da8bb6ae2e3052cc668d23a9b70ad068d837a9ae9722f209bd08bd30768c",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/flujo-s2.json",
+      "sha256": "860aecfa7344ba335c23e16ac00645bdf84665644c39fd41c718906e87e93c27",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/huellas.json",
+      "sha256": "8afaa3943af031c464b4cd3556a80210f9a14ade782b0548eca1535f14b05652",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/leer-comprobacion-1.js",
+      "sha256": "8e2474a9aa4fa7d144b0fd0413fb09d3b86610024a1e9ffc4ba953bccd08ee21",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/leer-comprobacion-2.js",
+      "sha256": "984505ea65fbad98cd9628ed0e7f7a80cb3342bec78dc908be9743192fbc9beb",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/nota-del-servidor.js",
+      "sha256": "eb83b563776c2687b50da799e36b717085c0dcc11f434f20a211d6e10acd7a94",
+      "unchangedAgainstHead": true
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s2/preparar-commit.js",
+      "sha256": "453038314ebd9401904c242487eba45ed231aa8ff1fd30d6943096c7c44165bf",
+      "unchangedAgainstHead": true
+    }
+  ],
+  "generationSourceVersioning": {
+    "path": "backend/app/Services/UltronStudio/StudioLabEngineContext.php",
+    "sha256": "f20f073f632b62bea1bf76b40fdab0b2303b51d994156f29f1365a505780868f",
+    "flowVersion": "2026-11-25.5",
+    "sourceHashAuthority": "StudioLabEngineFlow::commercialValidationDefinition(); queued nodesHash includes complete validation definition and sourceHashes.",
+    "includedAs": "App\\Services\\UltronStudio\\StudioLabEngineContext",
+    "queuedMeasurementIdentityIncludesSourceHashes": true,
+    "guardBoundary": "References to commercial engine are inside the existing authorized read adapters, not new reader exceptions.",
+    "sourceHashes": {
+      "App\\Services\\Marketing\\Ultron\\UltronCommercialCatalog": "144da72b5cb8e5ecdad61dfeaaf1eb61da8d75d0f5178ec3f2699387358e70f4",
+      "App\\Services\\Marketing\\Ultron\\UltronCommercialEvidence": "7a97bff70ad7b9c7252b64bdc024a17f7f137e04e7fcf2b236ffd9fe3f922ac4",
+      "App\\Services\\Marketing\\Ultron\\Prompts\\UltronListTurnPrompts": "21d0171bd95cbbf9ca21e08bfbdccbbaa04b795e9bbd83393b4ef6132efbd2bb",
+      "App\\Services\\Marketing\\Ultron\\UltronDraftDefects": "508bd09358b5c08c43f8f8ae27fa07811838f4c0b6cb8a3d6d35b2c74e46c01f",
+      "App\\Services\\Marketing\\Ultron\\UltronRegenerationNotes": "5eb308a16ad7cba61b1c6e389a8b02b4fa109ad163cdb2baa5a4d73d7386746e",
+      "App\\Services\\UltronStudio\\StudioLabEngineTransport": "7dd96868844d340102334f33e817c2a1701958660771256c0bd250d2146268f0",
+      "App\\Services\\UltronStudio\\StudioLabEngineCheck": "3f0ce5c1c9c67660b2e1bdc4504bd168f5ea17fbbbcd6d80834e441038dbcddc",
+      "App\\Services\\UltronStudio\\StudioLabEngineContext": "f20f073f632b62bea1bf76b40fdab0b2303b51d994156f29f1365a505780868f",
+      "App\\Services\\UltronStudio\\StudioLabPrompts": "39b33621fca10602f88f82c84b9b8484640105fcbf8dce6e9f39e3447c75ae7f"
+    },
+    "notesSourceHashIncluded": true
+  },
+  "secretScan": {
+    "method": "Read-only high-confidence OpenAI/GitHub/AWS key and PEM private-key signatures; no environment/credential files read.",
+    "scannedPackagePaths": 89,
+    "matches": 0,
+    "paths": [],
+    "limitation": "Signature screening is not a universal proof that all sensitive strings are absent. Fixtures and referenced historical evidence still require appropriate access and review."
+  },
+  "additionalSharedWhatsappGuard": {
+    "path": "backend/tests/Feature/UltronStudio/MetaTemplates/MetaTemplateRoutesTest.php",
+    "method": "test_la_puerta_de_diff_del_whatsapp_de_hoy_esta_vacia",
+    "methodLine": 382,
+    "trackedAssertionLine": 388,
+    "untrackedAssertionLine": 390,
+    "comparisonExpression": "git diff --name-only HEAD -- ...DIFF_GATE",
+    "reference": "HEAD (current working tree delta, not origin/main)",
+    "sha256": "13c6f0216bd02c2e89d8512fa05adaccfc08a7aa7abc30b7dce3272b88f0e057",
+    "unchangedAgainstHead": true,
+    "currentExpectedStatus": "FAIL_EXPECTED_FOR_THREE_DECLARED_SHARED_WHATSAPP_CHANGES",
+    "protectedDelta": [
+      {
+        "path": "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+        "status": "modified",
+        "classification": "shared_delivery_requires_related_regressions",
+        "h9Protected": false,
+        "historicallyInOriginalC9ProtectedSet": false,
+        "baseGitBlob": "a2a35312c0ec626fd427b387d8aa82f956148b4c",
+        "baseSha256": "ee4e2a98fd37128a88bbf9f0534608b46873a152cf539729ab2c629b62500bc7",
+        "currentGitBlob": "b2c990c09714ca6a85f987c8433e4df3ef6dc48e",
+        "currentSha256": "adeb2c61182c2d82c0a06f8b9271dac75d55c69b3bfe726f1b4ac1e25a602326",
+        "gitDiffSha256": "af8a564338d051b7b2d4221a12435562e4bd9e82cd8b6c8a00cabf142fe035b6",
+        "bytes": 15745
+      },
+      {
+        "path": "backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+        "status": "modified",
+        "classification": "shared_delivery_requires_related_regressions",
+        "h9Protected": false,
+        "historicallyInOriginalC9ProtectedSet": false,
+        "baseGitBlob": "ffac6667663c00d60572cb5c9c603561ea6ed388",
+        "baseSha256": "9e19ec9ab79113bc329a6dbb4586e637d49f4a22f5192103704c2526866ed7e2",
+        "currentGitBlob": "a53fc16755e9bb969914e9ba004ab10c226ea72e",
+        "currentSha256": "f3301eeb8e3813c9d9980b0533a5c30ec5ad1c529807546a03f453735b8c4f4b",
+        "gitDiffSha256": "676924aa62363faf4b6afc4f1a7f77cc3eb5f6786e06c6f68d7e7f8c680f82e8",
+        "bytes": 26957
+      },
+      {
+        "path": "backend/app/Services/Marketing/WhatsappOutboxService.php",
+        "status": "modified",
+        "classification": "shared_delivery_requires_related_regressions",
+        "h9Protected": false,
+        "historicallyInOriginalC9ProtectedSet": false,
+        "baseGitBlob": "afaaac1cbc822a665e0fdcc83d97e6a9dacbf72d",
+        "baseSha256": "f606c6622c7e23622dc9d3b81c39bba73ccd680b90a217659e793429b69a49eb",
+        "currentGitBlob": "4dfb7bce3aea236ee3db4494574fca3aedf06800",
+        "currentSha256": "31596a6be93006c3a41d7ff7a392238c5d296096d9ef1da8629e1734052e0f61",
+        "gitDiffSha256": "a2ab66fd7ca20d374d1f399931e8119b0de627799077c948d793e8fabcef5e8e",
+        "bytes": 34232
+      }
+    ],
+    "canonicalSharedWhatsappDeltaSha256": "299f8ffb846d351b6da47a8c9b06218385942c82dd21a5f2ddfcc49cada0a4a2",
+    "contract": "backend/docs/ultron-studio/plans/PLANTILLAS_META_PLAN.md:298",
+    "classification": [
+      {
+        "path": "backend/app/Jobs/ProcessMetaWebhookEvent.php",
+        "purpose": "Execution lease excludes overlapping durable event jobs while keeping replay possible; durable event/message deduplication remains authoritative."
+      },
+      {
+        "path": "backend/app/Services/Marketing/MarketingMessageDispatcher.php",
+        "purpose": "Prepare outbound message atomically before provider delivery; shared dispatcher preserves dry-run and reuses accepted sends."
+      },
+      {
+        "path": "backend/app/Services/Marketing/WhatsappOutboxService.php",
+        "purpose": "CAS delivery lease, accepted provider receipt reconciliation, bounded crash recovery and unknown-send quarantine without blind duplicate POST."
+      }
+    ],
+    "semantics": "This original guard detects local changes to shared WhatsApp components. It proves no production health, no remote state, and no H9 approval. An ordinary owner-authorised commit moves HEAD and can legitimately clear its worktree assertion; creating a commit merely to fabricate green before scope approval is prohibited.",
+    "approval": "These exact three shared changes must be included in the closed-scope owner decision and append-only documentary record; no global allowance, skip, checker change or reference manipulation.",
+    "postIncorporation": "Run this unchanged guard on the legitimate clean checkout as well as original H9 against legitimately updated origin/main; either failure stops integration.",
+    "ownerApprovalRecorded": false
+  },
+  "canonicalSharedWhatsappDeltaSha256": "299f8ffb846d351b6da47a8c9b06218385942c82dd21a5f2ddfcc49cada0a4a2",
+  "predecessorProposalEvidence": {
+    "preserved": true,
+    "archives": [
+      {
+        "path": "backend/storage/test-results/pt17-integral-local-20261125/h9-seal-81-preimage/archive.json",
+        "status": "HISTORICAL_PROPOSED_81_NOT_APPROVED"
+      },
+      {
+        "path": "backend/storage/test-results/pt17-integral-local-20261125/h9-seal-87-preimage/archive.json",
+        "status": "HISTORICAL_PROPOSED_87_NOT_APPROVED"
+      },
+      {
+        "path": "backend/storage/test-results/pt17-integral-local-20261125/h9-seal-88-preimage/archive.json",
+        "status": "HISTORICAL_PROPOSED_88_NOT_APPROVED"
+      }
+    ],
+    "whyRenewed": "Proven historicalS2/trace/recovery defects, current non-list c9 instruction transport/binding contradictions, and obsolete currentC9 real-worker E2E transport expectation were corrected locally. Prior proposed inventories remain intact, not relabelled as owner-approved or silently overwritten."
+  },
+  "historicalS2Integrity": {
+    "artifactFiles": 17,
+    "checkerFiles": 2,
+    "paths": [
+      {
+        "path": "backend/docs/ultron-studio/ops/motores/verificar-flujo-s2.cjs",
+        "sha256": "8a4b63db41204714ce89c9edf2257ea25364871c85f201408a89e8c1179898cf",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "backend/docs/ultron-studio/ops/motores/verificar-flujo.cjs",
+        "sha256": "b4f0d40785556c38b9c04f026eb6d0e1c56f24dc014795b1a05aba806b5a9fc1",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/LEEME.md",
+        "sha256": "78bf33a24acaa962e3902d629b9c3b20e1668a6ef0ae0b6e04413e9686a90fc8",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/decidir-intento-3.js",
+        "sha256": "09adcd8606d0f12f0060c9a728021564607d8348c0441ce4f184eea3059eeb19",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-404.json",
+        "sha256": "81f00f0c0f40dec4e7b7e36ae768f04c40d772d6cc5297ba7e3e7e1e3f12c75b",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-422.json",
+        "sha256": "3c69531880d7b2009ba17a9adf8abc6ba31d4772b43a26482150c8ecd67ad596",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-error-de-red.json",
+        "sha256": "d60d9aef7a9e5b6b77f84a197a3d209a702ca9de3bf129d3c32e46cce12304d2",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-legacy.json",
+        "sha256": "4bf6557553497b974ba2b6bcbb5bb29203f335347d8e561c999c002200e2155b",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-mal-formada.json",
+        "sha256": "bfbbd3ed9ca187130619ad1c762987711576cc1515843d7f7a71450558d6de23",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-pasa.json",
+        "sha256": "b122a158e2499affb6c95accb0a7f269412ee0ab6da1df8a81b3ad4aab06f11b",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/check-reescribe.json",
+        "sha256": "59e8123d9987ea554fe6bdfc9fb468273a3f586f039dc8eee9d1dedf4f37aaa4",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/decide-legacy.json",
+        "sha256": "5dd18e06c2eb84de5ec01180c9ee2d9430cd654f8fcb2c29d122dfbfaaa23541",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/fixtures/decide-studio.json",
+        "sha256": "6df3da8bb6ae2e3052cc668d23a9b70ad068d837a9ae9722f209bd08bd30768c",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/flujo-s2.json",
+        "sha256": "860aecfa7344ba335c23e16ac00645bdf84665644c39fd41c718906e87e93c27",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/huellas.json",
+        "sha256": "8afaa3943af031c464b4cd3556a80210f9a14ade782b0548eca1535f14b05652",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/leer-comprobacion-1.js",
+        "sha256": "8e2474a9aa4fa7d144b0fd0413fb09d3b86610024a1e9ffc4ba953bccd08ee21",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/leer-comprobacion-2.js",
+        "sha256": "984505ea65fbad98cd9628ed0e7f7a80cb3342bec78dc908be9743192fbc9beb",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/nota-del-servidor.js",
+        "sha256": "eb83b563776c2687b50da799e36b717085c0dcc11f434f20a211d6e10acd7a94",
+        "unchangedAgainstHead": true
+      },
+      {
+        "path": "n8n/flujos/ultron-studio-s2/preparar-commit.js",
+        "sha256": "453038314ebd9401904c242487eba45ed231aa8ff1fd30d6943096c7c44165bf",
+        "unchangedAgainstHead": true
+      }
+    ],
+    "allUnchangedAgainstLegitimateMainTree": true,
+    "originalGeneratorContractPreserved": "Notes::CODES historical10; currentC9 trace uses C9_CODES14 separately."
+  },
+  "currentGeneralRuntime": {
+    "profile": "ultron-commercial-instructions/1",
+    "authority": "Backend-only context.commercial_runtime derived from Studio9 sp bundle hash and canonical catalogue stamp; PHP canonical bundle and real S3 selector agree. Not model context and never enabled by customer JSON.",
+    "wire": "All7 current non-list nodes: instructions plus1 user message; original schema, maxTokens, parameters and omitted strict preserved.",
+    "listUnchanged": "Existing strict pattern+maxLength and264/231 raw maxima where applicable; no new general320 policy.",
+    "historicalSelectionUnchanged": true,
+    "criticalPhpSourceClassesPinned": 9,
+    "reviewEvidence": "backend/storage/test-results/pt17-integral-local-20261125/general-runtime-independent-review-final.json",
+    "officialRegenerationEvidence": "backend/storage/test-results/pt17-integral-local-20261125/general-runtime-final-manifest.json",
+    "realWorkerE2ETestPath": "backend/tests/Feature/UltronStudio/E2E/UltronStudioLabEngineE2ETest.php",
+    "E2EScope": "Real isolated local worker and localhost HTTP simulator; exact currentC9 general request contract, unchanged final run/verdict/publication assertions; not a live model or production result.",
+    "remoteRuntimeVerified": false,
+    "paidCompatibilityExecuted": false,
+    "commercialPT17Accepted": false
+  },
+  "commercialPolicyDecisions": {
+    "path": "backend/docs/ultron-studio/plans/informes-motores/pt17-integral-politica-comercial-propuesta.json",
+    "status": "P1_P2_P3_P4_PENDING_OWNER_BUSINESS_DECISION_NOT_APPLIED",
+    "notApprovedByH9Scope": true,
+    "criteriaUnchanged": "17/20 final,12/20 first drafts,320 forPT17 list,zero grave defects/cuts/unjustified fallbacks; official acceptance remains closed FAIL."
+  }
+}

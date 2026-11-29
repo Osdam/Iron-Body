@@ -115,7 +115,7 @@ class StudioLabRun extends Model
 
     public const STOP_REASONS = [
         self::STOP_BUDGET_EXHAUSTED, self::STOP_DEADLINE, self::STOP_LAB_DISABLED, self::STOP_NOT_CONFIGURED, self::STOP_EXPIRED,
-        'provider_auth', 'provider_quota', 'provider_rejected', 'provider_errors',
+        'provider_auth', 'provider_quota', 'provider_rejected', 'provider_errors', 'catalog_changed',
     ];
 
     /** Lo único que la máquina de estados, la cancelación y el cierre cambian. */

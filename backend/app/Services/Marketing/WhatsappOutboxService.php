@@ -2,22 +2,28 @@
 
 namespace App\Services\Marketing;
 
+use App\Models\MarketingAiAction;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\MarketingMessageAttachment;
+use App\Services\Marketing\Ultron\UltronCommercialDeliveryReceipt;
 use App\Services\Meta\MetaMediaService;
 use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Entrega de un mensaje saliente ya registrado, con reintentos acotados.
  *
- * La regla que sostiene todo esto: **si el mensaje ya tiene `meta_message_id`,
- * Meta lo aceptó y no se vuelve a enviar jamás.** Cloud API no ofrece claves de
- * idempotencia, así que esa comprobación es la única defensa real contra
- * escribirle dos veces a la misma persona cuando un reintento se cruza con un
- * envío que sí había salido.
+ * Una aceptación conocida (meta_message_id) nunca se repite. Una aceptación
+ * desconocida tampoco se reintenta automáticamente: queda visible para revisión.
+ * Cache y claim transaccional por fila excluyen entregas locales simultáneas;
+ * esto no promete exactly-once a través de la frontera del proveedor.
  *
  * Un fallo no es un fallo cualquiera. Un 429 por límite de tasa es pasajero y
  * merece otro intento; un número que no tiene WhatsApp no mejora por insistir,
@@ -40,6 +46,13 @@ class WhatsappOutboxService
 
     /** Meta apagado: se preparó pero no salió. Sigue siendo un éxito de flujo. */
     public const STATUS_DRY_RUN = 'dry_run';
+
+    /** Longer than the bounded provider calls; an expired attempt is unknown, not safe to resend. */
+    public const DELIVERY_LEASE_SECONDS = 300;
+
+    public const DELIVERY_PROTOCOL = 'whatsapp-outbox/2';
+
+    private const DELIVERY_META = 'outbox_delivery';
 
     /**
      * Hito 9 · W9 (SC-10): por qué un REINTENTO de una plantilla de la
@@ -77,8 +90,29 @@ class WhatsappOutboxService
      */
     public function deliver(MarketingMessage $message, string $to): array
     {
+        $lock = Cache::lock('marketing:outbox:'.$message->id, self::DELIVERY_LEASE_SECONDS);
+        if (! $lock->get()) {
+            return self::notSent('delivery_in_progress');
+        }
+        try {
+            $current = $message->newQuery()->find($message->id);
+            if ($current === null) {
+                return self::notSent('message_not_found');
+            }
+            $result = $this->deliverLocked($current, $to);
+            $message->setRawAttributes($current->getAttributes(), true);
+
+            return $result;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function deliverLocked(MarketingMessage $message, string $to): array
+    {
         // Ya salió. Este es el punto que impide el doble envío.
         if (! empty($message->meta_message_id)) {
+            $this->reconcileReceipt($message);
             ChannelLog::info('outbox.skipped', [
                 'reason' => 'already_delivered',
                 'message_id' => $message->id,
@@ -93,7 +127,22 @@ class WhatsappOutboxService
         }
 
         if ($message->status === self::STATUS_DEAD) {
-            return ['sent' => false, 'provider_message_id' => null, 'reason' => 'dead', 'retryable' => false];
+            return self::notSent(data_get($message->metadata, self::DELIVERY_META.'.state') === 'unknown'
+                ? 'delivery_outcome_unknown' : 'dead');
+        }
+
+        if (data_get($message->metadata, 'outbox_deferred') === true) {
+            $refusal = app(MarketingMessageDispatcher::class)->preparedDeliveryRefusal($message, $to);
+            if ($refusal !== null) {
+                $message->newQuery()->whereKey($message->id)->whereNull('meta_message_id')->update([
+                    'status' => self::STATUS_DEAD, 'next_attempt_at' => null, 'last_error_message' => $refusal]);
+                $message->refresh();
+                if (! empty($message->meta_message_id)) {
+                    return $this->deliverLocked($message, $to);
+                }
+
+                return self::notSent($refusal);
+            }
         }
 
         // Una persona manda sobre la IA, también hacia atrás.
@@ -200,30 +249,40 @@ class WhatsappOutboxService
             ];
         }
 
-        $attempt = (int) $message->send_attempts + 1;
+        if (($claimed = $this->claim($message)) !== null) {
+            if ($claimed['sent']) {
+                $this->reconcileReceipt($message);
+            }
 
-        // El intento se registra ANTES de salir a la red. Si el proceso muere
-        // en mitad del POST, al volver sabemos que hubo un intento y no
-        // partimos de cero creyendo que nunca se intentó.
-        $message->forceFill([
-            'send_attempts' => $attempt,
-            'next_attempt_at' => null,
-        ])->save();
+            return $claimed;
+        }
+        $attempt = (int) $message->send_attempts;
 
         // Un mensaje con archivo no viaja como texto: hay que subir el binario a
         // Meta, obtener su id y mandar ESE id. Si la subida falla, el envío no
         // se intenta —mandar el pie de foto sin la foto es peor que no mandar
         // nada, porque el cliente lee "mira esto" y no hay nada que mirar—.
-        $attachment = $this->attachmentFor($message);
+        try {
+            $attachment = $this->attachmentFor($message);
 
-        // Hito 9 · W9 (contrato H9, D9-9.3): un saliente de PLANTILLA de la
-        // automatización comercial sale como plantilla —también en cada
-        // reintento— y nunca como texto libre.
-        $template = $this->outreachTemplateResult($message, $to);
+            // Hito 9 · W9 (contrato H9, D9-9.3): un saliente de PLANTILLA de la
+            // automatización comercial sale como plantilla —también en cada
+            // reintento— y nunca como texto libre.
+            $template = $this->outreachTemplateResult($message, $to);
 
-        $result = $template ?? ($attachment === null
-            ? $this->messaging->sendWhatsappText($to, (string) $message->body, $this->quotedIdFor($message))
-            : $this->deliverMedia($message, $attachment, $to));
+            $result = $template ?? ($attachment === null
+                ? $this->messaging->sendWhatsappText($to, (string) $message->body, $this->quotedIdFor($message))
+                : $this->deliverMedia($message, $attachment, $to));
+        } catch (Throwable $e) {
+            ChannelLog::warning('outbox.delivery_exception', ['message_id' => $message->id, 'error_class' => class_basename($e)]);
+
+            return $this->unknown($message);
+        }
+
+        if (($result['reason'] ?? null) === 'transport_error'
+            || (($result['ok'] ?? false) && (! is_string($result['message_id'] ?? null) || trim($result['message_id']) === ''))) {
+            return $this->unknown($message);
+        }
 
         if ($result['ok'] && $result['message_id'] !== null) {
             $message->forceFill([
@@ -232,7 +291,9 @@ class WhatsappOutboxService
                 'last_error_code' => null,
                 'last_error_message' => null,
                 'next_attempt_at' => null,
+                'metadata' => $this->deliveryMetadata($message, 'accepted'),
             ])->save();
+            $this->reconcileReceipt($message);
 
             ChannelLog::info('outbox.sent', [
                 'message_id' => $message->id,
@@ -248,6 +309,110 @@ class WhatsappOutboxService
         }
 
         return $this->recordFailure($message, $result, $attempt);
+    }
+
+    /** Receipt recovery never repeats a provider POST or changes its accepted result. */
+    private function reconcileReceipt(MarketingMessage $message): void
+    {
+        if (data_get($message->metadata, 'outbox_deferred') !== true || ! data_get($message->metadata, 'ai_action_id')) {
+            return;
+        }
+        try {
+            app(UltronCommercialDeliveryReceipt::class)->reconcile($message);
+            $message->refresh();
+        } catch (Throwable $e) {
+            // Provider acceptance was already persisted. A failed local receipt
+            // remains repairable independently; it never becomes a send retry.
+            try {
+                $message->refresh();
+                $metadata = (array) $message->metadata;
+                $metadata[self::DELIVERY_META] = array_merge((array) ($metadata[self::DELIVERY_META] ?? []),
+                    ['receipt_pending' => true, 'receipt_state' => 'reconciliation_failed',
+                        'receipt_retry_at' => now()->utc()->addMinute()->toIso8601String()]);
+                $message->forceFill(['metadata' => $metadata])->save();
+            } catch (Throwable) {
+                // The code-only log still identifies the pending reconciliation
+                // if the database itself is unavailable after provider acceptance.
+            }
+            ChannelLog::warning('outbox.receipt_pending', ['message_id' => $message->id,
+                'ai_action_id' => data_get($message->metadata, 'ai_action_id'), 'error_class' => class_basename($e)]);
+        }
+    }
+
+    /** Atomic persisted claim also works when distinct workers use separate cache stores. */
+    private function claim(MarketingMessage $message): ?array
+    {
+        return $message->getConnection()->transaction(function () use ($message): ?array {
+            $current = $message->newQuery()->whereKey($message->id)->lockForUpdate()->firstOrFail();
+            $message->setRawAttributes($current->getAttributes(), true);
+            if (! empty($current->meta_message_id)) {
+                return ['sent' => true, 'provider_message_id' => $current->meta_message_id,
+                    'reason' => 'already_delivered', 'retryable' => false];
+            }
+            $delivery = data_get($current->metadata, self::DELIVERY_META, []);
+            if (($delivery['state'] ?? null) === 'in_flight') {
+                try {
+                    $started = $delivery['started_at'] ?? null;
+                    $live = is_string($started) && $started !== ''
+                        && Carbon::parse($started)->betweenIncluded(now()->subSeconds(self::DELIVERY_LEASE_SECONDS), now()->addSeconds(5));
+                } catch (Throwable) {
+                    $live = false;
+                }
+                if ($live) {
+                    return self::notSent('delivery_in_progress');
+                }
+
+                return $this->unknown($message);
+            }
+            if (($delivery['state'] ?? null) === 'unknown') {
+                return self::notSent('delivery_outcome_unknown');
+            }
+            if ($current->status === self::STATUS_DEAD) {
+                return self::notSent('dead');
+            }
+            // A queued historical attempt with no outcome cannot be proved safe.
+            if ($current->status === self::STATUS_QUEUED && (int) $current->send_attempts > 0) {
+                return $this->unknown($message);
+            }
+            $message->forceFill(['status' => self::STATUS_QUEUED,
+                'send_attempts' => (int) $current->send_attempts + 1, 'next_attempt_at' => null,
+                'metadata' => array_merge((array) $current->metadata, [self::DELIVERY_META => [
+                    'protocol' => self::DELIVERY_PROTOCOL, 'state' => 'in_flight',
+                    'started_at' => now()->toIso8601String(), 'claim' => (string) Str::uuid(),
+                ]]),
+            ])->save();
+
+            return null;
+        });
+    }
+
+    private static function notSent(string $reason): array
+    {
+        return ['sent' => false, 'provider_message_id' => null, 'reason' => $reason, 'retryable' => false];
+    }
+
+    private function deliveryMetadata(MarketingMessage $message, string $state): array
+    {
+        return array_merge((array) $message->metadata, [self::DELIVERY_META => array_merge(
+            (array) data_get($message->metadata, self::DELIVERY_META, []),
+            ['state' => $state, 'finished_at' => now()->toIso8601String()],
+        )]);
+    }
+
+    private function unknown(MarketingMessage $message): array
+    {
+        $message->forceFill(['status' => self::STATUS_DEAD, 'next_attempt_at' => null,
+            'last_error_code' => null, 'last_error_message' => 'delivery_outcome_unknown',
+            'metadata' => array_merge($this->deliveryMetadata($message, 'unknown'), [
+                'failure' => ['code' => 'delivery_outcome_unknown', 'title' => 'Resultado de envío desconocido',
+                    'message' => 'No se reenvía automáticamente: verifique la entrega antes de volver a contactar.'],
+            ]),
+        ])->save();
+        ChannelLog::warning('outbox.delivery_unknown', ['message_id' => $message->id,
+            'conversation_id' => $message->conversation_id, 'attempt' => (int) $message->send_attempts,
+            'reason' => 'delivery_outcome_unknown']);
+
+        return self::notSent('delivery_outcome_unknown');
     }
 
     /**
@@ -303,7 +468,7 @@ class WhatsappOutboxService
             'last_error_code' => $result['error_code'] ?? null,
             'last_error_message' => $this->errorSummary($result),
             'next_attempt_at' => $willRetry ? $this->nextAttemptAt($attempt) : null,
-            'metadata' => array_merge((array) $message->metadata, [
+            'metadata' => array_merge($this->deliveryMetadata($message, 'rejected'), [
                 'failure' => array_filter([
                     'code' => $result['error_code'] ?? null,
                     'title' => $result['error_title'] ?? null,
@@ -338,7 +503,7 @@ class WhatsappOutboxService
      * vez vuelvan todos juntos en el mismo segundo y provoquen exactamente el
      * límite de tasa del que estábamos saliendo.
      */
-    private function nextAttemptAt(int $attempt): \Illuminate\Support\Carbon
+    private function nextAttemptAt(int $attempt): Carbon
     {
         $baseSeconds = (int) config('marketing.outbox.retry_base_seconds', 30);
         $delay = $baseSeconds * (2 ** max(0, $attempt - 1));
@@ -352,18 +517,72 @@ class WhatsappOutboxService
     /**
      * Mensajes que toca reintentar ahora.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, MarketingMessage>
+     * @return Collection<int, MarketingMessage>
      */
     public function due(int $limit = 50)
     {
         return MarketingMessage::query()
-            ->where('status', self::STATUS_FAILED)
             ->whereNull('meta_message_id')          // cinturón: nunca lo ya entregado
-            ->whereNotNull('next_attempt_at')
-            ->where('next_attempt_at', '<=', now())
-            ->orderBy('next_attempt_at')
+            ->where(function ($query): void {
+                $query->where(fn ($q) => $q->where('status', self::STATUS_FAILED)
+                    ->whereNotNull('next_attempt_at')->where('next_attempt_at', '<=', now()))
+                    ->orWhere(fn ($q) => $q->where('status', self::STATUS_QUEUED)
+                        ->where('updated_at', '<=', now()->subSeconds(self::DELIVERY_LEASE_SECONDS))
+                        ->where(fn ($owned) => $owned->where('metadata->outbox_deferred', true)
+                            ->orWhere('metadata->outbox_delivery->protocol', self::DELIVERY_PROTOCOL)));
+            })
+            ->orderByRaw('COALESCE(next_attempt_at, created_at)')
+            ->orderBy('id')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * Accepted messages of the new journal protocol whose local receipt is
+     * missing. This is independent of send retries, including the crash gap
+     * before receipt_pending could be written. Old/generic deliveries do not
+     * opt into this recovery merely by having a provider acknowledgement.
+     *
+     * @return Collection<int, MarketingMessage>
+     */
+    public function receiptsDue(int $limit = 50): Collection
+    {
+        $retrySelector = MarketingMessage::query()->getQuery()->getGrammar()->wrap('metadata->outbox_delivery->receipt_retry_at');
+
+        return MarketingMessage::query()
+            ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
+            ->whereNotNull('meta_message_id')->where('meta_message_id', '!=', '')
+            ->whereIn('status', [self::STATUS_SENT, 'delivered', 'read'])
+            ->where('metadata->outbox_deferred', true)
+            ->whereIn('metadata->ai_action_id', MarketingAiAction::query()
+                // JSON scalar selectors are text in PostgreSQL; this explicit
+                // SQL type also preserves parity with the SQLite test driver.
+                ->selectRaw('CAST(id AS VARCHAR(32))')
+                ->where('metadata->commercial_delivery_context->contract', UltronCommercialDeliveryReceipt::CONTRACT))
+            ->where(fn ($q) => $q->whereNull('metadata->outbox_delivery->receipt_state')
+                ->orWhere('metadata->outbox_delivery->receipt_state', '!=', 'recorded'))
+            ->where(fn ($q) => $q->whereNull('metadata->outbox_delivery->receipt_retry_at')
+                ->orWhere('metadata->outbox_delivery->receipt_retry_at', '<=', now()->utc()->toIso8601String()))
+            // New unattempted receipts precede repeated failures even after a
+            // backoff expires, so an invalid journal cannot starve the batch.
+            ->orderByRaw('CASE WHEN '.$retrySelector.' IS NULL THEN 0 ELSE 1 END')
+            ->orderBy('metadata->outbox_delivery->receipt_retry_at')
+            ->orderBy('id')->limit(max(1, $limit))->get();
+    }
+
+    /** Bounded local repair only: never enters deliver() or contacts Meta. */
+    public function recoverReceipts(int $limit = 50): array
+    {
+        $messages = $this->receiptsDue($limit);
+        $recorded = 0;
+        foreach ($messages as $message) {
+            $this->reconcileReceipt($message);
+            if (data_get($message->fresh()?->metadata, 'outbox_delivery.receipt_state') === 'recorded') {
+                $recorded++;
+            }
+        }
+
+        return ['considered' => $messages->count(), 'recorded' => $recorded, 'pending' => $messages->count() - $recorded];
     }
 
     /**

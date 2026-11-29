@@ -5,13 +5,14 @@ namespace App\Services\UltronStudio;
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptsN8nFlow;
 use App\Services\Marketing\Ultron\UltronListCriticGate;
+use App\Services\Marketing\Ultron\UltronListReplySchema;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use InvalidArgumentException;
 
 /** Local, inactive S3 artifact. It never contacts n8n or a model provider. */
 final class StudioListN8nFlow
 {
-    public const VERSION = 'ultron-list-n8n/1';
+    public const VERSION = 'ultron-list-n8n/4';
 
     public const REV = 'S3';
 
@@ -62,11 +63,19 @@ final class StudioListN8nFlow
             if ($name === 'Elegir Prompts') {
                 $node['parameters']['jsCode'] = UltronPromptsN8nFlow::selectorCode(self::REV);
             }
+            if ($name === StudioLabEngineFlow::VALIDATE) {
+                $node['parameters']['jsCode'] = 'const result = (function(){'.$node['parameters']['jsCode'].'})();'
+                    .'for (const item of result) {const adjusted = '.StudioLabEngineFlow::commercialStrategyJavascript().'(item.json.strategy,item.json.context?.context || {});'
+                    .'item.json.strategy = adjusted.strategy; item.json.corrections = [...item.json.corrections,...adjusted.corrections];}return result;';
+            }
             if ($name === 'Pedir Contexto al CRM') {
                 $node['parameters']['jsonBody'] = '={{ JSON.stringify({ conversation_id: $json.conversation_id, message_id: $json.message_id, prompt_contract: "ultron-prompts/1", generation_contract: "ultron-list-turn/1" }) }}';
             }
             if ($name === StudioLabEngineFlow::IF_CRITIC) {
                 $node['parameters']['conditions']['conditions'][0]['leftValue'] = self::criticGateExpression();
+            }
+            if (in_array($name, [StudioLabEngineFlow::READ_1, StudioLabEngineFlow::READ_2, StudioLabEngineFlow::COMMIT], true)) {
+                $node['parameters']['jsCode'] = self::checkReaderCode($node['parameters']['jsCode']);
             }
             if (! isset(StudioLabEngineFlow::NODES[$name])) {
                 $nodes[] = $node;
@@ -130,6 +139,7 @@ final class StudioListN8nFlow
             'generator' => self::VERSION, 'flowRev' => self::REV, 'compiler' => 9,
             'generationContract' => UltronListTurnContract::CONTRACT,
             'transport' => StudioLabEngineTransport::VERSION,
+            'generationProfile' => StudioLabEngineTransport::BOUNDED_LIST_TURN,
             'sourceSemanticHash' => self::semanticHash($source),
             'note' => 'Artefacto local e inactivo. Requiere comparación con un export local antes de integrar; no certifica ningún runtime remoto.',
         ];
@@ -192,6 +202,23 @@ final class StudioListN8nFlow
         return hash('sha256', self::json(self::semantic($flow)));
     }
 
+    /** Extend only local S3 check/commit metadata; the historical S2 export stays intact. */
+    private static function checkReaderCode(string $original): string
+    {
+        $anchor = 'const CODES = '.self::json(StudioLabEngineFlow::HISTORICAL_CHECK_CODES).';';
+        if (substr_count($original, $anchor) !== 1) {
+            throw new InvalidArgumentException('El lector S2 no admite la extensión local del vocabulario.');
+        }
+
+        $code = str_replace($anchor, 'const CODES = '.self::json(StudioLabEngineFlow::CHECK_CODES).';', $original);
+        $returnAnchor = 'return [{ json: Object.assign({}, redactor, { ultron_check: check }) }];';
+        if (str_contains($code, $returnAnchor)) {
+            $code = str_replace($returnAnchor, 'if (check.codes.includes("catalog_changed")) throw new Error("catalog_changed: obtain a fresh signed context before generation.");'."\n".$returnAnchor, $code);
+        }
+
+        return $code;
+    }
+
     private static function prepareCode(string $node, array $source): string
     {
         $spec = StudioLabEngineFlow::NODES[$node];
@@ -206,6 +233,10 @@ final class StudioListN8nFlow
         $js = 'const $json = $input.first().json;'."\n"
             .'const payload = JSON.parse('.$expression.');'."\n"
             .'const trusted = $("Pedir Contexto al CRM").first().json;'."\n"
+            .'if (Object.prototype.hasOwnProperty.call(trusted.context || {}, "commercial_facts")) payload.commercial_facts = trusted.context.commercial_facts;'."\n"
+            .'if (Object.prototype.hasOwnProperty.call(trusted.context || {}, "commercial_runtime") && payload.base_decision && typeof payload.base_decision === "object") {payload.base_decision = {...payload.base_decision}; delete payload.base_decision.reply;}'."\n"
+            .'const commercialPolicy = trusted.context?.commercial_turn_policy?.commercial_policy; if (commercialPolicy && commercialPolicy.contract === "ultron-commercial-policy/1") { payload.commercial_turn_policy = payload.commercial_turn_policy || {}; payload.commercial_turn_policy.commercial_policy = commercialPolicy; }'."\n"
+            .($spec['role'] === 'strategist' ? '' : 'const facts = payload.commercial_facts; if (facts && facts.contract === "ultron-commercial-facts/1" && Array.isArray(facts.plans) && facts.plans.length && Array.isArray(payload.active_plans)) {const ids = facts.plans.map(p => p.plan_id); payload.active_plans = payload.active_plans.filter(p => p && ids.includes(p.id));}'."\n")
             .'const contract = '.UltronListTurnContract::javascript().'(trusted.context || {});'."\n"
             .'if (contract !== null) {'."\n"
             .'payload.commercial_turn_policy = trusted.context.commercial_turn_policy;'."\n";
@@ -217,13 +248,16 @@ final class StudioListN8nFlow
                 .'} : {checked:false,codes:[],reason:null};'."\n";
         }
         $js .= '}'."\n"
-            .'const packed = $("Elegir Prompts").first().json.ultron_prompts.roles.'.$spec['role'].';'."\n"
-            .'const instructions = '.UltronListTurnPrompts::javascript().'('.self::json($spec['role']).', packed, contract !== null);'."\n"
+            .'const observed = $("Elegir Prompts").first().json.ultron_prompts;'."\n"
+            .'const packed = observed.roles.'.$spec['role'].';'."\n"
+            .'const instructions = '.UltronListTurnPrompts::generalRuntimeJavascript().'('.self::json($spec['role']).', packed, contract !== null, trusted.context || {}, observed);'."\n"
             .'const values = '.self::json($values).';'."\n"
-            .'values.system = instructions; values.user = JSON.stringify(payload);'."\n"
-            .'const profile = contract !== null ? '.self::json(StudioLabEngineTransport::LIST_TURN).' : '.self::json(StudioLabEngineTransport::LEGACY).';'."\n";
+            .'values.system = contract !== null ? '.UltronListTurnPrompts::executionJavascript().'('.self::json($spec['role']).', instructions, payload) : instructions; values.user = JSON.stringify(payload);'."\n"
+            .'const profile = contract !== null ? '.self::json(StudioLabEngineTransport::BOUNDED_LIST_TURN).' : (instructions.startsWith('.self::json(UltronListTurnPrompts::GENERAL_MARK."\n").') ? '.self::json(StudioLabEngineTransport::COMMERCIAL_TURN).' : '.self::json(StudioLabEngineTransport::LEGACY).');'."\n";
         if (in_array($spec['role'], ['composer', 'composer_retry'], true)) {
-            $js .= 'if (contract !== null) values.schema.properties.reply_draft.pattern = '.self::json(StudioLabEngineTransport::REPLY_PATTERN).';'."\n";
+            $js .= 'if (contract !== null) { const tools = payload.strategy?.tools_requested ?? []; '
+                .'if (!Array.isArray(tools)) throw new Error("Las herramientas del turno no tienen la forma esperada."); '
+                .'values.schema.properties.reply_draft = '.UltronListReplySchema::javascript().'(payload, tools.includes("app_links_send")); }'."\n";
         }
 
         return $js.'const body = '.StudioLabEngineTransport::javascript().'(profile, values);'."\n"
@@ -239,30 +273,17 @@ final class StudioListN8nFlow
             .'if (part.type === "output_text" && typeof part.text === "string") texts.push(part.text); }}'."\n"
             .'if (texts.length === 0) throw new Error("Responses API no entregó texto JSON.");'."\n"
             .'let output; try { output = JSON.parse(texts.join("")); } catch (_) { throw new Error("Responses API no entregó JSON válido."); }'."\n"
-            .'const schema = $('.self::json($prepare).').first().json.ultron_request.body.text.format.schema;'."\n"
+            .'const request = $('.self::json($prepare).').first().json.ultron_request;'."\n"
+            .'const schema = request.body.text.format.schema;'."\n"
             .self::schemaValidatorJavascript()."\n"
-            .'if (!conforms(schema,output)) throw new Error("Responses API no cumplió el esquema.");'."\n"
+            .'if (!conforms(schema,output,request.profile === '.self::json(StudioLabEngineTransport::BOUNDED_LIST_TURN).')) throw new Error("Responses API no cumplió el esquema.");'."\n"
             .'const result = {output:[{content:[{text:output}]}]}; if (response.usage) result.usage=response.usage;'."\n"
             .'return [{json:result}];';
     }
 
     private static function schemaValidatorJavascript(): string
     {
-        return <<<'JS'
-function conforms(schema,value) {
-  if (schema.enum && !schema.enum.some(item => item === value)) return false;
-  const types=Array.isArray(schema.type)?schema.type:[schema.type];
-  const object=value!==null&&typeof value==='object'&&!Array.isArray(value);
-  if (!types.some(type=>({object:object,array:Array.isArray(value),string:typeof value==='string',integer:Number.isSafeInteger(value),number:typeof value==='number'&&Number.isFinite(value),boolean:typeof value==='boolean',null:value===null})[type])) return false;
-  if (typeof value==='string'&&schema.pattern&&!new RegExp(schema.pattern,'u').test(value)) return false;
-  if (object&&types.includes('object')) {
-    if ((schema.required||[]).some(key=>!Object.prototype.hasOwnProperty.call(value,key))) return false;
-    if (schema.additionalProperties===false&&Object.keys(value).some(key=>!Object.prototype.hasOwnProperty.call(schema.properties||{},key))) return false;
-    for (const [key,sub] of Object.entries(schema.properties||{})) if (Object.prototype.hasOwnProperty.call(value,key)&&!conforms(sub,value[key])) return false;
-  }
-  return !Array.isArray(value)||!schema.items||value.every(item=>conforms(schema.items,item));
-}
-JS;
+        return StudioLabPrompts::schemaValidatorJavascript();
     }
 
     private static function semantic(array $flow): array

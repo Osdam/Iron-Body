@@ -11,7 +11,9 @@ use App\Services\Marketing\Ultron\CommercialTurnPolicy;
 use App\Services\Marketing\Ultron\ConversationMemory;
 use App\Services\Marketing\Ultron\CriticContract;
 use App\Services\Marketing\Ultron\GymFactsProvider;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Marketing\Ultron\UltronDecideService;
+use App\Services\Marketing\Ultron\UltronDraftCheck;
 use App\Services\Marketing\Ultron\UltronDraftDefects;
 use App\Services\Marketing\Ultron\UltronDraftPlaceholders;
 use App\Services\Marketing\Ultron\UltronFormalReplies;
@@ -153,6 +155,7 @@ final class StudioLabEngineCheck
         $defectos = $this->defects($turn, $draft);
         $elapsed = max(0, $elapsedSeconds);
         $reason = match (true) {
+            in_array('catalog_changed', array_column($defectos, 'code'), true) => 'catalog_changed',
             $attempt >= StudioLabEngineFlow::MAX_DRAFTS => self::REASON_LAST_ATTEMPT,
             $elapsed > StudioLabEngineFlow::TIME_BUDGET_SECONDS => self::REASON_TIME_BUDGET,
             // La lista limpia de un turno de lista no se reescribe (PT-17 L4), como `UltronDraftCheck::check()`.
@@ -244,7 +247,17 @@ final class StudioLabEngineCheck
         $revisor = is_array($commit['critic'] ?? null) ? $commit['critic'] : [];
         // PT-17 L4, como el commit: el rechazo blando sobre la lista limpia del turno es un aviso, no un respaldo.
         $aviso = CriticContract::isSoftFail($revisor) && $this->listFinal($turn, $draft, $defectos);
-        $causa = CriticContract::isFail($revisor) && ! $aviso ? self::CAUSE_CRITIC : ($codigos[0] ?? null);
+        $ending = UltronDraftDefects::incompleteEnding((string) $draft['reply_draft'], $sp, $this->turnList($turn, $draft['intent'], $draft['tools_requested']));
+        $commercial = UltronDraftDefects::commercialDefects((string) $draft['reply_draft'], $sp,
+            $this->turnList($turn, $draft['intent'], $draft['tools_requested']), $turn['catalog'], $turn['cc'] ?? null,
+            $this->policyFor($turn, (string) $draft['intent'])['policy'], $draft['recommended_plan_id'] ?? null);
+        $binding = UltronDraftCheck::individualPlanDefect((string) $draft['reply_draft'], $draft['recommended_plan_id'] ?? null,
+            $sp, $turn['cc'] ?? null, $turn['catalog']);
+        $commercialCause = in_array('catalog_changed', $codigos, true) ? 'catalog_changed' : ($binding['code'] ?? ($commercial[0]['code'] ?? null));
+        // Misma precedencia del commit: veto original, luego cierre original
+        // (incluso tercer intento con PASS), después las guardas históricas.
+        $causa = $commercialCause ?? (CriticContract::isFail($revisor) && ! $aviso ? self::CAUSE_CRITIC
+            : ($ending !== null ? UltronRegenerationNotes::INCOMPLETE_ENDING : ($codigos[0] ?? null)));
         if ($causa !== null) {
             // Un borrador que va a sustituirse no pasa por el recorte (PT-17 L2): lo que sale es el respaldo, no él.
             $texto = $expandido;
@@ -283,7 +296,7 @@ final class StudioLabEngineCheck
         if (! UltronPlansOverview::serverList($turn['sp']) || $po === []) {
             return [];
         }
-        $r = UltronPlansOverview::render((string) $draft['reply_draft'], $po, $this->listTexts($po), $turn['catalog'], true, UltronPlansOverview::requiresExplicitSlot($turn['sp']));
+        $r = UltronPlansOverview::render((string) $draft['reply_draft'], $po, $this->listTexts($po, $turn), $turn['catalog'], true, UltronPlansOverview::requiresExplicitSlot($turn['sp']));
 
         return ['list' => ['shape' => $r['shape'], 'slot' => $r['slot']]];
     }
@@ -292,7 +305,7 @@ final class StudioLabEngineCheck
      * El candidato renderizado para el juez, antes de los ajustes finales del
      * commit. Comparte el renderer de las guardas; no simula un respaldo ni
      * modifica el borrador, la predicción ni los contadores de aceptación.
-     * Sólo hace las mismas lecturas del catálogo que la comprobación.
+     * Con CC conserva la captura del turno; sin CC conserva el lector histórico.
      */
     public function judgeText(array $turn, string $raw, array $strategy, mixed $recommendedPlanId): string
     {
@@ -321,12 +334,13 @@ final class StudioLabEngineCheck
             $turn['catalog'],
             $turn['resolution'],
             $turn['inbound'],
+            UltronCommercialCatalog::enabled($turn['sp'] ?? []) && UltronCommercialCatalog::readStamp($turn['cc'] ?? null) !== null,
         );
         $hechos = in_array('gym_identity', (array) ($politica['required_facts'] ?? []), true)
             ? CommercialTurnPolicy::knownFacts($this->knowledge->activeItems(), (array) ($this->gym->forPrompt()['classes'] ?? []))
             : [];
 
-        return ['policy' => $politica, 'facts' => $hechos];
+        return ['policy' => CommercialTurnPolicy::withOfferedPlans($politica, $turn['po'] ?? []), 'facts' => $hechos];
     }
 
     // ── Internos ────────────────────────────────────────────────────────────
@@ -363,6 +377,10 @@ final class StudioLabEngineCheck
      */
     private function defects(array $turn, array $draft): array
     {
+        if (isset($turn['cc']) && UltronCommercialCatalog::enabled($turn['sp'])
+            && app(UltronCommercialCatalog::class)->assertCurrent($turn['cc']) !== null) {
+            return [UltronDraftCheck::catalogChangedDefect()];
+        }
         $raw = (string) $draft['reply_draft'];
         $intent = (string) $draft['intent'];
         $tools = array_values((array) ($draft['tools_requested'] ?? []));
@@ -370,13 +388,15 @@ final class StudioLabEngineCheck
         $turno = $this->policyFor($turn, $intent);
         // Los textos de TODOS los planes de la lista, una vez por borrador, como `UltronDraftCheck::check()`: con ellos
         // se expande y de ellos saca `UltronDraftDefects::listBudget()` el presupuesto de las notas (Enmienda A4-4).
-        $textosDeLaLista = $this->listTexts($po);
+        $textosDeLaLista = $this->listTexts($po, $turn);
         $expandido = $this->expanded($turn, $draft, $turno['policy'], $textosDeLaLista);
         // Con la lista del servidor, los planes que conoce el servidor: el que no se vende no se escribe a mano (I1-a), como `UltronDraftCheck::inspect()`.
         $conocidos = UltronPlansOverview::serverList($turn['sp']) && $po !== [] ? $this->knowledge->knownPlans() : null;
 
         return array_slice([
-            ...UltronDraftDefects::of(['reply_draft' => $raw, 'intent' => $intent, 'tools_requested' => $tools], $expandido, $turn['sp'], $po, $turn['catalog'], $turn['inbound'], $textosDeLaLista, $conocidos),
+            ...array_filter([UltronDraftCheck::individualPlanDefect($raw, $draft['recommended_plan_id'] ?? null,
+                $turn['sp'], $turn['cc'] ?? null, $turn['catalog'])]),
+            ...UltronDraftDefects::of(['reply_draft' => $raw, 'intent' => $intent, 'tools_requested' => $tools, 'recommended_plan_id' => $draft['recommended_plan_id'] ?? null], $expandido, $turn['sp'], $po, $turn['catalog'], $turn['inbound'], $textosDeLaLista, $conocidos, $turn['cc'] ?? null, $turno['policy']),
             ...UltronDraftDefects::ofPolicy($expandido, $turn['sp'], $turno['policy'], $turn['catalog'], $turno['facts'], $this->withAppLinks($turn, $draft, $turno['policy']), UltronReplyFitter::plansListCap($turn['sp'], $po)),
         ], 0, UltronDraftDefects::MAX_DEFECTS);
     }
@@ -394,7 +414,7 @@ final class StudioLabEngineCheck
     {
         $po = $this->turnList($turn, (string) $draft['intent'], array_values((array) ($draft['tools_requested'] ?? [])));
 
-        return UltronDraftDefects::isListFinal((string) $draft['reply_draft'], $turn['sp'], $po, $turn['catalog'], $defectos);
+        return UltronDraftDefects::isListFinal((string) $draft['reply_draft'], $turn['sp'], $po, $turn['catalog'], $defectos, $turn['cc'] ?? null);
     }
 
     /**
@@ -448,17 +468,26 @@ final class StudioLabEngineCheck
 
         if ($po !== []) {
             // El mismo punto que el motor (PT-17, puerta 2, L1): forma A, sus marcadores; forma B, la lista entera en su sitio.
-            $texto = UltronPlansOverview::render($texto, $po, $listTexts ?? $this->listTexts($po), $turn['catalog'], UltronPlansOverview::serverList($turn['sp']), UltronPlansOverview::requiresExplicitSlot($turn['sp']))['text'];
+            $texto = UltronPlansOverview::render($texto, $po, $listTexts ?? $this->listTexts($po, $turn), $turn['catalog'], UltronPlansOverview::serverList($turn['sp']), UltronPlansOverview::requiresExplicitSlot($turn['sp']))['text'];
         }
 
         if ($this->placeholders->needsPlan($texto)) {
-            $obligado = $politica['required_plan_id'] ?? null;
-            if ($obligado !== null && in_array($politica['required_plan_source'] ?? null, ['commercial_priority', 'named_by_person'], true)
-                && (! is_numeric($planId) || (int) $obligado !== (int) $planId)) {
-                $planId = (int) $obligado;
+            $snapshot = $this->renderSnapshot($turn);
+            if ($snapshot !== null) {
+                $boundId = UltronDraftCheck::individualPlanId($planId, $snapshot['plans'], $politica);
+                $rows = array_column($snapshot['plans'], null, 'id');
+                $plan = $boundId === null ? null : (new Plan)->setRawAttributes($rows[$boundId], true);
+            } else {
+                $obligado = $politica['required_plan_id'] ?? null;
+                if ($obligado !== null && in_array($politica['required_plan_source'] ?? null, ['commercial_priority', 'named_by_person'], true)
+                    && (! is_numeric($planId) || (int) $obligado !== (int) $planId)) {
+                    $planId = (int) $obligado;
+                }
+                // Historical c8/c9-without-CC keeps its existing live reader.
+                $plan = is_numeric($planId) ? Plan::query()->sellable()->whereKey((int) $planId)->first() : null;
+                $plan ??= $this->knowledge->defaultMonthlyPlan();
             }
-            $plan = is_numeric($planId) ? Plan::query()->sellable()->whereKey((int) $planId)->first() : null;
-            $texto = $this->placeholders->resolve($texto, $plan ?? $this->knowledge->defaultMonthlyPlan(), true);
+            $texto = $this->placeholders->resolve($texto, $plan, true);
         }
 
         if (($politica['memory_mode'] ?? false) === true) {
@@ -475,25 +504,47 @@ final class StudioLabEngineCheck
     }
 
     /**
-     * El texto de cada plan de la lista del turno que se vende AHORA
-     * ({@see UltronPlansOverview::item()}), en una sola consulta: el port de
-     * `UltronDraftCheck::textosDeLaLista()` (privado). De TODOS los
-     * ofrecidos, los nombre o no el borrador; el de un plan que ya no se
-     * vende falta. Vacío sin lista.
+     * El texto de TODOS los planes ofrecidos, los nombre o no el borrador.
+     * Con CC usa la captura ligada al turno, sin mezclar cambios posteriores;
+     * la comprobación de deriva se realiza por separado. Sin CC conserva el
+     * port histórico de `UltronDraftCheck::textosDeLaLista()`: una consulta a
+     * los vendibles actuales, donde falta el que ya no se vende. Vacío sin lista.
      *
      * @param  list<int>  $po
+     * @param  array<string,mixed>  $turn
      * @return array<int,string> plan_id → su texto
      */
-    private function listTexts(array $po): array
+    private function listTexts(array $po, array $turn): array
     {
         $textos = [];
         if ($po !== []) {
-            foreach (Plan::query()->sellable()->whereIn('id', $po)->get() as $plan) {
+            $snapshot = $this->renderSnapshot($turn);
+            $plans = $snapshot === null ? Plan::query()->sellable()->whereIn('id', $po)->get()
+                : array_map(static fn (array $row): Plan => (new Plan)->setRawAttributes($row, true),
+                    array_filter($snapshot['plans'], static fn (array $row): bool => in_array($row['id'], $po, true)));
+            foreach ($plans as $plan) {
                 $textos[(int) $plan->id] = UltronPlansOverview::item($plan);
             }
         }
 
         return $textos;
+    }
+
+    /**
+     * A signed c9 context renders from one captured value, including judge and
+     * draft metrics after predict(). Live drift is checked separately; it must
+     * never replace the accepted catalogue while building evidence.
+     */
+    private function renderSnapshot(array $turn): ?array
+    {
+        $stamp = UltronCommercialCatalog::readStamp($turn['cc'] ?? null);
+        if (! UltronCommercialCatalog::enabled($turn['sp']) || $stamp === null) {
+            return null;
+        }
+        $snapshot = $stamp + ['plans' => $turn['catalog']];
+        UltronCommercialCatalog::stamp($snapshot); // Validate binding, without another database read.
+
+        return $snapshot;
     }
 
     /**

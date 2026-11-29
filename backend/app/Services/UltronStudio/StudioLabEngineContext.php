@@ -27,8 +27,10 @@ use App\Services\Marketing\Ultron\MembershipFactsProvider;
 use App\Services\Marketing\Ultron\MemoryRedactor;
 use App\Services\Marketing\Ultron\NoveltyGuard;
 use App\Services\Marketing\Ultron\PaymentStatusProvider;
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\ReferenceResolver;
 use App\Services\Marketing\Ultron\StrategyContract;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Marketing\Ultron\UltronDecideService;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use App\Services\Marketing\Ultron\UltronPlansOverview;
@@ -106,7 +108,53 @@ final class StudioLabEngineContext
         private readonly MembershipFactsProvider $membership,
         private readonly StudioEngineReadings $readings,
         private readonly HumanHandoffAuthority $handoff = new HumanHandoffAuthority,
+        private readonly UltronCommercialCatalog $commercialCatalog = new UltronCommercialCatalog,
     ) {}
+
+    // The existing read-only engine adapter owns catalogue references. Other
+    // lab components consume its projection and never gain engine privileges.
+    public static function catalogueEnabled(array $sp): bool
+    {
+        return UltronCommercialCatalog::enabled($sp);
+    }
+
+    /** Keep engine-owned instructions behind the existing read-only adapter. */
+    public static function commercialPolicyInstructions(): string
+    {
+        return UltronListTurnPrompts::COMMERCIAL_POLICIES;
+    }
+
+    public static function catalogueStamp(mixed $stamp): ?array
+    {
+        return UltronCommercialCatalog::readStamp($stamp);
+    }
+
+    public static function currentCatalogueStamp(array $sp): ?array
+    {
+        return self::catalogueEnabled($sp)
+            ? UltronCommercialCatalog::stamp(app(UltronCommercialCatalog::class)->capture()) : null;
+    }
+
+    /** Relevant judge facts share the Composer's authorised, versioned scope. */
+    public static function judgePlanSelection(array $context, array $turn): array
+    {
+        $stamp = self::catalogueStamp($turn['cc'] ?? null);
+        $current = self::catalogueEnabled($turn['sp'] ?? []) && $stamp !== null;
+        $ids = is_array($turn['po'] ?? null) ? $turn['po'] : [];
+        $incomplete = false;
+        if ($current) {
+            $facts = $context['commercial_facts'] ?? null;
+            if (is_array($facts) && ($facts['contract'] ?? null) === UltronCommercialCatalog::FACTS_CONTRACT
+                && ($facts['catalog_hash'] ?? null) === $stamp['hash'] && is_array($facts['plans'] ?? null)) {
+                $ids = array_column($facts['plans'], 'plan_id');
+            } else {
+                $ids = [];
+                $incomplete = true;
+            }
+        }
+
+        return compact('current', 'stamp', 'ids', 'incomplete');
+    }
 
     /**
      * @param  array<string,mixed>  $scenario  el `scenario_snapshot` del caso: `{turns, facts, …}`
@@ -158,9 +206,13 @@ final class StudioLabEngineContext
         ]);
 
         $memory = self::firstContactMemory($turnos);
-        $plansForMemory = $this->memoryService->sellablePlansForMemory();
+        $commercialSnapshot = UltronCommercialCatalog::enabled($sp) ? $this->commercialCatalog->capture() : null;
+        $commercialRuntime = $commercialSnapshot === null ? null
+            : UltronListTurnPrompts::runtimeAuthority($sp, UltronCommercialCatalog::stamp($commercialSnapshot));
+        $plansForMemory = $commercialSnapshot === null ? $this->memoryService->sellablePlansForMemory()
+            : UltronCommercialCatalog::memoryPlans($commercialSnapshot, $inbound);
         $resolved = $this->references->resolve($inbound, $memory, $plansForMemory);
-        $novelty = $this->novelty->guidance($memory, $plansForMemory, $resolved);
+        $novelty = $commercialSnapshot === null ? $this->novelty->guidance($memory, $plansForMemory, $resolved) : [];
         $saludoPuro = SalesIntents::isPureGreeting($inbound);
         $intentTurno = $saludoPuro ? SalesIntents::GREETING : (string) ($decision['intent'] ?? SalesIntents::UNKNOWN);
 
@@ -170,7 +222,7 @@ final class StudioLabEngineContext
         // El pago: la forma del motor sin prospecto (sin base ni pasarela), con el estado del escenario.
         $payment = ['state' => (string) ($hechos['paymentState'] ?? 'none')] + $this->payments->forLead(null, $inbound);
         $membershipFacts = $this->membership->forPrompt(null);
-        $memoriaPura = ! $saludoPuro && CommercialTurnPolicy::esTurnoDeMemoria($intentTurno, $inbound, $this->knowledge->activePlans(), $resolved);
+        $memoriaPura = ! $saludoPuro && CommercialTurnPolicy::esTurnoDeMemoria($intentTurno, $inbound, $commercialSnapshot['plans'] ?? $this->knowledge->activePlans(), $resolved);
         $strategyHints = StrategyContract::hints($customer, $resolved, $puedeEnlace, $intentTurno, $payment, $membershipFacts, $saludoPuro, $memoriaPura);
         $objetivoVivo = $memory->activeGoal();
         $strategyHints['active_goal'] = $objetivoVivo === null ? null : ['kind' => $objetivoVivo['kind'], 'status' => $objetivoVivo['status']];
@@ -178,9 +230,16 @@ final class StudioLabEngineContext
         $knowledgeVersion = $this->knowledge->version();
         $strategyHints = StrategyContract::conElRegistro($strategyHints, $sp);
 
-        $catalogo = $this->knowledge->activePlans();
-        $politica = CommercialTurnPolicy::decide($intentTurno, $phase, $memory, $catalogo, $resolved, $inbound);
-        $panorama = self::plansOverview($sp, $politica, $resolved, $catalogo, $intentTurno, $inbound);
+        $catalogo = $commercialSnapshot['plans'] ?? $this->knowledge->activePlans();
+        $politica = CommercialTurnPolicy::decide($intentTurno, $phase, $memory, $catalogo, $resolved, $inbound, $commercialSnapshot !== null);
+        $panorama = self::plansOverview($sp, $politica, $resolved, $catalogo, $intentTurno, $inbound, $commercialSnapshot);
+        $politica = CommercialTurnPolicy::withOfferedPlans($politica, $panorama['po'] ?? []);
+        $commercialIds = $commercialSnapshot === null ? [] : UltronCommercialCatalog::relevantIds(
+            $commercialSnapshot, $panorama['po'] ?? [], $inbound, $resolved, $politica['commercial_policy'] ?? []);
+        if ($commercialSnapshot !== null) {
+            $novelty = $this->novelty->guidance($memory,
+                UltronCommercialCatalog::memoryPlans($commercialSnapshot, $inbound, $commercialIds), $resolved);
+        }
         // Las pistas de un turno de lista, como `decide` (PT-17, L3).
         $strategyHints = StrategyContract::conLaLista($strategyHints, $panorama !== null);
 
@@ -209,12 +268,16 @@ final class StudioLabEngineContext
                 'strategy_hints' => $strategyHints,
                 'recent_messages' => self::recentMessages($turnos),
                 'knowledge_base' => $this->knowledge->groupedForPrompt(),
-                'active_plans' => self::plansWithoutPrice($catalogo),
+                'active_plans' => $commercialSnapshot === null ? self::plansWithoutPrice($catalogo)
+                    : UltronCommercialCatalog::plansWithoutPrice($commercialSnapshot, $politica['commercial_policy'] ?? [], $inbound, $commercialIds),
                 'gym' => $this->gym->forPrompt(),
                 'business_time' => BusinessClock::forPrompt(),
                 'app' => $this->appCatalog->forPrompt((bool) data_get($customer, 'known.has_app_account', false)),
                 'membership' => $membershipFacts,
-                'default_plan_id' => $this->knowledge->defaultMonthlyPlan()?->id,
+                'default_plan_id' => $commercialSnapshot === null ? $this->knowledge->defaultMonthlyPlan()?->id : UltronCommercialCatalog::defaultPlanId($commercialSnapshot),
+                ...($commercialSnapshot === null ? [] : ['commercial_facts' => UltronCommercialCatalog::forPrompt($commercialSnapshot,
+                    $commercialIds, $politica['commercial_policy'] ?? [], $inbound)]),
+                ...($commercialRuntime === null ? [] : ['commercial_runtime' => $commercialRuntime]),
                 'commercial_turn_policy' => self::turnPolicy($politica) + ($panorama === null ? [] : ['plans_overview' => $panorama['overview']]),
                 'sales_playbook' => UltronSalesPlaybook::forPhase($phase, UltronSalesPlaybook::signalsFrom($memory, false, null, null)),
                 'approved_brand_copy' => $this->knowledge->approvedBrandCopy(),
@@ -243,6 +306,7 @@ final class StudioLabEngineContext
                 'sp' => $sp,
                 'po' => $panorama['po'] ?? [],
                 'catalog' => $catalogo,
+                ...($commercialSnapshot === null ? [] : ['cc' => UltronCommercialCatalog::stamp($commercialSnapshot), 'commercial_facts' => $decide['context']['commercial_facts']]),
                 'inbound' => $inbound,
                 'phase' => $phase,
                 'memory' => $memory,
@@ -265,7 +329,7 @@ final class StudioLabEngineContext
      * @param  array<int,array<string,mixed>>  $activePlans
      * @return array{po:list<int>,overview:array{plans:list<array<string,mixed>>,price_asked:bool}}|null
      */
-    private static function plansOverview(array $sp, array $politica, array $resolution, array $activePlans, string $intent, string $inbound): ?array
+    private static function plansOverview(array $sp, array $politica, array $resolution, array $activePlans, string $intent, string $inbound, ?array $commercialSnapshot = null): ?array
     {
         if (($sp['m'] ?? null) !== StudioPromptBundle::MODE_STUDIO || ($sp['o'] ?? null) !== 1
             || ! CommercialTurnPolicy::pideElPanorama($inbound, $politica, $resolution)) {
@@ -277,10 +341,12 @@ final class StudioLabEngineContext
         }
 
         $renderContract = UltronListTurnContract::build($sp, $po, $activePlans, $intent);
+        $overviewPlans = $commercialSnapshot === null ? $activePlans
+            : UltronCommercialCatalog::plansWithoutPrice($commercialSnapshot, $politica['commercial_policy'] ?? [], $inbound, $po);
 
         return ['po' => $po, 'overview' => [
             // Con la lista del servidor (`k` ≥ 8; PT-17, puerta 2, L1), sin marcadores: como `decide`.
-            'plans' => UltronPlansOverview::items($po, $activePlans, ! UltronPlansOverview::serverList($sp)),
+            'plans' => UltronPlansOverview::items($po, $overviewPlans, ! UltronPlansOverview::serverList($sp)),
             'price_asked' => $intent === SalesIntents::PRICING_QUESTION || CommercialTurnPolicy::preguntaPorPrecio($inbound),
         ] + ($renderContract === null ? [] : ['render_contract' => $renderContract])];
     }
@@ -300,7 +366,11 @@ final class StudioLabEngineContext
             'forbidden_actions', 'required_facts', 'allowed_next_actions',
             'hard_required_plan', 'preferred_commercial_plan', 'price_verification',
             'active_goal', 'resume_goal_after_answer', 'reception_mode', 'memory_mode',
+            'commercial_policy',
         ] as $campo) {
+            if ($campo === 'commercial_policy' && ! array_key_exists($campo, $politica)) {
+                continue;
+            }
             $recorte[$campo] = $politica[$campo] ?? null;
         }
 

@@ -2,7 +2,10 @@
 
 namespace App\Services\UltronStudio;
 
+use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\Marketing\Ultron\UltronListReplySchema;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
+use App\Services\Marketing\Ultron\UltronReplyEnding;
 use InvalidArgumentException;
 
 /**
@@ -16,19 +19,25 @@ use InvalidArgumentException;
  */
 final class StudioLabEngineTransport
 {
-    public const VERSION = 'ultron-engine-transport/1';
+    public const VERSION = 'ultron-engine-transport/4';
 
     public const LEGACY = 'n8n-response-values/1';
 
     public const LIST_TURN = 'ultron-list-instructions/1';
 
+    /** Explicit caller opt-in; the measured c9 transport remains reproducible. */
+    public const BOUNDED_LIST_TURN = 'ultron-list-bounded/3';
+
+    /** Current signed c9 non-list turns; schema/strict remain historical. */
+    public const COMMERCIAL_TURN = 'ultron-commercial-instructions/1';
+
     public const PROMPT_FIRST_LINE = 'ULTRON_LIST_TURN/1';
 
     /**
      * Sin lookarounds: una ranura literal; APP_LINKS sigue siendo admisible.
-     * La guía oficial admite `pattern` entre las propiedades string, pero no
-     * enumera `maxLength`: el presupuesto sigue siendo una regla local del
-     * contrato, no una garantía inventada del proveedor.
+     * Perfil histórico c9, conservado para reproducir la medición original.
+     * El runtime local actual aplica pattern + maxLength en otro perfil;
+     * su aceptación por OpenAI requiere una prueba separadamente autorizada.
      * https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas
      */
     public const REPLY_PATTERN = '^(?:[^{}]*\{\{LISTA_DE_PLANES\}\}[^{}]*(?:\{\{APP_LINKS\}\}[^{}]*)?|[^{}]*\{\{APP_LINKS\}\}[^{}]*\{\{LISTA_DE_PLANES\}\}[^{}]*)$';
@@ -51,9 +60,10 @@ final class StudioLabEngineTransport
         ];
         $legacy = ['model' => $value('model'), 'input' => [$message('system'), $message('user')]] + $tail;
         $list = ['model' => $value('model'), 'instructions' => $value('system'), 'input' => [$message('user')]] + $tail;
+        $commercial = $list;
         $list['text']['format']['strict'] = true;
 
-        return [self::LEGACY => $legacy, self::LIST_TURN => $list];
+        return [self::LEGACY => $legacy, self::LIST_TURN => $list, self::BOUNDED_LIST_TURN => $list, self::COMMERCIAL_TURN => $commercial];
     }
 
     /** @return array<string,mixed> */
@@ -64,6 +74,18 @@ final class StudioLabEngineTransport
             'profiles' => ['legacy' => self::LEGACY, 'listTurn' => self::LIST_TURN],
             'promptFirstLine' => self::PROMPT_FIRST_LINE,
             'replyPattern' => self::REPLY_PATTERN,
+            'executionListProfile' => self::BOUNDED_LIST_TURN,
+            'executionCommercialProfile' => self::COMMERCIAL_TURN,
+            'commercialWriting' => UltronListTurnPrompts::generalRuntimeDefinition(),
+            'commercialWritingFactory' => hash('sha256', UltronListTurnPrompts::generalRuntimeJavascript()),
+            'boundedReply' => UltronListReplySchema::artifactDefinition(),
+            'boundedFactory' => hash('sha256', UltronListReplySchema::javascript()),
+            'writingGuidance' => UltronListTurnPrompts::executionDefinition(),
+            'writingGuidanceFactory' => hash('sha256', UltronListTurnPrompts::executionJavascript()),
+            'replyEnding' => UltronReplyEnding::artifactDefinition(),
+            'replyEndingFactory' => hash('sha256', UltronReplyEnding::javascript()),
+            'schemaValidation' => StudioLabPrompts::schemaValidationDefinition(),
+            'schemaValidator' => hash('sha256', StudioLabPrompts::schemaValidatorJavascript()),
             'templates' => self::templates(),
         ];
     }
@@ -73,20 +95,50 @@ final class StudioLabEngineTransport
      *
      * @throws InvalidArgumentException un prompt especializado sin contrato válido
      */
-    public static function body(string $node, string $system, string $user): array
+    public static function body(string $node, string $system, string $user, string $listProfile = self::LIST_TURN): array
     {
         $spec = StudioLabEngineFlow::NODES[$node] ?? throw new InvalidArgumentException('Nodo de OpenAI desconocido.');
-        $profile = self::profile($system, $user);
+        $profile = self::profile($system, $user, $listProfile);
         $schema = StudioLabEngineFlow::schemaOf($node);
         if ($profile === self::LIST_TURN && in_array($spec['role'], ['composer', 'composer_retry'], true)) {
             $schema['properties']['reply_draft']['pattern'] = self::REPLY_PATTERN;
+        } elseif ($profile === self::BOUNDED_LIST_TURN && in_array($spec['role'], ['composer', 'composer_retry'], true)) {
+            $payload = json_decode($user, true, flags: JSON_THROW_ON_ERROR);
+            $tools = $payload['strategy']['tools_requested'] ?? [];
+            if (! is_array($tools) || ! array_is_list($tools)) {
+                throw new InvalidArgumentException('Las herramientas del turno no tienen la forma esperada.');
+            }
+            $schema['properties']['reply_draft'] = UltronListReplySchema::schema($payload, in_array('app_links_send', $tools, true));
+        }
+
+        if ($profile === self::BOUNDED_LIST_TURN) {
+            $payload = json_decode($user, true, flags: JSON_THROW_ON_ERROR);
+            $system = UltronListTurnPrompts::forExecution($spec['role'], $system, $payload);
+        } elseif ($profile === self::COMMERCIAL_TURN) {
+            UltronListTurnPrompts::assertGeneralExecution($spec['role'], $system, json_decode($user, true, flags: JSON_THROW_ON_ERROR));
         }
 
         return self::materialize(self::templates()[$profile], array_replace($spec, ['system' => $system, 'user' => $user, 'schema' => $schema]));
     }
 
-    public static function profile(string $system, string $user): string
+    /** The current runtime explicitly chooses the new profile, never the inbound prose. */
+    public static function forExecution(string $node, string $system, string $user): array
     {
+        return self::body($node, $system, $user, self::BOUNDED_LIST_TURN);
+    }
+
+    public static function profile(string $system, string $user, string $listProfile = self::LIST_TURN): string
+    {
+        if (! in_array($listProfile, [self::LIST_TURN, self::BOUNDED_LIST_TURN], true)) {
+            throw new InvalidArgumentException('Perfil de generación desconocido.');
+        }
+        if (explode("\n", $system, 2)[0] === UltronListTurnPrompts::GENERAL_MARK) {
+            if ($listProfile !== self::BOUNDED_LIST_TURN) {
+                throw new InvalidArgumentException('El transporte histórico no activa la revisión comercial actual.');
+            }
+
+            return self::COMMERCIAL_TURN;
+        }
         if (explode("\n", $system, 2)[0] !== self::PROMPT_FIRST_LINE) {
             return self::LEGACY;
         }
@@ -95,7 +147,7 @@ final class StudioLabEngineTransport
             throw new InvalidArgumentException('El prompt especializado requiere el contrato inicial de la lista.');
         }
 
-        return self::LIST_TURN;
+        return $listProfile;
     }
 
     /**

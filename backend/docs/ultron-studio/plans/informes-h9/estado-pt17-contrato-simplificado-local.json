@@ -1,0 +1,44 @@
+{
+  "scope": "SEPARATE_H9_STATUS_DOCUMENTATION_NOT_AN_AMENDMENT_OR_WAIVER",
+  "status": "FAIL_RETAINED",
+  "guardPath": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php",
+  "method": "test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros",
+  "assertionLine": 374,
+  "baselineRef": "origin/main",
+  "baselineSha": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+  "guardSha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a",
+  "guardUnchanged": true,
+  "protectedDiffPaths": [
+    "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptOffer.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptsN8nFlow.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronRegenN8nFlow.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+    "backend/app/Services/Marketing/Ultron/UltronListCriticGate.php",
+    "backend/app/Services/Marketing/Ultron/UltronListTurnContract.php",
+    "backend/app/Services/Marketing/Ultron/UltronPlansOverview.php",
+    "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php"
+  ],
+  "protectedUntrackedPaths": [
+    "app/Services/Marketing/Ultron/UltronListReplySchema.php"
+  ],
+  "priorAmendment": "PT17-C9-H9-1 preserved and NOT extended",
+  "thisTaskAuthorization": "Local implementation and separate documentation only, no integration authorization",
+  "requiredBeforeIntegration": [
+    "Review the current real main base and full correction inventory.",
+    "Obtain any required closed-scope documentary authorization for this new correction; prior c9 amendment does not authorize future changes.",
+    "Keep original FAIL evidence and rerun original guards only after legitimate controlled integration."
+  ],
+  "notNeededForLocalProviderProbe": "No guard bypass or baseline rewrite is performed; technical probe readiness is a separate verdict.",
+  "guardGitWorkingDirectory": "backend",
+  "evidence": "backend/storage/test-results/pt17-contrato-simplificado-20261125/",
+  "historicalDocumentsModified": false,
+  "protectedUntrackedRepositoryPaths": [
+    "backend/app/Services/Marketing/Ultron/UltronListReplySchema.php"
+  ]
+}

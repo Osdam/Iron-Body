@@ -376,9 +376,11 @@ class StudioLabPromptsTest extends TestCase
         $this->assertFalse(P::conforms($esquema, ['criteria' => 'x', 'rules' => [], 'risks' => [], 'summary' => '']));
         $this->assertFalse(P::conforms($esquema, ['criteria' => [], 'rules' => [], 'risks' => [['level' => 'critical', 'text' => '']], 'summary' => '']));
         $this->assertFalse(P::conforms(P::actorSchema(), ['reply' => null]));
+        $this->assertTrue(P::conforms(['type' => 'string', 'maxLength' => 3], 'abc'));
+        $this->assertFalse(P::conforms(['type' => 'string', 'maxLength' => 3], 'abcd'));
 
         $this->expectException(InvalidArgumentException::class);
-        P::conforms(['type' => 'string', 'maxLength' => 3], 'abc');
+        P::conforms(['type' => 'string', 'minLength' => 3], 'abc');
     }
 
     /**

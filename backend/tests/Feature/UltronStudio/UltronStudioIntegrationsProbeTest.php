@@ -115,6 +115,9 @@ class UltronStudioIntegrationsProbeTest extends TestCase
 
     public function test_el_enfriamiento_reutiliza_la_ultima_sin_red_ni_evento_y_el_reintento_devuelve_la_suya(): void
     {
+        // The 299/300 boundary measures policy time, not request latency or
+        // a fractional second discarded by the database timestamp.
+        $this->freezeSecond();
         $root = $this->personWith(self::SUPER_KEYS, 'Root');
         $otro = $this->personWith(self::SUPER_KEYS, 'Otro');
         Http::fake(self::twilio());

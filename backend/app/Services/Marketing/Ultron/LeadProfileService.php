@@ -350,6 +350,7 @@ final class LeadProfileService
         string $intent,
         ?ConversationMemory $antes,
         ConversationMemory $despues,
+        ?array $acceptedPlans = null,
     ): void {
         $leadId = (int) ($conversation->lead_id ?? 0);
         if ($leadId === 0 || $conversation->lead === null) {
@@ -368,7 +369,7 @@ final class LeadProfileService
              * pagos. La transacción, además, deja un punto de retorno propio:
              * en PostgreSQL un fallo aquí no envenena nada de fuera.
              */
-            DB::transaction(function () use ($leadId, $conversation, $inbound, $antes, $despues): void {
+            DB::transaction(function () use ($leadId, $conversation, $inbound, $antes, $despues, $acceptedPlans): void {
                 $lead = MarketingLead::query()->whereKey($leadId)->lockForUpdate()->first();
                 if ($lead === null) {
                     return;
@@ -378,7 +379,7 @@ final class LeadProfileService
                 $at = now()->toIso8601String();
 
                 $ficha = $this->aprenderRasgos($ficha, $texto);
-                foreach ($this->episodiosDe($texto, $antes?->toArray() ?? [], $despues->toArray(), $ficha['episodes'] === []) as $ep) {
+                foreach ($this->episodiosDe($texto, $antes?->toArray() ?? [], $despues->toArray(), $ficha['episodes'] === [], $acceptedPlans) as $ep) {
                     $ficha = $this->anotar($ficha, $ep['kind'], $ep['meaning'], $at, (int) $conversation->id);
                 }
 
@@ -387,7 +388,7 @@ final class LeadProfileService
         } catch (Throwable $e) {
             // La ficha nunca puede tumbar un turno: un hecho que no se
             // aprende hoy se aprende mañana.
-            Log::warning('ultron.lead_profile.absorb_failed', ['lead_id' => $leadId, 'error' => $e->getMessage()]);
+            Log::warning('ultron.lead_profile.absorb_failed', ['lead_id' => $leadId, 'error_class' => class_basename($e)]);
         }
     }
 
@@ -497,10 +498,13 @@ final class LeadProfileService
      * @param  array<string,mixed>  $despues
      * @return array<int,array{kind:string,meaning:string}>
      */
-    private function episodiosDe(string $texto, array $antes, array $despues, bool $fichaVacia): array
+    private function episodiosDe(string $texto, array $antes, array $despues, bool $fichaVacia, ?array $acceptedPlans = null): array
     {
         $eps = [];
-        $nombre = fn (int $id): string => (string) (Plan::find($id)?->name ?? 'el plan');
+        $acceptedNames = $acceptedPlans === null ? null : array_column($acceptedPlans, 'name', 'id');
+        $nombre = fn (int $id): string => $acceptedNames === null
+            ? (string) (Plan::find($id)?->name ?? 'el plan')
+            : (string) ($acceptedNames[$id] ?? 'el plan');
 
         $preciosAntes = array_map(fn ($p) => (int) ($p['plan_id'] ?? 0), (array) ($antes['prices_delivered'] ?? []));
         foreach ((array) ($despues['prices_delivered'] ?? []) as $p) {

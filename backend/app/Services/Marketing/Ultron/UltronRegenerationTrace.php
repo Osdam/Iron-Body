@@ -19,7 +19,7 @@ namespace App\Services\Marketing\Ultron;
  *   cuántas comprobaciones del servidor y cuántas fallaron (0 a 2); null si no
  *   vienen o no son de su rango.
  * - `rewrites`: quién pidió cada reescritura (`server` o `critic`), con los
- *   códigos corregibles ({@see UltronRegenerationNotes::CODES}) y los `issues`
+ *   códigos corregibles ({@see UltronRegenerationNotes::C9_CODES}) y los `issues`
  *   del revisor ({@see CriticContract::DIMENSIONS}); como mucho dos.
  * - `tokens`: `{input, output}` si n8n los entrega; null si no.
  * - `consistent`: `drafts` es el intento que el revisor de ESTA fila dice
@@ -88,7 +88,7 @@ final class UltronRegenerationTrace
             }
             $codigos = [];
             foreach (is_array($r['codes'] ?? null) ? $r['codes'] : [] as $c) {
-                if (is_string($c) && in_array($c, UltronRegenerationNotes::CODES, true) && ! in_array($c, $codigos, true)) {
+                if (is_string($c) && in_array($c, UltronRegenerationNotes::C9_CODES, true) && ! in_array($c, $codigos, true)) {
                     $codigos[] = $c;
                 }
             }

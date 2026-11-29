@@ -8,6 +8,7 @@ use App\Services\Marketing\Ultron\UltronCommitService;
 use App\Services\Marketing\Ultron\UltronPlansOverview;
 use App\Services\Marketing\Ultron\UltronRegenerationNotes as N;
 use App\Services\Marketing\Ultron\UltronRegisterDetector;
+use App\Services\UltronStudio\StudioLabEngineFlow;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,22 @@ use PHPUnit\Framework\TestCase;
  */
 class UltronRegenerationNotesTest extends TestCase
 {
+    public function test_las_notas_c9_completas_caben_en_la_mezcla_y_recomiendan_sin_imponer(): void
+    {
+        foreach ([245, 41, 0] as $available) {
+            $budget = ['N' => 320, 'X' => 75, 'R' => $available, 'L' => 357];
+            foreach ([[N::INCOMPLETE_ENDING, null], [N::LENGTH_OVER_CAP, null], ...array_map(fn ($d) => [N::PLANS_OVERVIEW, $d], N::DETAILS)] as [$code, $detail]) {
+                $note = N::explicitListNote($code, $detail, $budget);
+                $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($note), $code.'/'.$detail);
+                $this->assertSame($note, N::merge([$note]), 'La nota llega entera al siguiente Composer');
+                $this->assertStringContainsString('Objetivo orientativo', $note);
+                $this->assertStringContainsString('puede ser menor', $note);
+                $this->assertStringContainsString('Una pregunta completa opcional si cabe', $note);
+            }
+        }
+        $this->assertSame('naturalness', N::issue(N::INCOMPLETE_ENDING));
+    }
+
     // Los textos de §7.2, copiados a mano del plan.
     private const N_R = 'REESCRIBE DE USTED: la version publicada trata a la persona de usted y el borrador tutea (te, quieres). Pasa todo el mensaje a usted sin mezclar (le, su, usted, cuenteme, quiere) y conserva lo que decia.';
 
@@ -69,11 +86,25 @@ class UltronRegenerationNotesTest extends TestCase
             'policy_greeting_sells', 'policy_active_goal_lost', 'policy_wrong_first_plan',
             'policy_answer_without_fact', 'policy_general_info_only_discovery', 'policy_memory_turn_sells',
         ], N::CODES);
+        $this->assertSame([
+            ...N::CODES, 'incomplete_ending', 'announced_content_absent',
+            'unsupported_commercial_claim', 'catalog_changed', 'commercial_limit_conflict',
+        ], N::C9_CODES);
+        $this->assertSame(StudioLabEngineFlow::CHECK_CODES, N::C9_CODES, 'S3 reader and runtime admit the same closed trace vocabulary.');
         $this->assertSame(array_keys(self::POLITICA), N::POLICY_CODES);
-        $this->assertSame(N::POLICY_CODES, array_slice(N::CODES, 4));
+        $this->assertSame(N::POLICY_CODES, array_slice(N::CODES, 4, count(N::POLICY_CODES)));
         $this->assertSame(['missing', 'mixed', 'name_written', 'unknown_marker', 'no_list', 'price_written'], N::DETAILS);
         $this->assertSame(UltronPlansOverview::DETAILS, N::DETAILS);
         $this->assertSame(CriticContract::MAX_NOTES, N::MAX_NOTES);
+    }
+
+    public function test_un_presupuesto_sin_espacio_app_nombra_el_marcador_sin_contradecir_la_apertura(): void
+    {
+        $note = N::explicitListNote(N::INCOMPLETE_ENDING, null, ['N' => 320, 'X' => 300, 'R' => 20]);
+        $this->assertStringContainsString('APP_LINKS no cabe', $note);
+        $this->assertStringNotContainsString('sin APP.', $note);
+        $this->assertSame('naturalness', N::issue(N::INCOMPLETE_ENDING));
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($note));
     }
 
     public function test_cada_codigo_da_un_issue_del_vocabulario_del_revisor(): void
@@ -87,7 +118,7 @@ class UltronRegenerationNotesTest extends TestCase
         foreach (N::entries() as [$code, $detail]) {
             $this->assertContains(N::issue($code, $detail), CriticContract::DIMENSIONS, $code.'/'.$detail);
         }
-        $this->assertCount(4 - 1 + 6 + 6, N::entries(), 'tres códigos sin detalle, los seis detalles del panorama y las seis de la política');
+        $this->assertCount(4 - 1 + 6 + 6 + 1, N::entries(), 'tabla histórica más el cierre incompleto de c9');
     }
 
     public function test_cada_nota_es_la_literal_del_plan(): void
@@ -223,7 +254,7 @@ class UltronRegenerationNotesTest extends TestCase
             $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($nota), 'cada nota cabe sola');
             $vistas++;
         }
-        $this->assertSame(15, $vistas);
+        $this->assertSame(16, $vistas);
     }
 
     public function test_la_mezcla_va_en_orden_por_notas_enteras_y_a_quinientos(): void

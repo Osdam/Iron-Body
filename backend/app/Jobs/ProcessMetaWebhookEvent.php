@@ -16,6 +16,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
@@ -60,6 +61,14 @@ class ProcessMetaWebhookEvent implements ShouldQueue
     public function uniqueId(): string
     {
         return 'meta-webhook-event:'.$this->eventId;
+    }
+
+    public function middleware(): array
+    {
+        // Exclude execution, not enqueue: a lost job must remain replayable
+        // while an old enqueue lock still exists. Processed status and message
+        // uniqueness deduplicate effects; this lease still excludes live jobs.
+        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(300)];
     }
 
     public function handle(

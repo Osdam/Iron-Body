@@ -1,0 +1,62 @@
+{
+  "schema": "pt17-p1-p4-acceptance-plan/1",
+  "status": "LOCAL_RUNTIME_PINNED_BACKEND_CATALOGUE_BUDGET_AND_GUARD_AUTHORIZATION_PENDING",
+  "artifactUuid": "2407f9b7-1726-471f-a049-8bea5f8b4d2e",
+  "backendVersionUuid": null,
+  "sourceVersionUuid": "11b50c57-132f-492a-9e05-897544871049",
+  "measuredFailedVersionUuid": "12df16e2-6f7d-45fc-8abf-9ca6bf4caef5",
+  "contentHash": "24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122",
+  "compiler": 9,
+  "planPath": "backend/storage/test-results/pt17-policies-20261125/acceptance/plan-local.json",
+  "identityPath": "backend/storage/test-results/pt17-policies-20261125/acceptance/candidate-identity-reviewed-local.json",
+  "scenariosPath": "backend/storage/test-results/pt17-policies-20261125/acceptance/scenarios-frozen-original.json",
+  "primaryDenominator": 20,
+  "controls": 5,
+  "minimumFinalModelValid": 17,
+  "minimumFirstDraftValid": 12,
+  "maximumCommercialCharacters": 320,
+  "nineBatchesCaseCounts": [
+    5,
+    1,
+    5,
+    1,
+    5,
+    1,
+    5,
+    1,
+    1
+  ],
+  "definitiveBudgetMicros": null,
+  "runtimeFrozen": false,
+  "paidCallsAuthorized": false,
+  "backendDraftCreated": false,
+  "commercialAcceptanceStatus": "FAIL_HISTORICAL_NO_NEW_MEASUREMENT",
+  "pending": [
+    "currenteligiblecataloguevaluefreeze",
+    "currentmodelprices/configuredcaps/remainingbudgetanddefinitivefullpayloadestimate",
+    "closed-scopeH9+WhatsAppapproval",
+    "separatebackendDraftcreationapprovalwherewritesneeded",
+    "explicitpaidprobe/acceptanceauthorization"
+  ],
+  "noPaidOrProductionOrGitOperationsExecuted": true,
+  "localRuntimePinned": true,
+  "runtimeObservationPath": "backend/storage/test-results/pt17-policies-20261125/acceptance/runtime-pinned-reviewed-local.json",
+  "runtimeObservationSha256": "19e5116a0937a96d1ac3ee9d484f4679bfbf51f84e0c16f82f5ed2d9c1fb0bd5",
+  "runtime": {
+    "promptVersion": "motor-S3-c9-2026-11-25.6",
+    "nodesHash": "054240ecd5fe9c15bb53ee12e4e9e4e40aeb9668bbc91bcf98dcbdcf50b09866",
+    "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "judgeVersion": "2026-11-25.4",
+    "judgeHash": "fb07111a868c9c1cd71b25f65306b04cc16e1dd5ed60ff6b59e36387be9c1efb",
+    "generatedS3Sha256": "e7f4fbcdf025ae29449a27a04df24f1660d88cee3c623147695abaa4ff19bd16",
+    "generatedS3SemanticHash": "a585912a5a61ade162a2e9ea1327403c9945f07227ce4fea10f884e571ec5b92",
+    "commercialPolicyContract": "ultron-commercial-policy/1",
+    "commercialCatalogStamp": null,
+    "inventoryCanonicalSha256": null
+  },
+  "inventoryReference": {
+    "path": "backend/docs/ultron-studio/plans/informes-h9/pt17-p1-p4-manifiesto-propuesto.json",
+    "shaBoundInIgnoredCandidateAfterFreeze": true,
+    "whyInlineHashNull": "This versioned file is itself part of the package inventory; embedding its inventory hash would create a self-reference. Final exact inventory hash belongs in the documentary envelope/external seal and ignored candidate identity."
+  }
+}

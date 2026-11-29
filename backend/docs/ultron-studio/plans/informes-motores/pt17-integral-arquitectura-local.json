@@ -1,0 +1,82 @@
+{
+  "phase": "1 · mapa previo a modificaciones de componentes",
+  "status": "AUDITED_SOURCE_CODE_NOT_LIVE_PUBLICATION_CERTIFICATION",
+  "date": "2026-11-25",
+  "flow": [
+    "PlanController/PlanCommercialText → plans",
+    "Plan::sellable → MarketingKnowledgeBaseService::activePlans",
+    "UltronDecideService → UltronPlansOverview + UltronListTurnContract + signed UltronDecideToken",
+    "SendUltronEventToN8n → S3 → Strategist → Composer",
+    "Laravel ai/check → reintento if confirmed defect; critic → Gates → up to third draft",
+    "UltronCommitService → MarketingMessageDispatcher → WhatsappOutboxService → MetaMessagingService",
+    "Laboratory: StudioLabEngineContext/Flow/Transport/Check → StudioLabPrompts engine judge; never real commit/WhatsApp"
+  ],
+  "responsibilities": [
+    {
+      "source": "plans.benefits / Plan::benefitsArray",
+      "authority": "Commercial text stored by real plan id; plans.commercial_text edit permission and author attribution",
+      "line": "backend/app/Models/Plan.php:277"
+    },
+    {
+      "source": "Plan::scopeSellable",
+      "authority": "WhatsApp active+sellable+not archived+positive price/duration",
+      "line": "backend/app/Models/Plan.php:541"
+    },
+    {
+      "source": "Plan::scopeSellableInApp",
+      "authority": "App adds visible_in_app=true/null; flag is channel-specific",
+      "line": "backend/app/Models/Plan.php:615"
+    },
+    {
+      "source": "Plan::isSellableAtCounter / scopeSellableAtCounter",
+      "authority": "Counter collection is independent, does not authorize other-channel exposure",
+      "line": "backend/app/Models/Plan.php:586"
+    },
+    {
+      "source": "UltronPlansOverview::item",
+      "authority": "Backend expands authorised names/prices and conditional duration, no benefit explanation",
+      "line": "backend/app/Services/Marketing/Ultron/UltronPlansOverview.php:435"
+    },
+    {
+      "source": "UltronDecideService::plansWithoutPrice",
+      "authority": "Model receives facts without prices; currently performs another catalogue read",
+      "line": "backend/app/Services/Marketing/Ultron/UltronDecideService.php:730"
+    },
+    {
+      "source": "StudioLabPrompts::engineJudgeFacts",
+      "authority": "Compact plan/gym facts for supplied criteria; not source of truth nor deterministic verifier",
+      "line": "backend/app/Services/UltronStudio/StudioLabPrompts.php:782"
+    },
+    {
+      "source": "UltronDraftDefects::isListFinal / UltronListCriticGate",
+      "authority": "Only clean server list gets editorial advisory; confirmed new defects must prevent clean status",
+      "line": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php:337"
+    },
+    {
+      "source": "UltronCommitService / WhatsappOutboxService",
+      "authority": "Backend authorizes effects, persistence and delivery; transport does not grant business permissions",
+      "line": "backend/app/Services/Marketing/Ultron/UltronCommitService.php:219"
+    }
+  ],
+  "provenGaps": [
+    "No plan-catalogue binding in knowledge_version; knowledge items only",
+    "Selection/budget and model context can come from separate catalogue reads",
+    "Doubly encoded benefits can become comma-split JSON fragments",
+    "Announced benefits absent are not a confirmed shared defect; empty server defects can permit advisory handling",
+    "Outbox stale instances can double-send; queued orphans are absent from due()",
+    "Commit state and outbound preparation have a partial-persistence window requiring fault-injection reproduction"
+  ],
+  "policyLimits": [
+    "No individual per-plan WhatsApp publication exists in the inspected model; Studio publication is configuration/prompt publication.",
+    "Do not treat visible_in_app as a universal channel prohibition. Hidden/internal rows are not printed or taken from the public generic /api/plans route.",
+    "Public GET/api/plans eligibility exposure is a separate pre-existing endpoint risk; not used as model source.",
+    "No source-code audit proves current production state or global exactly-once delivery."
+  ],
+  "implementationPlan": [
+    "Single capture for eligible Studio c9 commercial facts, exact versioned fingerprint, relevant context and signed catalogue binding; preserve Legacy/c8",
+    "Conservative evidence-based semantic check shared by drafts/check/listFinal/third attempt/commit/lab; no keyword blacklist or output repair",
+    "Fresh outbox claim and uncertain-delivery state, queued recovery, worker overlap suppression; tests before claims",
+    "Local PostgreSQL isolation/concurrency tests plus security/regressions and independent review",
+    "Closed H9 proposal after final package frozen; preserve original fail/reference; paid/model/deployment checkpoints remain separate"
+  ]
+}

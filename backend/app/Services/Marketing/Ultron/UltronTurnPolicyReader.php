@@ -60,10 +60,10 @@ final class UltronTurnPolicyReader
      * @param  array<int,array<string,mixed>>  $catalog  `activePlans()`, leído por quien llama
      * @return array{policy:array<string,mixed>,facts:list<string>}
      */
-    public function read(MarketingConversation $conversation, string $inbound, string $intent, array $catalog): array
+    public function read(MarketingConversation $conversation, string $inbound, string $intent, array $catalog, bool $commercialC9 = false): array
     {
         $memoria = $this->memoryService->load($conversation);
-        $resolucion = $this->references->resolve($inbound, $memoria, $this->memoryService->sellablePlansForMemory());
+        $resolucion = $this->references->resolve($inbound, $memoria, $commercialC9 ? $catalog : $this->memoryService->sellablePlansForMemory());
         $politica = CommercialTurnPolicy::decide(
             self::intentForPolicy($intent, $inbound),
             $this->phases->normalize($conversation->commercial_phase),
@@ -71,6 +71,7 @@ final class UltronTurnPolicyReader
             $catalog,
             $resolucion,
             $inbound,
+            $commercialC9,
         );
 
         $hechos = in_array('gym_identity', (array) ($politica['required_facts'] ?? []), true)

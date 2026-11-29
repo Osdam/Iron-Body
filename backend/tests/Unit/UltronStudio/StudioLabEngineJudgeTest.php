@@ -5,12 +5,37 @@ namespace Tests\Unit\UltronStudio;
 use App\Services\UltronStudio\StudioCatalog;
 use App\Services\UltronStudio\StudioLabCatalog;
 use App\Services\UltronStudio\StudioLabCost;
+use App\Services\UltronStudio\StudioLabEngineTransport;
 use App\Services\UltronStudio\StudioLabPrompts as P;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class StudioLabEngineJudgeTest extends TestCase
 {
+    public function test_current_writing_judge_preserves_original_and_keeps_historical_contract_separate(): void
+    {
+        $historical = ['engine' => ['compiler' => 9], 'configs' => StudioCatalog::baseline()['configs']];
+        $current = $historical;
+        $current['engine']['generationProfile'] = StudioLabEngineTransport::BOUNDED_LIST_TURN;
+        $raw = 'Claro: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a ver,';
+        $prediction = ['origin' => 'fallback', 'codes' => ['incomplete_ending'], 'chars' => 100, 'cap' => 320, 'withinCap' => true, 'trimmed' => false, 'list' => null];
+        $input = json_decode(P::engineJudgeInput($current, StudioLabCatalog::byCode('C-02'), $raw, ['candidate_rendered' => $raw, 'prediction' => $prediction]), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($raw, $input['borrador_modelo']);
+        $this->assertSame($prediction, $input['observacion_servidor']);
+        $this->assertSame(P::ENGINE_JUDGE_WRITING_VERSION, $input['contrato_respuesta']);
+        $this->assertSame(P::ENGINE_JUDGE_VERSION, P::engineJudgeVersion($historical));
+        $this->assertSame(P::ENGINE_JUDGE_INSTRUCTIONS, P::engineJudgeInstructions($historical));
+        $this->assertSame(P::engineJudgeHash(), P::engineJudgeHash($historical));
+        $this->assertNotSame(P::engineJudgeHash(), P::engineJudgeHash($current));
+        foreach (['incomplete_ending', '180', '170', 'no son limites ni minimos', 'sin completarlo ni puntuarlo', 'Una pregunta de cierre no es obligatoria'] as $text) {
+            $this->assertStringContainsString($text, P::engineJudgeInstructions($current));
+        }
+        foreach (['Contrasta lo anunciado', 'respuesta completa', 'nombres, precios', 'cuando corresponde, duracion', 'criterios aplicables recibidos', 'pedidos y sustentados', 'No uses una lista de palabras prohibidas'] as $text) {
+            $this->assertStringContainsString($text, P::engineJudgeInstructions($current));
+        }
+        $this->assertSame(['criteria' => ['c1', 'c2', 'c3'], 'rules' => []], P::judgeTargets(json_encode($input, JSON_THROW_ON_ERROR)));
+    }
+
     public function test_el_actor_y_el_juez_historicos_conservan_su_huella_y_su_entrada(): void
     {
         $this->assertSame('2026-11-12.6', P::PROMPT_VERSION);
@@ -80,6 +105,64 @@ class StudioLabEngineJudgeTest extends TestCase
         $reservedBytes = StudioLabCost::callBytes(P::engineJudgeInstructions($target), P::engineJudgeEstimateInput($target, $scenario), P::judgeSchema()) + 2 * P::ENGINE_JUDGE_TEXT_MAX * 6 + P::ENGINE_JUDGE_FACT_BYTES;
         $actualBytes = StudioLabCost::callBytes(P::engineJudgeInstructions($target), $input, P::judgeSchema());
         $this->assertGreaterThanOrEqual($actualBytes, $reservedBytes);
+    }
+
+    public function test_current_judge_receives_the_same_relevant_authorised_facts_for_a_named_plan_without_list(): void
+    {
+        $stamp = ['contract' => 'ultron-commercial-catalog/1', 'hash' => str_repeat('a', 64)];
+        $turn = ['sp' => ['m' => 'studio', 'o' => 1, 'k' => 9], 'cc' => $stamp, 'po' => [],
+            'inbound' => '¿Qué incluye el Plan A?', 'catalog' => [
+                ['id' => 3, 'name' => 'Plan A', 'price' => 65000, 'duration_days' => 30,
+                    'benefits' => ['Acceso a pesas'], 'benefits_available' => true,
+                    'access' => ['mode' => 'unlimited', 'entries' => null, 'days' => [], 'windows' => []],
+                    'access_source' => ['access_mode' => 'unlimited', 'entry_credits' => null, 'access_days' => null, 'access_windows' => null],
+                    'conditions' => ['Uso personal'], 'conditions_available' => true],
+                ['id' => 99, 'name' => 'Otra opción no pertinente', 'price' => 90000, 'benefits' => ['No enviar']],
+            ]];
+        $context = ['commercial_facts' => ['contract' => 'ultron-commercial-facts/1', 'catalog_hash' => $stamp['hash'],
+            'plans' => [['plan_id' => 3]]]];
+        $facts = P::engineJudgeFacts($context, $turn);
+        $this->assertSame(['Plan A'], array_column($facts['plans'], 'name'));
+        $this->assertSame(['Acceso a pesas'], $facts['plans'][0]['benefits']);
+        $this->assertSame(['Uso personal'], $facts['plans'][0]['conditions']);
+        $this->assertTrue($facts['plans'][0]['benefits_available']);
+        $this->assertTrue($facts['plans'][0]['benefits_complete']);
+        $this->assertTrue($facts['plans'][0]['conditions_available']);
+        $this->assertSame($stamp, $facts['commercial_catalog']);
+        $this->assertSame('plan:3', $facts['plans'][0]['plan_ref']);
+        $this->assertNull($facts['plans'][0]['list_position']);
+        $this->assertArrayNotHasKey('price', $facts['plans'][0]);
+        $this->assertArrayNotHasKey('id', $facts['plans'][0]);
+        $this->assertFalse($facts['incomplete']);
+
+        $turn['catalog'][0]['benefits_available'] = false;
+        $turn['catalog'][0]['benefits'] = [];
+        $unknown = P::engineJudgeFacts($context, $turn);
+        $this->assertFalse($unknown['plans'][0]['benefits_available']);
+        $this->assertSame([], $unknown['plans'][0]['benefits']);
+        $this->assertTrue($unknown['incomplete'], 'La ausencia de beneficios legibles no demuestra que no existan.');
+
+        $context['commercial_facts']['catalog_hash'] = str_repeat('b', 64);
+        $wrong = P::engineJudgeFacts($context, $turn);
+        $this->assertSame([], $wrong['plans']);
+        $this->assertTrue($wrong['incomplete']);
+    }
+
+    public function test_current_judge_keeps_official_order_and_explicit_ordinal_binding(): void
+    {
+        $stamp = ['contract' => 'ultron-commercial-catalog/1', 'hash' => str_repeat('a', 64)];
+        $turn = ['sp' => ['m' => 'studio', 'o' => 1, 'k' => 9], 'cc' => $stamp, 'po' => [4, 3],
+            'catalog' => [
+                ['id' => 3, 'name' => 'Plan A', 'benefits' => ['Acceso a pesas'], 'benefits_available' => true, 'conditions_available' => true],
+                ['id' => 4, 'name' => 'Plan B', 'benefits' => ['Clases grupales'], 'benefits_available' => true, 'conditions_available' => true],
+            ]];
+        $context = ['commercial_facts' => ['contract' => 'ultron-commercial-facts/1', 'catalog_hash' => $stamp['hash'],
+            'plans' => [['plan_id' => 4], ['plan_id' => 3]]]];
+        $facts = P::engineJudgeFacts($context, $turn);
+        $this->assertSame(['Plan B', 'Plan A'], array_column($facts['plans'], 'name'));
+        $this->assertSame(['plan:4', 'plan:3'], array_column($facts['plans'], 'plan_ref'));
+        $this->assertSame([1, 2], array_column($facts['plans'], 'list_position'));
+        $this->assertSame(['Clases grupales'], $facts['plans'][0]['benefits']);
     }
 
     public function test_un_texto_que_supera_la_cota_no_se_trunca_para_el_juez(): void

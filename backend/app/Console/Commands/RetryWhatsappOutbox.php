@@ -18,13 +18,14 @@ use Illuminate\Support\Facades\Context;
  * los definitivos (número sin WhatsApp, ventana de 24 h cerrada) quedan 'dead'
  * porque insistir no los arregla.
  *
- * Es seguro ejecutarlo de más: un mensaje con `meta_message_id` ya no se toca.
+ * Un mensaje con `meta_message_id` nunca se reenvía. La misma corrida puede
+ * conciliar el recibo local de los nuevos journals comerciales ya aceptados.
  */
 class RetryWhatsappOutbox extends Command
 {
     protected $signature = 'marketing:retry-outbox
-        {--limit= : Máximo de mensajes por corrida}
-        {--dry-run : Lista lo que se reintentaría sin enviar nada}';
+        {--limit= : Máximo por cola: envíos y conciliaciones locales}
+        {--dry-run : Lista envíos y recibos pendientes sin enviar ni conciliar}';
 
     protected $description = 'Reintenta los mensajes de WhatsApp que fallaron por causas transitorias.';
 
@@ -33,13 +34,26 @@ class RetryWhatsappOutbox extends Command
         $limit = (int) ($this->option('limit') ?? config('marketing.outbox.retry_batch', 50));
         $due = $outbox->due(max(1, $limit));
 
-        if ($due->isEmpty()) {
+        if ($this->option('dry-run')) {
+            $receipts = $outbox->receiptsDue(max(1, $limit));
+        } else {
+            $recovered = $outbox->recoverReceipts(max(1, $limit));
+            if ($recovered['considered'] > 0) {
+                ChannelLog::info('outbox.receipt_recovery', $recovered);
+                $this->info(sprintf('Recibos locales · registrados %d · pendientes %d', $recovered['recorded'], $recovered['pending']));
+            }
+        }
+
+        if ($due->isEmpty() && (! $this->option('dry-run') || $receipts->isEmpty())) {
             $this->info('No hay mensajes pendientes de reintento.');
 
             return self::SUCCESS;
         }
 
         if ($this->option('dry-run')) {
+            if ($receipts->isNotEmpty()) {
+                $this->table(['recibo local pendiente', 'estado'], $receipts->map(fn (MarketingMessage $m) => [$m->id, $m->status])->all());
+            }
             $this->table(
                 ['id', 'intentos', 'código', 'vencía'],
                 $due->map(fn (MarketingMessage $m) => [

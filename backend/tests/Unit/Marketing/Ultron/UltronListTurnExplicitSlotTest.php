@@ -66,9 +66,13 @@ class UltronListTurnExplicitSlotTest extends TestCase
         foreach (Overview::DETAILS as $detail) {
             $note = Notes::explicitListNote(Notes::PLANS_OVERVIEW, $detail, $budget);
             $merged = Notes::merge([$note, $length]);
-            $this->assertStringContainsString('{{LISTA_DE_PLANES}} exactamente una vez', $merged);
-            $this->assertStringContainsString('Lista entera 75; limite 320; prosa maximo 245, o 199 con {{APP_LINKS}}', $merged);
-            $this->assertStringContainsString('DEMASIADO LARGO: mide 524; limite 320.', $merged);
+            $this->assertStringContainsString('{{LISTA_DE_PLANES}} una vez', $merged);
+            $this->assertStringContainsString('Limite 320; lista 75; prosa maximo 245/199 sin/con APP.', $merged);
+            $this->assertStringContainsString('DEMASIADO LARGO: mide 524.', $merged);
+            $this->assertStringContainsString(explode(':', $note, 2)[0].':', $merged, 'Conservar el motivo de lista, no solo su contrato');
+            $this->assertSame($note.' '.$length, $merged, 'Las dos notas llegan enteras, no se descarta el segundo motivo');
+            $this->assertStringContainsString('Objetivo orientativo 180/170 sin/con APP; puede ser menor.', $merged);
+            $this->assertStringContainsString('Una pregunta completa opcional si cabe.', $merged);
             $this->assertLessThanOrEqual(500, mb_strlen($merged));
         }
     }

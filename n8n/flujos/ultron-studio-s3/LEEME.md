@@ -21,4 +21,111 @@ El comparador rechaza cambios en nodos, parámetros, referencias de credenciales
 
 Estos ajustes no convierten S3 en un entorno de pruebas ni impiden que un operador lo ejecute manualmente desde el editor. Conserva destinos operativos de OpenAI y Laravel; no debe ejecutarse, reintentarse ni usarse como webhook de prueba sin autorización específica. La validación de esta revisión usa exclusivamente el comparador y la paridad offline con respuestas sintéticas. No modifica el MCP global, credenciales, webhooks ni workflows productivos.
 
-La [revisión local S3/MCP](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-c9-s3-mcp-revision-1.md) conserva las evidencias anteriores y registra las nuevas huellas y comprobaciones.
+La [revisión local S3/MCP](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-c9-s3-mcp-revision-1.md) conserva las huellas históricas del artefacto anterior; no autoriza esta corrección adicional.
+
+## Restricción formal local de longitud
+
+La revisión local `ultron-list-n8n/4` selecciona explícitamente el perfil
+`ultron-list-bounded/3`. El compilador y el bundle firmado histórico c9 se conservan;
+el laboratorio distingue esta revisión como `motor-S3-c9-2026-11-25.6` y congela
+el perfil y sus huellas. El contrato de renderizado sigue siendo
+`ultron-list-turn/1`, que ya contiene el presupuesto necesario.
+
+El primer Composer y ambos reintentos reciben patrones simples y `maxLength`
+para el mismo campo `reply_draft`. Sin APP, el máximo bruto PT-17 es 264; con
+APP es 231. Se derivan de `UltronListTurnContract`, sin imponer esos números
+a otros perfiles. Solo la variante con APP opcional usa `anyOf` dentro del campo,
+nunca en la raíz. La suma de prosa antes y después de la lista comparte una sola
+cuota; APP_LINKS, cuando aparece, es explícito y terminal y consume su reserva.
+No se insertan marcadores ausentes ni se recorta el texto para obtener un pase.
+El adaptador comparte el validador con PHP, cuenta escalares Unicode en
+`maxLength` y rechaza sustitutos huérfanos sin normalizarlos. Valida todas las
+ramas y rechaza palabras clave desconocidas antes de aceptar una salida.
+
+Esta revisión sustituye el patrón de 10.990 bytes del experimento anterior;
+sus payloads, los errores HTTP 500 y los sellos permanecen como evidencia
+histórica. La primera prueba real del contrato simplificado aceptó el esquema
+y produjo 320 caracteres comerciales, pero terminó una pregunta sin completarla.
+La segunda solicitud no se ejecutó. Ese resultado no aprueba la calidad ni PT-17.
+
+## Corrección local de redacción completa
+
+El transporte actual sustituye solo la guía editorial del bundle histórico:
+objetivo orientativo de prosa de 180 caracteres sin APP y 170 con APP, adaptado
+al presupuesto con una reserva orientativa de 20 caracteres. Puede escribir
+menos o superar ese objetivo dentro del límite técnico. Prioriza la consulta
+y la lista oficial; como mucho una pregunta útil, completa y opcional. Si no
+cabe, debe omitirla antes de empezarla. El mismo contrato rige los tres Composers.
+
+El backend valida el borrador original y el commit final, incluso tras el tercer
+intento y con crítico `pass`. Rechaza preguntas/exclamaciones abiertas y ciertos
+delimitadores terminales evidentes; respeta URLs, citas y marcadores. No añade
+puntuación ni repara la salida. Un fallback continúa siendo fallback. Los lectores
+de comprobación y Preparar Commit de S3 conservan el código `incomplete_ending`;
+el export S2 no se modifica. Laboratorio, crítico y juez actual comparten estas
+prioridades. La heurística conservadora no certifica gramática ni eficacia comercial.
+
+## Refinamiento editorial previo (conservado como antecedente)
+
+La guía de ejecución `ultron-list-writing/2` y el juez actual revisan la
+correspondencia entre lo anunciado y el contenido de la respuesta completa.
+Una consulta directa de planes pide la lista sin preámbulos redundantes ni
+cierres genéricos sin utilidad. No se deben anunciar beneficios, características
+o explicaciones ausentes. Los detalles pedidos y sustentados siguen permitidos;
+un encabezado cordial o una pregunta pertinente no se rechazan por una lista de
+palabras prohibidas. El esquema, los máximos 264/231, los presupuestos y el
+detector conservador de cierres no cambian.
+
+El crítico señala la incoherencia con evidencia como `relevance`, sin inventar
+un `hard_fail`. El juez aplica los criterios y reglas existentes. Gate 2 mantiene
+su arbitraje: un rechazo editorial sin fallo duro sobre una lista limpia puede
+ser solo una observación. Este ajuste no añade un veto semántico al backend.
+Las pruebas offline no demuestran que el modelo vaya a producir prosa mejor.
+
+El [informe del refinamiento editorial](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-refinamiento-editorial-local.json)
+registra el alcance, las pruebas, las huellas históricas y H9 como bloqueo separado.
+
+Las comprobaciones son offline. Que el patrón compile en PHP y JavaScript no
+certifica su aceptación o coste en OpenAI; la prueba mínima requiere otra
+autorización. Este archivo local no describe el estado del S3 publicado. La
+medición c9 anterior permanece FAIL y cerrada, sin reanudar los lotes 7–9.
+
+El [informe de la revisión anterior](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-limite-generacion-local.md)
+conserva el diagnóstico y las validaciones del patrón grande; no sustituye la
+verificación de esta revisión con `pattern` y `maxLength`.
+
+La [validación de la revisión simplificada](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-contrato-simplificado-local.json)
+registra las pruebas locales y sus límites. El [estado separado de H9](../../../backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json)
+conserva el FAIL original; no modifica la guarda ni amplía la enmienda anterior.
+
+La revisión de redacción se registra aparte en
+[su informe local](../../../backend/docs/ultron-studio/plans/informes-motores/pt17-redaccion-completa-local.json)
+y [su estado H9](../../../backend/docs/ultron-studio/plans/informes-h9/estado-pt17-redaccion-completa-local.json).
+
+## Estado local actual: políticas P1–P4
+
+El recorrido `motor-S3-c9-2026-11-25.6` conserva compilador 9, bundle histórico,
+`pattern + maxLength`, presupuestos y marcadores. La proyección actual usa
+`ultron-commercial-policy/1` calculado por Laravel desde la misma captura
+autorizada y firmada del catálogo. Las consultas mixtas conservan sus necesidades;
+las recomendaciones se acotan por hechos del cliente y no por ingresos ni insignia.
+Sin adecuación verificable se reconoce el dato pendiente, con una pregunta útil
+cuando corresponde. La comparación distingue precio total, duración, entradas y
+condiciones; no convierte alcances diferentes en equivalentes ni inventa un ranking
+por mes o entrada. No se afirma cobertura completa si solo se muestran algunas opciones.
+
+El contrato se propaga al estratega, los tres Composers, los críticos y el juez
+del laboratorio. La validación conservadora del backend rechaza contradicciones
+comerciales demostradas antes del arbitraje del crítico, incluido el último intento.
+Por ello esos defectos no pueden convertirse en avisos de Gate 2. Las mejoras de
+estilo opcionales conservan su tratamiento anterior; las paráfrasis inciertas no
+se declaran automáticamente verdaderas ni falsas. La validación de estrategia
+actual descarta una referencia de plan sin adecuación comprobada, sin reescribir
+la prosa del modelo. El commit revalida; la respuesta pura C9 prepara outbox y
+registro dentro de la transacción y hace el POST después de confirmarla.
+
+Esta sección sustituye la descripción anterior de la revisión editorial sin veto
+semántico; no altera sus evidencias históricas. S2 permanece idéntico. El artefacto
+S3 local permanece inactivo y `availableInMCP:false`; no describe ni modifica la
+instancia publicada. Los cambios requieren nueva revisión formal H9/WhatsApp,
+autorización Git y aceptación comercial real antes de una publicación.

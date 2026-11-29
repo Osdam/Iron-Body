@@ -9,6 +9,7 @@ use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\Plan;
 use App\Services\Marketing\CommercialPhaseMachine as P;
+use App\Services\Marketing\MarketingKnowledgeBaseService;
 use App\Services\Marketing\SalesIntents;
 use App\Services\Marketing\Ultron\UltronRegisterDetector;
 use App\Services\Marketing\Ultron\UltronReplyFitter;
@@ -363,10 +364,14 @@ class UltronA4NotasDelServidorTest extends TestCase
         $this->assertSame(self::BENEFICIOS_DE_PRODUCCION[8], $planes[2]['benefits'], 'el tercero, los del Élite (id 8)');
         $this->assertNotContains('Acceso ilimitado al gimnasio', $planes[2]['benefits'], 'no los del plan id 3');
         $this->assertSame(self::BENEFICIOS_DE_PRODUCCION[3], $planes[0]['benefits']);
-        $activos = array_column($decide['context']['active_plans'], null, 'id');
+        // HistoricalListTurn reconstructs the c8 policy with the real old
+        // knowledge reader. Today's c9 decide intentionally withholds optional
+        // benefits on a direct list query; it is not a c8 context oracle.
+        $activos = array_column(app(MarketingKnowledgeBaseService::class)->activePlans(), null, 'id');
         foreach ($planes as $p) {
-            $this->assertSame($activos[$p['plan_id']]['benefits'], $p['benefits'], 'los mismos que en active_plans: '.$p['plan_id']);
+            $this->assertSame($activos[$p['plan_id']]['benefits'], $p['benefits'], 'los mismos que en el lector histórico: '.$p['plan_id']);
         }
+        $this->assertSame([], array_column($decide['context']['active_plans'], 'benefits'), 'c9 no ofrece beneficios innecesarios en esta consulta directa.');
         $this->assertDoesNotMatchRegularExpression('/\d{2,3}[.,]?\d{3}|\$/', json_encode($decide['context']['commercial_turn_policy'], JSON_UNESCAPED_UNICODE), 'ninguna cifra de dinero');
 
         // Un plan sin beneficios: sin la clave, igual que en `active_plans`.

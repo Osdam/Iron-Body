@@ -1,0 +1,128 @@
+{
+  "scope": "LOCAL_SIMPLIFIED_GENERATION_CONTRACT_NOT_COMMERCIAL_ACCEPTANCE",
+  "branch": "fix/pt17-limite-generacion",
+  "baseHead": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+  "compiler": 9,
+  "flowVersion": "2026-11-25.2",
+  "promptVersion": "motor-S3-c9-2026-11-25.2",
+  "transport": "ultron-engine-transport/3",
+  "generationProfile": "ultron-list-bounded/2",
+  "generator": "ultron-list-n8n/3",
+  "schemaFactory": "ultron-list-reply-schema/2",
+  "verdict": "READY_TO_REQUEST_SEPARATE_MINIMAL_OPENAI_COMPATIBILITY_TEST; NOT_READY_FOR_INTEGRATION_OR_PRODUCTION",
+  "implementation": {
+    "replyDraft": "Complete original model-written string; no prose assembly, marker insertion, normalization, cropping or artificial fallback success.",
+    "withoutApp": {
+      "rawMaxLength": 264,
+      "slotChars": 19,
+      "combinedProseMax": 245,
+      "officialListChars": 75,
+      "finalOfficialLimit": 320
+    },
+    "withApp": {
+      "rawMaxLength": 231,
+      "listSlotChars": 19,
+      "appSlotChars": 13,
+      "combinedProseMax": 199,
+      "officialListChars": 75,
+      "worstOfficialAppChars": 46,
+      "finalOfficialLimit": 320
+    },
+    "limitsSource": "UltronListTurnContract validated raw_draft_limit / raw_draft_limit_with_app_links; preserve other historical cap480 profiles.",
+    "markers": "Exactly one literal LISTA_DE_PLANES; at most one APP_LINKS and terminal; explicit APP required by backend strategy.",
+    "union": "anyOf only within reply_draft for optional APP; required APP and impossible APP use a single schema or local failure.",
+    "patternBytes": [
+      37,
+      54
+    ],
+    "optionalFieldSchemaBytes": 208,
+    "appliesTo": "First Composer and both retries in complete PHP lab bodies and generated S3 Code.",
+    "validators": "Shared supported-subset definition and JS factory; complete schema tree validated before branches; maxLength counts decoded Unicode scalars.",
+    "budgetAccounting": "Existing complete materialized request estimate and usage settlement preserved."
+  },
+  "proofScope": {
+    "mathematical": "For stable catalogue/contract, accepted plain prosa<=264-19 and APPprosa<=231-19-13, so commercial measure<=320.",
+    "unicode": "Valid decoded scalars, not bytes/JSON wire escaping/UTF16 units/graphemes; invalid UTF8 and lone surrogates rejected without repair.",
+    "urls": "Schema counts the complete raw URL if present; final commercial measure retains historical URL exclusion. Full Unicode rendered length is also checked/reported; it can exceed320 with official URLs. Existing business checks reject model-invented URLs.",
+    "catalogueDrift": "Current backend final guard rejects a catalogue that grows after the budget; no truncation or stale-price freezing.",
+    "schemaSupport": "The local supported subset is implemented and tested; actual OpenAI acceptance/enforcement/latency remains unverified.",
+    "quality": "Six handwritten illustrative editorial examples and existing register/factuality gates; not model samples, runtime templates, conversion proof or new acceptance rules. Genuine historical control261/2 keeps316 characters and prior critic evidence.",
+    "historicalCorpus": "All53 originals unchanged;52long rejected and261/2 accepted without recalifying the terminatedFAIL.",
+    "knownInheritedLimit": "PHP integer validation admits values above Number.MAX_SAFE_INTEGER while JS rejects them; inherited, outside this string-length change. No universal parity claim for every possible JSON value."
+  },
+  "tests": {
+    "distinctTests": 5655,
+    "states": {
+      "passed": 5376,
+      "skipped": 278,
+      "failed": 1
+    },
+    "assertions": 299338,
+    "broadTests": 5644,
+    "revalidatedTests": 58,
+    "additionalNewTests": 11,
+    "consolidation": "Latest affected result replaces identical classname+name; broad evidence retained; no duplicates counted",
+    "failures": [
+      {
+        "class": "Tests.Feature.UltronStudio.OutreachIsolationTest",
+        "name": "test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros",
+        "assertions": 12,
+        "state": "failed",
+        "file": "/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-contrato-inicial/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php"
+      }
+    ],
+    "groups": {
+      "UnitUltronStudio": {
+        "tests": 2214,
+        "states": {
+          "passed": 2214
+        },
+        "assertions": 24038
+      },
+      "UnitMarketingUltron": {
+        "tests": 1509,
+        "states": {
+          "passed": 1509
+        },
+        "assertions": 243559
+      },
+      "FeatureUltronStudio": {
+        "tests": 1827,
+        "states": {
+          "skipped": 278,
+          "passed": 1548,
+          "failed": 1
+        },
+        "assertions": 29948
+      },
+      "AdditionalGatesParity": {
+        "tests": 105,
+        "passed": 105
+      }
+    }
+  },
+  "independentReview": {
+    "complete": true,
+    "fixedFinding": "PHP strategy/tools validation must run even when requireApp=true; fixed before OR and revalidated core+full payload adapters.",
+    "unresolvedNewLengthOrSecurityFindings": []
+  },
+  "h9StatusDocument": "backend/docs/ultron-studio/plans/informes-h9/estado-pt17-contrato-simplificado-local.json",
+  "H9": "Original FAIL preserved against unchanged origin/main; no exception approved/extended.",
+  "historicalEvidence": "Five prior seals verified; new pre-change21-file source snapshot preserved; original commercial c9 version and prompts untouched.",
+  "providerProbeProposal": {
+    "executable": false,
+    "paidCallsAuthorized": false,
+    "preparedRequests": 2,
+    "estimatedJointMicrosAtFrozenReferencePrices": 14323,
+    "budgetReservedMicros": 0,
+    "needsNewExplicitAuthorizationAndFreshBudgetCheck": true,
+    "officialDocumentation": "https://developers.openai.com/api/docs/guides/structured-outputs",
+    "docCaveat": "Root must remain object, nested anyOf allowed; no claim of confirmed maxLength support from offline success.",
+    "doesNotReopenClosed25CaseAcceptance": true
+  },
+  "paidCalls": 0,
+  "productionAccess": false,
+  "productionChanges": false,
+  "commitPushMergeDeploy": false,
+  "evidenceDirectory": "backend/storage/test-results/pt17-contrato-simplificado-20261125/"
+}

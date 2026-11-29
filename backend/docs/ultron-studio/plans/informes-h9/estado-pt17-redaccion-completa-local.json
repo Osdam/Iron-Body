@@ -1,0 +1,38 @@
+{
+  "amendment": "NONE_GRANTED_FOR_THIS_CORRECTION",
+  "title": "H9 separado · redacción completa PT-17",
+  "status": "FAIL_ORIGINAL_GUARD_PRESERVED",
+  "date": "2026-11-25",
+  "scope": "Document current local blocking state only; no waiver, integration or production authorization.",
+  "base": "e750dd2c77972a4055dcbd7524d533ed10af84bb",
+  "localHead": "dcd0f16a9506044f0665f39c9dd02788a55e94c2",
+  "guard": "backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374",
+  "guardSha256": "3c41ba74197516dc582173f3c3d3fd9807c362051fa8556593625aad89b9098a",
+  "guardAndReferenceUnchanged": true,
+  "trackedProtectedDifferencesAgainstBase": [
+    "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptCompiler.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptOffer.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronPromptsN8nFlow.php",
+    "backend/app/Services/Marketing/Ultron/Prompts/UltronRegenN8nFlow.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDecideService.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftCheck.php",
+    "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+    "backend/app/Services/Marketing/Ultron/UltronListCriticGate.php",
+    "backend/app/Services/Marketing/Ultron/UltronListTurnContract.php",
+    "backend/app/Services/Marketing/Ultron/UltronPlansOverview.php",
+    "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php"
+  ],
+  "protectedUntrackedPathsRelativeBackend": [
+    "app/Services/Marketing/Ultron/UltronListReplySchema.php",
+    "app/Services/Marketing/Ultron/UltronReplyEnding.php"
+  ],
+  "note": "Original guard fails on tracked diff first. The untracked paths are an additional explicit inventory, not an assertion that the guard reached its second assertion.",
+  "historicalEvidenceRetained": true,
+  "previousAmendmentPT17C9H91UnchangedAndNotExtended": true,
+  "requiredBeforeIntegration": "Separate closed-scope documentary authorization for the exact new protected changes and complete package; keep guard and base intact; follow legitimate integration process and rerun originals. This local test preparation does not supply that authorization.",
+  "currentTests": "backend/storage/test-results/pt17-redaccion-completa-20261125/resultado-consolidado.json",
+  "evidence": "backend/storage/test-results/pt17-redaccion-completa-20261125/h9-original-evidencia.json"
+}

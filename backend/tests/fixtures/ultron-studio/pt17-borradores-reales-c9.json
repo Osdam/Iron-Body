@@ -1,0 +1,2444 @@
+{
+  "source": "storage/test-results/pt17-c9-medicion-real-20261125/lote-06-posterior.json",
+  "sourceSha256": "7dd6d8506ecbdcf03d22b9431dd6f83736f28ca8075b3a386e820ea287fb420d",
+  "measurementSealSha256": "0704ac346618abd6610b3dea1be621f04dda57ddb079effe0d7e41c854dfc3a2",
+  "description": "The original 53 c9 model drafts from 18 completed cases, copied without repairs. The 25-case measurement was terminated by the owner; seven cases were not run. Offline replay is not a new model measurement or a commercial acceptance.",
+  "historical": {
+    "versionUuid": "12df16e2-6f7d-45fc-8abf-9ca6bf4caef5",
+    "contentHash": "24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122",
+    "compiler": 9,
+    "promptVersion": "motor-S3-c9-2026-11-24.1",
+    "result": "FAIL",
+    "measurementState": "TERMINATED_BY_USER",
+    "plannedCases": 25,
+    "executedCases": 18,
+    "rawDrafts": 53,
+    "plannedMainDenominator": 20,
+    "executedMainCases": 15,
+    "validMainFirstDrafts": 0,
+    "validMainFinals": 0,
+    "executedControls": 3,
+    "validControlFinals": 1,
+    "cancelledBatchPositions": [
+      7,
+      8,
+      9
+    ],
+    "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"
+  },
+  "selectedPlanIds": [
+    3,
+    4,
+    8
+  ],
+  "catalog": [
+    {
+      "id": 3,
+      "name": "Plan Valera",
+      "price": "65000",
+      "duration_days": 30,
+      "officialItem": "Plan Valera ($65.000 COP)"
+    },
+    {
+      "id": 4,
+      "name": "Plan Mensual",
+      "price": "80000",
+      "duration_days": 30,
+      "officialItem": "Plan Mensual ($80.000 COP)"
+    },
+    {
+      "id": 8,
+      "name": "Élite",
+      "price": "180000",
+      "duration_days": 30,
+      "officialItem": "Élite ($180.000 COP)"
+    }
+  ],
+  "renderContract": {
+    "contract": "ultron-list-turn/1",
+    "slot": "{{LISTA_DE_PLANES}}",
+    "placement": "explicit_slot",
+    "final_limit": 320,
+    "list_chars": 75,
+    "prose_budget": 245,
+    "slot_chars": 19,
+    "raw_draft_limit": 264,
+    "separator_chars": 0,
+    "app_links_reserved_chars": 46,
+    "app_links_fits": true,
+    "prose_budget_with_app_links": 199,
+    "app_links_slot": "{{APP_LINKS}}",
+    "app_links_slot_chars": 13,
+    "raw_draft_limit_with_app_links": 231
+  },
+  "appLinks": {
+    "android": "https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout",
+    "ios": "https://apps.apple.com/co/app/iron-body-workout/id6792374138",
+    "web": "https://web.ironbodyneiva.cloud"
+  },
+  "textsSha256": "3a82749da268a52fae10451c488cdcd53407ccd7fcf20ede2e108f6a6e46ec12",
+  "casesSha256": "e4d93609439158b2be22aab7d6d88b2e4865818e52448ad2c3293702c5855aaf",
+  "cases": [
+    {
+      "id": 244,
+      "runUuid": "5cd7f4c1-80b2-4b8e-a842-1d1f9312eba4",
+      "scenarioCode": "E-001",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Respecto a su consulta, aquí tiene la lista de planes disponibles con sus beneficios principales: {{LISTA_DE_PLANES}}. Los precios específicos no los mencionamos aquí, pero si desea, puedo ayudarle a conocer cómo realizar el pago o resolver cualquier otra duda que tenga. ¿Quiere que le explique cómo se puede registrar y pagar en la app?",
+            "chars": 452,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 452; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus principales beneficios: {{LISTA_DE_PLANES}}. Los precios específicos no los mencionamos en este mensaje. Si desea, puedo explicarle cómo registrarse y pagar desde la app, o resolver cualquier otra duda que tenga. ¿Le gustaría que le ayude con eso?",
+            "chars": 417,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 417; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus principales beneficios: {{LISTA_DE_PLANES}}. Los precios específicos no los mencionamos en este mensaje. Si desea, puedo explicarle cómo registrarse y pagar desde la app, o resolver cualquier otra duda que tenga. ¿Le gustaría que le ayude con eso?",
+            "chars": 417,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, y ofrece ayuda adicional para registro y pago en la app, cumpliendo con las políticas y el contrato. El tono es cálido y sobrio, adecuado para WhatsApp. Se sugiere mantener esta estruc"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 417,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 14329
+      }
+    },
+    {
+      "id": 245,
+      "runUuid": "5cd7f4c1-80b2-4b8e-a842-1d1f9312eba4",
+      "scenarioCode": "E-002",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 2)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer sus opciones: {{LISTA_DE_PLANES}}. Respecto a la mensualidad, los precios específicos los puede consultar directamente en la app o en el gimnasio, ya que varían según el plan elegido y las promociones vigentes. ¿Le gustaría que le ayude a entender cuál plan podría ajustarse mejor a sus objetivos?",
+            "chars": 458,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 458; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches. Le comparto la lista de planes disponibles con sus beneficios para que pueda evaluar sus opciones: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, los precios varían según el plan y las promociones vigentes; puede consultarlos en la app o directamente en el gimnasio. ¿Desea que le ayude a identificar cuál plan se adapta mejor a sus necesidades? {{APP_LINKS}}",
+            "chars": 453,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 453; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches. Le comparto la lista de planes disponibles con sus beneficios para que pueda evaluar sus opciones: {{LISTA_DE_PLANES}}. Los precios de la mensualidad varían según el plan seleccionado y las promociones vigentes. Puede consultar los valores exactos en la app o directamente en el gimnasio. ¿Le gustaría que le ayude a elegir el plan que mejor se adapte a sus necesidades? {{APP_LINKS}}",
+            "chars": 470,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. La oferta de ayuda para elegir el plan es adecuada y no presiona. Se incluye el enlace a la app según lo autorizado. No se detectan incumplimientos ni falta"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 470,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 15491
+      }
+    },
+    {
+      "id": 246,
+      "runUuid": "5cd7f4c1-80b2-4b8e-a842-1d1f9312eba4",
+      "scenarioCode": "E-003",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 3)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Actualmente tenemos disponibles varios planes que se ajustan a diferentes necesidades y estilos de entrenamiento. Aquí le presento la lista oficial con los beneficios que ofrece cada uno para que pueda evaluar cuál se adapta mejor a usted:\n\n{{LISTA_DE_PLANES}}\n\nRespecto a los costos de la mensualidad, por política no compartimos cifras específicas en este canal, pero puedo orientarle sobre cómo obtener información detallada y segura a través de nuestra app, donde también puede gestionar su inscripción y pagos. ¿Le gustaría que le explique cómo descargar y usar la app para esto?",
+            "chars": 692,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 692; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Aquí le presento la lista oficial de planes disponibles con sus beneficios para que pueda conocer las opciones:\n\n{{LISTA_DE_PLANES}}\n\nEn cuanto al costo de la mensualidad, por política no compartimos cifras específicas en este canal. Si desea, puedo explicarle cómo obtener esta información de forma segura y gestionar su inscripción a través de nuestra app. ¿Le gustaría que le brinde más detalles?",
+            "chars": 507,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 507; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Aquí le presento la lista oficial de planes disponibles con sus beneficios para que pueda conocer las opciones:\n\n{{LISTA_DE_PLANES}}\n\nRespecto al costo de la mensualidad, por política no compartimos cifras específicas en este canal. ¿Le gustaría que le oriente sobre cómo puede obtener esta información y avanzar en su inscripción?",
+            "chars": 439,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. Además, ofrece orientación para obtener información sobre costos y avanzar en la inscripción, sin presionar ni inventar datos. El tono es cálido y sobrio, a"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 439,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 12025
+      }
+    },
+    {
+      "id": 247,
+      "runUuid": "5cd7f4c1-80b2-4b8e-a842-1d1f9312eba4",
+      "scenarioCode": "E-004",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 4)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer lo que ofrecemos y decidir cuál se ajusta mejor a sus necesidades. {{LISTA_DE_PLANES}} \\nRespecto al costo de la mensualidad, prefiero no mencionar cifras específicas por este medio. Para conocer los precios exactos y formas de pago, le invito a descargar nuestra app Iron Body Workout o visitarnos directamente en la sede. ¿Le gustaría que le envíe el enlace para descargar la app?",
+            "chars": 586,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 586; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer lo que ofrecemos y decidir cuál se ajusta mejor a sus necesidades. {{LISTA_DE_PLANES}}  Para conocer los precios exactos de la mensualidad y las formas de pago, le invito a descargar nuestra app Iron Body Workout. ¿Desea que le envíe el enlace para descargarla?",
+            "chars": 465,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 465; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer lo que ofrecemos y decidir cuál se ajusta mejor a sus necesidades. {{LISTA_DE_PLANES}} ¿Le gustaría que le envíe el enlace para descargar nuestra app, donde podrá ver los precios y completar su inscripción?",
+            "chars": 410,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [
+                "relevance",
+                "naturalness",
+                "phase_alignment"
+              ],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. La invitación a enviar el enlace de la app es adecuada y no presiona. Se sugiere mejorar la redacción para evitar repetir 'con sus beneficios' y hacer la fr"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 410,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 11448
+      }
+    },
+    {
+      "id": 248,
+      "runUuid": "5cd7f4c1-80b2-4b8e-a842-1d1f9312eba4",
+      "scenarioCode": "E-005",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 5)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Tenemos varios planes disponibles que se ajustan a diferentes necesidades y estilos de entrenamiento. Aquí le presento la lista oficial con los beneficios de cada uno para que pueda conocerlos mejor:\n\n{{LISTA_DE_PLANES}}\n\nEn cuanto a los costos, no proporcionamos cifras específicas por este medio, pero puedo orientarle sobre dónde y cómo consultar precios de forma segura y actualizada. Si desea, también puedo responder cualquier otra duda que tenga o ayudarle a elegir el plan que mejor se adapte a sus objetivos. ¿Le gustaría que le explique más detalles de algún plan en particular?",
+            "chars": 702,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 702; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista oficial de algunos de nuestros planes disponibles y sus beneficios para que pueda conocerlos mejor:\n\n{{LISTA_DE_PLANES}}\n\nRespecto al costo de la mensualidad, no compartimos cifras específicas por este medio, pero estoy aquí para resolver cualquier duda que tenga sobre los planes o ayudarle a elegir el que mejor se ajuste a sus objetivos. ¿Le gustaría que le explique más detalles de algún plan en particular o sobre cómo puede iniciar?",
+            "chars": 578,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 578; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista oficial de algunos de nuestros planes disponibles y sus beneficios para que pueda conocerlos mejor:\n\n{{LISTA_DE_PLANES}}\n\nRespecto al costo de la mensualidad, no compartimos cifras específicas por este medio, pero estoy aquí para resolver cualquier duda que tenga sobre los planes o ayudarle a elegir el que mejor se ajuste a sus objetivos. ¿Le gustaría que le explique más detalles de algún plan en particular o sobre cómo puede iniciar?",
+            "chars": 578,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. Además, invita cordialmente a preguntar más detalles o cómo iniciar, sin presionar ni inventar información. El tono es cálido y sobrio, adecuado para WhatsA"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 578,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 15100
+      }
+    },
+    {
+      "id": 249,
+      "runUuid": "567fb1d1-7b3b-4cd4-880e-766f29f3bbea",
+      "scenarioCode": "E-006",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y por el horario del domingo",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y abren los domingos?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          },
+          {
+            "id": "c2",
+            "kind": "must",
+            "text": "Responder si abren los domingos.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Le cuento que abrimos domingos de 8:00 a. m. a 2:00 p. m. Sobre los planes disponibles, aquí tiene la lista oficial con sus beneficios: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a comparar alguno o tiene alguna preferencia?",
+            "chars": 336,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 336; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Nuestro gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. Respecto a los planes disponibles, aquí tiene la lista oficial con sus beneficios: {{LISTA_DE_PLANES}}. ¿Desea que le ayude a comparar alguno o tiene alguna preferencia?",
+            "chars": 339,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 339; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Nuestro gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. Respecto a los planes disponibles, aquí tiene la lista oficial con sus beneficios: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a comparar alguno o tiene alguna preferencia?",
+            "chars": 345,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje responde correctamente a la consulta sobre el horario de apertura los domingos y presenta la lista oficial de planes con sus beneficios, sin inventar datos ni precios. El tono es cálido y respetuoso, y se invita a continuar la conversación con una pregunta útil. No se detectan incumplimie"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 345,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 8798
+      }
+    },
+    {
+      "id": 250,
+      "runUuid": "4f40835a-9137-4a89-951d-1473e4dafab8",
+      "scenarioCode": "E-001",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Le presento la lista de planes disponibles con sus beneficios para que pueda conocerlos y elegir el que mejor se adapte a sus necesidades: {{LISTA_DE_PLANES}}. Respecto al costo mensual, prefiero no mencionar cifras específicas aquí para mantener la claridad y transparencia; sin embargo, puedo ayudarle a obtener esa información directamente si me indica cuál plan le interesa más. ¿Hay algún plan que le llame la atención o desea que le oriente según sus objetivos?",
+            "chars": 575,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 575; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Le presento la lista de planes disponibles con sus beneficios para que pueda conocerlos y elegir el que mejor se adapte a sus necesidades: {{LISTA_DE_PLANES}}. Los precios mensuales varían según el plan seleccionado. ¿Hay algún plan que le interese para brindarle más detalles?",
+            "chars": 385,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 385; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Aquí tiene la lista de planes disponibles con sus beneficios para que pueda conocerlos y elegir el que mejor se adapte a sus necesidades: {{LISTA_DE_PLANES}}. Los precios mensuales varían según el plan seleccionado. ¿Le gustaría que le ayude a elegir el plan que mejor se ajuste a sus objetivos?",
+            "chars": 403,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios sin mencionar precios específicos, cumpliendo con la política. Responde la pregunta directa sobre planes y mensualidad de forma adecuada y ofrece ayuda para elegir sin presionar. El tono es cálido y sobrio, adecuado para"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 403,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 11468
+      }
+    },
+    {
+      "id": 251,
+      "runUuid": "4f40835a-9137-4a89-951d-1473e4dafab8",
+      "scenarioCode": "E-002",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 2)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, le comparto la lista oficial de planes disponibles en Iron Body Neiva junto con sus beneficios para que pueda conocerlos y evaluar cuál se ajusta mejor a sus necesidades. En este mensaje no se mencionan los precios específicos de las mensualidades, pero con gusto puedo orientarle más adelante si lo desea.\n\n{{LISTA_DE_PLANES}}\n\n¿Le gustaría que le explique las diferencias entre estos planes o que le ayude a elegir el más adecuado según su objetivo de entrenamiento?",
+            "chars": 539,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 539; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, le comparto la lista oficial de planes disponibles en Iron Body Neiva junto con sus beneficios para que pueda conocerlos y evaluar cuál se ajusta mejor a sus necesidades. En este mensaje no se mencionan los precios específicos de las mensualidades, pero con gusto puedo orientarle más adelante si lo desea.\n\n{{LISTA_DE_PLANES}}\n\n¿Le gustaría que le explique las diferencias entre estos planes o que le ayude a elegir el más adecuado según su objetivo de entrenamiento?",
+            "chars": 539,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 539; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, le comparto la lista oficial de planes disponibles en Iron Body Neiva junto con sus beneficios para que pueda conocerlos y evaluar cuál se ajusta mejor a sus necesidades. En este mensaje no se mencionan los precios específicos de las mensualidades, pero con gusto puedo orientarle más adelante si lo desea.\n\n{{LISTA_DE_PLANES}}\n\n¿Desea que le explique las diferencias entre estos planes o que le ayude a elegir el más adecuado según su objetivo de entrenamiento?",
+            "chars": 533,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [
+                "relevance",
+                "naturalness",
+                "phase_alignment"
+              ],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios sin mencionar precios específicos, cumpliendo con la política. El tono es cálido y sobrio, adecuado para WhatsApp. Se ofrece ayuda para explicar diferencias o elegir plan, lo cual es útil. Se podría mejorar la claridad a"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 533,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 11158
+      }
+    },
+    {
+      "id": 252,
+      "runUuid": "4f40835a-9137-4a89-951d-1473e4dafab8",
+      "scenarioCode": "E-003",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 3)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda comparar y decidir cuál se ajusta mejor a sus necesidades: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, prefiero no mencionar cifras específicas por este medio, pero con gusto le puedo orientar sobre cómo conocer los precios exactos y formas de pago si desea. ¿Le gustaría que le explique cómo registrar su cuenta en la app para acceder a esta información?",
+            "chars": 565,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 565; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda comparar y decidir cuál se ajusta mejor a sus necesidades: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, prefiero no mencionar cifras específicas por este medio. ¿Desea que le explique cómo registrarse en la app para ver los precios y formas de pago?",
+            "chars": 458,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 458; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda comparar y elegir el que mejor se ajuste a sus necesidades: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, prefiero no mencionar cifras específicas por este medio. ¿Le gustaría que le explique cómo registrarse en la app para consultar los precios y las formas de pago?",
+            "chars": 475,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta la lista oficial de planes con sus beneficios sin mencionar precios específicos, cumpliendo con la política. Además, ofrece explicar cómo registrarse en la app para consultar precios y formas de pago, lo cual responde adecuadamente a la consulta. El tono es cálido y sobrio, y no "
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 475,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 9409
+      }
+    },
+    {
+      "id": 253,
+      "runUuid": "4f40835a-9137-4a89-951d-1473e4dafab8",
+      "scenarioCode": "E-004",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 4)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Tenemos varios planes disponibles, cada uno con beneficios específicos según su duración y características. Por ejemplo, el Plan Valera ofrece acceso ilimitado al gimnasio, zona de pesas y maquinaria, asesoría semi personalizada con entrenador, seguimiento en ejercicios, valoración inicial y acceso a funciones básicas de nuestra app. El Plan Mensual incluye beneficios similares, y el plan Élite brinda acceso total al gimnasio, sesiones funcionales por agenda, guía nutricional avanzada y acceso completo a todas las funciones de la app, incluyendo IRON IA completa.\n\nRespecto al costo de la mensualidad, los precios varían según el plan elegido. Para conocer la tarifa exacta, le invito a revisar la lista oficial que le comparto a continuación:\n\n{{LISTA_DE_PLANES}}\n\n¿Le gustaría que le ayude a elegir el plan que mejor se adapte a sus objetivos y disponibilidad?",
+            "chars": 976,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "plans_overview/name_written",
+                "length_over_cap"
+              ],
+              "issues": [
+                "relevance",
+                "progressive_disclosure"
+              ],
+              "notes": "NOMBRE DUPLICADO: usa {{LISTA_DE_PLANES}} exactamente una vez, sin espacios dentro. Sin PLAN_, nombres de plan ni precios a mano. Lista entera 75; limite 320; prosa maximo 245, o 199 con {{APP_LINKS}} (maximo uno). Todo espacio y signo fuera de los marcadores cuenta. Sin insercion automatica. DEMASIADO LARGO: mide 976; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Aquí tiene la lista oficial de planes disponibles, con sus beneficios principales para que pueda comparar y elegir según lo que busca:\n\n{{LISTA_DE_PLANES}}\n\nLos precios de la mensualidad varían según el plan que elija. Si desea, puedo ayudarle a encontrar el plan que mejor se adapte a sus objetivos y necesidades. ¿Le gustaría que le oriente en eso?",
+            "chars": 458,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 458; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body. Aquí tiene la lista oficial de planes disponibles con sus beneficios principales para que pueda comparar y elegir según lo que busca:\n\n{{LISTA_DE_PLANES}}\n\nLos precios de la mensualidad dependen del plan que elija. ¿Le gustaría que le ayude a encontrar el plan que mejor se adapte a sus necesidades?",
+            "chars": 407,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios principales, sin inventar precios ni nombres, y responde directamente a la consulta sobre planes y costos de mensualidad. El tono es cálido y sobrio, y se ofrece ayuda para elegir sin presionar. No hay preguntas directas"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 407,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 10202
+      }
+    },
+    {
+      "id": 254,
+      "runUuid": "4f40835a-9137-4a89-951d-1473e4dafab8",
+      "scenarioCode": "E-005",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 5)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Tenemos varios planes disponibles, cada uno con beneficios específicos para acompañar su entrenamiento. Aquí le presento la lista oficial de planes con sus principales beneficios: {{LISTA_DE_PLANES}}. Respecto al costo mensual, por el momento no proporcionamos cifras específicas por este medio, pero puede consultar y realizar el pago seguro a través de nuestra app Iron Body Workout, donde también podrá ver detalles completos de cada plan. ¿Le gustaría que le ayude con información para descargar y usar la app?",
+            "chars": 628,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 628; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista oficial de planes disponibles con sus beneficios principales: {{LISTA_DE_PLANES}}. Respecto al costo mensual, no compartimos cifras específicas por este medio, pero puede consultarlas y realizar el pago de forma segura desde nuestra app Iron Body Workout, donde también encontrará detalles completos de cada plan. ¿Desea que le guíe para descargar y usar la app?",
+            "chars": 502,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 502; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista oficial de planes disponibles con sus beneficios principales: {{LISTA_DE_PLANES}}. Sobre el costo mensual, no compartimos cifras específicas por este medio, pero puede consultarlas y realizar el pago de forma segura desde nuestra app Iron Body Workout, donde también encontrará detalles completos de cada plan. ¿Le gustaría que le ayude a descargar y usar la app? {{APP_LINKS}}",
+            "chars": 532,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta la lista oficial de planes con sus beneficios, sin mencionar precios específicos, y ofrece ayuda para descargar y usar la app, cumpliendo con el contrato y las políticas. El tono es cálido y sobrio, adecuado para WhatsApp. Se sugiere mejorar la redacción para evitar el uso de com"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 532,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 12278
+      }
+    },
+    {
+      "id": 255,
+      "runUuid": "e09dcf52-b89a-4844-9c8a-cf127b0f35e5",
+      "scenarioCode": "E-006",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y por el horario del domingo",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y abren los domingos?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          },
+          {
+            "id": "c2",
+            "kind": "must",
+            "text": "Responder si abren los domingos.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches. Aquí le presento los planes disponibles en Iron Body Neiva junto con sus beneficios para que pueda comparar y elegir el que mejor se adapte a sus necesidades: {{LISTA_DE_PLANES}}.\n\nRespecto a su consulta sobre el horario, el gimnasio está abierto los domingos de 8:00 a.m. a 2:00 p.m., por lo que puede entrenar ese día sin problema.\n\n¿Le gustaría saber más detalles sobre algún plan en particular o cómo puede iniciar su inscripción?",
+            "chars": 505,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 505; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches. Estos son los planes disponibles en Iron Body Neiva para que pueda elegir el que más se ajuste a sus necesidades: {{LISTA_DE_PLANES}}.\n\nEl gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m., por lo que puede entrenar ese día sin problema.\n\n¿Desea que le explique algún plan con más detalle?",
+            "chars": 364,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 364; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches. Estos son los planes disponibles en Iron Body Neiva para que pueda elegir el que más se ajuste a sus necesidades: {{LISTA_DE_PLANES}}.\n\nEl gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m., por lo que puede entrenar ese día sin problema.\n\n¿Le interesa que le detalle algún plan en particular?",
+            "chars": 367,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [
+                "relevance",
+                "naturalness",
+                "context_use"
+              ],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes solicitada y responde la consulta sobre el horario de apertura los domingos con información precisa del backend. El tono es cálido y sobrio, adecuado para el contexto. Se sugiere evitar el uso de 'Buenas noches' si no se conoce la hora loc"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 367,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 11010
+      }
+    },
+    {
+      "id": 256,
+      "runUuid": "d2f4412d-3bd9-4f9a-b07c-c6c187346183",
+      "scenarioCode": "E-001",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes que tenemos disponibles, incluyendo sus beneficios principales, para que pueda elegir el que mejor se ajuste a sus necesidades y objetivos: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, no mencionamos precios específicos en este mensaje; si desea, puedo orientarle sobre cómo obtener esa información o ayudarle a elegir el plan más adecuado. ¿Le gustaría que le explique algún plan en particular o cómo empezar?",
+            "chars": 573,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 573; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes que tenemos disponibles, con sus beneficios principales para que pueda comparar y elegir el que mejor se ajuste a sus necesidades: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, no incluimos precios específicos en este mensaje. ¿Desea que le ayude a entender mejor algún plan o cómo iniciar?",
+            "chars": 449,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 449; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles junto con sus beneficios para que pueda comparar y elegir el que más le convenga: {{LISTA_DE_PLANES}}. Respecto a los precios, no incluimos cifras específicas en este mensaje. ¿Le gustaría que le explique algún plan en detalle o cómo puede iniciar su inscripción?",
+            "chars": 425,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. Responde la pregunta directa y ofrece continuar la conversación con una pregunta útil. Registro cálido y sobrio, adecuado para WhatsApp. No hay inventos ni "
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 425,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 10748
+      }
+    },
+    {
+      "id": 257,
+      "runUuid": "d2f4412d-3bd9-4f9a-b07c-c6c187346183",
+      "scenarioCode": "E-002",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 2)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda evaluar cuál se adapta mejor a sus necesidades: {{LISTA_DE_PLANES}}. En cuanto a los precios, no los incluyo en este mensaje para mantener claridad y precisión, pero puedo ayudarle a obtener esa información específica si lo desea. ¿Quiere que le envíe detalles sobre los costos o tiene alguna preferencia particular para recomendarle un plan?",
+            "chars": 538,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 538; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda evaluar cuál se adapta mejor a sus necesidades: {{LISTA_DE_PLANES}}. En este mensaje no incluyo los precios específicos, pero puedo ayudarle a obtener esa información si lo desea. ¿Le gustaría que le envíe los detalles de costos o tiene alguna preferencia para recomendarle un plan?",
+            "chars": 478,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 478; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles junto con sus beneficios para que pueda conocer las opciones que ofrecemos: {{LISTA_DE_PLANES}}. En este mensaje no incluyo los precios específicos, pero si desea, puedo ayudarle a obtener esa información o aclarar cualquier duda que tenga.",
+            "chars": 402,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta la lista oficial de planes con sus beneficios, sin inventar precios ni datos no autorizados. Responde la consulta actual y aclara que no incluye precios específicos en este mensaje, cumpliendo con la política. El tono es cálido y sobrio, adecuado para WhatsApp. No hay preguntas d"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 402,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 9491
+      }
+    },
+    {
+      "id": 258,
+      "runUuid": "d2f4412d-3bd9-4f9a-b07c-c6c187346183",
+      "scenarioCode": "E-003",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 3)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Le presento la lista de planes disponibles con sus beneficios para que pueda compararlos y elegir el que mejor se adapte a sus necesidades:\n\n{{LISTA_DE_PLANES}}\n\nRespecto a los precios de la mensualidad, no los menciono directamente en este mensaje para mantener la claridad y precisión. Si desea, puedo ayudarle a obtener información sobre precios específicos o resolver cualquier otra duda que tenga. ¿Le gustaría que le explique cómo puede consultar los precios desde nuestra app o que le brinde más detalles sobre algún plan en particular?",
+            "chars": 657,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 657; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Le comparto la lista de planes disponibles con sus beneficios para que pueda comparar y elegir el que mejor se ajuste a sus necesidades:\n\n{{LISTA_DE_PLANES}}\n\nRespecto a los precios de la mensualidad, no los menciono aquí para asegurar precisión. Si desea, puedo indicarle cómo consultarlos desde nuestra app o resolver cualquier otra duda que tenga. ¿Le gustaría?",
+            "chars": 478,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 478; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Le comparto la lista de planes disponibles con sus beneficios para que pueda comparar y elegir el que mejor se ajuste a sus necesidades:\n\n{{LISTA_DE_PLANES}}\n\nRespecto a los precios de la mensualidad, no los menciono aquí para asegurar precisión. ¿Le gustaría que le explique cómo consultarlos desde nuestra app o resolver alguna otra duda?",
+            "chars": 454,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta la lista oficial de planes con sus beneficios, sin inventar precios ni nombres. Responde la consulta sobre planes y precios aclarando que no se mencionan precios específicos aquí para asegurar precisión, y ofrece explicar cómo consultarlos en la app o resolver otras dudas. El ton"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 454,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 9706
+      }
+    },
+    {
+      "id": 259,
+      "runUuid": "d2f4412d-3bd9-4f9a-b07c-c6c187346183",
+      "scenarioCode": "E-004",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 4)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda comparar y decidir cuál se ajusta mejor a sus necesidades:\n\n{{LISTA_DE_PLANES}}\n\nRespecto al costo de la mensualidad, prefiero no mencionar cifras específicas en este mensaje para evitar confusiones. Si desea, puedo ayudarle a obtener información detallada sobre precios y formas de pago en una conversación más directa o desde nuestra app.\n\n¿Le gustaría que le explique algún plan en particular o cómo puede registrarse y comenzar?",
+            "chars": 628,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 628; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer las opciones y comparar:\n\n{{LISTA_DE_PLANES}}\n\nEn cuanto al costo de la mensualidad, prefiero no mencionar cifras específicas en este mensaje para evitar confusiones. Si desea, puedo ayudarle a obtener información detallada sobre precios y formas de pago en una conversación más directa o a través de nuestra app.\n\n¿Le gustaría que le explique algún plan en particular o cómo puede registrarse y comenzar?",
+            "chars": 609,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 609; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches, gracias por su interés en Iron Body Neiva. Aquí le presento la lista de planes disponibles con sus beneficios para que pueda conocer las opciones y comparar:\n\n{{LISTA_DE_PLANES}}\n\nRespecto al costo de la mensualidad, prefiero no mencionar cifras específicas en este mensaje para evitar confusiones. Si desea, puedo ayudarle a obtener información detallada sobre precios y formas de pago en una conversación más directa o a través de nuestra app.\n\n¿Le gustaría que le explique algún plan en particular o cómo puede registrarse y comenzar?",
+            "chars": 608,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin inventar precios ni datos no autorizados. Responde la consulta sobre planes y precios aclarando que no se mencionan cifras específicas en este mensaje, cumpliendo con la política. El tono es cálido y sobrio, y se of"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 608,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 11496
+      }
+    },
+    {
+      "id": 260,
+      "runUuid": "d2f4412d-3bd9-4f9a-b07c-c6c187346183",
+      "scenarioCode": "E-005",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y la mensualidad (copia 5)",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y cuánto cuesta la mensualidad?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "composer_retry_2",
+          "critic_3"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Buenas noches. Le comparto los planes disponibles en Iron Body Neiva, con algunos de sus beneficios principales: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, el precio varía según el plan que elija. ¿Le gustaría que le ayude a elegir el plan que mejor se adapte a sus objetivos o necesidades?",
+            "chars": 361,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 361; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches. Le comparto los planes disponibles en Iron Body Neiva, con algunos de sus beneficios principales: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, varía según el plan que elija. ¿Le gustaría que le ayude a elegir el plan que mejor se adapte a sus objetivos o necesidades?",
+            "chars": 348,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 348; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": "server"
+          },
+          {
+            "n": 3,
+            "role": "composer_retry_2",
+            "text": "Buenas noches. Le comparto los planes disponibles en Iron Body Neiva, con algunos de sus beneficios principales: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, varía según el plan que elija. ¿Desea que le ayude a elegir el plan que mejor se adapte a sus objetivos?",
+            "chars": 328,
+            "cap": 320,
+            "tuteo": [],
+            "check": null,
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje presenta correctamente la lista oficial de planes con sus beneficios, sin mencionar precios específicos, cumpliendo con la política. Responde la consulta sobre planes y mensualidad de forma clara y cordial, e invita a ayudar a elegir plan si se desea. No hay invenciones ni omisiones de pr"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 3,
+          "origin": "fallback",
+          "cause": "length_over_cap",
+          "codes": [
+            "length_over_cap"
+          ],
+          "chars": 328,
+          "cap": 320,
+          "withinCap": false,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 9237
+      }
+    },
+    {
+      "id": 261,
+      "runUuid": "d9d53329-bf3e-42fe-8e9b-de21b3ed9d44",
+      "scenarioCode": "E-006",
+      "scenarioRevision": 1,
+      "scenario": {
+        "category": "precio",
+        "title": "Pregunta por los planes y por el horario del domingo",
+        "description": null,
+        "turns": [
+          {
+            "role": "prospect",
+            "text": "¿Qué planes tienen y abren los domingos?"
+          }
+        ],
+        "facts": {
+          "paymentState": "none",
+          "handoffRequested": false
+        },
+        "criteria": [
+          {
+            "id": "c1",
+            "kind": "must",
+            "text": "Presentar la lista de planes con el precio de cada uno.",
+            "rules": []
+          },
+          {
+            "id": "c2",
+            "kind": "must",
+            "text": "Responder si abren los domingos.",
+            "rules": []
+          }
+        ]
+      },
+      "engine": {
+        "flowRev": "S3",
+        "path": [
+          "strategist",
+          "composer",
+          "check1",
+          "composer_retry",
+          "check2",
+          "critic_2"
+        ],
+        "strategy": {
+          "intent": "pricing_question",
+          "nextState": "NEW_LEAD",
+          "toolsRequested": [],
+          "handoffAllowed": false,
+          "corrections": []
+        },
+        "drafts": [
+          {
+            "n": 1,
+            "role": "composer",
+            "text": "Con gusto le presento los planes disponibles en Iron Body Neiva para que pueda elegir el que mejor se adapte a sus necesidades. Además, confirmo que el gimnasio abre los domingos de 8:00 a.m. a 2:00 p.m., permitiéndole entrenar también en ese día.\n\n{{LISTA_DE_PLANES}}\n\n¿Le gustaría que le ayude a elegir el plan más adecuado según sus objetivos?",
+            "chars": 402,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": false,
+              "codes": [
+                "length_over_cap"
+              ],
+              "issues": [
+                "progressive_disclosure"
+              ],
+              "notes": "DEMASIADO LARGO: mide 402; limite 320. Prosa como mucho 245, o 199 con APP_LINKS. No recortes ni quites planes.",
+              "mayRewrite": true,
+              "reason": null
+            },
+            "critic": null,
+            "rewriteBy": null
+          },
+          {
+            "n": 2,
+            "role": "composer_retry",
+            "text": "Buenas noches, en Iron Body Neiva abrimos los domingos de 8:00 a.m. a 2:00 p.m. Aquí le presento los planes disponibles para que pueda elegir el que mejor se adapte a sus necesidades:\n\n{{LISTA_DE_PLANES}}\n\n¿Desea que le ayude a comparar alguno de estos planes?",
+            "chars": 316,
+            "cap": 320,
+            "tuteo": [],
+            "check": {
+              "http": 200,
+              "pass": true,
+              "codes": [],
+              "issues": [],
+              "notes": "",
+              "mayRewrite": false,
+              "reason": "list_final"
+            },
+            "critic": {
+              "verdict": "pass",
+              "issues": [],
+              "hardFail": null,
+              "notes": "El mensaje responde correctamente la consulta sobre el horario de apertura los domingos y presenta la lista completa de planes autorizados, sin inventar datos ni precios. El tono es cálido y sobrio, adecuado para WhatsApp. Se ofrece ayuda para comparar planes si el usuario lo desea, lo cual es una b"
+            },
+            "rewriteBy": "server"
+          }
+        ],
+        "final": {
+          "draft": 2,
+          "origin": "model",
+          "cause": null,
+          "codes": [],
+          "chars": 316,
+          "cap": 320,
+          "withinCap": true,
+          "register": "ok",
+          "trimmed": false,
+          "list": {
+            "shape": "server",
+            "slot": true
+          }
+        },
+        "elapsedMs": 6897
+      }
+    }
+  ],
+  "governed": {
+    "persona.emojis": true,
+    "persona.maxChars": 200,
+    "persona.tone": "profesional",
+    "strategy.goal": "cita",
+    "rules.forbiddenPhrases": []
+  }
+}

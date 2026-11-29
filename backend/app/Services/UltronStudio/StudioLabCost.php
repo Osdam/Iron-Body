@@ -209,6 +209,18 @@ final class StudioLabCost
         return self::callEstimate(self::estimatedInputTokens(strlen($system) + strlen($user) + strlen($schema) + self::ENGINE_CARRIED_BYTES), $maxTokens, $prices);
     }
 
+    /** Full materialized request, including the generated schema; never headers/credentials. */
+    public static function engineRequestBytes(array $body): int
+    {
+        return strlen(json_encode($body, JSON_THROW_ON_ERROR));
+    }
+
+    /** Same byte accounting for admission and unknown-usage settlement. */
+    public static function engineRequestEstimate(array $body, int $maxTokens, array $prices): array
+    {
+        return self::callEstimate(self::estimatedInputTokens(self::engineRequestBytes($body) + self::ENGINE_CARRIED_BYTES), $maxTokens, $prices);
+    }
+
     public static function actualMicros(array $usage, array $prices): int
     {
         return self::tokensMicros($usage['inputTokens'], $prices['input']) + self::tokensMicros($usage['outputTokens'], $prices['output']);
