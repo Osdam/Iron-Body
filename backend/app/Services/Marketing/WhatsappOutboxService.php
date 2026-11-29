@@ -20,8 +20,10 @@ use Throwable;
 /**
  * Entrega de un mensaje saliente ya registrado, con reintentos acotados.
  *
- * Una aceptación conocida (meta_message_id) nunca se repite. Una aceptación
- * desconocida tampoco se reintenta automáticamente: queda visible para revisión.
+ * Una aceptación conocida (meta_message_id) nunca se repite. Un intento que
+ * expira en vuelo tampoco se reintenta automáticamente: queda visible para
+ * revisión. En el camino diferido del asesor ocurre lo mismo con un fallo de
+ * transporte; en el resto del tráfico ese fallo se reintenta (recordFailure).
  * Cache y claim transaccional por fila excluyen entregas locales simultáneas;
  * esto no promete exactly-once a través de la frontera del proveedor.
  *
@@ -258,6 +260,11 @@ class WhatsappOutboxService
         }
         $attempt = (int) $message->send_attempts;
 
+        // El «resultado desconocido», sin reintento, es solo del camino diferido
+        // del asesor. En cualquier otro saliente un fallo de transporte se
+        // reintenta (recordFailure) y una excepción llega a quien llamó.
+        $deferred = data_get($message->metadata, 'outbox_deferred') === true;
+
         // Un mensaje con archivo no viaja como texto: hay que subir el binario a
         // Meta, obtener su id y mandar ESE id. Si la subida falla, el envío no
         // se intenta —mandar el pie de foto sin la foto es peor que no mandar
@@ -275,12 +282,15 @@ class WhatsappOutboxService
                 : $this->deliverMedia($message, $attachment, $to));
         } catch (Throwable $e) {
             ChannelLog::warning('outbox.delivery_exception', ['message_id' => $message->id, 'error_class' => class_basename($e)]);
+            if (! $deferred) {
+                throw $e;
+            }
 
             return $this->unknown($message);
         }
 
-        if (($result['reason'] ?? null) === 'transport_error'
-            || (($result['ok'] ?? false) && (! is_string($result['message_id'] ?? null) || trim($result['message_id']) === ''))) {
+        if ($deferred && (($result['reason'] ?? null) === 'transport_error'
+            || (($result['ok'] ?? false) && (! is_string($result['message_id'] ?? null) || trim($result['message_id']) === '')))) {
             return $this->unknown($message);
         }
 

@@ -11,11 +11,13 @@ use App\Models\Plan;
 use App\Services\Marketing\MarketingMessageDispatcher;
 use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Marketing\WhatsappOutboxService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 /** Synthetic local messages/provider only; no real WhatsApp or production DB. */
@@ -98,7 +100,8 @@ class OutboxConcurrencyRecoveryTest extends TestCase
 
     public function test_a_transport_timeout_has_unknown_acceptance_and_is_not_automatically_resent(): void
     {
-        $message = $this->queued();
+        // Deferred advisor path only: any other outbound is retried (see OutboxDeliveryTest).
+        $message = $this->queued(['metadata' => ['recipient' => '573000000001', 'outbox_deferred' => true]]);
         $requests = 0;
         Http::fake(function () use (&$requests) {
             $requests++;
@@ -113,6 +116,48 @@ class OutboxConcurrencyRecoveryTest extends TestCase
         $this->assertSame('unknown', data_get($message->fresh()->metadata, 'outbox_delivery.state'));
         $this->artisan('marketing:retry-outbox')->assertSuccessful();
         $this->assertSame(1, $requests);
+    }
+
+    public function test_an_exception_inside_the_send_is_unknown_only_on_the_deferred_path(): void
+    {
+        $deferred = $this->queued(['metadata' => ['recipient' => '573000000001', 'outbox_deferred' => true]]);
+        $plain = $this->queued();
+        Http::fake();
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_contains($query->sql, 'marketing_message_attachments')) {
+                throw new RuntimeException('synthetic failure inside the send block');
+            }
+        });
+        $outbox = app(WhatsappOutboxService::class);
+        $this->assertSame('delivery_outcome_unknown', $outbox->deliver($deferred, '573000000001')['reason']);
+        $this->assertSame('dead', $deferred->fresh()->status);
+        $thrown = null;
+        try {
+            $outbox->deliver($plain, '573000000001');
+        } catch (RuntimeException $e) {
+            $thrown = $e;
+        }
+        $this->assertSame('synthetic failure inside the send block', $thrown?->getMessage(),
+            'Outside the deferred path the exception reaches the caller.');
+        $this->assertSame('queued', $plain->fresh()->status);
+        $this->assertSame('in_flight', data_get($plain->fresh()->metadata, 'outbox_delivery.state'));
+        Http::assertNothingSent();
+    }
+
+    public function test_an_accepted_post_without_a_provider_id_is_unknown_only_on_the_deferred_path(): void
+    {
+        $deferred = $this->queued(['metadata' => ['recipient' => '573000000001', 'outbox_deferred' => true]]);
+        $plain = $this->queued();
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => []], 200)]);
+        $outbox = app(WhatsappOutboxService::class);
+        $this->assertSame('delivery_outcome_unknown', $outbox->deliver($deferred, '573000000001')['reason']);
+        $this->assertSame('unknown', data_get($deferred->fresh()->metadata, 'outbox_delivery.state'));
+        $result = $outbox->deliver($plain, '573000000001');
+        $this->assertSame('provider_send_failed', $result['reason']);
+        $this->assertFalse($result['retryable']);
+        $this->assertSame('dead', $plain->fresh()->status);
+        $this->assertNotSame('unknown', data_get($plain->fresh()->metadata, 'outbox_delivery.state'));
+        Http::assertSentCount(2);
     }
 
     public function test_an_expired_inflight_attempt_becomes_visible_unknown_without_a_new_post(): void

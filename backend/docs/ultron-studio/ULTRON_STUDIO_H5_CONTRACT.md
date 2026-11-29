@@ -681,3 +681,22 @@ Siguiendo M1-15 y A49-9, las protecciones 5–8 del H9 ceden documentalmente **s
 | A412-9 | **Aceptación pendiente y riesgos no dispensados:** se conservan 17 de 20 finales del modelo, 12 de 20 primeros borradores, máximo de 320 caracteres comerciales y cero errores graves, recortes o respaldos injustificados. Siguen declarados el contador que excluye URLs, la posible inferencia repetida tras un timeout, la detección semántica acotada y los límites de los bloqueos y de la entrega externa. |
 
 **Sello y reproducción:** [sumas de los cuatro documentos](plans/informes-h9/pt17-coherencia-h9-1-enmienda.sha256) y comprobación sin escrituras incluida en el acta. Es integridad de contenido y transcripción de la autorización, no un PASS de H9 ni una aceptación comercial.
+
+
+## Enmienda A4-13 · PT-17 revisión `.7`: correcciones de riesgo en producción (28-11-2026)
+
+**Identificador:** `PT17-R7-RIESGOS-1`. **Autoridad:** aprobación expresa del propietario del 28-11-2026 («APRUEBO registrar la enmienda documental PT17-R7-RIESGOS-1…»). Acta y matriz de los siete cambios en [la enmienda cerrada](plans/informes-h9/enmienda-pt17-r7-riesgos.md); transcripción literal, huellas y comprobaciones en [el registro autorizado](plans/informes-h9/pt17-r7-riesgos-1-manifiesto-autorizado.json). Se aplican A410-3 y A411-3; no se modifican ni se amplían A4-10, A4-11 ni A4-12.
+
+| Registro | Alcance y condición |
+|---|---|
+| A413-1 | **Alcance cerrado:** siete archivos, sobre el commit `3fba11cc`. Cuatro de producto: `backend/app/Services/Marketing/WhatsappOutboxService.php`, `backend/app/Jobs/ProcessMetaWebhookEvent.php`, `backend/app/Jobs/SendUltronEventToN8n.php` y `backend/app/Console/Commands/RetryWhatsappOutbox.php`. Tres de pruebas: `OutboxDeliveryTest.php`, `OutboxConcurrencyRecoveryTest.php` y `UltronDeliveryJobExclusionTest.php`. No es permiso por directorio ni cambios futuros. |
+| A413-2 | **Huellas exactas, recalculadas antes de registrar:** siete vinculaciones = `ead89c10d893dc52a226e9b6b1dec666461e98f6de721e9876071336339e7d20`; las cuatro de producto = `7a40b93be861cf36f05bc0fe62e6c4cb0975fbcc1a83aaa9ec5b1bbb6ce5c09a`. La diferencia de código son exactamente esos siete archivos. Cualquier diferencia posterior exige nueva revisión y autorización del alcance. |
+| A413-3 | **Qué corrigen** (revisión independiente de riesgo en producción): I1, el resultado desconocido sin reintento queda solo para el camino diferido del asesor, y el resto del tráfico se reintenta como en producción; I2, el cerrojo de `ProcessMetaWebhookEvent` (100 s) y de `SendUltronEventToN8n` (280 s) caduca antes del reintento de su cola; I3, un fallo de la conciliación de recibos no impide los reintentos, y no se oculta. |
+| A413-4 | **Archivos atados a enmiendas anteriores:** `WhatsappOutboxService.php` y `ProcessMetaWebhookEvent.php` son dos de los tres compartidos de WhatsApp de A4-11 (la guarda `MetaTemplateRoutesTest` los compara con el último commit); `SendUltronEventToN8n.php` está en la zona de H9. `MarketingMessageDispatcher.php` no cambia. |
+| A413-5 | **Soportes separados:** esta adición, la fila L9-128 de H9, el acta, el registro JSON, el sello y la propuesta. Son documentación de la autorización. |
+| A413-6 | **Historia preservada:** el texto previo de H5 y H9 se reconstruye quitando exclusivamente las dos adiciones de esta enmienda y coincide con los objetos Git de `3fba11cc`. Nada anterior se reescribe. |
+| A413-7 | **Guardas y pruebas intactas:** ninguna guarda cambia y no se elimina ninguna prueba. Meta se ejecuta tras el commit; H9 sigue en FAIL hasta la integración real en `main`. No se presume ningún PASS. |
+| A413-8 | **Alcance de la autorización:** registro documental y commit en la rama `fix/pt17-limite-generacion`. Merge a `main`, push adicional, despliegue y publicación comercial, NO autorizados. |
+| A413-9 | **Lo que queda distinto de producción y riesgos no dispensados:** un reintento tras un timeout puede duplicar un mensaje si Meta ya lo aceptó (comportamiento actual de producción, conservado); un intento no diferido que expira en vuelo queda «desconocido» a los 300 s. Siguen declarados los riesgos de A411-10 y la aceptación comercial pendiente de A411-9. |
+
+**Sello y reproducción:** [sumas de los documentos](plans/informes-h9/pt17-r7-riesgos-1-enmienda.sha256) y comprobación sin escrituras incluida en el acta.

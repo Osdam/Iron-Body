@@ -53,7 +53,11 @@ class SendUltronEventToN8n implements ShouldBeUnique, ShouldQueue
 
     public function middleware(): array
     {
-        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(300)];
+        // El cerrojo caduca a los 280 s: menos que los 300 s de `retry_after`
+        // del carril `commercial` (config/queue.php), para que el reintento de
+        // la cola tras la muerte de un worker lo encuentre libre; y más que los
+        // 120 s de `--timeout` de ese worker, para cubrir una ejecución viva.
+        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(280)];
     }
 
     public function handle(MarketingAgentSwitch $agentSwitch): void

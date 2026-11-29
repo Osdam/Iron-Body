@@ -70,4 +70,20 @@ class UltronDeliveryJobExclusionTest extends TestCase
         $other->assertNotReleased();
         $this->assertGreaterThan(0, $middleware->expiresAfter);
     }
+
+    #[DataProvider('eventJobs')]
+    public function test_the_execution_lease_expires_before_the_lane_redelivers_a_job_whose_worker_died(string $class): void
+    {
+        $job = new $class(999021);
+        [$middleware] = $job->middleware();
+        $lane = collect(config('queue.lanes'))->firstWhere('queue', $job->queue);
+        $this->assertNotNull($lane, 'The job must be born on a configured lane.');
+        $retryAfter = (int) config('queue.connections.'.$lane['connection'].'.retry_after');
+        $this->assertGreaterThan(0, $retryAfter);
+        // A dead worker never releases its lease. If the lease outlived the
+        // lane's retry_after, the queue's own redeliveries would find it held
+        // and burn the job's tries before the lease expires.
+        $this->assertLessThan($retryAfter, $middleware->expiresAfter,
+            "The lease must expire before the {$lane['connection']} lane redelivers the job (retry_after {$retryAfter} s).");
+    }
 }

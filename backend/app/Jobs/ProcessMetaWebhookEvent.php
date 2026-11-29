@@ -68,7 +68,13 @@ class ProcessMetaWebhookEvent implements ShouldQueue
         // Exclude execution, not enqueue: a lost job must remain replayable
         // while an old enqueue lock still exists. Processed status and message
         // uniqueness deduplicate effects; this lease still excludes live jobs.
-        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(300)];
+        //
+        // El cerrojo caduca a los 100 s: menos que los 120 s de `retry_after`
+        // del carril `whatsapp` (config/queue.php), para que el reintento de la
+        // cola tras la muerte de un worker lo encuentre libre en vez de agotar
+        // los intentos; y más que los 60 s de `--timeout` de ese worker, para
+        // seguir cubriendo una ejecución viva.
+        return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(100)];
     }
 
     public function handle(
