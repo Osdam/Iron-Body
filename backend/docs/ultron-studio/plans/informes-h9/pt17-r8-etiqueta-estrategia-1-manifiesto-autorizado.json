@@ -1,0 +1,73 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "PT17-R8-ETIQUETA-ESTRATEGIA-1",
+  "status": "AUTHORIZED_MINIMAL_FIX_AND_CHAIN",
+  "recordedAtUtc": "2026-11-29T22:23:05Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 29-11-2026 (Bogotá), en respuesta al informe del lead sobre el segundo turno de la quinta prueba real y a sus dos opciones (A: arreglo hoy y repetir la prueba; B: parar)",
+    "ownerApproved": true,
+    "verbatim": "Claude, autorizo la opción A. Quiero corregir hoy el fallo del campo descriptivo que supera los 60 caracteres y completar PT-17. Autorizo la corrección mínima, las pruebas de regresión, la revisión independiente, el commit, la integración en main y el despliegue controlado, siempre que las verificaciones de seguridad sean satisfactorias. La corrección debe limitarse a normalizar ese campo descriptivo. No elimines validaciones importantes ni modifiques la versión c9.8, los prompts, los precios, n8n o las reglas comerciales. Autorizo también una nueva conversación limpia exclusivamente para mi línea canaria, conservando íntegramente las evidencias de las conversaciones anteriores. Después del despliegue, verifica que el campo se registre correctamente y repitamos los tres mensajes de WhatsApp, uno por uno. Si encuentras otro fallo, identifica su causa antes de ampliar el alcance. No ejecutes cambios adicionales sin mi autorización. Prioridad absoluta: cerrar PT-17 hoy.",
+    "scope": "Corrección mínima limitada a normalizar proposal.strategy_goal, pruebas de regresión, revisión independiente, commit, integración en main, despliegue controlado, una conversación canaria limpia y repetir los tres mensajes. Fuera: versión c9.8, prompts, precios, n8n, reglas comerciales y cualquier otro cambio."
+  },
+  "origin": "Quinta prueba real, turno de planes (conversación canaria #980, 29-11-2026 22:01:30 UTC, ejecución de n8n 1178861, acción 9071): borrador del modelo comprobado sin reescritura y aprobado por el revisor; el commit contestó 422 porque proposal.strategy_goal traía 75 caracteres («Presentar la lista oficial de planes y responder la consulta sobre precios.») y la regla es max:60; el flujo se rindió y salió el texto curado (recovery.reason = validation_error). Criterio A4 no cumplido.",
+  "rootCause": "El prompt compacto del turno de lista (UltronListTurnPrompts) no acota strategy_goal (la base del estratega sí: «strategy_goal, uno de: collect_data, …»); el esquema JSON del estratega lo deja como texto libre; «Preparar Commit» lo pasa tal cual; el commit rechazaba el turno entero. El laboratorio no lo veía: su recorrido del motor no pasa por la validación del commit ni guarda ese campo (25 casos de la medición de la .8: ninguno lo conserva).",
+  "change": "UltronController::commit() llama antes de validar a boundStrategyGoal(): si proposal.strategy_goal es un texto de más de 60 caracteres, lo deja en rtrim(mb_substr(…, 0, 60)). La regla sigue siendo nullable|string|max:60 (con la constante STRATEGY_GOAL_MAX). Nada más cambia para valores de 60 o menos, para lo que no es un texto ni para ningún otro campo.",
+  "baseCommit": "8af285342abf5ff28633f2dcce7198ac63a3c14f",
+  "baseTreeEqualsMain": "8c56a86864021bbb73fa5cf3c1fbb4a62b28451c (git diff --quiet 8af28534 8c56a868)",
+  "bindings": [
+    {
+      "path": "backend/app/Http/Controllers/Api/Internal/UltronController.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "fef28ef8ccd346d317eb87996dbece6360b33bade58f2ec092ed6378bbc90d50",
+      "beforeSource": "git:8af285342abf5ff28633f2dcce7198ac63a3c14f",
+      "afterSha256": "f34ba55b8bd615edee107c166f73e3a3962d5167672847d24b10ec5401f141a9",
+      "afterBytes": 31631,
+      "added": 34,
+      "removed": 1
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialContractFlowTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "3b07c98d4f8e32ed719cbcab6e5082823084bc00f86d68968ec18f3b6256e38c",
+      "beforeSource": "git:8af285342abf5ff28633f2dcce7198ac63a3c14f",
+      "afterSha256": "ef157f6b59c955cc5963e870da5dcb79e5150af89a5af0b2daec8e28b742a421",
+      "afterBytes": 47819,
+      "added": 90,
+      "removed": 0
+    }
+  ],
+  "allBindingsCanonicalSha256": "821d6ef85596ba8c1d2becd4fcf2dc3387a47d25a9f609818cae2a09ef55dfc2",
+  "h9ProtectedZone": [
+    "backend/app/Http/Controllers/Api/Internal/UltronController.php"
+  ],
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "nodesHash": "7eaae741e028857b33d6e752c642477459ebe990cdfa4cdb8ac51271a1b8df65",
+    "repositoryFlowSha256": "e0146356c1ff415f4fb758ea4d8cddc19932203852d606bc39067a6d26bf4f27",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio)"
+  },
+  "verification": {
+    "pruebas": "con el controlador sin corregir, el caso real falla con el mismo 422 de producción (4 fallos de 59); corregido, `UltronCommercialContractFlowTest` da 60 pruebas y 1 122 aserciones en verde. `tests/Feature/Marketing` entero (ejecutado antes de añadir la última prueba, que pidió la revisión): 3 181 pruebas y 31 293 aserciones en verde, con las 14 omitidas de siempre. Paridad del motor, `StudioListN8nFlowTest` y `UltronCommit*`: 280 pruebas y 5 935 aserciones en verde. Guardas estáticas: 148 de 149; el rojo es la puerta de diff del H9, que en la rama se compara con un `origin/main` atrasado y solo pasa sobre `main`. Pint, en verde.",
+    "revisiones": "independiente (`reviewer`), APROBADO CON OBSERVACIONES, sin bloqueantes; seguridad (`api-security-specialist`), SATISFACTORIA CON OBSERVACIONES, sin bloqueantes. Atendida la observación común: una prueba de que, con la etiqueta larga, un campo ajeno al contrato sigue tumbando el commit (`unexpected_fields`). Documentadas y no corregidas, por no ampliar el alcance: el recorte no deja marca de que ocurrió, y puede partir una palabra o separar una letra de su tilde. Preexistente y fuera de alcance, anotado por seguridad: la puerta no tiene tope de cuerpo propio y el acta imprime la etiqueta sin neutralizar el formato de consola.",
+    "resumenFila": "Pruebas: sin la corrección el caso real falla con el mismo 422 y con ella pasa; 60 pruebas del archivo, 3 181 de Marketing y 280 de paridad y commit, en verde. Revisión independiente y de seguridad, una pasada cada una, sin bloqueantes.",
+    "leadOnFinalTreeUtc": "2026-11-29T22:22:29Z",
+    "redBeforeFix": "Tests: 59, Failures: 4 (HTTP 422: «The proposal.strategy goal field must not be greater than 60 characters.»)",
+    "greenAfterFix": "OK (60 tests, 1122 assertions)",
+    "marketingFeatureSuite": "OK, 3181 tests, 31293 assertions, 14 skipped (antes de la última prueba añadida)",
+    "parityAndCommitTests": "OK (280 tests, 5935 assertions)",
+    "staticGuards": "149 tests, 1 failure: OutreachIsolationTest (puerta de diff del H9 frente a un origin/main local atrasado); pasa sobre el merge real",
+    "independentReview": "reviewer, solo lectura, una pasada: APROBADO CON OBSERVACIONES, sin bloqueantes",
+    "securityReview": "api-security-specialist, solo lectura, una pasada: SATISFACTORIA CON OBSERVACIONES, sin bloqueantes"
+  },
+  "notDispensed": [
+    "No concede PASS a la quinta prueba real: la deciden los turnos reales.",
+    "La etiqueta queda recortada, no corregida en origen: acotarla en el prompt compacto del turno de lista cambiaría el paquete compilado y exige otra versión y otra autorización.",
+    "La guarda de diff del H9 sigue en FAIL en la rama y pasa sobre main; Meta se ejecuta tras el commit."
+  ]
+}
