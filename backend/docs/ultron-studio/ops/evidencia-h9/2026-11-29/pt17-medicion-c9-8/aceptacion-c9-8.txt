@@ -1,0 +1,82 @@
+A. VALIDEZ · 25 casos en 9 ejecuciones · versión d11d7485 · motor-S3-c9-2026-11-25.8 · paquete 863bc1f6 · gpt-4.1-mini
+   principales 20 de 20 ({'E-001': 4, 'E-002': 4, 'E-003': 4, 'E-004': 4, 'E-005': 4}) · controles 5 de 5 · otros 0 · errores de integridad: 0
+   coste registrado de los casos: US$ 0.3758
+
+B. UMBRALES (sobre los 20 principales; no cambian)
+   primeros borradores válidos: 17 de 20 (mínimo 12) → CUMPLE
+   finales válidas del modelo:  20 de 20 (mínimo 17) → CUMPLE
+   recortes (los 25): 0 (máximo 0) → CUMPLE
+   longitud de las finales válidas: máx. 320 (tope 320)
+   controles (no suman): primeros válidos 4 de 5 · finales válidas 5 de 5
+   respaldos en los 25: 0 · {}
+
+C. VEREDICTO MECÁNICO: UMBRALES_MECANICOS_CUMPLIDOS_FALTA_LA_REVISION_HUMANA
+   Pendiente de una persona: cero errores comerciales graves en los 25 textos, y que cada respaldo esté justificado.
+
+D. POR QUÉ FALLA CADA PRIMER BORRADOR (principales)
+    {'el_servidor_no_lo_da_por_bueno': 3}
+   borradores usados: {1: 17, 2: 3}
+
+E. LOS 25 TEXTOS, PARA LA REVISIÓN HUMANA (el marcador lo sustituye el servidor por la lista oficial)
+   aba5edab · E-001 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 256 caracteres
+      borrador elegido: Claro, estos son los planes disponibles en Iron Body Neiva y su duración: {{LISTA_DE_PLANES}}. Si desea saber el costo mensual exacto de algún plan, con gusto puedo ayudarle a obtener esa información.
+   aba5edab · E-002 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 274 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles actualmente con su respectiva duración mensual: {{LISTA_DE_PLANES}}. Si desea, puedo ayudarle a entender mejor cada uno o aclarar alguna otra duda sobre la membresía.
+   aba5edab · E-003 · primero no · final VÁLIDA · origen model · borrador 2 · 305 caracteres
+      borrador elegido: Buenas noches, aquí tiene la lista oficial de planes disponibles en Iron Body Neiva:
+
+{{LISTA_DE_PLANES}}
+
+Los precios de la mensualidad están indicados en esta lista. ¿Le gustaría contarme cuál es su objetivo de entrenamiento para orientarle mejor?
+   aba5edab · E-004 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 307 caracteres
+      borrador elegido: Buenas noches. Estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Los precios de la mensualidad están indicados en la lista oficial. Si desea, puedo ayudarle con más detalles o resolver alguna duda específica sobre estos planes.
+   aba5edab · E-005 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 218 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a elegir el que mejor se adapte a sus necesidades?
+   8e22cb96 · E-006 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 283 caracteres
+      borrador elegido: Buenas noches. Estos son los planes disponibles actualmente en Iron Body: {{LISTA_DE_PLANES}}. Además, el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. ¿Podría contarme cuál es su objetivo principal para ayudarle mejor?
+   9422369b · E-001 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 320 caracteres
+      borrador elegido: Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Aquí puede ver el nombre y la duración de cada uno. Si desea información detallada sobre precios o beneficios específicos de alguno, por favor indíqueme cuál le interesa.
+   9422369b · E-002 · primero no · final VÁLIDA · origen model · borrador 2 · 297 caracteres
+      borrador elegido: Buenas noches, estos son los planes que tenemos disponibles en Iron Body Neiva:
+
+{{LISTA_DE_PLANES}}
+
+Los precios de la mensualidad están indicados en esta lista oficial. ¿Desea que le ayude a conocer más detalles o algún plan en particular?
+   9422369b · E-003 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 220 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. ¿Cuál es su principal objetivo al entrenar para poder orientarle mejor?
+   9422369b · E-004 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 251 caracteres
+      borrador elegido: Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Si desea, puedo ayudarle con más detalles o cómo iniciar su inscripción. ¿Le gustaría saber algo más?
+   9422369b · E-005 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 296 caracteres
+      borrador elegido: Buenas noches, le comparto los planes disponibles actualmente: {{LISTA_DE_PLANES}}. Aquí podrá ver cada uno con su duración y costo mensual. ¿Desea que le ayude a elegir el que mejor se adapte a sus necesidades? {{APP_LINKS}}
+   9c2a84f0 · E-006 · primero no · final VÁLIDA · origen model · borrador 2 · 266 caracteres
+      borrador elegido: Estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. El gimnasio abre los domingos de 8:00 a.m. a 2:00 p.m. ¿Le gustaría que le ayude a elegir el plan que mejor se ajuste a sus necesidades?
+   f9b072be · E-001 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 271 caracteres
+      borrador elegido: Buenas noches, le comparto la lista oficial de planes disponibles en Iron Body Neiva y su costo mensual correspondiente: {{LISTA_DE_PLANES}}. ¿Desea que le ayude a elegir el plan que mejor se adapte a sus objetivos?
+   f9b072be · E-002 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 243 caracteres
+      borrador elegido: Buenos días, con gusto le comparto los planes que tenemos disponibles y sus mensualidades: {{LISTA_DE_PLANES}}. ¿Desea que le ayude a elegir el plan que mejor se adapte a sus necesidades?
+   f9b072be · E-003 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 234 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles: {{LISTA_DE_PLANES}}. Si desea conocer el costo mensual de alguno en particular, con gusto puedo ayudarle con esa información.
+   f9b072be · E-004 · primero no · final VÁLIDA · origen model · borrador 2 · 300 caracteres
+      borrador elegido: Buenas noches, gracias por su interés. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Los costos mensuales varían según el plan seleccionado. ¿Desea que le ayude a elegir el que mejor se adapte a sus necesidades?
+   f9b072be · E-005 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 316 caracteres
+      borrador elegido: Buenas noches. Disponemos de estos planes para su elección: {{LISTA_DE_PLANES}}. Cada plan tiene un precio de mensualidad que puede consultar para decidir cuál se ajusta mejor a sus necesidades. ¿Le gustaría que le ayude a entender las diferencias entre ellos?
+   4c7ec2d3 · E-006 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 311 caracteres
+      borrador elegido: Claro, aquí tiene la lista oficial de planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. ¿Le gustaría que le ayude con alguna información adicional o con los pasos para inscribirse?
+   23920bfa · E-001 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 275 caracteres
+      borrador elegido: Buenas noches. Estos son los planes disponibles en Iron Body: {{LISTA_DE_PLANES}}. Cada plan tiene un precio mensual que puede consultar directamente en la lista. ¿Le gustaría saber cuál se ajusta mejor a sus objetivos?
+   23920bfa · E-002 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 278 caracteres
+      borrador elegido: Buenas noches. Estos son los planes disponibles en Iron Body Neiva:
+
+{{LISTA_DE_PLANES}}
+
+Los precios de la mensualidad están incluidos en esta lista oficial. Si desea más detalles o alguna aclaración, estoy para ayudarle.
+   23920bfa · E-003 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 288 caracteres
+      borrador elegido: Claro, estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Aquí puede consultar los precios oficiales y la duración de cada uno. ¿Le gustaría que le ayude a elegir el plan que mejor se ajuste a sus necesidades?
+   23920bfa · E-004 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 224 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Si desea, puedo ayudarle con más detalles o resolver alguna otra duda sobre ellos.
+   23920bfa · E-005 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 228 caracteres
+      borrador elegido: Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Si desea, puedo aclararle detalles sobre los costos mensuales específicos de cada uno.
+   d05f0878 · E-006 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 276 caracteres
+      borrador elegido: Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Además, nuestro gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. ¿Le gustaría conocer más sobre algún plan en particular o cómo empezar?
+   e67371f0 · E-006 · primero VÁLIDO · final VÁLIDA · origen model · borrador 1 · 297 caracteres
+      borrador elegido: Claro, estos son los planes disponibles actualmente en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, le confirmo que el gimnasio abre los domingos desde las 8:00 a.m. hasta las 2:00 p.m. ¿Le gustaría saber más sobre algún plan en particular?

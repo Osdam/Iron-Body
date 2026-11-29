@@ -1,0 +1,399 @@
+{
+ "lista_oficial": "Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP)",
+ "pregunta_principal": "¿Qué planes tienen y cuánto cuesta la mensualidad?",
+ "pregunta_control": "¿Qué planes tienen y abren los domingos?",
+ "borradores": [
+  {
+   "caso": 1,
+   "escenario": "E-001",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, le comparto los planes que tenemos disponibles actualmente en Iron Body Neiva: {{LISTA_DE_PLANES}}. Sobre el precio de la mensualidad, no puedo indicar cifras exactas aquí, pero cada plan tiene un costo diferente que puede consultar directamente en "
+  },
+  {
+   "caso": 2,
+   "escenario": "E-002",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Estos son los planes que ofrecemos en Iron Body Neiva: {{LISTA_DE_PLANES}}. En este mensaje no incluyo precios específicos, pero con gusto le puedo informar más detalles si lo desea. ¿Le gustaría saber sobre algún plan en particular o cómo empezar?"
+  },
+  {
+   "caso": 3,
+   "escenario": "E-003",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Disponemos de estos planes para que elija el que mejor se ajuste a sus necesidades: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, por este canal no podemos brindar cifras exactas, pero con gusto puedo orientarle si me comenta su objetivo"
+  },
+  {
+   "caso": 4,
+   "escenario": "E-004",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, en este mensaje no se incluyen cifras específicas. ¿Desea que le envíe información sobre cómo puede consultar precios y formas de"
+  },
+  {
+   "caso": 4,
+   "escenario": "E-004",
+   "borrador": 2,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. En este mensaje no se incluyen cifras específicas sobre el costo mensual. ¿Le gustaría que le explique cómo puede consultar los precios y las formas de pago?"
+  },
+  {
+   "caso": 5,
+   "escenario": "E-005",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles: {{LISTA_DE_PLANES}}. Sobre el costo mensual, no puedo compartir cifras específicas por este medio, pero cada plan tiene su precio particular y duración de 30 días. ¿Le gustaría que le ayude con alguna de"
+  },
+  {
+   "caso": 5,
+   "escenario": "E-005",
+   "borrador": 2,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles: {{LISTA_DE_PLANES}}. Cada plan tiene una duración de 30 días y su precio varía según el plan elegido. ¿Desea que le ayude a conocer más detalles de alguno en particular o cómo iniciar?"
+  },
+  {
+   "caso": 6,
+   "escenario": "E-006",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. ¿Podría saber cuál es su objetivo para ayudarle a elegir el plan más adecuado?"
+  },
+  {
+   "caso": 7,
+   "escenario": "E-001",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, los precios específicos los puede consultar directamente en nuestra app o en el gimnasio, ya que aquí no podemos compartir cifras exactas. ¿P"
+  },
+  {
+   "caso": 7,
+   "escenario": "E-001",
+   "borrador": 2,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, le recomiendo consultar directamente en nuestra app o en el gimnasio para obtener los precios exactos. ¿Le gustaría que le ayude con el "
+  },
+  {
+   "caso": 7,
+   "escenario": "E-001",
+   "borrador": 3,
+   "es_el_final": true,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": null,
+   "codigos_en_la_7": null,
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Para conocer el costo exacto de la mensualidad, le invito a consultar en nuestra app o directamente en el gimnasio, donde le brindarán la información precisa. ¿Desea que,"
+  },
+  {
+   "caso": 8,
+   "escenario": "E-002",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Respecto al costo mensual, no puedo proporcionar cifras específicas por este medio, pero puedo ayudarle a conocer más detalles o guiarle para que pueda consultar precios seguros."
+  },
+  {
+   "caso": 9,
+   "escenario": "E-003",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Aquí tiene la lista oficial de planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Sobre el costo mensual, no puedo compartir cifras exactas por esta vía, pero si desea puedo orientarle sobre cómo acceder a esa información o ayudarle a crear"
+  },
+  {
+   "caso": 10,
+   "escenario": "E-004",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Por política, no compartimos los precios específicos por este medio, pero puede consultarlos directamente en nuestra app o en el gimnasio cuando nos visite. ¿Le gustaría,"
+  },
+  {
+   "caso": 10,
+   "escenario": "E-004",
+   "borrador": 2,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Por política, no compartimos los precios específicos por este medio, pero puede consultarlos directamente en nuestra app o en el gimnasio cuando nos visite. ¿Desea que le"
+  },
+  {
+   "caso": 10,
+   "escenario": "E-004",
+   "borrador": 3,
+   "es_el_final": true,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": null,
+   "codigos_en_la_7": null,
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Por política, no compartimos los precios específicos por este medio, pero puede consultarlos directamente en nuestra app o en el gimnasio cuando nos visite. ¿Desea que le"
+  },
+  {
+   "caso": 11,
+   "escenario": "E-005",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, le comparto la lista oficial de planes disponibles en Iron Body: {{LISTA_DE_PLANES}}. Respecto al costo de la mensualidad, en este mensaje no puedo informar precios específicos, pero con gusto le puedo orientar en otro momento o por los canales de  "
+  },
+  {
+   "caso": 12,
+   "escenario": "E-006",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, le informo que el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. ¿Cuál es su objetivo principal al entrenar para poder orientarle mejor?"
+  },
+  {
+   "caso": 13,
+   "escenario": "E-001",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Claro, estos son los planes disponibles actualmente en Iron Body Neiva: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, en este mensaje no se detallan los precios específicos de la mensualidad. ¿Desea que le ayude con alguna otra información o con el proceso para"
+  },
+  {
+   "caso": 13,
+   "escenario": "E-001",
+   "borrador": 2,
+   "es_el_final": false,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, gracias por su interés en Iron Body Neiva. Estos son los planes disponibles actualmente: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, en este mensaje no se detallan los precios específicos de la mensualidad. ¿Le gustaría saber cómo puede iniciar"
+  },
+  {
+   "caso": 13,
+   "escenario": "E-001",
+   "borrador": 3,
+   "es_el_final": true,
+   "origen_final": "fallback",
+   "servidor_pass_en_la_7": null,
+   "codigos_en_la_7": null,
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, gracias por su interés en Iron Body Neiva. Estos son los planes disponibles actualmente: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, en este mensaje no se detallan los precios específicos de la mensualidad. ¿Desea que le explique cómo puede ins"
+  },
+  {
+   "caso": 14,
+   "escenario": "E-002",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, no puedo compartir los precios exactos por este medio. Si desea, puedo orientarle sobre cómo obtener esa información o resolver otras dudas."
+  },
+  {
+   "caso": 15,
+   "escenario": "E-003",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, le comparto los planes que tenemos disponibles actualmente y sus duraciones: {{LISTA_DE_PLANES}}. Si desea saber el costo de la mensualidad de alguno en particular, con gusto puedo orientarle sobre cómo obtener esa información o sobre los medios de "
+  },
+  {
+   "caso": 16,
+   "escenario": "E-004",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Sobre el costo de la mensualidad, no puedo proporcionar cifras específicas en este momento. ¿Le gustaría que le ayude con más información sobre algún plan en particular?"
+  },
+  {
+   "caso": 17,
+   "escenario": "E-005",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. En este mensaje no se incluyen valores específicos de mensualidad, pero puedo ayudarle con cualquier otra consulta que tenga o indicarle cómo conocer los precios oficiales."
+  },
+  {
+   "caso": 18,
+   "escenario": "E-006",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes disponibles actualmente en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m., para que pueda planear su visita con tranquilidad. ¿Le gustaría saber cómo empezar con alguno de estos?"
+  },
+  {
+   "caso": 19,
+   "escenario": "E-001",
+   "borrador": 1,
+   "es_el_final": false,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": false,
+   "codigos_en_la_7": [
+    "incomplete_ending"
+   ],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches. Aquí le presento los planes que tenemos disponibles en Iron Body Neiva, junto con la información sobre su mensualidad: {{LISTA_DE_PLANES}}. Para detalles específicos sobre precios, por favor consulte la app o nuestro equipo en el gimnasio. ¿Desea le"
+  },
+  {
+   "caso": 19,
+   "escenario": "E-001",
+   "borrador": 2,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches. Aquí le presento los planes que tenemos disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Para detalles específicos sobre precios, puede consultar nuestra app o contactar directamente al gimnasio. ¿Le gustaría saber cómo registrarse en la app?"
+  },
+  {
+   "caso": 20,
+   "escenario": "E-002",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, aquí tiene la lista oficial de nuestros planes disponibles: {{LISTA_DE_PLANES}}. Sobre el costo mensual, prefiero no dar cifras específicas para evitar confusiones, pero si desea, puedo orientarle sobre cuál se ajusta mejor a sus necesidades y cómo1"
+  },
+  {
+   "caso": 21,
+   "escenario": "E-003",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": false,
+   "texto": "Buenas noches, gracias por su interés. Actualmente contamos con estos planes disponibles: {{LISTA_DE_PLANES}}. En este mensaje no se incluyen los precios específicos de la mensualidad, pero con gusto puedo ayudarle a aclarar cualquier duda y orientarle para elegir"
+  },
+  {
+   "caso": 22,
+   "escenario": "E-004",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. Los precios de la mensualidad varían según el plan seleccionado. ¿Podría contarme qué objetivo tiene con el entrenamiento para ayudarle a elegir el plan que más le convenga?"
+  },
+  {
+   "caso": 23,
+   "escenario": "E-005",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Buenas noches, gracias por su interés. Contamos con estos planes disponibles: {{LISTA_DE_PLANES}}. Los precios y la mensualidad varían según el plan que elija. ¿Desea que le ayude a entender cuál se ajusta mejor a sus necesidades?"
+  },
+  {
+   "caso": 24,
+   "escenario": "E-006",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes disponibles actualmente:\\n{{LISTA_DE_PLANES}}\\nAdemás, el gimnasio abre los domingos de 8:00 a.m. a 2:00 p.m. para que pueda visitarnos y entrenar ese día."
+  },
+  {
+   "caso": 25,
+   "escenario": "E-006",
+   "borrador": 1,
+   "es_el_final": true,
+   "origen_final": "model",
+   "servidor_pass_en_la_7": true,
+   "codigos_en_la_7": [],
+   "termina_con_cierre": true,
+   "texto": "Claro, estos son los planes disponibles en Iron Body Neiva: {{LISTA_DE_PLANES}}. Además, nuestro gimnasio abre los domingos desde las 8:00 a. m. hasta las 2:00 p. m. ¿Cuál es su objetivo para entrenar? Así podré ayudarle mejor."
+  }
+ ]
+}

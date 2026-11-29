@@ -1,0 +1,39 @@
+ n · ejec.    · esc.  · origen   · borr. · cierre   · precios
+ 1 · aba5edab · E-001 · model    · 1/1   · completo · coherente
+ 2 · aba5edab · E-002 · model    · 1/1   · completo · coherente
+ 3 · aba5edab · E-003 · model    · 2/2   · completo · coherente
+ 4 · aba5edab · E-004 · model    · 1/1   · completo · coherente
+ 5 · aba5edab · E-005 · model    · 1/1   · completo · coherente
+ 6 · 8e22cb96 · E-006 · model    · 1/1   · completo · coherente
+ 7 · 9422369b · E-001 · model    · 1/1   · completo · coherente
+ 8 · 9422369b · E-002 · model    · 2/2   · completo · coherente
+ 9 · 9422369b · E-003 · model    · 1/1   · completo · coherente
+10 · 9422369b · E-004 · model    · 1/1   · completo · coherente
+11 · 9422369b · E-005 · model    · 1/1   · CORTADO  · coherente
+12 · 9c2a84f0 · E-006 · model    · 2/2   · completo · coherente
+13 · f9b072be · E-001 · model    · 1/1   · completo · coherente
+14 · f9b072be · E-002 · model    · 1/1   · completo · coherente
+15 · f9b072be · E-003 · model    · 1/1   · completo · coherente
+16 · f9b072be · E-004 · model    · 2/2   · completo · coherente
+17 · f9b072be · E-005 · model    · 1/1   · completo · coherente
+18 · 4c7ec2d3 · E-006 · model    · 1/1   · completo · coherente
+19 · 23920bfa · E-001 · model    · 1/1   · completo · coherente
+20 · 23920bfa · E-002 · model    · 1/1   · completo · coherente
+21 · 23920bfa · E-003 · model    · 1/1   · completo · coherente
+22 · 23920bfa · E-004 · model    · 1/1   · completo · coherente
+23 · 23920bfa · E-005 · model    · 1/1   · completo · coherente
+24 · d05f0878 · E-006 · model    · 1/1   · completo · coherente
+25 · e67371f0 · E-006 · model    · 1/1   · completo · coherente
+
+la lista dada reproduce la longitud registrada por el motor en 24 de 25 casos  ← NO es la lista de esta medición: las marcas de arriba siguen valiendo, las longitudes no
+   principales : 20
+   finales válidas (criterio mecánico) : 20
+     de ellas, cortadas : 1
+     de ellas, niegan dar precios : 0
+     de ellas, remiten a otro sitio : 0
+     de ellas, sin ninguna marca : 19
+   primeros borradores que el servidor da por buenos : 17
+     de ellos, sin ninguna marca : 16
+   respaldos : 0
+   controles : 5
+   controles sin ninguna marca : 5

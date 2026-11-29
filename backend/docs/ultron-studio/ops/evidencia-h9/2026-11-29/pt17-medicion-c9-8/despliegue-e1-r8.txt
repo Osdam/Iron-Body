@@ -1,0 +1,37 @@
+0. producción 152912d limpia · origin/main cb04eab · 2 commit(s) · ficheros: backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php backend/app/Services/Marketing/Ultron/UltronCommitService.php backend/app/Services/Marketing/Ultron/UltronDraftDefects.php backend/app/Services/Marketing/Ultron/UltronListedPriceDenial.php backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php backend/app/Services/Marketing/Ultron/UltronReplyEnding.php backend/app/Services/UltronStudio/StudioLabEngineCheck.php backend/app/Services/UltronStudio/StudioLabEngineFlow.php backend/app/Services/UltronStudio/StudioLabEngineTransport.php backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md backend/docs/ultron-studio/plans/informes-h9/enmienda-pt17-r8-precio-cierre.md backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-pt17-r8-precio-cierre.json backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-enmienda.sha256 backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-manifiesto-autorizado.json backend/tests/Feature/Marketing/UltronListedPriceDeniedFlowTest.php backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php backend/tests/Unit/Marketing/Ultron/Pt17MedicionC97.php backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php backend/tests/Unit/Marketing/Ultron/UltronListedPriceDenialTest.php backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php n8n/flujos/ultron-studio-s3/LEEME.md n8n/flujos/ultron-studio-s3/flujo-s3.json
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=cb04eab
+   root 644 backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronListedPriceDenial.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronReplyEnding.php
+   root 644 backend/app/Services/UltronStudio/StudioLabEngineCheck.php
+   root 644 backend/app/Services/UltronStudio/StudioLabEngineFlow.php
+   root 644 backend/app/Services/UltronStudio/StudioLabEngineTransport.php
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+   root 644 backend/docs/ultron-studio/plans/informes-h9/enmienda-pt17-r8-precio-cierre.md
+   root 644 backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-pt17-r8-precio-cierre.json
+   root 644 backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-manifiesto-autorizado.json
+   root 644 backend/tests/Feature/Marketing/UltronListedPriceDeniedFlowTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php
+   root 644 backend/tests/Unit/Marketing/Ultron/Pt17MedicionC97.php
+   root 644 backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/UltronListedPriceDenialTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php
+   root 644 backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php
+   root 644 backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php
+   root 644 n8n/flujos/ultron-studio-s3/LEEME.md
+   root 644 n8n/flujos/ultron-studio-s3/flujo-s3.json
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3273 → 3273
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach 152912d ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS

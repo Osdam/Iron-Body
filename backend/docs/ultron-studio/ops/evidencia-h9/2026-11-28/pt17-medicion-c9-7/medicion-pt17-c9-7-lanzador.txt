@@ -1,0 +1,48 @@
+inicio: 02:32:35 UTC · día de Bogotá 28-11-2026 · versión b4b707a8 · instrucciones motor-S3-c9-2026-11-25.7 · paquete 863bc1f617e1…
+cuenta 32 activa como Super Admin
+cierre automático programado en 25 min (pid 1453987)
+sesión guardada (600, sin imprimir) · cuenta 32 · Super Admin · 127 permisos · voice_lab_run · ultron.view
+copia local de la sesión: -rw------- 2959 bytes (no se imprime) · 02:32:40 UTC
+── MEDICIÓN FORMAL PT-17 · c9 · motor-S3-c9-2026-11-25.7 · 2026-11-29T02:32:40.407Z ──
+[versión b4b707a8] «Prueba de aceptación 6 · profesional 200 · c9.7» · APPROVED · contenido 24b29173 · íntegra: true
+[escenarios] principales: E-001, E-002, E-003, E-004, E-005 · control: E-006
+[comprobación previa] 02:32:42 UTC · compilador 9 · paquete 863bc1f617e1… · instrucciones motor-S3-c9-2026-11-25.7 · modelo gpt-4.1-mini
+[comprobación previa] máximo por lote de 5: US$ 0.3367 (esperado US$ 0.3155) · por control: US$ 0.0673 · lotes que faltan: 9 de 9 · peor caso de lo que falta: US$ 1.6833
+[comprobación previa] hoy: tope US$ 2.0000, comprometido US$ 0.0000, queda US$ 2.0000 · ejecuciones 0 de 20 · gastado por esta medición: US$ 0.0000 · gasto autorizado: US$ 2.0000
+[comprobación previa] la medición completa CABE en el peor caso, dentro del gasto autorizado: se lanza
+[lote 1 de 9 (5 principales)] 02:32:42 UTC · máximo US$ 0.3367 · gastado por la medición US$ 0.0000 · queda hoy US$ 2.0000 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · b7d446cb-39d2-4885-9332-9192fc374c51 · queued
+    TERMINADO 02:34:07 UTC · completed · {"stopReason":null}
+[lote 2 de 9 (control)] 02:34:08 UTC · máximo US$ 0.0673 · gastado por la medición US$ 0.0795 · queda hoy US$ 1.9205 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · db5b3d4f-4f0c-48f8-a837-bcb863ab5d9f · queued
+    TERMINADO 02:34:27 UTC · completed · {"stopReason":null}
+[lote 3 de 9 (5 principales)] 02:34:28 UTC · máximo US$ 0.3367 · gastado por la medición US$ 0.0941 · queda hoy US$ 1.9059 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · b129a4a9-a17a-416f-8a38-1abf0bf9a721 · queued
+    TERMINADO 02:35:53 UTC · completed · {"stopReason":null}
+[lote 4 de 9 (control)] 02:35:54 UTC · máximo US$ 0.0673 · gastado por la medición US$ 0.1819 · queda hoy US$ 1.8181 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · 986eeb38-5960-42dd-a549-e21a08faf516 · queued
+    TERMINADO 02:36:13 UTC · completed · {"stopReason":null}
+[lote 5 de 9 (5 principales)] 02:36:14 UTC · máximo US$ 0.3367 · gastado por la medición US$ 0.1964 · queda hoy US$ 1.8036 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · 91c217a1-552a-4dd3-858e-68f062eaefe7 · queued
+    TERMINADO 02:37:39 UTC · completed · {"stopReason":null}
+[lote 6 de 9 (control)] 02:37:40 UTC · máximo US$ 0.0673 · gastado por la medición US$ 0.2765 · queda hoy US$ 1.7235 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · 95dfa279-4720-4812-bb6f-81e82c7368f5 · queued
+    TERMINADO 02:37:59 UTC · completed · {"stopReason":null}
+[lote 7 de 9 (5 principales)] 02:38:00 UTC · máximo US$ 0.3367 · gastado por la medición US$ 0.2910 · queda hoy US$ 1.7090 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · a0c2205f-437d-4692-9844-3d6a25830645 · queued
+    TERMINADO 02:39:12 UTC · completed · {"stopReason":null}
+[lote 8 de 9 (control)] 02:39:13 UTC · máximo US$ 0.0673 · gastado por la medición US$ 0.3666 · queda hoy US$ 1.6334 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · 975e1cac-29ab-45b1-a9f7-df97b5b1b6f0 · queued
+    TERMINADO 02:39:32 UTC · completed · {"stopReason":null}
+[lote 9 de 9 (control)] 02:39:33 UTC · máximo US$ 0.0673 · gastado por la medición US$ 0.3811 · queda hoy US$ 1.6189 · permitida: true · negativa: null
+    LANZADO → HTTP 201 · aeb8c6a3-4401-408a-8ad3-ed8a3c47ba43 · queued
+    TERMINADO 02:39:52 UTC · completed · {"stopReason":null}
+[laboratorio al terminar] {"timezone":"America/Bogota","day":"2026-11-28","dailyCapMicros":2000000,"spentMicros":395635,"reservedMicros":0,"remainingMicros":1604365,"runCapMicros":500000,"runsToday":9,"maxRunsPerDay":20}
+[gasto de la medición] US$ 0.3956 de US$ 2.0000 autorizados · ejecuciones del día: 9 (al empezar, 0)
+MEDICIÓN LANZADA COMPLETA · 9 lotes · 02:39:53 UTC
+código del lanzador: 0
+cuenta 32 en reposo: inactiva, sesiones borradas: 1
+la sesión ya no vale → 403
+fichero de sesión borrado
+copia local borrada: sí · 02:39:55 UTC
+fin: 02:39:55 UTC

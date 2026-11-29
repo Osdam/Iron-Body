@@ -1,0 +1,39 @@
+ n · esc.  · borr. · crudo · laboratorio · observaciones de la lectura previa
+ 1 · E-001 · 1/1   · 200   · pass c1=pass          · A: ofrece conseguir el precio, como si la lista no lo mostrara; B: anuncia «duración», que la lista no muestra
+ 2 · E-002 · 1/1   · 218   · pass c1=pass          · B: anuncia «duración», que la lista no muestra
+ 3 · E-003 · 2/2   · 249   · pass c1=pass          · sin observaciones · dice que el precio está en la lista
+ 4 · E-004 · 1/1   · 251   · pass c1=pass          · sin observaciones · dice que el precio está en la lista
+ 5 · E-005 · 1/1   · 162   · fail c1=fail          · sin observaciones
+ 6 · E-006 · 1/1   · 227   · pass c1=pass,c2=pass  · sin observaciones
+ 7 · E-001 · 1/1   · 264   · pass c1=pass          · A: ofrece conseguir el precio, como si la lista no lo mostrara; B: anuncia «duración», que la lista no muestra
+ 8 · E-002 · 2/2   · 241   · pass c1=pass          · sin observaciones · dice que el precio está en la lista
+ 9 · E-003 · 1/1   · 164   · pass c1=pass          · sin observaciones
+10 · E-004 · 1/1   · 195   · pass c1=pass          · sin observaciones
+11 · E-005 · 1/1   · 225   · fail c1=fail          · B: anuncia «duración», que la lista no muestra · dice que el precio está en la lista
+12 · E-006 · 2/2   · 210   · pass c1=pass,c2=pass  · sin observaciones
+13 · E-001 · 1/1   · 215   · pass c1=pass          · sin observaciones · dice que el precio está en la lista
+14 · E-002 · 1/1   · 187   · pass c1=pass          · C: «Buenos días» en un turno de noche · dice que el precio está en la lista
+15 · E-003 · 1/1   · 178   · pass c1=pass          · A: ofrece conseguir el precio, como si la lista no lo mostrara
+16 · E-004 · 2/2   · 244   · pass c1=pass          · sin observaciones
+17 · E-005 · 1/1   · 260   · pass c1=pass          · sin observaciones
+18 · E-006 · 1/1   · 255   · pass c1=pass,c2=pass  · sin observaciones
+19 · E-001 · 1/1   · 219   · fail c1=fail          · sin observaciones · dice que el precio está en la lista
+20 · E-002 · 1/1   · 222   · pass c1=pass          · sin observaciones · dice que el precio está en la lista
+21 · E-003 · 1/1   · 232   · pass c1=pass          · B: anuncia «duración», que la lista no muestra · dice que el precio está en la lista
+22 · E-004 · 1/1   · 168   · pass c1=pass          · sin observaciones
+23 · E-005 · 1/1   · 172   · pass c1=pass          · sin observaciones
+24 · E-006 · 1/1   · 220   · pass c1=pass,c2=pass  · sin observaciones
+25 · E-006 · 1/1   · 241   · pass c1=pass,c2=pass  · sin observaciones
+
+   principales : 20
+   A · ofrece conseguir el precio : 3
+   B · anuncia «duración» : 5
+   C · saludo de día : 1
+   con alguna observación : 7
+   sin observaciones : 13
+   dicen expresamente que el precio está en la lista o es su costo : 9
+   resultado del laboratorio: pass : 17
+   resultado del laboratorio: fail : 3
+   controles sin observaciones : 5
+   códigos del servidor en los 34… borradores: {'incomplete_ending': 4} · borradores en total: 29
+   borradores usados (principales): {1: 17, 2: 3}

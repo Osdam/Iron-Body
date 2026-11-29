@@ -1,0 +1,5 @@
+PCRE aquí: 10.39 2021-10-29 · PCRE local: 10.47 2025-10-21 · PHP 8.3.31
+patrones: 20 · frases: 121 del corpus y adversarias + 6 hostiles
+errores de compilación o ejecución: 0 · patrones con alguna diferencia: 0 · diferencias en la clase de letra o dígito final: 0
+la comparación más lenta: 0.40 ms (price_redirected.price_then_consult · frase 122 (hostil)) · pcre.backtrack_limit 1000000 · pcre.jit 1
+PARIDAD: COMPLETA

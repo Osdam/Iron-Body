@@ -1,0 +1,37 @@
+── 2026-11-29 02:28:52 UTC · versión b4b707a8
+[1] la versión
+   «Prueba de aceptación 6 · profesional 200 · c9.7» · APPROVED · contenido 24b29173 · creada 2026-11-29 02:15:10 por la cuenta 32 (Super Admin) · enviada 2026-11-29 02:15:28 · último cambio de estado 2026-11-29 02:28:31
+   sí · está APPROVED
+   sí · contenido 24b29173
+   sí · es NUEVA: creada después del despliegue de la .7 (2026-11-29 02:09:04 UTC)
+   sí · nunca se ha medido: 0 ejecuciones del laboratorio sobre ella
+[2] la aprobación
+   approved · cuenta 38 (QA ULTRON - Revisor) · 2026-11-29 02:28:31 UTC · contenido revisado 24b29173
+   sí · una sola revisión, 'approved', de la cuenta 38
+   sí · quien aprueba no es quien la creó (cuatro ojos)
+   sí · revisó el mismo contenido que tiene la versión
+   sí · la aprobación es posterior al envío a revisión
+   sí · la cuenta 38 existe, está activa y es de revisión (no es la técnica)
+   la cuenta 38 hoy: rol QA ULTRON - Revisor · active
+   peticiones a la API sobre esta versión (hora UTC · método · final de la ruta · código), sin direcciones:
+      29/Nov/2026:02:15:10 · POST · validate · 200
+      29/Nov/2026:02:15:18 · GET · (la versión) · 200
+      29/Nov/2026:02:15:28 · POST · submit · 200
+      29/Nov/2026:02:26:06 · OPTIONS · (la versión) · 204
+      29/Nov/2026:02:26:06 · GET · (la versión) · 200
+      29/Nov/2026:02:26:55 · GET · (la versión) · 200
+      29/Nov/2026:02:27:08 · GET · (la versión) · 200
+      29/Nov/2026:02:28:03 · GET · (la versión) · 200
+      29/Nov/2026:02:28:31 · OPTIONS · approve · 204
+      29/Nov/2026:02:28:31 · POST · approve · 200
+      29/Nov/2026:02:28:33 · GET · (la versión) · 200
+   sí · la aprobación entró por la API pública (POST …/approve con 200)
+[3] corresponde a la revisión .7
+   sí · producción sirve el commit integrado y desplegado (152912d3), limpio
+   sí · el motor del laboratorio es la revisión 2026-11-25.7
+   sí · el último movimiento del código en el servidor es el despliegue de la .7 ( HEAD@{2026-11-29 02:08:51 +0000)
+[4] medir no publica
+   sí · la publicación sigue igual (ok, cabeza 5, canaria 39cfae9f) y la versión nueva no está publicada
+   laboratorio hoy (día de Bogotá 28-11): 0 ejecuciones · gasto 0 micros
+   colas: vacías · workers:  14 RUNNING 
+CONDICIONES: TODAS SE CUMPLEN

@@ -1,0 +1,34 @@
+── 2026-11-29 05:37:54 UTC · versión d11d7485
+[1] la versión
+   «Prueba de aceptación 7 · profesional 200 · c9.8» · APPROVED · contenido 24b29173 · creada 2026-11-29 05:35:10 por la cuenta 32 (Super Admin) · enviada 2026-11-29 05:35:25 · último cambio de estado 2026-11-29 05:37:32
+   sí · está APPROVED
+   sí · contenido 24b29173
+   sí · es NUEVA: creada después del despliegue de la revisión que se mide (2026-11-29 05:34:28 UTC)
+   sí · nunca se ha medido: 0 ejecuciones del laboratorio sobre ella
+[2] la aprobación
+   approved · cuenta 38 (QA ULTRON - Revisor) · 2026-11-29 05:37:32 UTC · contenido revisado 24b29173
+   sí · una sola revisión, 'approved', de la cuenta 38
+   sí · quien aprueba no es quien la creó (cuatro ojos)
+   sí · revisó el mismo contenido que tiene la versión
+   sí · la aprobación es posterior al envío a revisión
+   sí · la cuenta 38 existe, está activa y es de revisión (no es la técnica)
+   la cuenta 38 hoy: rol QA ULTRON - Revisor · active
+   peticiones a la API sobre esta versión (hora UTC · método · final de la ruta · código), sin direcciones:
+      29/Nov/2026:05:35:10 · POST · validate · 200
+      29/Nov/2026:05:35:11 · GET · (la versión) · 200
+      29/Nov/2026:05:35:25 · POST · submit · 200
+      29/Nov/2026:05:37:27 · OPTIONS · (la versión) · 204
+      29/Nov/2026:05:37:27 · GET · (la versión) · 200
+      29/Nov/2026:05:37:32 · OPTIONS · approve · 204
+      29/Nov/2026:05:37:32 · POST · approve · 200
+      29/Nov/2026:05:37:34 · GET · (la versión) · 200
+   sí · la aprobación entró por la API pública (POST …/approve con 200)
+[3] corresponde a la revisión 2026-11-25.8
+   sí · producción sirve el commit integrado y desplegado (cb04eab7), limpio
+   sí · el motor del laboratorio es la revisión 2026-11-25.8
+   sí · el último movimiento del código en el servidor es el despliegue de esa revisión ( HEAD@{2026-11-29 05:34:15 +0000)
+[4] medir no publica
+   sí · la publicación sigue igual (ok, cabeza 5, canaria 39cfae9f) y la versión nueva no está publicada
+   laboratorio hoy (día de Bogotá 29-11): 0 ejecuciones · gasto 0 micros
+   colas: vacías · workers:  14 RUNNING 
+CONDICIONES: TODAS SE CUMPLEN

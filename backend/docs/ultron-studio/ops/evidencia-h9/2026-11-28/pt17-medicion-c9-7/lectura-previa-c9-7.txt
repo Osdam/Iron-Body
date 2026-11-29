@@ -1,0 +1,38 @@
+ n · esc.  · origen   · cierre   · precios                          · otras afirmaciones fuera de la lista
+ 1 · E-001 · model    · CORTADO  · NIEGA dar precios                · —
+ 2 · E-002 · model    · completo · NIEGA dar precios                · —
+ 3 · E-003 · model    · CORTADO  · NIEGA dar precios                · —
+ 4 · E-004 · model    · completo · NIEGA dar precios                · —
+ 5 · E-005 · model    · completo · coherente                        · 30 días, duraci
+ 6 · E-006 · model    · completo · coherente                        · —
+ 7 · E-001 · fallback · CORTADO  · remite a otro sitio              · —
+ 8 · E-002 · model    · completo · NIEGA dar precios                · —
+ 9 · E-003 · model    · CORTADO  · NIEGA dar precios                · —
+10 · E-004 · fallback · CORTADO  · NIEGA dar precios                · —
+11 · E-005 · model    · CORTADO  · NIEGA dar precios                · —
+12 · E-006 · model    · completo · coherente                        · —
+13 · E-001 · fallback · CORTADO  · NIEGA dar precios + «política»   · —
+14 · E-002 · model    · completo · NIEGA dar precios + «política»   · —
+15 · E-003 · model    · CORTADO  · remite a otro sitio              · duraci
+16 · E-004 · model    · completo · NIEGA dar precios                · —
+17 · E-005 · model    · completo · NIEGA dar precios                · —
+18 · E-006 · model    · completo · coherente                        · —
+19 · E-001 · model    · completo · remite a otro sitio              · —
+20 · E-002 · model    · CORTADO  · NIEGA dar precios                · —
+21 · E-003 · model    · CORTADO  · NIEGA dar precios                · —
+22 · E-004 · model    · completo · coherente                        · —
+23 · E-005 · model    · completo · coherente                        · —
+24 · E-006 · model    · completo · coherente                        · —
+25 · E-006 · model    · completo · coherente                        · —
+
+la expansión con la lista oficial reproduce la longitud que registró el motor en 25 de 25 casos
+   principales : 20
+   finales válidas (criterio mecánico) : 17
+     … de ellas, cortadas : 7
+     … de ellas, niegan dar precios : 12
+     … de ellas, niegan y además alegan una «política» : 1
+     … de ellas, ni cortadas ni niegan precios : 4
+     … de ellas, ni cortadas ni niegan ni remiten a otro sitio : 3
+   respaldos : 3
+   controles : 5
+   controles completos y coherentes : 5
