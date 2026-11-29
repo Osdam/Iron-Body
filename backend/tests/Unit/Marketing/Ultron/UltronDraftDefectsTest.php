@@ -4,6 +4,7 @@ namespace Tests\Unit\Marketing\Ultron;
 
 use App\Services\Marketing\SalesIntents;
 use App\Services\Marketing\Ultron\CommercialTurnPolicy as P;
+use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Marketing\Ultron\UltronDraftDefects as D;
 use App\Services\Marketing\Ultron\UltronPlansOverview as O;
 use App\Services\Marketing\Ultron\UltronRegenerationNotes as N;
@@ -376,5 +377,172 @@ class UltronDraftDefectsTest extends TestCase
             $this->assertStringNotContainsString('3001234567', $x['note']);
             $this->assertStringNotContainsString('Ramiro', $x['note']);
         }
+    }
+
+    // ── PT-17, revisión `.8` · el precio negado junto a la lista ────────────
+
+    /** El `sp` firmado de un turno de lista c9 y lo que ocupa su lista: 75 de 320, quedan 245. */
+    private const SP_C9 = self::SP + ['k' => 9];
+
+    private const PRESUPUESTO_C9 = ['X' => 75, 'N' => 320, 'R' => 245];
+
+    /** @return list<array{code:string,detail:?string,issue:string,note:string}> */
+    private static function defectosC9(string $raw, array $sp = self::SP_C9, array $po = [3, 4, 8], string $entrante = self::PANORAMA): array
+    {
+        $expandido = O::render($raw, $po, self::TEXTOS, self::catalogo(), O::serverList($sp), O::requiresExplicitSlot($sp))['text'];
+
+        return D::of(['reply_draft' => $raw, 'intent' => SalesIntents::PRICING_QUESTION, 'tools_requested' => []], $expandido, $sp, $po, self::catalogo(), $entrante, self::TEXTOS);
+    }
+
+    public function test_el_precio_negado_se_aplica_solo_a_la_lista_explicita_c9_firmada(): void
+    {
+        $raw = 'Estos son los planes: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, no puedo compartir los precios exactos por este medio.';
+        $cortado = '{{LISTA_DE_PLANES}} ¿Le gustaría que le ayude a ver,';
+        $this->assertSame('price_withheld', D::listedPriceDenied($raw, self::SP_C9, [3, 4, 8]));
+        $this->assertSame('price_redirected', D::listedPriceDenied('{{LISTA_DE_PLANES}}. Puede consultar los precios en la app.', self::SP_C9, [3, 4, 8]));
+        $this->assertNull(D::listedPriceDenied('{{LISTA_DE_PLANES}}. Los precios varían según el plan.', self::SP_C9, [3, 4, 8]));
+
+        // c8, un `k` que no es entero, sin la oferta firmada, Legacy, sin lista (o un turno de cobro) y una lista que no es la firmada.
+        $fuera = [
+            'c8' => [array_replace(self::SP_C9, ['k' => 8]), [3, 4, 8]],
+            'k como texto' => [array_replace(self::SP_C9, ['k' => '9']), [3, 4, 8]],
+            'sin la oferta' => [array_replace(self::SP_C9, ['o' => 0]), [3, 4, 8]],
+            'Legacy' => [array_replace(self::SP_C9, ['m' => 'legacy']), [3, 4, 8]],
+            'sin sp' => [[], [3, 4, 8]],
+            'sin lista' => [self::SP_C9, []],
+            'lista repetida' => [self::SP_C9, [3, 3]],
+            'un solo plan' => [self::SP_C9, [3]],
+        ];
+        foreach ($fuera as $nombre => [$sp, $po]) {
+            $this->assertNull(D::listedPriceDenied($raw, $sp, $po), $nombre);
+            // EXACTAMENTE la condición del cierre incompleto: donde no aplica uno, tampoco el otro.
+            $this->assertNull(D::incompleteEnding($cortado, $sp, $po), $nombre);
+        }
+        $this->assertNotNull(D::incompleteEnding($cortado, self::SP_C9, [3, 4, 8]));
+
+        // En el recolector: un solo defecto, `relevance`, y como va solo, su nota con el presupuesto de la lista.
+        $defects = self::defectosC9($raw);
+        $this->assertSame([N::LISTED_PRICE_DENIED], array_column($defects, 'code'));
+        $this->assertSame([null, 'relevance'], [$defects[0]['detail'], $defects[0]['issue']]);
+        $this->assertSame(N::explicitListNote(N::LISTED_PRICE_DENIED, null, self::PRESUPUESTO_C9), $defects[0]['note']);
+        $this->assertStringContainsString('PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.', $defects[0]['note']);
+        $this->assertStringContainsString('Limite 320; lista 75; prosa maximo 245/199 sin/con APP.', $defects[0]['note']);
+        $this->assertFalse(D::isListFinal($raw, self::SP_C9, [3, 4, 8], self::catalogo(), $defects), 'Un fallo blando del critico no puede ignorar el defecto determinista');
+        $this->assertSame('Estos son los planes: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, no puedo compartir los precios exactos por este medio.', $raw, 'el original no se toca');
+
+        // c8 y Legacy conservan sus reglas: el mismo borrador no trae este defecto (ni el del cierre).
+        foreach (['c8' => array_replace(self::SP_C9, ['k' => 8]), 'sin la oferta' => array_replace(self::SP_C9, ['o' => 0]), 'Legacy' => ['m' => 'legacy', 'r' => 'prompts_off']] as $nombre => $sp) {
+            foreach ([$raw, Pt17MedicionC97::BORRADORES[0]['texto']] as $texto) {
+                $codigos = array_column(self::defectosC9($texto, $sp), 'code');
+                $this->assertNotContains(N::LISTED_PRICE_DENIED, $codigos, $nombre);
+                $this->assertNotContains(N::INCOMPLETE_ENDING, $codigos, $nombre);
+            }
+        }
+        // Y con el mismo `sp` de c8, exactamente lo que daba antes de la revisión `.8`: el borrador con la ranura no tiene defectos.
+        $this->assertSame([], self::defectosC9($raw, array_replace(self::SP_C9, ['k' => 8])));
+    }
+
+    /** El orden es estable y el del commit: primero el cierre, después el precio. Y las dos notas llegan enteras. */
+    public function test_el_precio_negado_convive_con_el_cierre_incompleto_y_los_dos_motivos_llegan_al_redactor(): void
+    {
+        $raw = Pt17MedicionC97::BORRADORES[0]['texto'];
+        $this->assertSame(['unterminated_sentence', 'price_withheld'], [D::incompleteEnding($raw, self::SP_C9, [3, 4, 8]), D::listedPriceDenied($raw, self::SP_C9, [3, 4, 8])]);
+
+        $defects = self::defectosC9($raw);
+        $this->assertSame([N::INCOMPLETE_ENDING, N::LISTED_PRICE_DENIED], array_column($defects, 'code'));
+        $this->assertSame(['naturalness', 'relevance'], array_column($defects, 'issue'));
+        // Acompañada, la del precio va con su motivo a secas: el sufijo ya lo lleva la del cierre.
+        $this->assertSame(N::explicitListNote(N::INCOMPLETE_ENDING, null, self::PRESUPUESTO_C9), $defects[0]['note']);
+        $this->assertSame(N::note(N::LISTED_PRICE_DENIED), $defects[1]['note']);
+        $notas = N::merge(array_column($defects, 'note'));
+        $this->assertSame($defects[0]['note'].' '.$defects[1]['note'], $notas, 'ninguna de las dos se queda fuera de la mezcla');
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($notas));
+        // La nota del cierre es, byte a byte, la de la revisión `.7`: no gana ninguna frase.
+        $this->assertStringStartsWith('CIERRE INCOMPLETO: reescribe entero sin reparar. {{LISTA_DE_PLANES}} una vez. Limite 320; lista 75;', $notas);
+        $this->assertStringEndsWith(' PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.', $notas);
+        $this->assertSame(1, substr_count($notas, '{{LISTA_DE_PLANES}} una vez.'), 'el contrato de la ranura y el presupuesto, una sola vez');
+        // Con el sufijo en las dos, la segunda se habría perdido entera: por eso no lo lleva.
+        $conSufijo = [$defects[0]['note'], N::explicitListNote(N::LISTED_PRICE_DENIED, null, self::PRESUPUESTO_C9)];
+        $this->assertSame($defects[0]['note'], N::merge($conSufijo));
+
+        // Con cualquier otro defecto al lado, igual: el motivo a secas, y las dos notas caben.
+        $tutea = 'Te cuento, estos son los planes: {{LISTA_DE_PLANES}}. No puedo compartir los precios por este medio.';
+        $conTuteo = self::defectosC9($tutea);
+        $this->assertSame([N::LISTED_PRICE_DENIED, N::REGISTER_TUTEO], array_column($conTuteo, 'code'));
+        $this->assertSame(N::note(N::LISTED_PRICE_DENIED), $conTuteo[0]['note']);
+        $this->assertSame($conTuteo[0]['note'].' '.$conTuteo[1]['note'], N::merge(array_column($conTuteo, 'note')));
+
+        // Y detrás de la lista, si además falla la lista: lista, cierre, precio.
+        $sinRanura = 'Por políticas del gimnasio, no puedo compartir los precios exactos por este medio, pero puede consultarlos en';
+        $this->assertSame([N::PLANS_OVERVIEW, N::INCOMPLETE_ENDING, N::LISTED_PRICE_DENIED], array_column(self::defectosC9($sinRanura), 'code'));
+    }
+
+    /**
+     * Revisión de la `.8` (M-2): acompañada, la nota del precio negado tiene
+     * que caber con la más larga que existe, la del límite comercial
+     * contradicho (346). Con el recolector real y un catálogo c9 con sus
+     * límites: el borrador contradice la vigencia del primer plan Y niega el
+     * precio. Con la nota anterior (174) eran 521 y la del precio se perdía.
+     */
+    public function test_el_motivo_del_precio_negado_llega_junto_a_la_nota_mas_larga_del_recolector(): void
+    {
+        $plan = static fn (array $access, array $replace = []): array => array_replace([
+            'id' => 3, 'name' => 'Plan Valera', 'price' => 65000, 'duration_days' => 30,
+            'benefits' => ['Acceso ilimitado al gimnasio', 'Zona de pesas'], 'benefits_available' => true,
+            'access' => $access + ['mode' => 'entries', 'entries' => 15, 'days' => [], 'windows' => []],
+            'access_source' => ['access_mode' => $access['mode'] ?? 'entries', 'entry_credits' => array_key_exists('entries', $access) ? $access['entries'] : 15, 'access_days' => [], 'access_windows' => []],
+        ], $replace);
+        $catalog = [
+            $plan([]),
+            $plan(['mode' => 'unlimited', 'entries' => null], ['id' => 4, 'name' => 'Plan Mensual', 'price' => 80000]),
+            $plan(['mode' => 'unlimited', 'entries' => null], ['id' => 8, 'name' => 'Élite', 'price' => 180000]),
+        ];
+        $sp = self::SP_C9 + ['h' => str_repeat('b', 64)];
+        $stamp = ['contract' => UltronCommercialCatalog::CONTRACT, 'hash' => str_repeat('a', 64)];
+        $this->assertTrue(UltronCommercialCatalog::enabled($sp));
+        $this->assertNotNull(UltronCommercialCatalog::readStamp($stamp));
+
+        $raw = 'Estos son los planes: {{LISTA_DE_PLANES}}. El primero tiene vigencia de 60 días. No puedo compartir los precios por este medio.';
+        $expandido = O::render($raw, [3, 4, 8], self::TEXTOS, $catalog, true, true)['text'];
+        $defects = D::of(['reply_draft' => $raw, 'intent' => SalesIntents::PRICING_QUESTION, 'tools_requested' => []], $expandido, $sp, [3, 4, 8], $catalog, self::PANORAMA, self::TEXTOS, null, $stamp, null);
+
+        $this->assertSame(['commercial_limit_conflict', N::LISTED_PRICE_DENIED], array_column($defects, 'code'));
+        $this->assertSame(['factuality', 'relevance'], array_column($defects, 'issue'));
+        $this->assertStringStartsWith('LIMITE COMERCIAL CONTRADICHO: ', $defects[0]['note']);
+        $this->assertSame([346, 112], array_map(mb_strlen(...), array_column($defects, 'note')));
+        $this->assertSame(N::note(N::LISTED_PRICE_DENIED), $defects[1]['note'], 'acompañada: el motivo a secas');
+        $notas = N::merge(array_column($defects, 'note'));
+        $this->assertSame($defects[0]['note'].' '.$defects[1]['note'], $notas, 'las dos llegan enteras al redactor');
+        $this->assertSame(459, mb_strlen($notas));
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($notas));
+        // Con la nota de antes de la revisión (174 caracteres), la del precio se caía de la mezcla.
+        $this->assertGreaterThan(N::MAX_NOTES, 346 + 1 + 174);
+    }
+
+    /** Los 34 borradores reales de la medición de la `.7`, por el recolector de `ai/check`. */
+    public function test_los_borradores_de_la_medicion_de_la_7_por_el_recolector(): void
+    {
+        $vistos = ['cortados que pasaron' => 0, 'niegan o remiten' => 0, 'limpios' => 0];
+        foreach (Pt17MedicionC97::BORRADORES as $i => $b) {
+            $control = in_array($b['caso'], [6, 12, 18, 24, 25], true);
+            $esperados = array_values(array_filter([
+                $b['cierre'] !== null ? N::INCOMPLETE_ENDING : null,
+                $b['precio'] !== null ? N::LISTED_PRICE_DENIED : null,
+            ]));
+            $defects = self::defectosC9($b['texto'], entrante: $control ? Pt17MedicionC97::PREGUNTA_CONTROL : Pt17MedicionC97::PREGUNTA_PRINCIPAL);
+            $this->assertSame($esperados, array_column($defects, 'code'), "índice {$i}, caso {$b['caso']}, borrador {$b['borrador']}");
+            $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen(implode(' ', array_column($defects, 'note'))), "índice {$i}: las notas caben enteras");
+            // La revisión `.7` (los mismos tres motivos de cierre de antes, sin el precio) dio por bueno lo que la medición dice.
+            if ($b['pass_en_la_7'] === true) {
+                $this->assertNotSame('unclosed_question', $b['cierre'], "índice {$i}");
+            }
+            // c8: el mismo texto, sin ninguno de los dos.
+            $this->assertSame([], array_values(array_intersect(array_column(self::defectosC9($b['texto'], array_replace(self::SP_C9, ['k' => 8])), 'code'), [N::INCOMPLETE_ENDING, N::LISTED_PRICE_DENIED])), "índice {$i} en c8");
+
+            $vistos['cortados que pasaron'] += (int) ($b['pass_en_la_7'] === true && $b['cierre'] !== null);
+            $vistos['niegan o remiten'] += (int) ($b['precio'] !== null);
+            $vistos['limpios'] += (int) ($esperados === []);
+        }
+        $this->assertSame(['cortados que pasaron' => 7, 'niegan o remiten' => 26, 'limpios' => 8], $vistos);
     }
 }

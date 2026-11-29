@@ -9,16 +9,28 @@ namespace App\Services\Marketing\Ultron;
  * quoted literals are opaque content: the detector cannot inspect catalogue
  * names or punctuation inserted later by Laravel. Ambiguous unmatched quotes
  * are left to editorial review rather than turned into automatic hard fails.
+ *
+ * Revisión 2 (PT-17, `.8`): un original cuyo último carácter significativo es
+ * una letra o un dígito acaba en una palabra sin cierre. En la medición de la
+ * `.7`, 7 borradores cortados por el límite de generación («…que puede
+ * consultar directamente en », «…y cómo1») pasaron como válidos porque no
+ * dejaban ni una `¿` abierta ni una coma final. Un texto que termina en una
+ * ranura, una URL, un literal entre comillas o cualquier otro signo (`.`, `?`,
+ * `!`, `…`, `)`, `»`, un emoji) sigue sin ser defecto, y la pregunta de cierre
+ * sigue sin ser obligatoria.
  */
 final class UltronReplyEnding
 {
-    public const VERSION = 'ultron-reply-ending/1';
+    public const VERSION = 'ultron-reply-ending/2';
 
     public const UNCLOSED_QUESTION = 'unclosed_question';
 
     public const UNCLOSED_EXCLAMATION = 'unclosed_exclamation';
 
     public const TRAILING_DELIMITER = 'trailing_delimiter';
+
+    /** El original acaba en una letra o un dígito: una palabra sin punto ni signo de cierre. */
+    public const UNTERMINATED_SENTENCE = 'unterminated_sentence';
 
     private const SLOTS = ['{{LISTA_DE_PLANES}}', '{{APP_LINKS}}'];
 
@@ -110,10 +122,14 @@ final class UltronReplyEnding
             $i++;
         }
 
+        // Los tres motivos de la revisión 1 conservan su precedencia; el de
+        // la palabra sin cierre va el último. `content` es contenido opaco
+        // (ranura, URL o literal entre comillas), nunca un carácter del modelo.
         return match (true) {
             $question > 0 => self::UNCLOSED_QUESTION,
             $exclamation > 0 => self::UNCLOSED_EXCLAMATION,
             in_array($last, [',', ';', ':'], true) => self::TRAILING_DELIMITER,
+            $last !== null && $last !== 'content' && self::wordCharacter($last) => self::UNTERMINATED_SENTENCE,
             default => null,
         };
     }
@@ -122,7 +138,7 @@ final class UltronReplyEnding
     {
         return [
             'version' => self::VERSION,
-            'reasons' => [self::UNCLOSED_QUESTION, self::UNCLOSED_EXCLAMATION, self::TRAILING_DELIMITER],
+            'reasons' => [self::UNCLOSED_QUESTION, self::UNCLOSED_EXCLAMATION, self::TRAILING_DELIMITER, self::UNTERMINATED_SENTENCE],
             'opaqueSlots' => self::SLOTS,
             'quotes' => self::QUOTES,
             'whitespaceRanges' => self::WHITESPACE_RANGES,
@@ -131,7 +147,10 @@ final class UltronReplyEnding
             'quoteAmbiguity' => 'opaque_to_end_not_automatic_grammar_failure',
             'urlPolicy' => 'opaque_except_possible_terminal_question_or_exclamation_closer',
             'invalidUnicode' => 'defer_to_existing_decoder_without_repair',
-            'noQuestionOrTerminalPeriodRequired' => true,
+            'unterminatedSentence' => 'last_significant_character_is_a_unicode_letter_or_digit',
+            'completeEndings' => 'opaque_slot_url_or_quoted_literal_or_any_final_character_that_is_not_a_letter_or_digit',
+            'reasonPrecedence' => 'unclosed_question_then_unclosed_exclamation_then_trailing_delimiter_then_unterminated_sentence',
+            'closingQuestionRequired' => false,
         ];
     }
 
@@ -179,7 +198,8 @@ final class UltronReplyEnding
   }
   if(question>0)return 'unclosed_question';
   if(exclamation>0)return 'unclosed_exclamation';
-  return definition.terminalDelimiters.includes(last)?'trailing_delimiter':null;
+  if(definition.terminalDelimiters.includes(last))return 'trailing_delimiter';
+  return last!==null&&last!=='content'&&wordCharacter(last)?'unterminated_sentence':null;
 })
 JS);
     }

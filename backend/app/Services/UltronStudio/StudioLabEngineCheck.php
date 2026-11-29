@@ -248,6 +248,8 @@ final class StudioLabEngineCheck
         // PT-17 L4, como el commit: el rechazo blando sobre la lista limpia del turno es un aviso, no un respaldo.
         $aviso = CriticContract::isSoftFail($revisor) && $this->listFinal($turn, $draft, $defectos);
         $ending = UltronDraftDefects::incompleteEnding((string) $draft['reply_draft'], $sp, $this->turnList($turn, $draft['intent'], $draft['tools_requested']));
+        // PT-17, revisión `.8`: el precio negado junto a la lista, sobre el original, como el commit.
+        $priceDenied = UltronDraftDefects::listedPriceDenied((string) $draft['reply_draft'], $sp, $this->turnList($turn, $draft['intent'], $draft['tools_requested']));
         $commercial = UltronDraftDefects::commercialDefects((string) $draft['reply_draft'], $sp,
             $this->turnList($turn, $draft['intent'], $draft['tools_requested']), $turn['catalog'], $turn['cc'] ?? null,
             $this->policyFor($turn, (string) $draft['intent'])['policy'], $draft['recommended_plan_id'] ?? null);
@@ -255,9 +257,11 @@ final class StudioLabEngineCheck
             $sp, $turn['cc'] ?? null, $turn['catalog']);
         $commercialCause = in_array('catalog_changed', $codigos, true) ? 'catalog_changed' : ($binding['code'] ?? ($commercial[0]['code'] ?? null));
         // Misma precedencia del commit: veto original, luego cierre original
-        // (incluso tercer intento con PASS), después las guardas históricas.
+        // (incluso tercer intento con PASS), luego el precio negado junto a la
+        // lista (también sobre el original), después las guardas históricas.
         $causa = $commercialCause ?? (CriticContract::isFail($revisor) && ! $aviso ? self::CAUSE_CRITIC
-            : ($ending !== null ? UltronRegenerationNotes::INCOMPLETE_ENDING : ($codigos[0] ?? null)));
+            : ($ending !== null ? UltronRegenerationNotes::INCOMPLETE_ENDING
+                : ($priceDenied !== null ? UltronRegenerationNotes::LISTED_PRICE_DENIED : ($codigos[0] ?? null))));
         if ($causa !== null) {
             // Un borrador que va a sustituirse no pasa por el recorte (PT-17 L2): lo que sale es el respaldo, no él.
             $texto = $expandido;

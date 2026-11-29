@@ -37,8 +37,9 @@ use ReflectionClassConstant;
  *     prueba («Nombre ($65.000 COP)», uno con duración y «1 día»), y la lista
  *     que compone Laravel con el compilador 8 (en la ranura y sin ella).
  *
- * Cada nota histórica está en el documento c8 y ninguna lleva llaves. La nueva
- * nota de cierre c9 se verifica aparte: no reescribe esta evidencia aprobada.
+ * Cada nota histórica está en el documento c8 y ninguna lleva llaves. Las
+ * notas posteriores c9 (el cierre incompleto y, con la revisión `.8`, el
+ * precio negado) se verifican aparte: no reescriben esta evidencia aprobada.
  * Pura: sin base de datos (los `Plan` son instancias en memoria),
  * sin config, sin reloj.
  */
@@ -124,7 +125,8 @@ class UltronRegenerarTextosFijosTest extends TestCase
         return (new Plan)->forceFill(['name' => $nombre, 'price' => $precio, 'duration_days' => $dias]);
     }
 
-    public function test_la_unica_nota_posterior_c9_se_verifica_sin_regenerar_el_documento_historico(): void
+    /** Eran una (el cierre incompleto); con la revisión `.8` de PT-17 son dos (el precio negado junto a la lista). */
+    public function test_las_notas_posteriores_c9_se_verifican_sin_regenerar_el_documento_historico(): void
     {
         $historicas = array_keys(self::notas());
         $posteriores = array_values(array_filter(N::entries(), function (array $e) use ($historicas): bool {
@@ -133,19 +135,24 @@ class UltronRegenerarTextosFijosTest extends TestCase
             return ! in_array($key, $historicas, true);
         }));
         $literal = 'CIERRE INCOMPLETO: reescribe el mensaje completo y breve, respondiendo a la persona y conservando la lista oficial. Como mucho una pregunta completa, solo si aporta y cabe; si no, omitela antes de empezarla. No recortes, completes ni repares el borrador anterior.';
-        $this->assertSame([[N::INCOMPLETE_ENDING, null, [], $literal]], $posteriores);
+        $precio = 'PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.';
+        $this->assertSame([[N::INCOMPLETE_ENDING, null, [], $literal], [N::LISTED_PRICE_DENIED, null, [], $precio]], $posteriores);
         $this->assertSame('naturalness', N::issue(N::INCOMPLETE_ENDING));
         $this->assertSame($literal, N::note(N::INCOMPLETE_ENDING));
         $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($literal));
+        $this->assertSame('relevance', N::issue(N::LISTED_PRICE_DENIED));
+        $this->assertSame($precio, N::note(N::LISTED_PRICE_DENIED));
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($precio));
     }
 
     public function test_los_textos_fijos_de_regenerar_que_aprueba_el_propietario(): void
     {
         $notas = self::notas();
 
-        // El documento fija exclusivamente el contrato aprobado c8. La única
-        // entrada posterior está enumerada y verificada en la prueba siguiente.
-        $historicas = array_values(array_filter(N::entries(), fn (array $e): bool => $e[0] !== N::INCOMPLETE_ENDING));
+        // El documento fija exclusivamente el contrato aprobado c8. Las dos
+        // entradas posteriores (el cierre incompleto y, con la revisión `.8`,
+        // el precio negado) están enumeradas y verificadas en la prueba de arriba.
+        $historicas = array_values(array_filter(N::entries(), fn (array $e): bool => ! in_array($e[0], [N::INCOMPLETE_ENDING, N::LISTED_PRICE_DENIED], true)));
         $claves = array_map(fn (array $e): string => $e[1] === null ? $e[0] : $e[0].'/'.$e[1], $historicas);
         $this->assertSame($claves, array_keys($notas), 'cada nota de UltronRegenerationNotes, en su orden');
 

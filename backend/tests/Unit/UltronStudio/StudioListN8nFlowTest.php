@@ -247,6 +247,50 @@ final class StudioListN8nFlowTest extends TestCase
         }
     }
 
+    /**
+     * PT-17, revisión `.8`: el código nuevo está en el vocabulario cerrado de
+     * los dos lectores de S3 (y de Preparar Commit), así que llega a la traza
+     * igual que en PHP. Un lector de antes, que no lo conoce, sigue pidiendo
+     * la reescritura con la nota del servidor: solo pierde el código en la
+     * traza. El commit no depende de eso: veta el original por su cuenta.
+     */
+    public function test_listed_price_denied_survives_both_real_s3_readers_with_php_parity(): void
+    {
+        $nodes = self::nodes(S3::build(S3::read(S3::referencePath())));
+        $historical = self::nodes(S3::read(S3::referencePath()));
+        $raw = 'Estos son los planes: {{LISTA_DE_PLANES}}. Por políticas del gimnasio, no puedo compartir los precios exactos por este medio.';
+        $draft = self::model(['reply_draft' => $raw, 'questions_asked' => 0, 'plans_mentioned' => 3]);
+        $this->assertContains('listed_price_denied', Flow::CHECK_CODES);
+        $this->assertNotContains('listed_price_denied', Flow::HISTORICAL_CHECK_CODES, 'the S2 export is untouched');
+        foreach ([1 => [Flow::READ_1, Flow::COMPOSER], 2 => [Flow::READ_2, Flow::RETRY]] as $attempt => [$reader, $composer]) {
+            foreach ([['listed_price_denied' => 'relevance'], ['incomplete_ending' => 'naturalness', 'listed_price_denied' => 'relevance']] as $defects) {
+                $codes = array_keys($defects);
+                $response = ['statusCode' => 200, 'body' => [
+                    'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
+                    'pass' => false, 'defects' => array_map(static fn (string $code): array => ['code' => $code, 'detail' => null], $codes),
+                    'issues' => array_values($defects), 'notes' => 'PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.',
+                    'may_rewrite' => true, 'rewrite' => true,
+                ]];
+                $result = self::execute($nodes[$reader]['parameters']['jsCode'], $response, [$composer => $draft]);
+                $this->assertTrue($result['ok'], $result['error'] ?? '');
+                $actual = $result['result'][0]['json'];
+                $this->assertSame($draft['output'], $actual['output'], 'the reader never touches the draft');
+                $this->assertSame(Flow::readCheckBody($attempt, $response), $actual['ultron_check']);
+                $this->assertSame($codes, $actual['ultron_check']['codes']);
+                $this->assertSame(array_values($defects), $actual['ultron_check']['issues']);
+                $this->assertTrue($actual['ultron_check']['rewrite']);
+                $this->assertFalse($actual['ultron_check']['error']);
+
+                // A reader generated before this revision: same rewrite and note, the unknown code is only dropped from the trace.
+                $old = self::execute($historical[$reader]['parameters']['jsCode'], $response, [$composer => $draft]);
+                $this->assertTrue($old['ok'], $old['error'] ?? '');
+                $before = $old['result'][0]['json']['ultron_check'];
+                $this->assertSame([true, false, $actual['ultron_check']['notes']], [$before['rewrite'], $before['error'], $before['notes']]);
+                $this->assertSame([], $before['codes'], 'neither code is in the historical vocabulary');
+            }
+        }
+    }
+
     public function test_el_comparador_rechaza_drift_de_nodos_aristas_body_y_credenciales_sin_mostrar_valores(): void
     {
         $source = S3::read(S3::referencePath());
@@ -338,6 +382,8 @@ final class StudioListN8nFlowTest extends TestCase
             'lista con reescritura del servidor' => [true, true, $base, true, true],
             'lista con tercer borrador' => [true, true, $base, true, true],
             'lista con tercer borrador por cierre inconcluso' => [true, true, $base, true, true],
+            // PT-17, revisión `.8`: el mismo recorrido, con el código nuevo en las dos comprobaciones.
+            'lista con tercer borrador por precio negado' => [true, true, $base, true, true],
             'lista con servidor caído' => [true, true, $soft, false, true],
         ] as $label => [$listTurn, $regeneration, $firstCritic, $serverRewrite, $expectsRetry]) {
             [$decide, , $roles] = self::context($listTurn);
@@ -367,10 +413,13 @@ final class StudioListN8nFlowTest extends TestCase
             $draft = ['reply_draft' => $listTurn ? '{{LISTA_DE_PLANES}}' : 'Respuesta general sintética.', 'uses_price_placeholder' => $listTurn, 'questions_asked' => 0, 'plans_mentioned' => $listTurn ? 2 : 0];
             $pins = [Flow::STRATEGIST => self::model($strategy), Flow::COMPOSER => self::model($draft), Flow::CRITIC => self::model($firstCritic), Flow::RETRY => self::model($draft), Flow::CRITIC_2 => self::model($base)];
             $ending = str_contains($label, 'inconcluso');
+            $priceDenied = str_contains($label, 'precio negado');
+            $defectCode = $ending ? 'incomplete_ending' : ($priceDenied ? 'listed_price_denied' : 'length_over_cap');
+            $defectIssue = $ending ? 'naturalness' : ($priceDenied ? 'relevance' : 'progressive_disclosure');
             $check = static fn (int $attempt, bool $rewrite): array => ['statusCode' => 200, 'body' => [
                 'ok' => true, 'contract' => Flow::CHECK_CONTRACT, 'mode' => 'studio', 'attempt' => $attempt,
-                'pass' => ! $rewrite, 'defects' => $rewrite ? [['code' => $ending ? 'incomplete_ending' : 'length_over_cap', 'detail' => null]] : [],
-                'issues' => $rewrite ? [$ending ? 'naturalness' : 'progressive_disclosure'] : [], 'notes' => $rewrite ? 'Reescriba completo, conserve la ranura.' : '',
+                'pass' => ! $rewrite, 'defects' => $rewrite ? [['code' => $defectCode, 'detail' => null]] : [],
+                'issues' => $rewrite ? [$defectIssue] : [], 'notes' => $rewrite ? 'Reescriba completo, conserve la ranura.' : '',
                 'may_rewrite' => $rewrite, 'rewrite' => $rewrite,
                 'budget' => ['max_drafts' => 3, 'elapsed_s' => 4, 'reason' => $rewrite ? null : 'list_final'],
             ]];
@@ -420,6 +469,10 @@ final class StudioListN8nFlowTest extends TestCase
                 $this->assertSame(is_array($regeneration) ? $regeneration + ['tokens' => null] : null, $actual['commit']['regeneration'] ?? null, $label);
                 if ($ending) {
                     $this->assertSame(['incomplete_ending'], $actual['commit']['regeneration']['rewrites'][1]['codes']);
+                }
+                if ($priceDenied) {
+                    $this->assertSame([['listed_price_denied'], ['listed_price_denied']], array_column($actual['commit']['regeneration']['rewrites'], 'codes'), 'both server rewrites keep the new code in the commit trace');
+                    $this->assertSame([['relevance'], ['relevance']], array_column($actual['commit']['regeneration']['rewrites'], 'issues'));
                 }
                 $this->assertSame($expectsRetry, in_array(Flow::RETRY, $actual['order'], true), $label);
                 $this->assertSame($firstCritic, $actual['ran'][Flow::CRITIC]['output'][0]['content'][0]['text'] ?? $firstCritic, 'el arbitraje no reescribe el veredicto del revisor');

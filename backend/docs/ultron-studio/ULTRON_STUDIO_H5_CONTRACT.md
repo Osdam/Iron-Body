@@ -700,3 +700,24 @@ Siguiendo M1-15 y A49-9, las protecciones 5–8 del H9 ceden documentalmente **s
 | A413-9 | **Lo que queda distinto de producción y riesgos no dispensados:** un reintento tras un timeout puede duplicar un mensaje si Meta ya lo aceptó (comportamiento actual de producción, conservado); un intento no diferido que expira en vuelo queda «desconocido» a los 300 s. Siguen declarados los riesgos de A411-10 y la aceptación comercial pendiente de A411-9. |
 
 **Sello y reproducción:** [sumas de los documentos](plans/informes-h9/pt17-r7-riesgos-1-enmienda.sha256) y comprobación sin escrituras incluida en el acta.
+
+
+## Enmienda A4-14 · PT-17 revisión `.8`: precio negado junto a la lista y cierre completo (29-11-2026)
+
+**Identificador:** `PT17-R8-PRECIO-CIERRE-1`. **Autoridad:** autorización expresa del propietario del 29-11-2026 («autorizo la cadena completa»), en respuesta a la propuesta del lead con el identificador, la base, los sellos y los cinco pasos. Acta y matriz de los 22 cambios en [la enmienda cerrada](plans/informes-h9/enmienda-pt17-r8-precio-cierre.md); transcripción literal, huellas y comprobaciones en [el registro autorizado](plans/informes-h9/pt17-r8-precio-cierre-1-manifiesto-autorizado.json).
+
+| Registro | Alcance y condición |
+|---|---|
+| A414-1 | **Alcance cerrado:** 22 archivos, sobre el commit `661bbe39`: nueve de producto (uno nuevo, `UltronListedPriceDenial.php`), once de pruebas (tres nuevos) y dos del flujo S3 del repositorio (`n8n/flujos/ultron-studio-s3/`). El n8n de producción no cambia. |
+| A414-2 | **Huellas exactas, recalculadas antes de registrar:** 22 vinculaciones = `5738481e5c6fdd7c875bacaacfd9ab1764a57f188defbe46b1a9cc921fbf3f47`; las nueve de producto = `5d0d80f9fc29866dd0abf8ff1d14bec23c7e9b4b3c27616cb6be48337154d5bb`. La diferencia de código son exactamente esos 22 archivos. Cualquier diferencia posterior exige nueva revisión y autorización del alcance. |
+| A414-3 | **Qué cambian** (tras la medición de la `.7`, declarada NO ACEPTADA por el propietario): 1, la instrucción de ejecución del redactor del turno de lista dice que la lista ya responde el precio, prohíbe negarlo o remitir a otro canal y pide cerrar la última frase; 2, el servidor veta con `listed_price_denied` el original que niega el precio o remite a otro sitio junto a la lista; 3, un original que acaba en letra o dígito es `unterminated_sentence`. Motor `motor-S3-c9-2026-11-25.8`. |
+| A414-4 | **Lo que NO cambia:** el paquete compilado del Studio (huella `863bc1f617e179a7…`), el compilador 9, el modelo `gpt-4.1-mini`, el juez, los topes y los umbrales de PT-17. Los dos vetos solo actúan con el contrato c9 de lista explícita; c8, Legacy y los archivos compartidos de WhatsApp conservan sus reglas. |
+| A414-5 | **Zona de H9:** de `app/Services/Marketing/Ultron` cambian `Prompts/UltronListTurnPrompts.php`, `UltronCommitService.php`, `UltronDraftDefects.php`, `UltronListedPriceDenial.php`, `UltronRegenerationNotes.php`, `UltronReplyEnding.php`. |
+| A414-6 | **Expectativas existentes que cambian a propósito:** en `UltronReplyEndingTest`, «Gracias», «En recepción» y «El horario depende de» pasan de completos a `unterminated_sentence`, y la definición del artefacto deja de declarar `noQuestionOrTerminalPeriodRequired`. Invierte una decisión anterior explícita. Ninguna prueba se borra, se omite ni se relaja. |
+| A414-7 | **Soportes separados:** esta adición, la fila L9-129 de H9, el acta, el registro JSON, el sello y la propuesta. Son documentación de la autorización. |
+| A414-8 | **Historia preservada:** el texto previo de H5 y H9 se reconstruye quitando exclusivamente las dos adiciones de esta enmienda y coincide con los objetos Git de `661bbe39`. Nada anterior se reescribe. |
+| A414-9 | **Guardas intactas:** ninguna guarda cambia. Meta se ejecuta tras el commit; H9 sigue en FAIL hasta la integración real en `main`. No se presume ningún PASS. |
+| A414-10 | **Alcance de la autorización:** la cadena completa, deteniéndose ante cualquier fallo: registro y commit; subir la rama, integrarla en `main` sin fuerza y ejecutar las guardas originales; desplegar solo Laravel por E.1; crear la versión nueva y enviarla a revisión (la aprueba el propietario con la cuenta 38); medición formal con `gpt-4.1-mini` hasta US$ 2,00. Fuera: S3, publicación comercial, cambio de modelo y voz. |
+| A414-11 | **Riesgos no dispensados:** el detector de precio reconoce formas evidentes, no cualquier paráfrasis; un veto indebido cuesta una reescritura o, al tercer intento, el respaldo. Cómo escribirá el modelo con la instrucción nueva solo lo dirá la medición; si no supera los umbrales o la revisión humana, PT-17 sigue sin aceptar y se congela, sin más rondas. |
+
+**Sello y reproducción:** [sumas de los documentos](plans/informes-h9/pt17-r8-precio-cierre-1-enmienda.sha256) y comprobación sin escrituras incluida en el acta.

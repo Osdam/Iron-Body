@@ -62,7 +62,7 @@ use InvalidArgumentException;
  */
 final class StudioLabEngineFlow
 {
-    public const VERSION = '2026-11-25.7';
+    public const VERSION = '2026-11-25.8';
 
     /** Pure bridge: laboratory prompts cannot depend directly on engine classes. */
     public static function commercialJudgePlanFacts(array $plan): array

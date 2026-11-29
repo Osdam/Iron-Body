@@ -93,6 +93,64 @@ final class UltronListWritingGuidanceTest extends TestCase
         }
     }
 
+    /**
+     * PT-17, revisión `.8` (`ultron-list-writing/5`). La medición de la `.7`
+     * dio 12 de 17 respuestas que negaban dar precios junto a la lista que los
+     * muestra y 20 de 29 borradores cortados en el límite. El redactor y sus
+     * dos reintentos reciben dos frases más, en el texto de EJECUCIÓN: el
+     * paquete compilado y firmado no cambia ni un byte.
+     */
+    public function test_the_composers_are_told_that_the_list_answers_the_price_and_to_close_the_last_sentence(): void
+    {
+        $price = 'Si preguntan por el precio, el costo o la mensualidad, esa lista ya lo responde con el precio oficial de cada plan: preséntala como la respuesta. No digas que no puedes, no debes o prefieres no dar precios o cifras, ni que este mensaje o este canal no los incluye; no remitas a la app, al gimnasio ni a otro canal para consultarlos; no alegues políticas para no darlos.';
+        $closing = 'Cierra siempre la última frase con punto, signo de interrogación o de exclamación.';
+        $before = 'La lista oficial aporta nombres, precios y, cuando corresponde, duración; no desarrolla beneficios por sí sola.';
+        $after = 'Si piden beneficios, una recomendación, comparación o información detallada, responde con los hechos autorizados';
+        $last = 'Nunca elimines un plan, cortes una frase ni dejes una pregunta a medias para caber.';
+
+        $this->assertSame('ultron-list-writing/5', P::EXECUTION_VERSION);
+        $definition = P::executionDefinition();
+        $this->assertSame(P::EXECUTION_VERSION, $definition['version']);
+        $writing = $definition['composerWriting'];
+        // Exactly once each, and exactly where the brief placed them.
+        $this->assertSame(1, substr_count($writing, $price));
+        $this->assertSame(1, substr_count($writing, $closing));
+        $this->assertStringContainsString($before.' '.$price.' '.$after, $writing);
+        $this->assertStringEndsWith($last.' '.$closing, $writing);
+        // Nothing else moved: without the two sentences it is byte for byte the `ultron-list-writing/4`
+        // text that production served in revision `.7` (its sha256, taken from that commit).
+        $this->assertSame(
+            '9fce2b408ce74b1e9609ae4a505625f6d942f94bf6709da0934c109847e84543',
+            hash('sha256', str_replace([' '.$price, ' '.$closing], '', $writing)),
+        );
+        $this->assertStringContainsString('{PLAIN}', $writing);
+        $this->assertStringContainsString('{APP}', $writing);
+        // The JavaScript twin replaces with String.replace: a `$` in the text would be read as a pattern.
+        $this->assertStringNotContainsString('$', $writing);
+
+        foreach (['composer', 'composer_retry'] as $role) {
+            $projected = P::forExecution($role, self::original($role), self::payload());
+            $this->assertSame(1, substr_count($projected, $price), $role);
+            $this->assertSame(1, substr_count($projected, $closing), $role);
+            $this->assertStringContainsString($before.' '.$price.' '.$after, $projected, $role);
+            $this->assertStringContainsString($last.' '.$closing."\nEn una corrección", $projected, $role);
+            // The historical signed instructions never carried them.
+            $this->assertStringNotContainsString('preséntala como la respuesta', self::original($role), $role);
+            $this->assertStringNotContainsString($closing, self::original($role), $role);
+        }
+        // Critics and strategist are untouched by this revision.
+        foreach (['critic', 'critic_retry', 'strategist'] as $role) {
+            $projected = P::forExecution($role, self::original($role), self::payload());
+            $this->assertStringNotContainsString('preséntala como la respuesta', $projected, $role);
+            $this->assertStringNotContainsString($closing, $projected, $role);
+        }
+        $this->assertStringNotContainsString('preséntala como la respuesta', $definition['criticWriting']);
+        $this->assertStringNotContainsString($closing, $definition['criticWriting']);
+        // And the compiled, signed Studio bundle is byte-for-byte the historical one.
+        $this->assertSame('863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505', self::bundle()['bundleHash']);
+        $this->assertStringNotContainsString('preséntala como la respuesta', json_encode(self::bundle()['roles'], JSON_UNESCAPED_UNICODE));
+    }
+
     public static function targetBudgets(): array
     {
         return [
