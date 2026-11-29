@@ -650,7 +650,9 @@ class UltronPromptCompiler8Test extends TestCase
     {
         $this->assertSame(C::VERSION, StudioLabEngineFlow::COMPILER);
         $this->assertSame(9, StudioLabEngineFlow::COMPILER);
-        $this->assertSame('motor-S3-c9-2026-11-25.7', StudioLabEngineFlow::promptVersion());
+        // PT-17, revisión `.8` (precio negado junto a la lista y cierre completo): otro nombre, nunca se compara con la `.7`.
+        $this->assertSame('motor-S3-c9-2026-11-25.8', StudioLabEngineFlow::promptVersion());
+        $this->assertNotSame('motor-S3-c9-2026-11-25.7', StudioLabEngineFlow::promptVersion(), 'The `.7` acceptance measurement is historical.');
         $this->assertNotSame('motor-S3-c9-2026-11-24.1', StudioLabEngineFlow::promptVersion(), 'The measured c9 revision is historical, not reinterpreted as bounded.');
         $this->assertTrue(StudioLabEngineFlow::isEnginePromptVersion(StudioLabEngineFlow::promptVersion()));
         // Lo medido con el 7 lleva otro nombre: nunca se compara con lo del 8.

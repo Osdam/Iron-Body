@@ -659,6 +659,25 @@ class UltronCommitService
             ], $turno, $signed);
         }
 
+        // PT-17, revisión `.8`. Lo mismo, y detrás del cierre: el ORIGINAL
+        // firmado que niega dar precios, o remite a otro sitio por ellos,
+        // junto a la lista oficial que los muestra no sale, tampoco con PASS
+        // del tercer revisor. Sale la lista fija; el texto no se repara.
+        $priceDenied = UltronDraftDefects::listedPriceDenied((string) ($proposal['reply_draft'] ?? ''), (array) ($signed['sp'] ?? []), $list);
+        if ($priceDenied !== null) {
+            return $this->safeFallback($conversation, $message, $payload, $currentPhase, $studio, $studioPrompts, [
+                'flag' => UltronRegenerationNotes::LISTED_PRICE_DENIED,
+                'origin' => 'ultron_recovery_fallback',
+                'log' => 'ultron.commit.listed_price_denied',
+                'metadata' => [
+                    'recovery' => ['reason' => UltronRegenerationNotes::LISTED_PRICE_DENIED, 'attempt' => (int) ($critic['attempt'] ?? 1)],
+                    'quality' => ['code' => UltronRegenerationNotes::LISTED_PRICE_DENIED, 'reason' => $priceDenied],
+                    'discarded_draft_check' => $this->causaDeterminista($conversation, $message, $payload, $signed),
+                    'critic' => CriticContract::forMetadata($critic),
+                ],
+            ], $turno, $signed);
+        }
+
         // 8) La propuesta se convierte en el objeto de decisión canónico. Un
         // adaptador explícito y pequeño: meter a la fuerza un objeto de n8n
         // dentro del validador haría que cualquier cambio del workflow se

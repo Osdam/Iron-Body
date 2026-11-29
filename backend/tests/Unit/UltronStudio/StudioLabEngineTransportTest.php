@@ -3,7 +3,9 @@
 namespace Tests\Unit\UltronStudio;
 
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\Marketing\Ultron\UltronListedPriceDenial;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
+use App\Services\Marketing\Ultron\UltronReplyEnding;
 use App\Services\UltronStudio\StudioLabEngineFlow as Flow;
 use App\Services\UltronStudio\StudioLabEngineTransport as Transport;
 use App\Services\UltronStudio\StudioLabOpenAiClient as Client;
@@ -169,5 +171,31 @@ final class StudioLabEngineTransportTest extends TestCase
         $definition = Transport::artifactDefinition();
         $this->assertSame(Transport::templates(), $definition['templates']);
         $this->assertSame(Transport::REPLY_PATTERN, $definition['replyPattern']);
+    }
+
+    /**
+     * PT-17, revisión `.8`: los dos vetos deterministas del original entran en
+     * la huella del motor con su definición. El cierre, con su gemelo
+     * JavaScript; el precio negado, con sus patrones (solo PHP lo ejecuta).
+     * Cambiar un patrón o una regla cambia `nodesHash()`.
+     */
+    public function test_the_fingerprint_carries_both_original_prose_vetoes_with_their_rules(): void
+    {
+        $definition = Transport::artifactDefinition();
+        $this->assertSame(UltronReplyEnding::artifactDefinition(), $definition['replyEnding']);
+        $this->assertSame('ultron-reply-ending/2', $definition['replyEnding']['version']);
+        $this->assertContains('unterminated_sentence', $definition['replyEnding']['reasons']);
+        $this->assertSame(hash('sha256', UltronReplyEnding::javascript()), $definition['replyEndingFactory']);
+
+        $this->assertSame(UltronListedPriceDenial::artifactDefinition(), $definition['listedPriceDenial']);
+        $this->assertSame('ultron-listed-price-denial/1', $definition['listedPriceDenial']['version']);
+        $this->assertSame(UltronListedPriceDenial::patterns(), $definition['listedPriceDenial']['patterns']);
+        $this->assertArrayNotHasKey('listedPriceDenialFactory', $definition, 'No hay gemelo JavaScript: ningún nodo de n8n lo ejecuta.');
+
+        $this->assertSame('ultron-list-writing/5', $definition['writingGuidance']['version']);
+        $this->assertSame('2026-11-25.8', Flow::VERSION);
+        $this->assertSame('motor-S3-c9-2026-11-25.8', Flow::promptVersion());
+        // The definition is what `nodesHash()` hashes: it must stay JSON-serialisable.
+        $this->assertJson(Flow::encode($definition));
     }
 }

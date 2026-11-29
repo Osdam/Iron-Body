@@ -129,3 +129,39 @@ semántico; no altera sus evidencias históricas. S2 permanece idéntico. El art
 S3 local permanece inactivo y `availableInMCP:false`; no describe ni modifica la
 instancia publicada. Los cambios requieren nueva revisión formal H9/WhatsApp,
 autorización Git y aceptación comercial real antes de una publicación.
+
+## Revisión local `.8`: precio negado junto a la lista y cierre completo
+
+El recorrido pasa a `motor-S3-c9-2026-11-25.8`. Compilador 9, bundle histórico
+(`863bc1f6…9505`), perfil `ultron-list-bounded/3`, presupuestos, máximos 264/231 y
+marcadores no cambian. La medición de aceptación de la `.7` cumplió los umbrales
+mecánicos y no se aceptó al leer los textos: de las 17 respuestas válidas, 12 decían
+que no podían dar precios y otras 2 remitían a otro sitio, junto a la lista oficial
+que los muestra; y 7 llegaron cortadas por el límite sin que el backend lo viera.
+
+Cambia tres cosas, las tres sobre el borrador ORIGINAL y sin repararlo:
+
+- La guía de ejecución de los tres Composers es `ultron-list-writing/5`: la lista
+  ya responde la pregunta del precio y se presenta como la respuesta; no se niega
+  el precio ni se remite a otro canal; la última frase se cierra con punto o signo.
+- El backend veta el precio negado junto a la lista con el código
+  `listed_price_denied` (`relevance`). Es un detector determinista de formas
+  evidentes dentro de una misma frase, no un juez semántico: una paráfrasis que no
+  reconoce queda sin marcar.
+- El detector de cierres es `ultron-reply-ending/2`: además de las preguntas o
+  exclamaciones abiertas y los delimitadores finales, un original que acaba en una
+  letra o un dígito es `incomplete_ending`. Acabar en la ranura, en una URL, en un
+  literal entre comillas o en cualquier otro signo sigue sin ser defecto, y la
+  pregunta de cierre sigue siendo opcional.
+
+Los dos vetos se aplican solo al contrato c9 de lista explícita, en `ai/check`, en
+su espejo del laboratorio y en el commit, incluido el tercer intento con crítico
+`pass`. Un fallback continúa siendo fallback: sale la lista fija, con sus precios.
+
+En este artefacto cambian diez nodos: los siete «Preparar Responses», que llevan
+la guía nueva, y los lectores «Leer Comprobación 1», «Leer Comprobación 2» y
+«Preparar Commit», cuyo vocabulario cerrado admite `listed_price_denied`. Un lector
+generado antes de esta revisión no conoce el código: pide la misma reescritura con
+la misma nota y solo lo pierde en la traza; el veto del commit no depende de él.
+S2 permanece idéntico. Las pruebas son offline y no demuestran que el modelo vaya
+a escribir mejor: eso lo dice una medición nueva, que requiere otra autorización.

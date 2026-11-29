@@ -83,6 +83,7 @@ final class UltronDraftDefects
      * memoria}. 4 + 4 = 8 en el contrato histórico. Se conserva este tope
      * de transporte: el cierre incompleto c9 se informa antes de la política
      * y el commit lo comprueba además sobre el original sin depender del corte.
+     * Lo mismo el precio negado junto a la lista (revisión `.8`).
      */
     public const MAX_DEFECTS = 8;
 
@@ -184,6 +185,15 @@ final class UltronDraftDefects
             $defectos[] = $defect;
         }
 
+        // c9, revisión `.8`: la prosa original niega dar precios, o remite a
+        // otro sitio por ellos, junto a la lista oficial que los muestra. Va
+        // detrás del cierre incompleto, en el mismo orden que el commit y que
+        // la predicción del laboratorio. Su nota se decide al final.
+        $precioNegado = self::listedPriceDenied($raw, $sp, $po) !== null;
+        if ($precioNegado) {
+            $defectos[] = self::defecto(UltronRegenerationNotes::LISTED_PRICE_DENIED, null, []);
+        }
+
         // (b) El tuteo.
         $tono = is_string($sp['t'] ?? null) ? $sp['t'] : null;
         if (UltronFormalReplies::aplica($tono)) {
@@ -219,7 +229,31 @@ final class UltronDraftDefects
             ]);
         }
 
-        return [...self::commercialDefects($raw, $sp, $po, $catalog, $commercialStamp, $commercialPolicy, $draft['recommended_plan_id'] ?? null), ...$defectos];
+        $todos = [...self::commercialDefects($raw, $sp, $po, $catalog, $commercialStamp, $commercialPolicy, $draft['recommended_plan_id'] ?? null), ...$defectos];
+
+        /*
+         * LA NOTA DEL PRECIO NEGADO. Las notas se mezclan por notas enteras
+         * hasta {@see UltronRegenerationNotes::MAX_NOTES}, y dos con el sufijo
+         * del presupuesto caben justas. Si la del precio negado lo llevara
+         * siempre, en el caso más frecuente de la medición (borrador cortado
+         * Y que niega el precio) una de las dos se quedaría fuera y el
+         * redactor reescribiría sin saber uno de los dos motivos. Por eso: con
+         * el sufijo solo cuando es el ÚNICO defecto de esta función;
+         * acompañada, su motivo a secas (112 caracteres), que en pareja cabe
+         * con cualquiera de las notas existentes (la más larga, la del límite
+         * comercial contradicho, mide 346).
+         *
+         * LO QUE NO RESUELVE, y se sabe: con tres notas una sigue cayéndose
+         * (igual que antes de esta revisión); y este recuento solo ve los
+         * defectos de aquí, no los que `ai/check` añade delante
+         * (`individualPlanDefect()`) o detrás ({@see self::ofPolicy()}). Los
+         * `issues` viajan siempre y el commit veta igual.
+         */
+        if ($precioNegado && $explicitContract && count($todos) === 1) {
+            $todos[0]['note'] = UltronRegenerationNotes::explicitListNote(UltronRegenerationNotes::LISTED_PRICE_DENIED, null, $deLaLista);
+        }
+
+        return $todos;
     }
 
     /** Confirmed commercial evidence is a server defect, never a stylistic veto. */
@@ -254,12 +288,36 @@ final class UltronDraftDefects
     /** Sólo el contrato de lista explícita firmado de Studio c9; c8 y Legacy conservan sus reglas. */
     public static function incompleteEnding(string $raw, array $sp, array $po): ?string
     {
-        if (($sp['o'] ?? null) !== 1 || ! UltronPlansOverview::requiresExplicitSlot($sp)
-            || (UltronPlansOverview::signedList($po) ?? []) === []) {
+        if (! self::explicitListTurn($sp, $po)) {
             return null;
         }
 
         return UltronReplyEnding::defect($raw);
+    }
+
+    /**
+     * PRECIO NEGADO JUNTO A LA LISTA (PT-17, revisión `.8`): el motivo de
+     * {@see UltronListedPriceDenial} o null. Con EXACTAMENTE la misma
+     * condición que {@see self::incompleteEnding()}: solo el contrato de lista
+     * explícita firmado de Studio c9, con su lista. En cualquier otro turno
+     * (c8, Legacy, un turno de cobro, que llega sin lista) no se mira: sin la
+     * lista oficial al lado, decir que el precio se consulta en otro sitio no
+     * contradice nada.
+     */
+    public static function listedPriceDenied(string $raw, array $sp, array $po): ?string
+    {
+        if (! self::explicitListTurn($sp, $po)) {
+            return null;
+        }
+
+        return UltronListedPriceDenial::defect($raw);
+    }
+
+    /** La condición común de los dos vetos del original c9: la oferta firmada, el contrato de ranura explícita y la lista firmada no vacía. */
+    private static function explicitListTurn(array $sp, array $po): bool
+    {
+        return ($sp['o'] ?? null) === 1 && UltronPlansOverview::requiresExplicitSlot($sp)
+            && (UltronPlansOverview::signedList($po) ?? []) !== [];
     }
 
     /**

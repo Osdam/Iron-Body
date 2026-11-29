@@ -4,7 +4,9 @@ namespace Tests\Unit\Marketing\Ultron;
 
 use App\Services\Marketing\Ultron\CommercialTurnPolicy;
 use App\Services\Marketing\Ultron\CriticContract;
+use App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler;
 use App\Services\Marketing\Ultron\UltronCommitService;
+use App\Services\Marketing\Ultron\UltronDraftDefects;
 use App\Services\Marketing\Ultron\UltronPlansOverview;
 use App\Services\Marketing\Ultron\UltronRegenerationNotes as N;
 use App\Services\Marketing\Ultron\UltronRegisterDetector;
@@ -89,6 +91,8 @@ class UltronRegenerationNotesTest extends TestCase
         $this->assertSame([
             ...N::CODES, 'incomplete_ending', 'announced_content_absent',
             'unsupported_commercial_claim', 'catalog_changed', 'commercial_limit_conflict',
+            // PT-17, revisión `.8`: el precio negado junto a la lista, al final (los anteriores no se mueven).
+            'listed_price_denied',
         ], N::C9_CODES);
         $this->assertSame(StudioLabEngineFlow::CHECK_CODES, N::C9_CODES, 'S3 reader and runtime admit the same closed trace vocabulary.');
         $this->assertSame(array_keys(self::POLITICA), N::POLICY_CODES);
@@ -118,7 +122,112 @@ class UltronRegenerationNotesTest extends TestCase
         foreach (N::entries() as [$code, $detail]) {
             $this->assertContains(N::issue($code, $detail), CriticContract::DIMENSIONS, $code.'/'.$detail);
         }
-        $this->assertCount(4 - 1 + 6 + 6 + 1, N::entries(), 'tabla histórica más el cierre incompleto de c9');
+        $this->assertCount(4 - 1 + 6 + 6 + 1 + 1, N::entries(), 'tabla histórica más el cierre incompleto de c9 y el precio negado de la revisión `.8`');
+    }
+
+    /** PT-17, revisión `.8`: la nota nueva, literal; la del cierre incompleto sigue siendo, byte a byte, la de la `.7`. */
+    public function test_la_nota_del_precio_negado_y_la_del_cierre_que_no_cambia(): void
+    {
+        $motivo = 'PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.';
+        $sufijo = ' {{LISTA_DE_PLANES}} una vez. Limite 320; lista 75; prosa maximo 245/199 sin/con APP. Objetivo orientativo 180/170 sin/con APP; puede ser menor. Una pregunta completa opcional si cabe.';
+        $budget = ['N' => 320, 'X' => 75, 'R' => 245];
+
+        $this->assertSame('listed_price_denied', N::LISTED_PRICE_DENIED);
+        $this->assertSame('relevance', N::issue(N::LISTED_PRICE_DENIED));
+        $this->assertContains('relevance', CriticContract::DIMENSIONS);
+        $this->assertSame($motivo, N::note(N::LISTED_PRICE_DENIED), 'el motivo a secas: la nota de la entrada');
+        $this->assertSame(112, mb_strlen($motivo));
+        $this->assertLessThanOrEqual(120, mb_strlen($motivo), 'corta a propósito: acompañada, tiene que caber con la nota más larga');
+        $this->assertSame($motivo.$sufijo, N::explicitListNote(N::LISTED_PRICE_DENIED, null, $budget), 'con la lista explícita y como único defecto: el motivo y el sufijo de siempre');
+        // La del cierre no gana ninguna frase: la instrucción de cerrar va en la guía del redactor, que también recibe el reintento.
+        $this->assertSame(
+            'CIERRE INCOMPLETO: reescribe entero sin reparar.'.$sufijo,
+            N::explicitListNote(N::INCOMPLETE_ENDING, null, $budget),
+            'la nota del cierre de la lista explícita es la de la revisión `.7`'
+        );
+        foreach ([$motivo, N::explicitListNote(N::LISTED_PRICE_DENIED, null, $budget)] as $nota) {
+            $this->assertMatchesRegularExpression('/^[\x20-\x7E]+$/', $nota, 'ASCII imprimible, sin tildes: cruza al modelo');
+            $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($nota));
+            $this->assertSame($nota, N::merge([$nota]));
+        }
+        $this->assertDoesNotMatchRegularExpression('/[{}]/', $motivo, 'el motivo no lleva llaves; la ranura solo va en el sufijo');
+        // Sin detalle y sin parámetros, como el cierre incompleto.
+        foreach ([[N::LISTED_PRICE_DENIED, 'missing', []], [N::LISTED_PRICE_DENIED, null, ['N' => 320]]] as [$code, $detail, $params]) {
+            try {
+                N::note($code, $detail, $params);
+                $this->fail('no lanzó');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    /**
+     * PT-17, revisión `.8`. «Dos defectos conservan sus motivos»: en TODO
+     * presupuesto posible (los topes de la lista del compilador y cualquier
+     * medida de la lista), cada pareja de notas c9 llega entera al redactor.
+     * La del precio negado con el sufijo solo cabe sola: por eso, acompañada,
+     * va su motivo a secas (lo decide `UltronDraftDefects::of()`).
+     */
+    public function test_en_todo_presupuesto_dos_motivos_c9_caben_juntos(): void
+    {
+        $motivo = N::note(N::LISTED_PRICE_DENIED);
+        $peor = 0;
+        for ($n = UltronPromptCompiler::PLANS_LIST_MIN_CHARS; $n <= UltronPromptCompiler::MAX_CHARS_MAX; $n += UltronPromptCompiler::MAX_CHARS_STEP) {
+            for ($x = 0; $x <= $n + 60; $x++) {
+                $budget = ['N' => $n, 'X' => $x, 'R' => max(0, $n - $x)];
+                $cierre = N::explicitListNote(N::INCOMPLETE_ENDING, null, $budget);
+                $longitud = N::explicitListNote(N::LENGTH_OVER_CAP, null, ['L' => 9999] + $budget);
+                $precioSola = N::explicitListNote(N::LISTED_PRICE_DENIED, null, $budget);
+                $parejas = [[$cierre, $motivo], [$motivo, $longitud], [$cierre, $longitud]];
+                foreach (N::DETAILS as $detalle) {
+                    $lista = N::explicitListNote(N::PLANS_OVERVIEW, $detalle, $budget);
+                    array_push($parejas, [$lista, $cierre], [$lista, $motivo], [$lista, $longitud]);
+                }
+                foreach ($parejas as $pareja) {
+                    $junta = implode(' ', $pareja);
+                    $peor = max($peor, mb_strlen($junta));
+                    if (N::merge($pareja) !== $junta) {
+                        $this->fail('Con '.json_encode($budget).' una pareja pierde un motivo: '.$junta);
+                    }
+                }
+                if (mb_strlen($precioSola) > N::MAX_NOTES || mb_strlen($cierre.' '.$precioSola) <= N::MAX_NOTES) {
+                    $this->fail('Con '.json_encode($budget).' la nota del precio negado con sufijo debe caber sola y no junto a la del cierre.');
+                }
+            }
+        }
+        $this->assertSame(475, $peor, 'la pareja más larga sigue siendo la de la `.7` (falta la lista + cierre incompleto): ninguna nota anterior ha crecido');
+        $this->assertLessThanOrEqual(N::MAX_NOTES, $peor);
+    }
+
+    /**
+     * La revisión de la `.8` (M-1 y M-2). La nota del cierre no crece, así
+     * que las parejas que cabían en la `.7` siguen cabiendo (cierre + tuteo
+     * con cinco marcas largas: 487). Y el motivo del precio negado cabe en
+     * pareja con la nota más larga que existe, la del límite comercial
+     * contradicho (346).
+     */
+    public function test_el_motivo_del_precio_negado_cabe_con_la_nota_mas_larga_y_las_parejas_de_la_7_siguen_cabiendo(): void
+    {
+        $motivo = N::note(N::LISTED_PRICE_DENIED);
+        $limite = 'LIMITE COMERCIAL CONTRADICHO: use exclusivamente los limites y condiciones coherentes de commercial_facts. Un beneficio descriptivo no anula entradas, vigencia, dias, franjas ni restricciones. No repita una frase en conflicto; si no hay un dato resuelto, reconozca esa limitacion. Conserve el marcador, el presupuesto y el original sin repararlo.';
+        $this->assertSame(346, mb_strlen($limite));
+        $this->assertStringContainsString("'".$limite."'", (string) file_get_contents((new \ReflectionClass(UltronDraftDefects::class))->getFileName()), 'es la nota real del recolector, no una copia que pueda envejecer');
+        $this->assertSame($limite.' '.$motivo, N::merge([$limite, $motivo]), 'las dos llegan enteras');
+        $this->assertSame(459, mb_strlen($limite.' '.$motivo));
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($limite.' '.$motivo));
+        $this->assertSame(N::MAX_NOTES - 1 - 112, 387, 'en pareja cabe con cualquier nota de hasta 387 caracteres');
+
+        // M-1: cierre incompleto + tuteo con las cinco marcas más largas, en el peor presupuesto.
+        $marcas = UltronRegisterDetector::MARCAS;
+        usort($marcas, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+        $tuteo = N::note(N::REGISTER_TUTEO, null, ['MARCAS' => array_slice($marcas, 0, UltronRegisterDetector::MAX_MARCAS)]);
+        $cierre = N::explicitListNote(N::INCOMPLETE_ENDING, null, ['N' => 480, 'X' => 100, 'R' => 380]);
+        $this->assertSame(233, mb_strlen($cierre), 'la del cierre mide lo mismo que en la `.7`');
+        $this->assertSame($cierre.' '.$tuteo, N::merge([$cierre, $tuteo]), 'la nota del tuteo no se pierde');
+        $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($cierre.' '.$tuteo));
+        // Y con el precio negado delante del tuteo, las dos primeras siguen llegando (la tercera se cae, como siempre con tres).
+        $this->assertSame($cierre.' '.$motivo, N::merge([$cierre, $motivo, $tuteo]));
     }
 
     public function test_cada_nota_es_la_literal_del_plan(): void
@@ -254,7 +363,7 @@ class UltronRegenerationNotesTest extends TestCase
             $this->assertLessThanOrEqual(N::MAX_NOTES, mb_strlen($nota), 'cada nota cabe sola');
             $vistas++;
         }
-        $this->assertSame(16, $vistas);
+        $this->assertSame(17, $vistas, 'las 16 de antes y la del precio negado de la revisión `.8`');
     }
 
     public function test_la_mezcla_va_en_orden_por_notas_enteras_y_a_quinientos(): void

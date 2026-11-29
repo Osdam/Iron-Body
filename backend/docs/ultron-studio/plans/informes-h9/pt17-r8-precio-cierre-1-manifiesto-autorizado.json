@@ -1,0 +1,390 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "PT17-R8-PRECIO-CIERRE-1",
+  "status": "AUTHORIZED_FULL_CHAIN_STOP_ON_ANY_FAILURE",
+  "recordedAtUtc": "2026-11-29T05:24:50Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 29-11-2026 (Bogotá), en respuesta a la propuesta del lead",
+    "ownerApproved": true,
+    "verbatim": "autorizo la cadena completa",
+    "inReplyToLeadProposal": {
+      "note": "Resumen de la propuesta del lead a la que responde el literal del propietario. Son palabras del lead, no del propietario.",
+      "amendmentId": "PT17-R8-PRECIO-CIERRE-1",
+      "baseCommit": "661bbe39",
+      "files": 22,
+      "allBindingsCanonicalSha256": "5738481e5c6fdd7c875bacaacfd9ab1764a57f188defbe46b1a9cc921fbf3f47",
+      "productBindingsCanonicalSha256": "5d0d80f9fc29866dd0abf8ff1d14bec23c7e9b4b3c27616cb6be48337154d5bb",
+      "chain": [
+        "Registrar la enmienda y crear el commit en la rama, solo si los sellos coinciden.",
+        "Subir la rama e integrarla en main sin fuerza; ejecutar las guardas originales.",
+        "Desplegar solo Laravel por E.1, con copia previa y verificación posterior.",
+        "Crear la versión nueva y enviarla a revisión. Aprobarla con la cuenta 38 sigue siendo del propietario.",
+        "Lanzar la medición formal con gpt-4.1-mini, hasta US$ 2,00."
+      ],
+      "conditions": "Con las mismas condiciones del 28-11-2026 y deteniéndose si cualquiera falla.",
+      "outOfScope": [
+        "tocar o publicar S3",
+        "publicación comercial",
+        "cambio de modelo",
+        "llamadas de voz"
+      ],
+      "stopCriterion": "Si esta medición no pasa, se congela para el lunes, sin más rondas."
+    },
+    "scope": "La cadena completa de cinco pasos, en ese orden y deteniéndose ante cualquier fallo. Fuera: S3, publicación comercial, cambio de modelo y voz."
+  },
+  "verificationBeforeRegistration": {
+    "allBindingsCanonicalSha256Recomputed": "5738481e5c6fdd7c875bacaacfd9ab1764a57f188defbe46b1a9cc921fbf3f47",
+    "productBindingsCanonicalSha256Recomputed": "5d0d80f9fc29866dd0abf8ff1d14bec23c7e9b4b3c27616cb6be48337154d5bb",
+    "matchesProposed": true,
+    "baseCommit": "661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+    "codeDifferenceLimitedToTheTwentyTwoFiles": true,
+    "filesBytesEqualAfterSha256": true,
+    "beforeSha256EqualBaseCommitBlobs": true,
+    "patchEvidencesPresentAndEqual": true
+  },
+  "origin": "Medición formal de aceptación de la revisión .7 (28-11-2026, versión b4b707a8, 25 casos): umbrales mecánicos cumplidos, pero de las 17 respuestas válidas 12 negaban dar precios junto a la lista que los muestra y 7 terminaban cortadas. El propietario la declaró NO ACEPTADA y ordenó la opción A: una sola ronda acotada («no aceptada, ve por la opción A»). Datos: _checkpoints/pt17-r7-despliegue-20261128/medicion/.",
+  "scope": "Tres cambios y la revisión del motor. Solo actúan con el contrato c9 de lista explícita; c8, Legacy y los ficheros compartidos de WhatsApp no cambian.",
+  "productChanges": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/Prompts/UltronListTurnPrompts.php",
+      "new": false,
+      "beforeSha256": "4c69c27d0d96f970054db4cc3a7b848547e4c81927305b7cb0e1f4b7ec6562e2",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "359c94f7f0b8bf720995f93b3be58e7e1be798564bceef6475d180c42380a948",
+      "afterBytes": 36890,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/01-backend__app__Services__Marketing__Ultron__Prompts__UltronListTurnPrompts.php.patch",
+      "patchSha256": "992696edae5a191dda35f4d35a78961a8a76f432d27db8c7452cc0ed25c2bb2d",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "1 · instrucción",
+      "justification": "Dos frases nuevas en COMPOSER_WRITING (texto de ejecución): la lista ya responde el precio, no negarlo ni remitir a otro canal, y cerrar siempre la última frase. EXECUTION_VERSION pasa a ultron-list-writing/5. El paquete compilado no cambia."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "new": false,
+      "beforeSha256": "6a7915c0a0a2956e4ecbc091cb0920313c22bcd7f8bcd6ab66b5e5045e978127",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "339dd4cc99be649bd2eb9b818335246497ae3c0f73bd7a1465aec850e1c9b011",
+      "afterBytes": 352491,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/02-backend__app__Services__Marketing__Ultron__UltronCommitService.php.patch",
+      "patchSha256": "1868185b152cc33d1b963d2d890fe957f9b39357f1d9f8a9679b745adc4dc2b0",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "2 · veto",
+      "justification": "En el commit, detrás del cierre incompleto: el original firmado que niega el precio no sale; sale el respaldo. El texto no se repara."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronDraftDefects.php",
+      "new": false,
+      "beforeSha256": "a11f91fc0f5f070a13a2bc358c0804598601cb66ce87d89b8749b392fd9f986d",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "cfea10f246d76acfc17bff30ab3c140a70612464aa1e74c31b9920b9f1e29dd4",
+      "afterBytes": 33118,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/03-backend__app__Services__Marketing__Ultron__UltronDraftDefects.php.patch",
+      "patchSha256": "afaa28e620c7c07ff131f751535755341416bf9c6102eb7c27be169022d72114",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "2 · veto",
+      "justification": "El recolector añade el defecto listed_price_denied, solo con el contrato c9 de lista explícita (la misma condición del cierre incompleto, ahora en un único método privado)."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronListedPriceDenial.php",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "3ee2cba32d8f2cfddd4ae61be0e9842862303630be81d2332180a958a5e587de",
+      "afterBytes": 21055,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/04-backend__app__Services__Marketing__Ultron__UltronListedPriceDenial.php.patch",
+      "patchSha256": "7193462f7038442eb980475a72d721b91baa47438ec6da2fa80a2b153b6240c6",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "2 · veto",
+      "justification": "Fichero NUEVO. Detector puro y determinista del precio negado o remitido a otro sitio junto a la lista oficial (14 patrones acotados, frase a frase, sobre la prosa fuera de las ranuras y las URL)."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronRegenerationNotes.php",
+      "new": false,
+      "beforeSha256": "997254034ac922369e0ad940c70fa211665f60c585fa7fa677845809e30a2bc7",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "b9c17952570de1e87c65343ae05698daf9209ee5671157f214fcf758e87c539d",
+      "afterBytes": 32950,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/05-backend__app__Services__Marketing__Ultron__UltronRegenerationNotes.php.patch",
+      "patchSha256": "45608d70bf32d8b0ca20277abc6a211d047c2257270887295d204af50b40df51",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "2 · veto y 3 · cierre",
+      "justification": "Código listed_price_denied (issue relevance), su nota, y la frase «Acaba en punto o signo.» en la nota del cierre incompleto de la lista explícita."
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronReplyEnding.php",
+      "new": false,
+      "beforeSha256": "449219365bca0dafe10019ebbbaa119cd056a336bb3d8846285080c3c0c60348",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "34949d5443e856ccb0d0f87ad162bdff7cc3efe4678ef3b1ee65f196d9f77020",
+      "afterBytes": 10059,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/06-backend__app__Services__Marketing__Ultron__UltronReplyEnding.php.patch",
+      "patchSha256": "eb1004e8236f6c7204030121fd31aa371b38d3b7c0f2eef7b5d65e003417347d",
+      "protectedBy": "guarda H9 (zona app/Services/Marketing/Ultron)",
+      "change": "3 · cierre",
+      "justification": "Motivo nuevo unterminated_sentence: el original acaba en letra o dígito. VERSION pasa a ultron-reply-ending/2; definición y gemelo JavaScript en paridad."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineCheck.php",
+      "new": false,
+      "beforeSha256": "80a714f9fec1268f7ada7fec431646b7c8afadf947d7c7994f16e2eb2f798a1f",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "3f6210e98a747080e9bffb5fb9e80b18ed31c7c76a2435946b5849e1bb29000d",
+      "afterBytes": 30957,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/07-backend__app__Services__UltronStudio__StudioLabEngineCheck.php.patch",
+      "patchSha256": "fa18f6a4602865baf3a840be56db3b1a9717677094f5cb607aa83108840a536f",
+      "protectedBy": "ninguna guarda de diff",
+      "change": "2 · veto",
+      "justification": "El espejo del laboratorio predice la misma causa que el commit, con su misma precedencia."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineFlow.php",
+      "new": false,
+      "beforeSha256": "5bf1c8f575ec2ddf797888514da6dead0ce8e6f6ead8fd76947e1a6eb098383c",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "1edb55dd251389212813e599a7ce212f48adb63eefc71de60f1cc34360f385fe",
+      "afterBytes": 68567,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/08-backend__app__Services__UltronStudio__StudioLabEngineFlow.php.patch",
+      "patchSha256": "1195ca38d83c128473d318d3179cc353f229ad32f8a473483e7fa6cd0fc3ce60",
+      "protectedBy": "ninguna guarda de diff",
+      "change": "revisión",
+      "justification": "VERSION del motor: 2026-11-25.7 → 2026-11-25.8."
+    },
+    {
+      "path": "backend/app/Services/UltronStudio/StudioLabEngineTransport.php",
+      "new": false,
+      "beforeSha256": "7dd96868844d340102334f33e817c2a1701958660771256c0bd250d2146268f0",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "e393a6fc21156262a014fb01c5f8aec8f7629ac7b61d9463dbe5bcd92b3556fb",
+      "afterBytes": 10073,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/09-backend__app__Services__UltronStudio__StudioLabEngineTransport.php.patch",
+      "patchSha256": "8ee3e425e4935833cfd9e7566e0e374ba1e6471bf6c43b74c91ef80955dd63b4",
+      "protectedBy": "ninguna guarda de diff",
+      "change": "2 · veto",
+      "justification": "La definición del detector nuevo entra en la huella del transporte: cambiar un patrón cambia la huella."
+    }
+  ],
+  "testChanges": [
+    {
+      "path": "backend/tests/Feature/Marketing/UltronListedPriceDeniedFlowTest.php",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "926bf599d4e01806f500b0336408655a79cf110a5668cc9a689be2b2281e4401",
+      "afterBytes": 20773,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/10-backend__tests__Feature__Marketing__UltronListedPriceDeniedFlowTest.php.patch",
+      "patchSha256": "bd458c0faf8ac7ca55283629474d7d459d0035ce9ad8c92e15e3fb862ad3b879",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronListWritingGuidanceTest.php",
+      "new": false,
+      "beforeSha256": "13e2447c66c6b8ad07ff6efc53026b588eee1030b4c132e7b5d52331346721bd",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "63667066d68401fdecd17c780d53787dd359395e6bf67fbb8a87102e08bb4db9",
+      "afterBytes": 19280,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/11-backend__tests__Unit__Marketing__Ultron__Prompts__UltronListWritingGuidanceTest.php.patch",
+      "patchSha256": "c4f67cb1c379a31e129acb6f27afb4203c77e6fec300d9e5b71d40e10c36cefe",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php",
+      "new": false,
+      "beforeSha256": "6d0e7cc9a15625e6fd838be3ccca6d7414ce19675441d0c116c19e8bf22d543f",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "70ea3f17b91797afc60a0a9274a186b09e96290c1987379eba2cc9e94d5dafda",
+      "afterBytes": 77813,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/12-backend__tests__Unit__Marketing__Ultron__Prompts__UltronPromptCompiler8Test.php.patch",
+      "patchSha256": "95b7096742ef45a0df3ed8e5ab567dcedf85e9614e656b6405f2c0770280557f",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/Pt17MedicionC97.php",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "acf212e5957eb0a13df534aeb11ca97ef20e3c438f07c31a1fed84c6d598ae8a",
+      "afterBytes": 18203,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/13-backend__tests__Unit__Marketing__Ultron__Pt17MedicionC97.php.patch",
+      "patchSha256": "fcf6a505903f51e59d093a2742e74727bdf4083b501a92ed4590a5f41441126e",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronDraftDefectsTest.php",
+      "new": false,
+      "beforeSha256": "695367280bbbf645af064e1005177a4e5127015dfe2b7fd54cf610bfa95b3e21",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "8aa8ad6d18d94aef1ebe66585d2917b9d363cd085bc4fe447e5f83ef261d454c",
+      "afterBytes": 38441,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/14-backend__tests__Unit__Marketing__Ultron__UltronDraftDefectsTest.php.patch",
+      "patchSha256": "9efdacde60aae2e833644aceb572d6445ebb277aaa42b2a55cd452449428f80f",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronListedPriceDenialTest.php",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "c7027ef7b55f880668e915ff3f113d353df7d05da8f3bc48eb970ea949fb14d3",
+      "afterBytes": 37147,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/15-backend__tests__Unit__Marketing__Ultron__UltronListedPriceDenialTest.php.patch",
+      "patchSha256": "e8ee6a771192fac49483a0af66be98d92bb3eb4d86d6d1e29a81abd60d85c3e7",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php",
+      "new": false,
+      "beforeSha256": "88beec9867de790d8b27ec0cc707c2258e65626feaf8b0b49e40e47051d12318",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "dc6cbb3899ddbe04d31021d6eee4a0840f369eb8163c295868ae362a3c47ee47",
+      "afterBytes": 27046,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/16-backend__tests__Unit__Marketing__Ultron__UltronRegenerarTextosFijosTest.php.patch",
+      "patchSha256": "7f8f82fc8bdbf2a607afb44d1f5cf053b553d1d5ca243e4fcdd7d2397c95d870",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php",
+      "new": false,
+      "beforeSha256": "cbc115d46c62afc9c235e122c19b1cc5f0a55e2e28d0420e12e1613ffa0cfbc3",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "be5c283219236bee833985d60aa915c67fee884ecbcc3a27d6a8d4a0d8351e67",
+      "afterBytes": 27078,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/17-backend__tests__Unit__Marketing__Ultron__UltronRegenerationNotesTest.php.patch",
+      "patchSha256": "fdf27d104a0c9cb2b933e2ffd778703c3909f97adf783421036f389ea82692e4",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/UltronReplyEndingTest.php",
+      "new": false,
+      "beforeSha256": "bfe4f65bc373b2c8c4f64af80e586a00fcb6ca58c76a6d7b37e3594e05c531b8",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "7b7e088208302803be7393069903e7830c8223f632a729152b5b3e87edfa4d89",
+      "afterBytes": 15988,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/18-backend__tests__Unit__Marketing__Ultron__UltronReplyEndingTest.php.patch",
+      "patchSha256": "6291d8a630abf642b0f078e1633d1777a088abebc3988d05f7892c216ff8a28a",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioLabEngineTransportTest.php",
+      "new": false,
+      "beforeSha256": "116c0a1311adb3c65a3be24788d95438e98683d6359971e52830269a630d0c81",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "3e198b96dc2cc78088a86cd88141f66bc83582ab7fd07d6431d2ccb03f54dea8",
+      "afterBytes": 11558,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/19-backend__tests__Unit__UltronStudio__StudioLabEngineTransportTest.php.patch",
+      "patchSha256": "2e3eef0dd80f962f3e9efbd770327f1c731a50af247e62f02250a8a10ce1ad63",
+      "protectedBy": "ninguna guarda de diff"
+    },
+    {
+      "path": "backend/tests/Unit/UltronStudio/StudioListN8nFlowTest.php",
+      "new": false,
+      "beforeSha256": "5f0ee398ddeaa22e8ab9ae5ffaee94ab381235cb14acf007ef9215f8fb52d95f",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "6f52ba04d7ca5371af1fc894e39855b73d0bd290fe2e4ef405e85d5557b2d55a",
+      "afterBytes": 35002,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/20-backend__tests__Unit__UltronStudio__StudioListN8nFlowTest.php.patch",
+      "patchSha256": "0bded48a8514c7914fb4102caea281c05db832874765c8788ad85f88c0ecec3e",
+      "protectedBy": "ninguna guarda de diff"
+    }
+  ],
+  "repositoryFlowChanges": [
+    {
+      "path": "n8n/flujos/ultron-studio-s3/LEEME.md",
+      "new": false,
+      "beforeSha256": "de08e34fffaba0936c73766a5d0090c8aed0590528f0ee6f9bdf745d04b6f99f",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "8d05761df25874a4d96033b9e6c8e144d6644d5adf56ee4c3167659d43bd7eaa",
+      "afterBytes": 12461,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/21-n8n__flujos__ultron-studio-s3__LEEME.md.patch",
+      "patchSha256": "50ba7a7e09d6efd78a4ad13d126382daeb577265b25655aa2dd6e67e40eca84a",
+      "protectedBy": "ninguna guarda de diff",
+      "change": "revisión",
+      "justification": "Sección nueva al final con las identidades de la revisión .8."
+    },
+    {
+      "path": "n8n/flujos/ultron-studio-s3/flujo-s3.json",
+      "new": false,
+      "beforeSha256": "037595accf7d710726913309f979610df300ee2f75af60293a8eb91c9c5ec5e0",
+      "beforeSource": "git:661bbe39be26db45e7b5e7786b7d8126d4f807a7",
+      "afterSha256": "33ad2cad23994da1951633b7c7b862c62db61b939ada2d54fabc91ac0899a8c7",
+      "afterBytes": 514778,
+      "patchEvidence": "backend/storage/test-results/pt17-r8-precio-cierre-20261128/22-n8n__flujos__ultron-studio-s3__flujo-s3.json.patch",
+      "patchSha256": "76c8edf8ddbe1349f8d74c23af6e20bdd74c0b3477cb7c47a08d03278f77f462",
+      "protectedBy": "ninguna guarda de diff",
+      "change": "revisión",
+      "justification": "Fichero del REPOSITORIO regenerado con su generador (10 líneas, una por nodo). No es el n8n de producción, que no se toca."
+    }
+  ],
+  "identities": {
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "nodesHash": "7eaae741e028857b33d6e752c642477459ebe990cdfa4cdb8ac51271a1b8df65",
+    "repositoryFlowSha256": "33ad2cad23994da1951633b7c7b862c62db61b939ada2d54fabc91ac0899a8c7",
+    "executionVersion": "ultron-list-writing/5",
+    "replyEnding": "ultron-reply-ending/2",
+    "listedPriceDenial": "ultron-listed-price-denial/1 (17 patrones y una guarda)",
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505 (sin cambio: no se abre otro compilador)",
+    "compiler": 9,
+    "model": "gpt-4.1-mini (sin cambio)"
+  },
+  "verification": {
+    "leadOnFinalTree": {
+      "atUtc": "2026-11-29T05:14:37Z",
+      "criticalSealedSuitePlusR7Fixes": "203 pruebas, 3 135 aserciones, OK",
+      "newAndModifiedR8Tests": "10 ficheros: 372 pruebas, 169 016 aserciones, OK",
+      "metaGuard": "OK (11 pruebas, 252 aserciones)",
+      "engineIsolationAndParity": "7 ficheros: 266 pruebas, 7 309 aserciones, OK",
+      "h9Guard": "FAIL hasta la integración real en main, igual que en HEAD limpio: compara las zonas protegidas con origin/main",
+      "probeSentences": "13 textos correctos (los del revisor y dos del tipo que pide la instrucción nueva) sin vetar; 10 negaciones y remisiones detectadas"
+    },
+    "implementationAgent": "171 ficheros en serie con el lanzador obligatorio sobre el árbol final: 170 en verde; el único rojo es la guarda H9. Cada regla nueva falla sin su cambio (comprobaciones restaurando solo el fichero de producción correspondiente a su versión de HEAD).",
+    "independentReview": "Agente reviewer, solo lectura, una ronda: APROBADO CON OBSERVACIONES, sin bloqueantes. Sus dos observaciones importantes sobre el detector de precio (vetaba textos correctos y dejaba pasar negaciones evidentes) se corrigieron en una única pasada, con sus 15 frases como pruebas. En la confirmación, el revisor dio por corregidas I-1, I-2, M-1 y M-2 y encontró una regresión de la propia corrección (R-1: una familia vetaba frases correctas que abren por el tema del precio); se aplicó exactamente el cambio de una línea que él mismo probó en memoria. Su otra observación (R-2, probabilidad baja) queda como límite conocido.",
+    "productionRegexParity": "PCRE 10.39 de producción frente a 10.47 local, con los patrones FINALES: 20 expresiones regulares por 127 entradas (corpus de la medición, adversarias, las 19 frases del revisor y 6 hostiles de hasta 4 000 caracteres): 0 errores, 0 diferencias; la comparación más lenta, 0,40 ms. Sonda autónoma de solo lectura, 2026-11-29 05:14 UTC.",
+    "measurementCorpus": "Los 34 borradores de la medición de la .7: los 7 cortados que la .7 dio por buenos dan incomplete_ending; 26 dan listed_price_denied; los 5 controles y los finales de los casos 5, 22 y 23 quedan limpios. Segundo corpus real (53 borradores): 37 marcados y 16 sin marcar, sin falsos positivos ni negativos al leerlos; ninguno con defecto de cierre."
+  },
+  "expectationsChangedOnPurpose": [
+    "UltronReplyEndingTest: «Gracias», «En recepción» y «El horario depende de» pasan de completos (null) a unterminated_sentence. Es la regla 3 e invierte una decisión anterior explícita (antes no se exigía cierre).",
+    "UltronReplyEndingTest: la definición del artefacto tiene cuatro motivos y ya no declara noQuestionOrTerminalPeriodRequired.",
+    "UltronRegenerationNotesTest y UltronRegenerarTextosFijosTest: hay un código y una nota más (listed_price_denied); los recuentos suben en uno y el documento aprobado de textos fijos sigue byte a byte.",
+    "UltronPromptCompiler8Test: la revisión del motor esperada pasa de .7 a .8.",
+    "StudioListN8nFlowTest: una rama y una fila más para el código nuevo; las filas anteriores dan los mismos valores.",
+    "Ninguna prueba borrada, ninguna omitida, ninguna aserción relajada."
+  ],
+  "productionImpact": "Los dos vetos solo actúan con el contrato c9 de lista explícita (oferta firmada, ranura obligatoria y lista firmada). La conversación canaria está en Legacy y los clientes reales no pasan por el asesor: en producción ninguno de los tres cambios altera un turno hasta que se publique una versión del Studio. No cambian los ficheros compartidos de WhatsApp, rutas, configuración, migraciones ni dependencias. El n8n publicado no se toca: un lector que no conoce el código nuevo pide la misma reescritura y solo pierde el código en la traza.",
+  "knownLimits": [
+    "El detector de precio es conservador: reconoce formas evidentes, no cualquier paráfrasis. Una negación con un inciso entre comas o repartida en dos frases puede pasar sin marcar.",
+    "R-2 del revisor: si la frase nombra «la lista», «arriba» o «aquí le presento…» y además remite a otro sitio por el precio, no se marca. Ante la duda, el detector no veta.",
+    "La familia de «para más información sobre precios…» exige una coma tras el tema: sin coma, esa remisión no se marca. Son frases construidas; ningún borrador real depende de ello.",
+    "Un falso positivo cuesta una reescritura o, al tercer intento, el respaldo (la lista fija con sus precios).",
+    "Un texto que acaba en un número o en una palabra sin punto se marca siempre, aunque se lea completo: es la regla.",
+    "Casos límite del cierre no corregidos (M-4 del revisor): una barra-ene literal al final, y cortes tras paréntesis abierto, guion, comillas sin cerrar o un espacio de ancho cero.",
+    "Con tres defectos a la vez, una de las notas de reescritura no cabe en el tope de 500 caracteres; los códigos sí viajan y el commit veta igual.",
+    "Lo que estas pruebas no pueden decir: cómo escribirá el modelo con la instrucción nueva. Eso lo dirá la medición."
+  ],
+  "proposalPreserved": {
+    "path": "backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-pt17-r8-precio-cierre.json",
+    "note": "La propuesta conserva su estado PROPOSED: documenta la situación anterior a esta autorización."
+  },
+  "guardState": {
+    "Meta": "se ejecuta tras el commit, sin presumir el resultado",
+    "H9": "FAIL hasta la integración real en main",
+    "guardsModified": false
+  },
+  "historicalPreimages": {
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md": "35a2598b5ac80a1a53bd401a171ee3e123e1527d90300d32088354d99c9a76ad",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md": "82b28156ff005f118f4ce729ccd16da453b583e89a4b69a5c453a2cba7e5edb3",
+    "source": "objetos Git de 661bbe39be26db45e7b5e7786b7d8126d4f807a7"
+  },
+  "documentarySupport": [
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md",
+    "backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md",
+    "backend/docs/ultron-studio/plans/informes-h9/enmienda-pt17-r8-precio-cierre.md",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-manifiesto-autorizado.json",
+    "backend/docs/ultron-studio/plans/informes-h9/pt17-r8-precio-cierre-1-enmienda.sha256",
+    "backend/docs/ultron-studio/plans/informes-h9/propuesta-enmienda-pt17-r8-precio-cierre.json"
+  ],
+  "notAuthorized": [
+    "tocar o publicar S3",
+    "publicación comercial",
+    "cambio de modelo",
+    "llamadas de voz"
+  ]
+}

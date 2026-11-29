@@ -3,6 +3,7 @@
 namespace App\Services\UltronStudio;
 
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
+use App\Services\Marketing\Ultron\UltronListedPriceDenial;
 use App\Services\Marketing\Ultron\UltronListReplySchema;
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use App\Services\Marketing\Ultron\UltronReplyEnding;
@@ -84,6 +85,8 @@ final class StudioLabEngineTransport
             'writingGuidanceFactory' => hash('sha256', UltronListTurnPrompts::executionJavascript()),
             'replyEnding' => UltronReplyEnding::artifactDefinition(),
             'replyEndingFactory' => hash('sha256', UltronReplyEnding::javascript()),
+            // Solo PHP lo ejecuta (ai/check, el commit y el laboratorio): va su definición entera, con los patrones, y no una huella de un gemelo JavaScript que no existe.
+            'listedPriceDenial' => UltronListedPriceDenial::artifactDefinition(),
             'schemaValidation' => StudioLabPrompts::schemaValidationDefinition(),
             'schemaValidator' => hash('sha256', StudioLabPrompts::schemaValidatorJavascript()),
             'templates' => self::templates(),

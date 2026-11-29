@@ -70,6 +70,9 @@ final class UltronRegenerationNotes
 
     public const INCOMPLETE_ENDING = 'incomplete_ending';
 
+    /** c9, revisión `.8`: la prosa niega dar precios, o remite a otro sitio por ellos, junto a la lista oficial que los muestra ({@see UltronListedPriceDenial}). */
+    public const LISTED_PRICE_DENIED = 'listed_price_denied';
+
     /** Ola 4b: las reglas de política corregibles, con el código de su violación (en este orden van en la respuesta). */
     public const POLICY_GREETING_SELLS = CommercialTurnPolicy::VIOLACION_SALUDO_COMERCIAL;
 
@@ -92,8 +95,11 @@ final class UltronRegenerationNotes
     /** Historical S2 vocabulary: its generator and unchanged offline checker consume these ten codes. */
     public const CODES = [self::REGISTER_TUTEO, self::LENGTH_OVER_CAP, self::PLANS_OVERVIEW, self::BENEFIT_MISATTRIBUTED, ...self::POLICY_CODES];
 
-    /** Current c9 runtime/trace vocabulary; these metadata codes never authorise commercial decisions. */
-    public const C9_CODES = [...self::CODES, self::INCOMPLETE_ENDING, 'announced_content_absent', 'unsupported_commercial_claim', 'catalog_changed', 'commercial_limit_conflict'];
+    /**
+     * Current c9 runtime/trace vocabulary; these metadata codes never authorise commercial decisions.
+     * El de la revisión `.8` va al final: los anteriores conservan su posición.
+     */
+    public const C9_CODES = [...self::CODES, self::INCOMPLETE_ENDING, 'announced_content_absent', 'unsupported_commercial_claim', 'catalog_changed', 'commercial_limit_conflict', self::LISTED_PRICE_DENIED];
 
     /** Los detalles de `plans_overview` (§4.4). */
     public const DETAILS = UltronPlansOverview::DETAILS;
@@ -261,6 +267,16 @@ final class UltronRegenerationNotes
         self::POLICY_ONLY_DISCOVERY => ['relevance', self::N_PS_PREGUNTAS, []],
         self::POLICY_MEMORY_TURN_SELLS => ['customer_fit', self::N_PS_MEMORIA, []],
         self::INCOMPLETE_ENDING => ['naturalness', 'CIERRE INCOMPLETO: reescribe el mensaje completo y breve, respondiendo a la persona y conservando la lista oficial. Como mucho una pregunta completa, solo si aporta y cabe; si no, omitela antes de empezarla. No recortes, completes ni repares el borrador anterior.', []],
+        /*
+         * c9, revisión `.8`. `relevance`: la persona preguntó el precio y la
+         * prosa le dice que no se lo da, con la lista que lo trae al lado. Es
+         * el motivo, sin presupuesto: la variante de la lista explícita
+         * ({@see self::explicitListNote()}) le añade el sufijo de siempre.
+         * Corta a propósito (112 caracteres): acompañada, tiene que caber con
+         * la nota más larga que existe, la del límite comercial contradicho
+         * (346), dentro de MAX_NOTES.
+         */
+        self::LISTED_PRICE_DENIED => ['relevance', 'PRECIO NEGADO: la lista ya muestra el precio de cada plan. No digas que no puedes darlo ni remitas a otro canal.', []],
     ];
 
     /** Los códigos que llevan detalle (los demás, ninguno). */
@@ -346,7 +362,17 @@ final class UltronRegenerationNotes
         return self::rellena($code, $plantilla, $tipos, $params);
     }
 
-    /** c9: recordatorios compactos; dos defectos conservan sus motivos dentro de MAX_NOTES. */
+    /**
+     * c9: recordatorios compactos; dos defectos conservan sus motivos dentro de MAX_NOTES.
+     *
+     * El sufijo (ranura, presupuesto y objetivo) mide unos 185 caracteres, así
+     * que dos notas con sufijo caben justas. La del precio negado lo lleva
+     * solo cuando es el único defecto del borrador; si lo acompaña otro, va
+     * su motivo a secas ({@see self::note()}), que en pareja cabe con
+     * cualquier nota de hasta 387 caracteres (la más larga mide 346). Con
+     * tres notas sigue cayéndose una, como antes de esta revisión. Lo decide
+     * {@see UltronDraftDefects::of()}.
+     */
     public static function explicitListNote(string $code, ?string $detail, array $params): string
     {
         self::entrada($code, $detail);
@@ -369,6 +395,10 @@ final class UltronRegenerationNotes
         }
         if ($code === self::INCOMPLETE_ENDING) {
             return "CIERRE INCOMPLETO: reescribe entero sin reparar. {$slot} {$budget}".$writing;
+        }
+        if ($code === self::LISTED_PRICE_DENIED) {
+            // El motivo de su entrada más el sufijo de siempre: es la nota de un borrador cuyo ÚNICO defecto es este ({@see UltronDraftDefects::of()}).
+            return self::ENTRIES[self::LISTED_PRICE_DENIED][1]." {$slot} {$budget}".$writing;
         }
         if ($code !== self::PLANS_OVERVIEW) {
             throw new InvalidArgumentException('Not an explicit-list defect.');
