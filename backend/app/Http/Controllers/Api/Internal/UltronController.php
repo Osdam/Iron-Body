@@ -54,6 +54,9 @@ class UltronController extends Controller
     /** Fuente en IRON GUARD. Da su propio carril en el panel. */
     private const INCIDENT_SOURCE = 'ultron';
 
+    /** El tope de `proposal.strategy_goal`: lo usan la regla del commit y {@see boundStrategyGoal()}. */
+    private const STRATEGY_GOAL_MAX = 60;
+
     /**
      * Las etapas del workflow, en el orden en que ocurren.
      *
@@ -165,6 +168,8 @@ class UltronController extends Controller
      */
     public function commit(Request $request, UltronCommitService $commit): JsonResponse
     {
+        $this->boundStrategyGoal($request);
+
         $data = $request->validate([
             'source_type' => ['required', 'string', Rule::in(UltronSource::V1)],
             'source_event_id' => ['required', 'integer', 'min:1'],
@@ -173,7 +178,7 @@ class UltronController extends Controller
             'decide_token' => ['required', 'string', 'max:2048'],
 
             'proposal' => ['required', 'array'],
-            'proposal.strategy_goal' => ['nullable', 'string', 'max:60'],
+            'proposal.strategy_goal' => ['nullable', 'string', 'max:'.self::STRATEGY_GOAL_MAX],
             'proposal.next_state' => ['required', 'string', Rule::in(CommercialPhaseMachine::PHASES)],
             'proposal.intent' => ['required', 'string', Rule::in(SalesAgentDecisionSchema::INTENTS)],
             'proposal.reply_draft' => ['nullable', 'string', 'max:4000'],
@@ -554,5 +559,33 @@ class UltronController extends Controller
                 $fail($campo.' debe ser una lista, no un objeto.');
             }
         };
+    }
+
+    /**
+     * `proposal.strategy_goal` es una etiqueta DESCRIPTIVA del estratega: va a
+     * los metadatos de la acción y al acta del canario, y nada decide con ella.
+     * El prompt compacto del turno de lista no la acota y el esquema la deja
+     * como texto libre, así que el modelo puede escribir una frase. Rechazar el
+     * commit entero por su largo descartaba un borrador ya comprobado y
+     * aprobado y dejaba el turno en el texto curado (quinta prueba real,
+     * 29-11-2026: 75 caracteres, 422 y rendición).
+     *
+     * Solo se toca lo que antes se rechazaba por largo: un TEXTO de más de
+     * {@see STRATEGY_GOAL_MAX} caracteres se recorta a ese tope antes de
+     * validar. Lo que no es un texto sigue sin validar, y ningún otro campo de
+     * la propuesta cambia: los que deciden (`intent`, `next_state`,
+     * `next_best_action`, …) conservan su lista o su tope y siguen rechazando.
+     */
+    private function boundStrategyGoal(Request $request): void
+    {
+        $proposal = $request->input('proposal');
+        $goal = is_array($proposal) ? ($proposal['strategy_goal'] ?? null) : null;
+
+        if (! is_string($goal) || mb_strlen($goal) <= self::STRATEGY_GOAL_MAX) {
+            return;
+        }
+
+        $proposal['strategy_goal'] = rtrim(mb_substr($goal, 0, self::STRATEGY_GOAL_MAX));
+        $request->merge(['proposal' => $proposal]);
     }
 }

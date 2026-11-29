@@ -270,6 +270,96 @@ final class UltronCommercialContractFlowTest extends TestCase
         Http::assertNothingSent();
     }
 
+    /**
+     * Quinta prueba real (29-11-2026, turno de planes): el estratega del turno de lista escribió en `strategy_goal`
+     * una frase de 75 caracteres, el commit contestó 422 por ese campo y un borrador ya comprobado y aprobado se
+     * cambió por el texto curado. Es una etiqueta descriptiva: se acota a su tope y el turno sigue siendo del modelo.
+     */
+    public function test_a_long_descriptive_strategy_goal_is_bounded_instead_of_discarding_the_model_turn(): void
+    {
+        [$m, $decide] = $this->turn('¿Qué planes tienen y cuánto cuesta la mensualidad?');
+        $draft = self::draft('Claro, estos son los planes que tenemos disponibles actualmente: {{LISTA_DE_PLANES}}. ¿Le gustaría que le ayude a elegir el que mejor se ajuste a sus necesidades?');
+        $check = $this->check($m, $decide, $draft, 1);
+        $this->assertTrue($check['pass'], json_encode($check, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $goal = 'Presentar la lista oficial de planes y responder la consulta sobre precios.';
+        $this->assertSame(75, mb_strlen($goal));
+        $body = $this->body($m, $decide, $draft, self::critic());
+        $body['proposal']['strategy_goal'] = $goal;
+
+        $response = $this->postJson('/api/internal/marketing/ai/commit', $body, self::HEADERS)->assertSuccessful();
+
+        $action = MarketingAiAction::query()->where('conversation_id', $m->conversation_id)->sole();
+        $this->assertSame('model', UltronReplyOrigin::classify($action->metadata, $action->action_type)['origin']);
+        $this->assertArrayNotHasKey('recovery', $action->metadata);
+        $this->assertArrayNotHasKey('discarded_draft', $action->metadata);
+        $this->assertSame('Presentar la lista oficial de planes y responder la consulta', $action->metadata['strategy_goal']);
+        $this->assertSame(60, mb_strlen($action->metadata['strategy_goal']));
+        $this->assertStringContainsString('Plan Valera ($65.000 COP)', $response->json('reply_final'));
+        $this->assertStringContainsString('Plan Mensual ($80.000 COP)', $response->json('reply_final'));
+        $this->assertStringContainsString('Élite ($180.000 COP)', $response->json('reply_final'));
+        Http::assertNothingSent();
+    }
+
+    public static function boundedStrategyGoals(): array
+    {
+        return ['at the limit, untouched' => [str_repeat('a', 60), str_repeat('a', 60)],
+            'short label, untouched' => ['resolve_objection', 'resolve_objection'],
+            'one over, cut' => [str_repeat('b', 61), str_repeat('b', 60)],
+            'accents count as characters' => [str_repeat('ó', 61), str_repeat('ó', 60)],
+            'the cut does not end in a space' => [str_repeat('c', 59).' de la lista', str_repeat('c', 59)]];
+    }
+
+    #[DataProvider('boundedStrategyGoals')]
+    public function test_only_what_exceeded_the_limit_is_cut_and_the_stored_label_never_exceeds_it(string $sent, string $stored): void
+    {
+        [$m, $decide] = $this->turn();
+        $body = $this->body($m, $decide, self::draft('Estos son nuestros planes: {{LISTA_DE_PLANES}}'), self::critic());
+        $body['proposal']['strategy_goal'] = $sent;
+
+        $this->postJson('/api/internal/marketing/ai/commit', $body, self::HEADERS)->assertSuccessful();
+
+        $this->assertSame($stored, MarketingAiAction::query()->where('conversation_id', $m->conversation_id)->sole()->metadata['strategy_goal']);
+    }
+
+    public static function stillRejectedProposals(): array
+    {
+        return ['strategy_goal is a list' => ['strategy_goal', ['presentar', 'la lista']],
+            'strategy_goal is a number' => ['strategy_goal', 75],
+            'next_best_action is not a descriptive label: it keeps its limit' => ['next_best_action', str_repeat('a', 61)],
+            'intent outside the closed list' => ['intent', 'Presentar la lista oficial de planes y responder la consulta sobre precios.'],
+            'next_state outside the closed list' => ['next_state', str_repeat('E', 61)]];
+    }
+
+    /** Acotar la etiqueta no relaja nada más: lo que no es un texto y los campos que deciden siguen rechazándose. */
+    #[DataProvider('stillRejectedProposals')]
+    public function test_bounding_the_strategy_goal_keeps_every_other_commit_validation(string $field, mixed $value): void
+    {
+        [$m, $decide] = $this->turn();
+        $body = $this->body($m, $decide, self::draft('Estos son nuestros planes: {{LISTA_DE_PLANES}}'), self::critic());
+        $body['proposal'][$field] = $value;
+
+        $this->postJson('/api/internal/marketing/ai/commit', $body, self::HEADERS)
+            ->assertStatus(422)->assertJsonValidationErrors('proposal.'.$field);
+
+        $this->assertSame(0, MarketingAiAction::query()->where('conversation_id', $m->conversation_id)->count());
+        Http::assertNothingSent();
+    }
+
+    /** El recorte no abre la lista blanca: con la etiqueta larga, un campo que no es del contrato sigue tumbando el commit. */
+    public function test_a_long_strategy_goal_does_not_let_an_unexpected_field_through(): void
+    {
+        [$m, $decide] = $this->turn();
+        $body = $this->body($m, $decide, self::draft('Estos son nuestros planes: {{LISTA_DE_PLANES}}'), self::critic());
+        $body['proposal']['strategy_goal'] = 'Presentar la lista oficial de planes y responder la consulta sobre precios.';
+        $body['proposal']['price'] = 1;
+
+        $this->postJson('/api/internal/marketing/ai/commit', $body, self::HEADERS)
+            ->assertStatus(422)->assertJsonPath('code', 'unexpected_fields')->assertJsonPath('fields', ['proposal.price']);
+
+        $this->assertSame(0, MarketingAiAction::query()->where('conversation_id', $m->conversation_id)->count());
+        Http::assertNothingSent();
+    }
+
     public static function catalogueChanges(): array
     {
         return ['price' => [['price' => 70000]], 'benefit' => [['benefits' => '["Otro beneficio autorizado"]']],
