@@ -351,6 +351,19 @@ El apartado 4 conserva sus bloques A a E. Para actualizar se cambia solo la etap
 
 **El condicional conocido ocurrió el 22-11 a las 16:49 UTC:** la cuarta prueba real volvió a fallar en el turno de planes. Entra en la lista como **PT-17**, con su justificación en la tabla. La lista pasa de 16 a 17 pendientes.
 
+**24-11-2026, 14:05 UTC · Medición de aceptación de PT-17 con el compilador 7: RECHAZADO.** La autorizó el propietario
+ese día. Las 5 ejecuciones sobre la versión 4, todas válidas, costaron US$ 0,7837. El turno de planes falla 4 de los 8
+umbrales aprobados:
+- escritas por el modelo con la lista válida: 9 de 20, cuando se exigen 17;
+- válidas al primer borrador: 0 de 20, cuando se exigen 12;
+- recortadas: 4, cuando se exige 0;
+- respaldos sin motivo: 4, cuando se exige 0.
+
+Los otros cuatro umbrales se cumplen. Con el compilador 6 habían salido 14, 0, 4 y 0. El primer borrador no sale nunca
+con la lista: 0 de 20 con los compiladores 5, 6 y 7. La consulta combinada, que no es criterio, sale bien en 5 de 5.
+Consecuencias: la versión 4 no se publica en canario y la unidad 7 sigue sin desplegar; no se ha implementado ningún
+cambio. Evidencia: `ops/evidencia-h9/2026-11-24/02-medicion-pt17-compilador-7-rechazado.txt`.
+
 **Estado de la lista el 23-11-2026 a las 01:12 UTC: 19 pendientes (16 iniciales, PT-17, PT-18 y PT-19); CERRADOS, LOS 19. CIERRE TÉCNICO READY.** No incluye el cierre operativo ni la aceptación final (las pruebas reales): eso es §11.5, §8.4 y §10.
 
 ### 11.4 Decisión final del propietario (22-11-2026, hacia las 5:10 p. m. en Bogotá), literal

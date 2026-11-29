@@ -1,0 +1,102 @@
+37 fallos/errores en 11 clases
+
+## Tests\Feature\Marketing\StudioLabEngineCheckParityTest (1)
+  - test_t4b_la_prediccion_del_texto_final_es_la_del_commit with data set "el revisor lo rechaza: respaldo" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_ques
+      lo que hizo el commit (HTTP 200, causa predicha ninguna, [], 132 caracteres)
+
+## Tests\Feature\Marketing\UltronA4LongitudYPreciosTest (1)
+  - test_si_no_se_puede_recortar_se_descarta_y_sale_el_respaldo_ajustado
+      Failed asserting that an array contains 'policy_length_exceeded'.
+
+## Tests\Feature\Marketing\UltronA4NotasDelServidorTest (1)
+  - test_el_rechazo_de_un_borrador_que_el_servidor_aceptaba_y_sin_studio_nada
+      el rechazo del revisor da el respaldo, como hoy
+
+## Tests\Feature\Marketing\UltronCheckEndpointTest (5)
+  - test_un_borrador_que_pasa
+      Failed asserting that two arrays are identical.
+  - test_el_borrador_del_18_11_recibe_la_nota_de_la_lista
+      Failed asserting that two strings are identical.
+  - test_cada_codigo_con_su_nota_literal with data set "falta la lista" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_question', 'Claro. Tenemos {{PLAN_1}}, d
+      Failed asserting that two strings are identical.
+  - test_cada_codigo_con_su_nota_literal with data set "repetido" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_question', 'Claro. Tenemos {{PLAN_1}} y o...er
+      Failed asserting that two arrays are identical.
+  - test_ni_la_respuesta_ni_el_log_llevan_texto_de_la_persona_ni_el_token
+      las notas llevan parámetros: marcas, números y un beneficio
+
+## Tests\Feature\Marketing\UltronRegenerationCommitTest (1)
+  - test_el_tercer_intento_del_revisor_se_acepta_y_se_audita
+      el respaldo de siempre
+
+## Tests\Feature\UltronStudio\OutreachIsolationTest (1)
+  - test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+      La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+
+## Tests\Unit\Marketing\Ultron\UltronPlansListCapTest (7)
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "un marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200,
+      Failed asserting that 320 is null.
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "ningún marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 
+      Failed asserting that 320 is null.
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "un marcador repetido" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, n
+      Failed asserting that 320 is null.
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "uno de fuera de la lista" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, nul
+      Failed asserting that 320 is null.
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "los de un plan, no los de la lista" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null,
+      Failed asserting that 320 is null.
+  - test_fuera_de_la_regla_no_hay_tope_de_lista with data set "línea base: un marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null
+      Failed asserting that 320 is null.
+  - test_ai_check_con_la_lista_mide_contra_320_y_sin_lista_contra_200
+      Failed asserting that an array contains 'length_over_cap'.
+
+## Tests\Unit\Marketing\Ultron\UltronPlansOverviewTest (1)
+  - test_la_precedencia_de_los_detalles
+      Failed asserting that two strings are identical.
+
+## Tests\Unit\Marketing\Ultron\UltronReplyOriginTest (17)
+  - test_cada_camino with data set "normal, al primer intento" ([['pass', 1, 0.9, [], null, null], ['fit', 120, 0]], 'reply', ['model', 'first', 1, 1, null, [], nul
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "recortado por el tope" ([['pass', 1, 0.9, [], null, null], ['trimmed', 230, 1]], 'reply', ['model', 'first', true])
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "recortado por el registro" ([['pass', 1, 0.9, [], null, null], ['usted', ['tu'], 'trimmed']], 'reply', ['model', true])
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "histórica: la reescritura del revisor" ([[2, 'pass', 0.9, [], null, null]], 'reply', ['model', 'regenerated', 2, 2, [['critic', 
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "con traza: la pidió el servidor" ([[2, 'pass', 0.9, [], null, null], [2, 1, 2, 0, [['server', ['register_tuteo', 'length_over_ca
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "con traza: dos reescrituras" ([[3, 'pass', 0.9, [], null, null], [3, 2, 2, 0, [['server', ['register_tuteo', 'length_over_cap'],
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "con traza: al primer intento" ([['pass', 1, 0.9, [], null, null], [1, 1, 1, 0, [], null, true]], 'reply', ['model', 'first', 1, 
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "la política sustituyó el borrador" ([['pass', 1, 0.9, [], null, null], ['policy_greeting_sells'], 'Hola, ¿cuál es tu objetivo?']
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "la política, tras una reescritura del servidor" ([[2, 'pass', 0.9, [], null, null], [2, 1, 2, 0, [['server', ['register_tuteo', 
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "el revisor rechazó los dos intentos" ([['fail', 2, 0.3, ['relevance'], null, 'no contesta'], 'SAFE_CURATED_REPLY', '…'], 'reply'
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "el revisor rechazó los tres (con traza)" ([[3, 'fail', 0.3, ['relevance'], null, 'no contesta'], [3, 3, 2, 0, [['server', ['regi
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "la rendición (el revisor caído o el commit rechazó)" (['SAFE_CURATED_REPLY', ['critic_unavailable', 2]], 'reply', ['fallback', n
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "respaldo sin causa conocida" (['SAFE_CURATED_REPLY'], 'reply', ['fallback', 'unknown'])
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "la hora de la visita (la consulta la cuenta como del modelo)" ([['ask', '2026-11-21', ['07:00', '19:00']], '…'], 'reply', ['mode
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "repetida y recuperada" ([['repeated_reply'], ['pass', 1, 0.9, [], null, null]], 'repeated_reply_recovered', ['fallback', 'last_r
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "reventa recuperada" ([['pass', 1, 0.9, [], null, null]], 'resell_blocked_recovered', ['fallback', 'last_resort'])
+      la forma, cerrada y en su orden
+  - test_cada_camino with data set "sin nada (una fila vieja)" (['ultron'], 'reply', ['model', 'unknown', null, null, [], false, null, false])
+      la forma, cerrada y en su orden
+
+## Tests\Unit\UltronStudio\StudioLabEnginePlansListCapTest (1)
+  - test_l1_los_24_terceros_borradores_reales_pasan_la_longitud_con_la_regla_y_no_se_recortan
+      36/161/E-003: el tope que se le aplica
+
+## Tests\Unit\UltronStudio\StudioLabEnginePt17cBorradoresRealesTest (1)
+  - test_r2_los_primeros_borradores_reales_siguen_dando_sus_codigos_y_uno_con_la_lista_valida_pasa
+      38/171/E-003: los mismos códigos que en producción
+inicio 18:52:02 UTC
+FAILURES!
+Tests: 10938, Assertions: 300121, Failures: 37, Skipped: 279.
+exit=1
+fin 19:03:05 UTC

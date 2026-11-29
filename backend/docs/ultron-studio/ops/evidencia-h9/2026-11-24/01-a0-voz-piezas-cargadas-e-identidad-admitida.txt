@@ -1,0 +1,685 @@
+A0 (AUT-VOZ-0) · LAS PIEZAS DE TWILIO DE LA VOZ CARGADAS EN PRODUCCIÓN, SIN LLAMADAS · 24-11-2026
+Autor: lead. Base: runbook de la primera llamada de main (ops/RUNBOOK_PRIMERA_LLAMADA.md, pasos 0, 4, 6, 7 y 8) y la
+Enmienda 22 (backend/docs/ultron-studio/ENMIENDA_22_VOZ_IMPORTACION_CON_AUTH_TOKEN.md). Marcas: [C] comprobado
+ejecutando · [L] leído o dicho por el propietario.
+
+[0] La autorización del propietario, literal (mensaje del 24-11-2026, 05:23 UTC):
+mensaje del propietario, 2026-11-24T05:23:10.795Z (UTC), literal:
+# A0 · AUT-VOZ-0 · AUTORIZACIÓN FORMAL
+
+**Proyecto:** Iron Body Workout — ULTRON Studio / Sofía Voice  
+**Fecha:** 24 de noviembre de 2026  
+**Responsable:** John Alejandro Casas Pinzón
+
+Autorizo instalar en `/root` los mandos actualizados de voz (`h8-voice-scope.sh`, `h8-twilio-check.sh`, `el-verificar.sh` y `h7-monitor-scope.sh`), con las huellas del paso 0 del runbook.
+
+Autorizo también cargar en producción, mediante `h8-voice-scope.sh` fase 2 y conforme a la Enmienda 22, los siguientes componentes:
+
+- La clave restringida de Laravel para la cuenta principal de Twilio, que introduciré personalmente en mi terminal, sin mostrarla, con únicamente cuatro permisos: `voice/calls list`, `voice/calls update`, `voice/outgoing-caller-ids list` y `phone-numbers/active-numbers list`, sin token de firma.
+- La cuenta principal y el número empresarial terminado en **5483**, como identificador verificado para llamadas exclusivamente salientes, sin agente asignado.
+- El identificador `phnum_…` correspondiente a la importación del 24 de noviembre de 2026, declarada exclusivamente saliente.
+- La configuración de identidad compartida con WhatsApp (`numero-compartido on`).
+
+Autorizo apagar temporalmente y volver a encender el monitor de voz durante la carga de configuración, dejándolo funcionando al finalizar. Asumo personalmente la responsabilidad de atender sus incidentes, avisos de gasto y alertas de seguridad.
+
+## Declaración de conocimiento de riesgos
+
+Dejo constancia de que el 24 de noviembre de 2026 importé el número terminado en 5483 en ElevenLabs utilizando el Account SID y el Auth Token principal de la cuenta principal de Twilio, que también se utiliza para el inicio de sesión de Iron Body, debido a que ElevenLabs no aceptó la clave restringida.
+
+Reconozco que ElevenLabs conserva dicho token como secreto del Workspace y que ya lo conservaba desde, al menos, el 3 de noviembre de 2026.
+
+Esta autorización sustituye expresamente la condición E20-1 relativa a la credencial de importación.
+
+Conozco y acepto los riesgos documentados en la Enmienda 22, incluyendo interrupciones del servicio de autenticación, utilización del saldo compartido, exposición de datos telefónicos en registros, creación no autorizada de credenciales o subcuentas y llamadas realizadas utilizando la identidad empresarial.
+
+## Verificaciones previas completadas
+
+- Eliminación de la clave `ironbody-voz-elevenlabs` y de los dos secretos sobrantes de ElevenLabs.
+- Autenticación de dos factores configurada en Twilio y ElevenLabs.
+- Un único administrador y una única clave API activa en ElevenLabs.
+- Cinco alertas de gasto configuradas, incluida la alerta diaria de US$1 para llamadas.
+- Auditoría de Twilio revisada durante los últimos 30 días.
+- Confirmo expresamente que **todas las sesiones de usuario de la consola Twilio identificadas en la auditoría fueron mías**.
+- Se documentaron los eventos generados por Twilio: suspensión y reactivación del 6 de noviembre, activación de AU-Fraud Monitoring del 11 de noviembre y creación del servicio de mensajería predeterminado del 23 de noviembre, sin remitentes asociados.
+
+Antes de la primera llamada real, correspondiente a A3, se aclarará con Twilio el motivo de la suspensión temporal del 6 de noviembre.
+
+La rotación del Auth Token maestro se realizará al migrar la voz a una subcuenta después del 27 de noviembre de 2026, salvo que se detecte un incidente que exija actuar antes.
+
+## Alcance y restricciones
+
+**Esta autorización A0 no permite activar llamadas salientes, ejecutar llamadas reales ni habilitar operaciones comerciales de Sofía Voice.**
+
+Las llamadas permanecen bloqueadas hasta que se cumplan las verificaciones y autorizaciones posteriores.
+
+Autorizo exclusivamente las operaciones descritas en este documento, respetando los controles y condiciones de la Enmienda 22.
+
+---
+
+**AUTORIZACIÓN A0: APROBADA POR EL RESPONSABLE DEL PROYECTO**
+
+**Firma declarativa:** John Alejandro Casas Pinzón  
+**Fecha:** 24 de noviembre de 2026
+
+**Instrucción a Claude Code:** Registra esta autorización literalmente en la evidencia del proyecto. Ejecuta únicamente las operaciones contempladas en A0, verificando cada condición y deteniéndote ante cualquier error o discrepancia. No habilites llamadas reales ni avances a A1, A2 o A3 sin las autorizaciones correspondientes.
+
+[1] Lo que se hizo, en orden, y lo que imprimió (todo con A0; ninguna llamada; la constante de llamadas sigue cerrada)
+
+Paso 0 · los mandos (05:25 UTC) [C]
+- Las huellas de los cuatro mandos en origin/main (1a64ed08, lo que sirve producción) casan con las del paso 0:
+  h8-voice-scope.sh 15135fba, h8-twilio-check.sh db842269, el-verificar.sh cd7a5a7a y h7-monitor-scope.sh be6c3c47.
+  En el servidor estaban los del 11-11 (d8a18960, e06a9e71, 7cc6100f, c70537b7).
+- Instalados los cuatro: copia previa de cada uno (sufijo .pre-telefonia-20261124-052517), fichero temporal, huella
+  COMPLETA comprobada y solo entonces install -m 700. Vuelta atrás: install -m 700 /root/<mando>.pre-telefonia-20261124-052517 /root/<mando>.
+
+Paso 0 · las lecturas R1 a R6 y el estado (05:26 UTC) [C], todas como pide el runbook:
+- R1: display=true, protegidos=1, 5483_es_whatsapp=true y 5483_es_el_visible=true (la comprobación (2).2 de PT-04).
+- R2: webhook-health state=ok, sin problemas, sin freno.
+- R3: doctor webhookHealth ok y brakeOpen=false.
+- R4: «SECRETOS Y WEBHOOK: TODO REGISTRADO».
+- R5: carrier=not_configured, unknown=0, wouldOpenBrake=false.
+- R6: escrituras del H6 encendidas, informativo.
+- Estado: constante cerrada, salientes no, entrantes no, identidad no declarada, «NO admitida (not_declared)».
+- Hallado: el monitor de voz estaba ENCENDIDO (se apaga en el 6.1, como dice el runbook) y el del H7 también (su
+  expectativa se actualiza tras la carga).
+- Las integraciones twilio, voice y meta_ads están en never_authorized en el Studio: sin reconocimiento previo no hay
+  deriva posible, así que esta carga no abre config_drift. El kit de la unidad 7 no comprueba ninguna pieza de voz.
+
+Paso 6.1 · monitor off (05:28 UTC, lead) [C]
+- «MANDO monitor-off APLICADO». Programador de 53 3 5 a 48 3 0. Workers 14 0. Sin errores nuevos.
+- Copia previa: /root/env-pre-voice-monitor-off-20261124-052812.
+
+Pasos 4 y 6.1 · la clave de Laravel (propietario) [L]
+- Clave restringida «ironbody-voz-laravel» creada con cuatro permisos: voice/calls list y update,
+  voice/outgoing-caller-ids list y phone-numbers/active-numbers list.
+- La tecleó el propietario en su propia terminal: ssh -t ironbody-vps 'bash /root/h8-voice-scope.sh fase 2 secreto --terminal'.
+- Resultado que comunicó: «MANDO fase2-secreto APLICADO», 14 workers, 48 tareas, cero errores nuevos.
+- Ningún valor pasó por el chat ni por esta sesión.
+
+Paso 6.2 · lo que no es secreto (05:36 UTC) [C]
+- Primer intento PARADO por la guarda del propio guion: buscaba «TWILIO_SID=» al principio de línea en el fichero de
+  entorno y no lo halló (la variable lleva prefijo o espacios). No se escribió nada.
+- Corregido tomando el Account SID de la configuración de la aplicación (otp.twilio.sid, con forma AC + 32 hex).
+- «MANDO fase2-set APLICADO»: VOICE_NUMBER_INBOUND_CAPABLE=false, TWILIO_VOICE_ACCOUNT_SID …2dca (la cuenta principal,
+  la del inicio de sesión) y ELEVENLABS_AGENT_PHONE_NUMBER_ID phnum_7001m8… (la importación del 24-11).
+- Copia previa: /root/env-pre-voice-fase2-set-20261124-053633.
+
+Expectativa del H7, primer intento (05:36 UTC) [C]
+- «NO SE APLICA (no se ha tocado nada)»: twilio_voice seguía en not_configured, porque falta el origen.
+- Es lo esperado: el runbook la pone después del origen. Mientras tanto la expectativa anterior seguía casando, así
+  que no hubo deriva.
+
+Paso 6.3 · la identidad compartida (05:37 UTC) [C]
+- «== AUTORIZACIÓN ESCRITA DEL PROPIETARIO (referencia citada): «AUT-VOZ-0 24-11-2026»»; shared_declared de false a
+  true; «AVISO (enmienda 20): la declaración SOLA no admite nada».
+- «MANDO numero-compartido-on APLICADO». Copia previa: /root/env-pre-voice-numero-compartido-on-20261124-053721.
+
+Paso 6.4 · el origen (05:37 UTC) [C]
+- «TWILIO_VOICE_FROM = el visible de WhatsApp, con la identidad compartida declarada y «Outbound Only»»;
+  from_is_business true, from_last4 5483.
+- «AVISO: … PENDIENTE de la conciliación del número: NO admitida (observation_unverified)», que es lo esperado.
+- «MANDO fase2-set APLICADO». Copia previa: /root/env-pre-voice-fase2-set-20261124-053757.
+
+Expectativa del H7, fase 2 (05:38 UTC, antes de la pasada de las 06:00) [C]
+- Expectativa de «…twilio_voice:not_configured…» a «…twilio_voice:disabled…».
+- «MANDO expectativa-fase2 APLICADO». Copia previa: /root/env-pre-voice-expectativa-fase2-20261124-053827.
+
+Paso 6.5 · el estado (05:38 UTC) [C], como pide el runbook:
+- TWILIO_VOICE_FROM …5483.
+- «número de voz igual a uno de WhatsApp: SÍ (…salvo la identidad compartida ADMITIDA…)».
+- «identidad compartida: DECLARADA · TWILIO_VOICE_FROM es el visible de WhatsApp: sí» y «NO: «Outbound Only» declarado».
+- «NO admitida (observation_unverified)».
+- Doctor: whatsapp=CHOCA y subcuenta=si.
+- integrations-doctor confirma la expectativa del H7.
+
+Paso 7 · h8-twilio-check.sh --dias=17 (05:39 UTC) [C], con código 0:
+- «VEREDICTO: APTA · cuenta principal (enmienda del 22-11-2026, E20-1)».
+- Caller ID verificado.
+- La clave NO puede leer mensajes (401) ni la ficha de la cuenta (401, a propósito: E22-2).
+- Firma vacía.
+- **Llamadas en la cuenta desde el 07-11: 0 (con el número 0 · ajenas 0).** E22-5: no hay ninguna llamada que
+  explicar; confirma por otra vía la revisión del propietario.
+
+Paso 8 · monitor on (05:39 UTC) [C]
+- Conciliación en seco: «desconocidas=0 conocidas=0 ambiguas_sin_job=0 atascadas=0 techo=dentro numero=outbound_only
+  compartida=admitida haria_freno=no».
+- «MANDO monitor-on APLICADO». Programador de 48 3 0 a 53 3 5. Workers 14 0. Errores: 3266 → 3266.
+- Copia previa: /root/env-pre-voice-monitor-on-20261124-053924.
+
+Vuelta atrás funcional, en este orden: salientes off (ya lo está) → numero-compartido off → monitor off. Las copias
+previas de /root/env-pre-voice-* llevan secretos: se borran con shred -u cuando ya no hagan falta.
+
+[2] La admisión y la comprobación final (06:02 UTC, después de la pasada horaria del número) [C]
+- voice:doctor --telefonia:
+  - telefonia.number.check = "verified";
+  - number.sharedWithMessaging = {"declared": true, "admitted": true, "reason": null};
+  - brakeOpen = false;
+  - webhookHealth = ok;
+  - callsEnabledInCode = false.
+- estado: «veredicto del servidor sobre la identidad compartida: ADMITIDA por el servidor: el visible de WhatsApp puede
+  ser el origen de las salientes (solo saliente y sin agente)»; en el doctor, whatsapp=COMPARTIDO. Es el criterio de
+  entrada de la 4a de E16-16, enmendado por E20-1.
+- Salientes: no (cupo 0, presupuesto 0, Twilio Voice no). Entrantes: no. Constante de llamadas: cerrada.
+- Monitor de voz encendido (programador 53 3 5). Monitor del H7 encendido, con su expectativa confirmada.
+- Conciliación: carrier=listed (ya lista las llamadas de la cuenta con la clave de Laravel), unknown=0, known=0,
+  wouldOpenBrake=false. Filas en voice_calls: 0.
+- Workers: 14 RUNNING. production.ERROR desde las 05:25 UTC: 0.
+- Incidentes creados o actualizados desde las 05:25 UTC: 0. El monitor del H7, en seco: «El Studio cuadra».
+- Siguen abiertos dos incidentes viejos, `voice_webhook_unhealthy` del 18-11 a las 16:05 y 17:05, que no se han
+  actualizado desde entonces. La salud del webhook está bien hoy (R2 y el doctor) y no tienen relación con A0. Cerrarlos
+  es una tarea aparte de quien atienda IRON GUARD.
+- La observación del número dura menos de 2 h y el monitor la renueva cada hora. Antes de la llamada (paso 14) se mira
+  otra vez.
+
+[3] VEREDICTO DE A0: CUMPLIDA SIN DESVÍOS
+- Todas las operaciones de A0 hechas, en el orden del runbook.
+- Cada orden imprimió lo que pide la columna «Tiene que imprimir».
+- Las dos paradas, el primer intento del 6.2 y el de la expectativa, fueron guardas que no tocaron nada.
+- Ninguna llamada, ninguna saliente ni entrante encendida.
+- No se ha avanzado a A1, A2 ni A3.
+
+[4] Lo que queda antes de A1, el commit `voice(calls-open):` y su despliegue 4a:
+1. La unidad 7 desplegada antes. `deploy-cierre-lote.sh` se niega con la constante de llamadas abierta a cualquier
+   lado. Exige antes la aceptación de PT-17, cuya medición pide su autorización del día, y la autorización de la
+   unidad 7.
+2. E22-8: mirar en el editor de herramientas de ElevenLabs, sin guardar, si el secreto de Twilio aparece entre los
+   seleccionables.
+3. La autorización A1 (`AUT-VOZ-1`), con el texto del runbook.
+
+Después: A2 (`AUT-VOZ-2`), el veredicto del laboratorio hablado (B), la publicación en canario (una persona que no creó
+la versión ni el perfil) y el canario de voz (P y B). Antes de A3: E22-11 (la suspensión del 06-11 aclarada con Twilio)
+y la cláusula de origen de E22-9.
+
+[5] Las copias previas del fichero de entorno, que llevan secretos:
+- /root/env-pre-voice-monitor-off-20261124-052812
+- /root/env-pre-voice-fase2-set-20261124-053633
+- /root/env-pre-voice-numero-compartido-on-20261124-053721
+- /root/env-pre-voice-fase2-set-20261124-053757
+- /root/env-pre-voice-expectativa-fase2-20261124-053827
+- /root/env-pre-voice-monitor-on-20261124-053924
+
+También las de antes de la clave, de la orden «fase 2 secreto» del propietario. Se conservan como vuelta atrás y se
+borran con `shred -u` al terminar la primera llamada, o antes si se decide.
+
+[6] Salidas guardadas (el número completo, los SID y los id, recortados)
+
+==================== paso 0 · instalación de los mandos (paso0-instalar.txt) ====================
+paso 0 · copia previa con sufijo .pre-telefonia-20261124-052517 · origen 1a64ed08
+  h8-voice-scope.sh: instalado · 15135fba99f4 · 700 root · copia previa: d8a18960
+  h8-twilio-check.sh: instalado · db8422694142 · 700 root · copia previa: e06a9e71
+  el-verificar.sh: instalado · cd7a5a7aab66 · 700 root · copia previa: 7cc6100f
+  h7-monitor-scope.sh: instalado · be6c3c47e22c · 700 root · copia previa: c70537b7
+  vuelta atrás: for m in h8-voice-scope.sh h8-twilio-check.sh el-verificar.sh h7-monitor-scope.sh; do install -m 700 /root/$m.pre-telefonia-20261124-052517 /root/$m; done
+paso 0 · instalación TERMINADA
+
+==================== paso 0 · R1 (r1.txt) ====================
+{"display":true,"protegidos":1,"5483_es_whatsapp":true,"5483_es_el_visible":true}
+
+==================== paso 0 · R2 a R6, H7 y estado (paso0-lecturas.txt) ====================
+
+######## R2 · voice:webhook-health --dry-run --json
+{
+    "state": "ok",
+    "problems": [],
+    "checkedAt": "2026-11-24T05:26:04Z",
+    "webhook": {
+        "outcome": "observed",
+        "httpStatus": 200,
+        "found": true,
+        "urlMatches": true,
+        "disabled": false,
+        "autoDisabled": false,
+        "authType": "hmac"
+    },
+    "secrets": {
+        "outcome": "observed",
+        "httpStatus": 200,
+        "truncated": false,
+        "toolFound": true,
+        "initiationFound": true
+    },
+    "lastGoodDeliveryAt": null,
+    "dryRun": true,
+    "incident": null,
+    "brake": null
+}
+ [código 0]
+
+######## R3 · voice:doctor --telefonia --json
+{
+    "provider": "elevenlabs",
+    "state": "ELEVENLABS_UNVERIFIED",
+    "enabled": true,
+    "missing": [],
+    "region": "default",
+    "telefonia": {
+        "callsEnabledInCode": false,
+        "flags": {
+            "inbound": false,
+            "outbound": false,
+            "twilioVoice": false,
+            "lab": true,
+            "monitor": true,
+            "contacts": false
+        },
+        "scopes": {
+            "inbound": "canary",
+            "outbound": "canary"
+        },
+        "provider": "ELEVENLABS_VERIFIED",
+        "providerVerification": {
+            "state": "valid",
+            "verifiedAt": "2026-11-23T12:20:06Z",
+            "expiresAt": "2026-12-23T12:20:06Z"
+        },
+        "number": {
+            "configured": false,
+            "collidesWithMessaging": false,
+            "importedNumberIdConfigured": false,
+            "inboundCapable": null,
+            "observed": null,
+            "check": "unverified",
+            "checkReason": "no_observation",
+            "sharedWithMessaging": {
+                "declared": false,
+                "admitted": false,
+                "reason": "not_declared"
+            }
+        },
+        "carrierConfigured": false,
+        "webhookHealth": {
+            "state": "ok",
+            "problems": [],
+            "checkedAt": "2026-11-24T05:05:04Z",
+            "webhook": {
+                "outcome": "observed",
+                "httpStatus": 200,
+                "found": true,
+                "urlMatches": true,
+                "disabled": false,
+                "autoDisabled": false,
+                "authType": "hmac"
+            },
+            "secrets": {
+                "outcome": "observed",
+                "httpStatus": 200,
+                "truncated": false,
+                "toolFound": true,
+                "initiationFound": true
+            },
+            "lastGoodDeliveryAt": null
+        },
+        "publication": {
+            "canary": {
+                "status": "none",
+                "seq": null,
+                "reason": null,
+                "providerAgentId": null
+            },
+            "rest": {
+                "status": "none",
+                "seq": null,
+                "reason": null,
+                "providerAgentId": null
+            }
+        },
+        "brakeOpen": false,
+        "limits": {
+            "maxConcurrentCalls": 1,
+            "perCallMaxSeconds": 300,
+            "outboundDailyCap": 0,
+            "inboundDailyCap": 0,
+            "dailyBudgetMicros": 0,
+            "rneValidityDays": 0
+        },
+        "schedule": {
+            "ownHours": "legal_only",
+            "staffHours": "none"
+        },
+        "facts": {
+            "hoursConfigured": true
+        },
+        "transferDirectory": {
+            "canary": null,
+            "rest": null
+        },
+        "today": {
+            "budgetDay": "2026-11-24",
+            "byStatus": [],
+            "cost": {
+                "committedMicros": 0,
+                "budgetMicros": 0,
+                "pricesAsOf": "2026-11-03"
+            },
+            "live": 0,
+            "ambiguous": 0,
+            "stuckDialing": 0,
+            "lastWebhookAt": null,
+            "brakeOpen": false,
+            "publications": {
+                "canary": {
+                    "part": "canary",
+                    "status": "none"
+                },
+                "rest": {
+                    "part": "rest",
+                    "status": "none"
+                }
+            }
+        }
+    }
+}
+ [código 0]
+
+######## R4 · h8-secrets-register.sh --solo-comprobar
+== h8-secrets-register.sh · 2026-11-24T05:26:04Z · comprobar · política ninguna
+   presencia en el entorno (sin valores): clave=si herramientas=si iniciacion=si webhook=si base=si region=default
+   secreto ironbody-voz-herramientas  ya registrado (el id del entorno es el de ElevenLabs; su VALOR no se puede leer: si el secreto del entorno cambió después, repetir con --actualizar) · id kamkGnyTO6r2B9cO3EzP
+   secreto ironbody-voz-iniciacion    ya registrado (el id del entorno es el de ElevenLabs; su VALOR no se puede leer: si el secreto del entorno cambió después, repetir con --actualizar) · id uLQzXuYqc3n8loCO3uZA
+   webhook ironbody-voz-post-llamada  ya registrado (el id del entorno es el de ElevenLabs; su VALOR no se puede leer: si el secreto del entorno cambió después, repetir con --actualizar) · id 8782487b46c14b00835a53d9a02deb42 · HTTP 200
+SECRETOS Y WEBHOOK: TODO REGISTRADO (solo GET; no se ha tocado nada)
+ [código 0]
+
+######## R5 · voice:reconcile --dry-run --numbers --json
+{
+    "staleRequested": 0,
+    "carrier": "not_configured",
+    "known": 0,
+    "legs": 0,
+    "unknown": 0,
+    "pages": 1,
+    "truncated": false,
+    "drift": {
+        "canary": "none",
+        "rest": "none"
+    },
+    "stuckDialing": 0,
+    "costCap": false,
+    "ambiguous": {
+        "resolved": 0,
+        "held": []
+    },
+    "number": {
+        "result": "not_configured",
+        "observed": "unknown",
+        "expected": "unassigned",
+        "seq": null,
+        "outcome": null,
+        "inboundCapable": null,
+        "inboundDeclared": null,
+        "matchesFrom": null,
+        "collidesWithMessaging": null,
+        "sharedWithMessaging": null,
+        "brakeOpened": false
+    },
+    "dryRun": true,
+    "wouldOpenBrake": false,
+    "would": {
+        "brakes": [],
+        "incidents": 0,
+        "events": [],
+        "transitions": 0,
+        "costs": 0
+    }
+}
+ [código 0]
+
+######## R6 · h6-integrations-scope.sh estado
+configuración efectiva del Hito 6 (proceso CLI, misma caché que el web): writes=on probe=on
+{"writes_enabled":true,"probe_enabled":true,"probe_cooldown_s":300,"probe_credential":"otp","probe_base_set":false,"canary_max_active":3,"canary_max_live":10,"canary_country_codes":["57"],"campaign_links_max_active":50,"twilio_aliases":{"sid_source":"TWILIO_SID","token_source":"TWILIO_TOKEN","sid_consistent":true,"token_consistent":true},"elevenlabs_enabled":true,"twilio_voice_enabled":false,"twilio_voice_from_set":false,"twilio_voice_daily_cap":0,"voice":{"provider":"elevenlabs","state":"ELEVENLABS_UNVERIFIED","enabled":true,"missing":[],"region":"default"}}
+ [código 0]
+
+######## h7-monitor-scope.sh estado
+configuración efectiva del monitor (proceso CLI, la misma caché que el programador): monitor=on
+{"monitor_enabled":true,"monitor_expect_default":false}
+schedule:list (total · del monitor): 53 2 (encendido: sus 2, ultron-studio:monitor e integrations-snapshot; apagado: 0) · otras ultron-studio:* que no cuentan: 2 (ultron-studio:integrations-snapshot --verify-voice, ultron-studio:meta-templates-sync)
+expectativa del monitor: twilio:connected_otp_only,twilio_voice:not_configured,elevenlabs:ELEVENLABS_VERIFIED · la confirma el estado de hoy (monitor en seco, integraciones): sí
+schedule:run (B-4), usuario efectivo de cada línea activa (crontab de root y de www-data, /etc/crontab y /etc/cron.d; root con «sudo -u www-data» cuenta como www-data): www-data=1 · correcto: sí, nada corre como root
+fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+ [código 0]
+
+######## h8-voice-scope.sh estado
+== estado de la voz (configuración efectiva del proceso CLI, la misma caché que el web; sin valores de secretos)
+   código desplegado: HEAD 1a64ed0 · constante de llamadas: cerrada
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   laboratorio hablado: sí · driver elevenlabs · presupuesto/día 3.00 US$ · por sesión 1.00 US$ · 300 s · 5 sesiones/día
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:not_configured,elevenlabs:ELEVENLABS_VERIFIED)
+   piezas no secretas: VOICE_WEBHOOK_BASE_URL https://api.ironbodyneiva.cloud · ELEVENLABS_AGENT_PHONE_NUMBER_ID — · TWILIO_VOICE_FROM — · TWILIO_VOICE_ACCOUNT_SID —
+   referencias (ids, no secretos): herramientas kamkGnyTO6r2B9cO3EzP · iniciación uLQzXuYqc3n8loCO3uZA · webhook post-llamada 8782487b46c14b00835a53d9a02deb42
+   secretos (solo presencia): ELEVENLABS_API_KEY presente · ELEVENLABS_WEBHOOK_SECRET presente · ELEVENLABS_TOOL_SECRET presente · ELEVENLABS_INITIATION_SECRET presente · TWILIO_VOICE_API_KEY_SID falta · TWILIO_VOICE_API_KEY_SECRET falta · TWILIO_VOICE_SIGNING_TOKEN falta
+   número de voz igual a uno de WhatsApp: no · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   identidad compartida (VOICE_NUMBER_SHARED_WITH_MESSAGING, enmienda 20): no declarada · TWILIO_VOICE_FROM es el visible de WhatsApp: —
+   el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): sin declarar (se trata como «admite»)
+   reserva por saliente (VoiceCostGuard): 0.6105 US$ a un móvil sin transferencia · 1.1220 US$ a un fijo con transferencia
+   contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): NO admitida (not_declared): la identidad compartida no está declarada (VOICE_NUMBER_SHARED_WITH_MESSAGING): con el número de WhatsApp, la política deniega por nombre
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=no subcuenta=no whatsapp=no proveedor=ELEVENLABS_VERIFIED
+   hechos de consultar_horarios (huellas, nunca el texto): sede: 31 bytes, sha256 f219af8ac5fd… · horario: 150 bytes, sha256 d2aa16e9f9cf… · líneas en el fichero: VOICE_FACTS_SITE 1, VOICE_FACTS_HOURS 1 · la herramienta los dice: sí (bash /root/h8-voice-scope.sh hechos …)
+   programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+ [código 0]
+
+######## fin de las lecturas · 2026-11-24 05:26:11 UTC
+
+==================== paso 6.1 · monitor off (paso6-monitor-off.txt) ====================
+0. monitor-off · copia previa: /root/env-pre-voice-monitor-off-20261124-052812 (600, root) · fichero www-data:www-data 600 · programador 53 3 5 · workers 14 0 · constante cerrada
+   VOICE_MONITOR_ENABLED sustituida
+1. claves escritas (sin valores): VOICE_MONITOR_ENABLED · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): monitor: true → false
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 53 3 5 → 48 3 0 (esperado 48 3 0)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=no subcuenta=no whatsapp=no proveedor=ELEVENLABS_VERIFIED
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-monitor-off-20261124-052812 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO monitor-off APLICADO (copia previa: /root/env-pre-voice-monitor-off-20261124-052812)
+
+==================== paso 6.2 (paso6-2.txt) ====================
+cuenta principal (la del inicio de sesión): termina en 2dca · phnum termina en gd0w
+0. fase2-set · copia previa: /root/env-pre-voice-fase2-set-20261124-053633 (600, root) · fichero www-data:www-data 600 · programador 48 3 0 · workers 14 0 · constante cerrada
+   ELEVENLABS_AGENT_PHONE_NUMBER_ID añadida
+   TWILIO_VOICE_ACCOUNT_SID añadida
+   VOICE_NUMBER_INBOUND_CAPABLE añadida
+1. claves escritas (sin valores): ELEVENLABS_AGENT_PHONE_NUMBER_ID TWILIO_VOICE_ACCOUNT_SID VOICE_NUMBER_INBOUND_CAPABLE · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): account_last4: null → "2dca" · number_inbound_capable: null → false · phone_number_id: null → "phnum_7001m8…gd0w"
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 3 clave(s) de la orden
+4. programador (total · del Studio · de voz): 48 3 0 → 48 3 0 (esperado 48 3 0)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=si subcuenta=si whatsapp=no proveedor=ELEVENLABS_VERIFIED
+   AVISO: la huella de voz del Studio cambió con las piezas: reconocer otra vez la configuración autorizada (CRM → Studio → Integraciones → Voz, o GET/POST integrations/config) antes de seguir; si el monitor del H7 está encendido, su expectativa pasa a ser la de la fase 2 (bash /root/h8-voice-scope.sh expectativa fase2)
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-fase2-set-20261124-053633 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO fase2-set APLICADO (copia previa: /root/env-pre-voice-fase2-set-20261124-053633)
+
+==================== paso 6.3 · identidad compartida (paso6-3.txt) ====================
+== AUTORIZACIÓN ESCRITA DEL PROPIETARIO (referencia citada): «AUT-VOZ-0 24-11-2026»
+0. numero-compartido-on · copia previa: /root/env-pre-voice-numero-compartido-on-20261124-053721 (600, root) · fichero www-data:www-data 600 · programador 48 3 0 · workers 14 0 · constante cerrada
+   autorización escrita citada: «AUT-VOZ-0 24-11-2026»
+   VOICE_NUMBER_SHARED_WITH_MESSAGING añadida
+1. claves escritas (sin valores): VOICE_NUMBER_SHARED_WITH_MESSAGING · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): shared_declared: false → true
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 48 3 0 → 48 3 0 (esperado 48 3 0)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=no importado=si subcuenta=si whatsapp=no proveedor=ELEVENLABS_VERIFIED
+   AVISO (enmienda 20): la declaración SOLA no admite nada. Falta, por este orden: «bash /root/h8-voice-scope.sh fase 2 set TWILIO_VOICE_FROM=<el visible> ELEVENLABS_AGENT_PHONE_NUMBER_ID=<el phnum_… de la importación solo saliente>», y que voice:reconcile --numbers vea el número importado solo saliente y sin agente (la pasada horaria, con el monitor de voz encendido). «estado» dice el motivo mientras no se admita
+   AVISO: no abre ninguna llamada ni toca las entrantes, el consentimiento, los canarios, el horario, los cupos, el presupuesto ni el freno; «salientes on» sigue exigiendo todo lo de antes
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-numero-compartido-on-20261124-053721 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+   vuelta atrás funcional: bash /root/h8-voice-scope.sh numero-compartido off
+MANDO numero-compartido-on APLICADO (copia previa: /root/env-pre-voice-numero-compartido-on-20261124-053721; autorización citada: «AUT-VOZ-0 24-11-2026»)
+
+==================== paso 6.4 · origen (paso6-4.txt) ====================
+origen: termina en 5483
+   TWILIO_VOICE_FROM = el visible de WhatsApp, con la identidad compartida declarada y «Outbound Only» (enmienda 20): se escribe; la admisión la dará el servidor cuando voice:reconcile --numbers vea el número
+0. fase2-set · copia previa: /root/env-pre-voice-fase2-set-20261124-053757 (600, root) · fichero www-data:www-data 600 · programador 48 3 0 · workers 14 0 · constante cerrada
+   TWILIO_VOICE_FROM añadida
+1. claves escritas (sin valores): TWILIO_VOICE_FROM · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): from_is_business: null → true · from_last4: null → "5483" · whatsapp_collision: false → true
+   AVISO: número de voz = el visible de WhatsApp, PENDIENTE de la conciliación del número: NO admitida (observation_unverified): falta una conciliación del número de menos de 2 h, del id importado configurado y que vea TWILIO_VOICE_FROM: esperar a la pasada horaria de voice:reconcile --numbers (monitor de voz encendido). Hasta entonces la política deniega por nombre (voice_number_is_whatsapp)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 48 3 0 → 48 3 0 (esperado 48 3 0)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=CHOCA proveedor=ELEVENLABS_VERIFIED
+   AVISO: la huella de voz del Studio cambió con las piezas: reconocer otra vez la configuración autorizada (CRM → Studio → Integraciones → Voz, o GET/POST integrations/config) antes de seguir; si el monitor del H7 está encendido, su expectativa pasa a ser la de la fase 2 (bash /root/h8-voice-scope.sh expectativa fase2)
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-fase2-set-20261124-053757 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO fase2-set APLICADO (copia previa: /root/env-pre-voice-fase2-set-20261124-053757)
+
+==================== expectativa fase2 del H7 (paso6-expectativa.txt) ====================
+0. expectativa-fase2 · copia previa: /root/env-pre-voice-expectativa-fase2-20261124-053827 (600, root) · fichero www-data:www-data 600 · programador 48 3 0 · workers 14 0 · constante cerrada
+   ULTRON_STUDIO_MONITOR_EXPECT sustituida
+1. claves escritas (sin valores): ULTRON_STUDIO_MONITOR_EXPECT · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): expect: "twilio:connected_otp_only,twilio_voice:not_configured,elevenlabs:ELEVENLABS_VERIFIED" → "twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED"
+   AVISO: número de voz = el visible de WhatsApp, PENDIENTE de la conciliación del número: NO admitida (observation_unverified): falta una conciliación del número de menos de 2 h, del id importado configurado y que vea TWILIO_VOICE_FROM: esperar a la pasada horaria de voice:reconcile --numbers (monitor de voz encendido). Hasta entonces la política deniega por nombre (voice_number_is_whatsapp)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 48 3 0 → 48 3 0 (esperado 48 3 0)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=CHOCA proveedor=ELEVENLABS_VERIFIED
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-expectativa-fase2-20261124-053827 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO expectativa-fase2 APLICADO (copia previa: /root/env-pre-voice-expectativa-fase2-20261124-053827)
+
+==================== paso 6.5 · estado (paso6-5-estado.txt) ====================
+== estado de la voz (configuración efectiva del proceso CLI, la misma caché que el web; sin valores de secretos)
+   código desplegado: HEAD 1a64ed0 · constante de llamadas: cerrada
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   laboratorio hablado: sí · driver elevenlabs · presupuesto/día 3.00 US$ · por sesión 1.00 US$ · 300 s · 5 sesiones/día
+   monitor de voz: no · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED)
+   piezas no secretas: VOICE_WEBHOOK_BASE_URL https://api.ironbodyneiva.cloud · ELEVENLABS_AGENT_PHONE_NUMBER_ID phnum_7001m8…gd0w · TWILIO_VOICE_FROM …5483 · TWILIO_VOICE_ACCOUNT_SID AC…2dca
+   referencias (ids, no secretos): herramientas kamkGnyTO6r2B9cO3EzP · iniciación uLQzXuYqc3n8loCO3uZA · webhook post-llamada 8782487b46c14b00835a53d9a02deb42
+   secretos (solo presencia): ELEVENLABS_API_KEY presente · ELEVENLABS_WEBHOOK_SECRET presente · ELEVENLABS_TOOL_SECRET presente · ELEVENLABS_INITIATION_SECRET presente · TWILIO_VOICE_API_KEY_SID presente · TWILIO_VOICE_API_KEY_SECRET presente · TWILIO_VOICE_SIGNING_TOKEN falta
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   identidad compartida (VOICE_NUMBER_SHARED_WITH_MESSAGING, enmienda 20): DECLARADA · TWILIO_VOICE_FROM es el visible de WhatsApp: sí
+   el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): NO: «Outbound Only» declarado
+   reserva por saliente (VoiceCostGuard): 0.6105 US$ a un móvil sin transferencia · 1.1220 US$ a un fijo con transferencia
+   contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): NO admitida (observation_unverified): falta una conciliación del número de menos de 2 h, del id importado configurado y que vea TWILIO_VOICE_FROM: esperar a la pasada horaria de voice:reconcile --numbers (monitor de voz encendido)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=1 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=CHOCA proveedor=ELEVENLABS_VERIFIED
+   hechos de consultar_horarios (huellas, nunca el texto): sede: 31 bytes, sha256 f219af8ac5fd… · horario: 150 bytes, sha256 d2aa16e9f9cf… · líneas en el fichero: VOICE_FACTS_SITE 1, VOICE_FACTS_HOURS 1 · la herramienta los dice: sí (bash /root/h8-voice-scope.sh hechos …)
+   programador (total · del Studio · de voz): 48 3 0 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+
+==================== paso 7 · h8-twilio-check.sh --dias=17 (paso7-twilio-check.txt) ====================
+== h8-twilio-check · cuenta de voz AC…2dca · número …5483 · ventana de llamadas 17 días (desde 2026-11-07 UTC)
+OK      credencial: API key SK… con su secreto (las de ElevenLabs y el OTP no se leen)
+INFO    TWILIO_VOICE_SIGNING_TOKEN vacío: el aviso de gasto de Twilio de la voz falla cerrado (401); no lo necesitan las salientes
+INFO    el número de voz es el VISIBLE de WhatsApp como identidad compartida declarada (enmienda 20 del 22-11-2026): solo saliente, caller ID verificado y entrantes apagadas. La ADMISIÓN no se decide aquí: la da el servidor cuando voice:reconcile --numbers lo ve importado en ElevenLabs solo saliente y sin agente (h8-voice-scope.sh estado)
+AVISO   la key no puede leer la cuenta (HTTP 401; permiso /twilio/iam/accounts/read): no se sabe si es subcuenta salvo por la comparación con el OTP
+INFO    la cuenta de voz ES LA DEL OTP (cuenta madre)
+OK      CALLER ID VERIFICADO de esta cuenta (en ElevenLabs, «Outbound Only»): sirve para SALIENTES sin comprar nada
+AVISO   no recibe llamadas por Twilio ni se asigna a un agente: la fase 3 (entrantes) exige un número comprado o portado
+AVISO   declararlo ANTES de publicar: «h8-voice-scope.sh fase 2 set VOICE_NUMBER_INBOUND_CAPABLE=false» (código de B8-g/S8-d). Sin la declaración, publicar el canario intenta asignarle el agente y la deriva del número (voice:reconcile --numbers) echaría el freno con el monitor de voz encendido
+OK      la key NO puede leer mensajes (HTTP 401): no tiene permisos de mensajería
+INFO    una key podría tener messages/create sin messages/list: la prueba definitiva es su lista de permisos en la consola (API keys → la key)
+INFO    llamadas en la cuenta: 0 (con el número de voz 0 · ajenas 0) · por dirección: — · por estado: —
+INFO    NO comprueba que el teléfono de destino vea este número: Twilio no garantiza en Colombia el identificador de una llamada nacional («Domestic: Local (Non-guaranteed)»); se observa en la primera llamada canaria
+INFO    NO comprueba con qué credencial importó ElevenLabs el número (API key SK… restringida, nunca el Auth Token: A-1), ni la lista exacta de permisos de la key (una key podría crear mensajes sin poder listarlos), ni los permisos geográficos de voz (solo Colombia): los confirma el propietario en las consolas
+INFO    NO hace entrantes: un caller ID verificado solo presenta una identidad al llamar; quien devuelva la llamada llama a la línea del gimnasio, no a Sofía
+
+VEREDICTO: APTA · cuenta principal (enmienda del 22-11-2026, E20-1): la voz en la cuenta MADRE (la del OTP) con una API key restringida solo de voz,
+  caller ID verificado, mensajes denegados, 0 llamadas ajenas en la ventana y TWILIO_VOICE_SIGNING_TOKEN vacío. Lo que asume esta opción (contrato H8, D8-4/D8-5 enmendadas):
+  · la conciliación ve TODAS las llamadas de la cuenta: cualquier llamada de voz que no pida Laravel echa el freno (unknown_provider_call);
+  · sin avisos de gasto de Twilio para la voz (sin token de firma: 401, falla cerrado); quedan VoiceCostGuard, el cupo y el freno por coste;
+  · el saldo es el mismo que paga los SMS del inicio de sesión (C-6);
+  · el nivel 3 de la vuelta atrás NUNCA es suspender la cuenta (tumbaría el OTP): se revocan las keys de voz y se quita la importación de ElevenLabs.
+AVISO   la importación del número en ElevenLabs tiene que estar hecha con una API key SK… restringida, como «Outbound Only» y sin agente: desde aquí no se ve; lo confirma el propietario por escrito (consola de ElevenLabs → Phone numbers → el número) y lo observa voice:reconcile --numbers
+
+==================== paso 8 · monitor on (paso8-monitor-on.txt) ====================
+   conciliación en seco (voice:reconcile --dry-run --numbers, código 0): desconocidas=0 conocidas=0 ambiguas_sin_job=0 atascadas=0 techo=dentro numero=outbound_only compartida=admitida haria_freno=no causas=—
+0. monitor-on · copia previa: /root/env-pre-voice-monitor-on-20261124-053924 (600, root) · fichero www-data:www-data 600 · programador 48 3 0 · workers 14 0 · constante cerrada
+   VOICE_MONITOR_ENABLED sustituida
+1. claves escritas (sin valores): VOICE_MONITOR_ENABLED · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): monitor: false → true
+   AVISO: número de voz = el visible de WhatsApp, PENDIENTE de la conciliación del número: NO admitida (observation_unverified): falta una conciliación del número de menos de 2 h, del id importado configurado y que vea TWILIO_VOICE_FROM: esperar a la pasada horaria de voice:reconcile --numbers (monitor de voz encendido). Hasta entonces la política deniega por nombre (voice_number_is_whatsapp)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 48 3 0 → 53 3 5 (esperado 53 3 5)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=CHOCA proveedor=ELEVENLABS_VERIFIED
+   AVISO: la primera pasada corre en el siguiente minuto 10/20/30/40/50 (la del número, a la hora en punto): mirar entonces voice:reconcile --dry-run --json y el freno
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-monitor-on-20261124-053924 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+   vuelta atrás funcional: bash /root/h8-voice-scope.sh monitor off
+MANDO monitor-on APLICADO (copia previa: /root/env-pre-voice-monitor-on-20261124-053924)
+
+==================== paso 8 · lectura de las 05:41 (paso8-lectura-0541.txt) ====================
+== 05:41:22 UTC
+-- voice:reconcile --dry-run --json (resumen)
+   carrier="listed"
+   unknown=0
+   known=0
+   wouldOpenBrake=false
+-- voice:doctor --telefonia --json (campos del paso 8)
+   number.check="unverified"
+   number.sharedWithMessaging={"declared":true,"admitted":false,"reason":"observation_unverified"}
+   brakeOpen=false
+   webhookHealth.state="ok"
+   callsEnabledInCode=false
+-- estado (veredicto y número)
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED)
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): NO admitida (observation_unverified): falta una conciliación del número de menos de 2 h, del id importado configurado y que vea TWILIO
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=CHOCA proveedor=ELEVENLABS_VERIF
+   programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+-- incidentes abiertos o actualizados desde las 05:25 UTC (fuente, clase, gravedad, estado)
+   could not change directory to "/root": Permission denied
+   (fin de incidentes)
+-- workers y errores
+     14 RUNNING 
+   production.ERROR desde las 05:25: 0
+
+==================== paso 8 · lectura de las 06:02 (la admisión) (paso8-lectura-0602.txt) ====================
+== 06:02:29 UTC
+-- voice:reconcile --dry-run --json (resumen)
+   carrier="listed"
+   unknown=0
+   known=0
+   wouldOpenBrake=false
+-- voice:doctor --telefonia --json (campos del paso 8)
+   number.check="verified"
+   number.sharedWithMessaging={"declared":true,"admitted":true,"reason":null}
+   brakeOpen=false
+   webhookHealth.state="ok"
+   callsEnabledInCode=false
+-- estado (veredicto y número)
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED)
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_
+   programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+-- incidentes abiertos o actualizados desde las 05:25 UTC (fuente, clase, gravedad, estado)
+   could not change directory to "/root": Permission denied
+   (fin de incidentes)
+-- workers y errores
+     14 RUNNING 
+   production.ERROR desde las 05:25: 0

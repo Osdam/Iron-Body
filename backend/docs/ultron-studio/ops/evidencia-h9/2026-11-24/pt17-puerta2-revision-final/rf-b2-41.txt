@@ -1,0 +1,11 @@
+[rf-b2-41] inicio 2026-11-24T22:39:08Z · HEAD e698cb8b · 41 rutas
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+Time: 01:08.985, Memory: 207.00 MB
+
+OK, but some tests were skipped!
+Tests: 1706, Assertions: 238852, Skipped: 1.
+[rf-b2-41] fin 2026-11-24T22:40:18Z · código 0

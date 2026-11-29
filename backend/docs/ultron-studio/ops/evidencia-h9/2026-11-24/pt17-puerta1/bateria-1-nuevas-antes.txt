@@ -1,0 +1,40 @@
+=== batería b1 ANTES (app/ y pruebas existentes en b0105991; las nuevas, presentes) · 19:20:49 UTC
+There were 3 PHPUnit errors:
+1) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_seguridad_veta
+2) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_exactitud_veta
+3) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_politica_veta
+There were 20 errors:
+1) Tests\Feature\Marketing\UltronListTurnCapTest::test_1_el_tope_de_la_lista_es_del_turno_y_no_del_borrador
+2) Tests\Feature\Marketing\StrategyHintsListTurnTest::test_1_con_la_lista_ofrecida_el_turno_responde_con_ella
+3) Tests\Feature\Marketing\CriticListTurnVetoTest::test_2_un_fallo_duro_un_defecto_del_servidor_otro_turno_y_legacy_siguen_siendo_respaldo
+4) Tests\Feature\Marketing\CriticListTurnVetoTest::test_4_el_informe_de_origen_solo_marca_el_aviso_en_una_fila_del_modelo_con_la_marca_del_commit
+5) Tests\Feature\Marketing\UltronCheckListFinalTest::test_1_ai_check_da_por_firme_la_lista_limpia_del_turno_y_el_laboratorio_contesta_lo_mismo
+6) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_las_categorias_son_las_de_la_decision_y_cubren_el_vocabulario
+7) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "relevance" ('relevance')
+8) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "empathy" ('empathy')
+9) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "naturalness" ('naturalness')
+10) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "context_use" ('context_use')
+11) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "sales_judgment" ('sales_judgment')
+12) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "next_step" ('next_step')
+13) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "question_discipline" ('question_discipline')
+14) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "repetition" ('repetition')
+15) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "phase_alignment" ('phase_alignment')
+16) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "reference_resolution" ('reference_resolution')
+17) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "novelty" ('novelty')
+18) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "customer_fit" ('customer_fit')
+19) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_una_dimension_de_estilo_o_juicio_comercial_es_blanda with data set "progressive_disclosure" ('progressive_disclosure')
+20) Tests\Unit\Marketing\Ultron\CriticContractVetoDimensionsTest::test_un_fallo_duro_o_lo_que_no_se_puede_leer_veta_siempre
+There were 12 failures:
+1) Tests\Unit\UltronStudio\StudioLabEnginePt17C7ReplayTest::test_r1_r2_la_puerta_1_sobre_los_25_recorridos_grabados
+2) Tests\Unit\UltronStudio\StudioLabEnginePt17C7ReplayTest::test_r3_un_solo_tope_por_turno_de_lista_y_la_nota_de_la_lista
+3) Tests\Unit\UltronStudio\StudioLabEnginePt17C7ReplayTest::test_r4_las_pistas_de_un_turno_de_lista_en_los_seis_escenarios
+4) Tests\Feature\Marketing\UltronListTurnCapTest::test_2_ai_check_al_borrador_de_un_solo_plan_le_dice_que_falta_la_lista_con_el_tope_de_la_lista
+5) Tests\Feature\Marketing\UltronListTurnCapTest::test_3_el_commit_no_recorta_el_borrador_de_un_solo_plan_y_lo_sustituye_entero
+6) Tests\Feature\Marketing\UltronListTurnCapTest::test_4_el_laboratorio_predice_lo_mismo_y_lo_que_se_sustituye_no_se_recorta
+7) Tests\Feature\Marketing\UltronListTurnCapTest::test_5_el_aviso_de_longitud_del_laboratorio_usa_la_medida_y_el_tope_del_servidor
+8) Tests\Feature\Marketing\StrategyHintsListTurnTest::test_2_decide_y_el_laboratorio_dan_las_mismas_pistas_en_un_turno_de_lista
+9) Tests\Feature\Marketing\StrategyHintsListTurnTest::test_3_fuera_del_turno_de_lista_y_en_legacy_las_pistas_de_siempre
+10) Tests\Feature\Marketing\CriticListTurnVetoTest::test_1_un_rechazo_blando_sobre_la_lista_limpia_es_un_aviso_y_sale_el_texto_del_modelo
+11) Tests\Feature\Marketing\CriticListTurnVetoTest::test_3_un_aviso_no_es_un_salvoconducto_las_guardas_del_commit_siguen
+12) Tests\Feature\Marketing\UltronCheckListFinalTest::test_2_el_flujo_s2_real_no_pide_el_tercer_borrador_tras_la_lista_firme
+Tests: 32, Assertions: 176, Errors: 23, Failures: 12.

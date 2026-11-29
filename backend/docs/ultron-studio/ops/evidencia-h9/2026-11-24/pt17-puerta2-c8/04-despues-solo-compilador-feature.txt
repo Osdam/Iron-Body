@@ -1,0 +1,2179 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+Time: 00:50.518, Memory: 167.00 MB
+
+There were 146 failures:
+
+1) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · ninguna" ('off', 'off', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+2) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · /1" ('off', 'off', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+3) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · /2 válida" ('off', 'off', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+4) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · firma mala" ('off', 'off', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+5) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · base cambiada" ('off', 'off', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+6) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · compilador cambiado" ('off', 'off', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+7) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · canaria · parte nula" ('off', 'off', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+8) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · ninguna" ('off', 'off', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+9) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · /1" ('off', 'off', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+10) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · /2 válida" ('off', 'off', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+11) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · firma mala" ('off', 'off', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+12) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · base cambiada" ('off', 'off', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+13) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · compilador cambiado" ('off', 'off', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+14) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · otra · parte nula" ('off', 'off', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+15) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · ninguna" ('off', 'off', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+16) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · /1" ('off', 'off', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+17) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · /2 válida" ('off', 'off', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+18) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · firma mala" ('off', 'off', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+19) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · base cambiada" ('off', 'off', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+20) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · compilador cambiado" ('off', 'off', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+21) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=off · sin canario · parte nula" ('off', 'off', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+22) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · ninguna" ('off', 'canary', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+23) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · /1" ('off', 'canary', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+24) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · /2 válida" ('off', 'canary', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+25) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · firma mala" ('off', 'canary', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+26) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · base cambiada" ('off', 'canary', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+27) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · compilador cambiado" ('off', 'canary', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+28) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · canaria · parte nula" ('off', 'canary', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+29) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · ninguna" ('off', 'canary', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+30) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · /1" ('off', 'canary', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+31) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · /2 válida" ('off', 'canary', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+32) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · firma mala" ('off', 'canary', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+33) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · base cambiada" ('off', 'canary', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+34) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · compilador cambiado" ('off', 'canary', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+35) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · otra · parte nula" ('off', 'canary', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+36) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · ninguna" ('off', 'canary', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+37) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · /1" ('off', 'canary', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+38) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · /2 válida" ('off', 'canary', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+39) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · firma mala" ('off', 'canary', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+40) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · base cambiada" ('off', 'canary', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+41) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · compilador cambiado" ('off', 'canary', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+42) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=off · prompts=canary · sin canario · parte nula" ('off', 'canary', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+43) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · ninguna" ('canary', 'off', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+44) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · /1" ('canary', 'off', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+45) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · /2 válida" ('canary', 'off', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+46) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · firma mala" ('canary', 'off', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+47) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · base cambiada" ('canary', 'off', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+48) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · compilador cambiado" ('canary', 'off', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+49) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · canaria · parte nula" ('canary', 'off', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+50) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · ninguna" ('canary', 'off', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+51) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · /1" ('canary', 'off', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+52) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · /2 válida" ('canary', 'off', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+53) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · firma mala" ('canary', 'off', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+54) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · base cambiada" ('canary', 'off', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+55) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · compilador cambiado" ('canary', 'off', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+56) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · otra · parte nula" ('canary', 'off', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+57) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · ninguna" ('canary', 'off', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+58) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · /1" ('canary', 'off', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+59) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · /2 válida" ('canary', 'off', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+60) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · firma mala" ('canary', 'off', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+61) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · base cambiada" ('canary', 'off', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+62) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · compilador cambiado" ('canary', 'off', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+63) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=off · sin canario · parte nula" ('canary', 'off', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+64) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · ninguna" ('canary', 'canary', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+65) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · /1" ('canary', 'canary', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+66) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · /2 válida" ('canary', 'canary', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+67) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · firma mala" ('canary', 'canary', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+68) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · base cambiada" ('canary', 'canary', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+69) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · compilador cambiado" ('canary', 'canary', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+70) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · canaria · parte nula" ('canary', 'canary', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+71) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · ninguna" ('canary', 'canary', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+72) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · /1" ('canary', 'canary', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+73) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · /2 válida" ('canary', 'canary', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+74) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · firma mala" ('canary', 'canary', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+75) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · base cambiada" ('canary', 'canary', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+76) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · compilador cambiado" ('canary', 'canary', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+77) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · otra · parte nula" ('canary', 'canary', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+78) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · ninguna" ('canary', 'canary', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+79) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · /1" ('canary', 'canary', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+80) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · /2 válida" ('canary', 'canary', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+81) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · firma mala" ('canary', 'canary', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+82) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · base cambiada" ('canary', 'canary', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+83) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · compilador cambiado" ('canary', 'canary', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+84) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=canary · prompts=canary · sin canario · parte nula" ('canary', 'canary', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+85) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · ninguna" ('all', 'off', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+86) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · /1" ('all', 'off', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+87) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · /2 válida" ('all', 'off', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+88) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · firma mala" ('all', 'off', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+89) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · base cambiada" ('all', 'off', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+90) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · compilador cambiado" ('all', 'off', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+91) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · canaria · parte nula" ('all', 'off', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+92) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · ninguna" ('all', 'off', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+93) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · /1" ('all', 'off', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+94) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · /2 válida" ('all', 'off', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+95) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · firma mala" ('all', 'off', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+96) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · base cambiada" ('all', 'off', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+97) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · compilador cambiado" ('all', 'off', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+98) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · otra · parte nula" ('all', 'off', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+99) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · ninguna" ('all', 'off', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+100) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · /1" ('all', 'off', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+101) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · /2 válida" ('all', 'off', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+102) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · firma mala" ('all', 'off', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+103) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · base cambiada" ('all', 'off', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+104) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · compilador cambiado" ('all', 'off', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+105) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=off · sin canario · parte nula" ('all', 'off', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+106) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · ninguna" ('all', 'canary', 'canaria', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+107) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · /1" ('all', 'canary', 'canaria', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+108) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · /2 válida" ('all', 'canary', 'canaria', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+109) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · firma mala" ('all', 'canary', 'canaria', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+110) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · base cambiada" ('all', 'canary', 'canaria', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+111) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · compilador cambiado" ('all', 'canary', 'canaria', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+112) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · canaria · parte nula" ('all', 'canary', 'canaria', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+113) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · ninguna" ('all', 'canary', 'otra', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+114) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · /1" ('all', 'canary', 'otra', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+115) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · /2 válida" ('all', 'canary', 'otra', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+116) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · firma mala" ('all', 'canary', 'otra', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+117) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · base cambiada" ('all', 'canary', 'otra', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+118) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · compilador cambiado" ('all', 'canary', 'otra', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+119) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · otra · parte nula" ('all', 'canary', 'otra', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+120) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · ninguna" ('all', 'canary', 'sin canario', 'ninguna')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+121) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · /1" ('all', 'canary', 'sin canario', '/1')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+122) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · /2 válida" ('all', 'canary', 'sin canario', '/2 válida')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+123) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · firma mala" ('all', 'canary', 'sin canario', 'firma mala')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+124) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · base cambiada" ('all', 'canary', 'sin canario', 'base cambiada')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+125) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · compilador cambiado" ('all', 'canary', 'sin canario', 'compilador cambiado')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+126) Tests\Feature\Marketing\UltronDecidePromptsTest::test_la_matriz_de_la_oferta with data set "config=all · prompts=canary · sin canario · parte nula" ('all', 'canary', 'sin canario', 'parte nula')
+el compilador 7 (Enmienda A4-7)
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'ultron-prompts/1',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronDecidePromptsTest.php:197
+
+127) Tests\Feature\Marketing\UltronPlansListCapFlowTest::test_decide_firma_el_compilador_solo_en_studio_y_la_respuesta_a_n8n_no_cambia
+el compilador 7 (Enmienda A4-7): la regla del tope de lista sigue (k ≥ 6)
+Failed asserting that 8 is identical to 7.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronPlansListCapFlowTest.php:163
+
+128) Tests\Feature\Marketing\UltronPromptsTraceCommandTest::test_la_traza_en_json
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     1 => 'canary',
+     2 => true,
+     3 => 'n8n-29de5119',
+-    4 => 7,
++    4 => 8,
+     5 => '3f6a5674ad37037f7456d9f84dc8920a0b9f37a9c5e7e90b7d07c3685a86c902',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronPromptsTraceCommandTest.php:72
+
+129) Tests\Feature\Marketing\UltronPromptsN8nS2CommandTest::test_lo_que_hay_en_el_repositorio_es_lo_que_genera_hoy
+fixtures/decide-legacy.json: el del repositorio es el generado (regenerar con `php artisan ultron:prompts-n8n --rev=S2`)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'5dd18e06c2eb84de5ec01180c9ee2d9430cd654f8fcb2c29d122dfbfaaa23541'
++'fc2273e7eaa28700f3e76490a3692800b0a7c9bb35ba389b4c819a52416cc269'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronPromptsN8nS2CommandTest.php:135
+
+130) Tests\Feature\Marketing\UltronPromptsN8nS2CommandTest::test_s1_sale_byte_a_byte_igual_que_antes
+S1 LEEME.md: el mismo byte a byte que antes de la ola 5 (/var/folders/84/vvpdfp2s4z3cc6bdmrc43mf80000gn/T/ultron-s2-1561f7e7128b)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'c8210b8b91376a9bfa83b2f28f65e0526959b0e5fa68334f7e169c3e3c60a694'
++'2fb52a74e12363d4ec100377c238d9acc491dc324a700c482b21c95971c17aa8'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronPromptsN8nS2CommandTest.php:151
+
+131) Tests\Feature\Marketing\UltronPromptsN8nCommandTest::test_lo_que_hay_en_el_repositorio_es_lo_que_genera_hoy
+LEEME.md: el del repositorio es el generado (regenerar con `php artisan ultron:prompts-n8n`)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'2fb52a74e12363d4ec100377c238d9acc491dc324a700c482b21c95971c17aa8'
++'c8210b8b91376a9bfa83b2f28f65e0526959b0e5fa68334f7e169c3e3c60a694'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronPromptsN8nCommandTest.php:69
+
+132) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_con_la_llave_las_frases_se_ensenan_se_firman_y_el_motor_las_ofrece
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'f10022276144d00fada8ccde6cc71b5e74ec11ba60f4909d23ef3991893f9830',
+-    1 => 7,
++    1 => 8,
+     2 => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:210
+
+133) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_dos_versiones_con_otras_frases_tienen_otra_huella_de_vista_previa
+sin reglas, la huella de siempre
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631'
++'8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:253
+
+134) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_una_parte_del_resto_v1_cuyas_frases_no_caben_bloquea_con_su_codigo_y_part_carried
+la versión que se publica compila
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'prompts_rule_phrases_invalid',
+-    1 => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    1 => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:354
+
+135) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_la_vista_previa_ensena_las_frases_de_la_parte_que_se_arrastra
+con los textos de las frases del compilador 4 y el parche del motor del 7 (con los del 2 y el 3, fbd3c91c…; con el 4 sin el motor, 5a3957ee…; con el 4 y su motor, 705b65c9…; con el 5, 32680afa…; con el 6, 3e4c7586…)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'c1d69156911d5f83fc4b6e4c92a1a574e5c2f9ad9e296b268878336d279a5078'
++'d2fa10db5e94664227956aecd546aa26e60354b17e164cac8780a735a8eaa4fb'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:403
+
+136) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_publicar_con_la_llave_y_revertir_lleva_a_la_canaria_las_frases_de_la_parte_arrastrada
+mientras W está en canario, la canaria tiene los prompts de W
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '84664d30-2703-4d60-ab1e-bd59bd9a8072',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:434
+
+137) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 1 (los cuatro gobernados)" (1, [true, 200, 'profesional', 'cita'], '702890f7d86a27fef027abd672a99...6d311c')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '9c03765e-d75e-4cc7-addc-ebf616ed0f9e',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+138) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 2 (los cinco, sin frases)" (2, [true, 200, 'profesional', [], 'cita'], '702890f7d86a27fef027abd672a99...6d311c')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '66ffbf6c-50be-4fcf-847f-7bd6923069dc',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+139) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 3 (los cinco, sin frases; la versión 2 del canario)" (3, [true, 200, 'profesional', [], 'cita'], 'af9e0d23de42368f1cda211b03dc3...db4d51')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '23941c1a-0165-45d8-a841-7e0724eb88cc',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+140) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 4 (los cinco, sin frases; la versión 3 del canario)" (4, [true, 200, 'profesional', [], 'cita'], '26d57565894df0fb9885d73be4c4a...1b1075')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '3eeaade4-246b-46c6-81d9-b444674236b4',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+141) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 5 (los cinco, sin frases; lo que midió el laboratorio en la v4)" (5, [true, 200, 'profesional', [], 'cita'], '2eb9be6f5d3e6b509b3410457b291...b909c0')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => '942deeeb-876e-44d1-aa25-68aff4394e5d',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+142) Tests\Feature\UltronStudio\UltronStudioPublicationRulePhrasesTest::test_lo_publicado_con_un_compilador_anterior_cae_a_legacy_hasta_revertirlo_y_publicar_otra_version with data set "compilador 6 (los cinco, sin frases; la versión 4 del canario)" (6, [true, 200, 'profesional', [], 'cita'], '962902aba8923e2264e9c7483aaba...f973a4')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'mode' => 'studio',
+     'version' => 'dfde84dc-181e-4aa2-a029-4c559160bc77',
+-    'bundleHash' => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    'bundleHash' => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+     'reason' => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php:519
+
+143) Tests\Feature\UltronStudio\UltronStudioPublicationPromptsTest::test_con_la_llave_encendida_se_publica_el_paquete_que_enseno_la_vista_previa_y_el_motor_lo_ofrece
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'canary',
+     1 => 'n8n-29de5119',
+-    2 => 7,
++    2 => 8,
+     3 => '3f6a5674ad37037f7456d9f84dc8920a0b9f37a9c5e7e90b7d07c3685a86c902',
+-    4 => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
+-    5 => '200019e4',
++    4 => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
++    5 => '8200e50e',
+     6 => false,
+-    7 => 122578,
++    7 => 123254,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationPromptsTest.php:143
+
+144) Tests\Feature\UltronStudio\UltronStudioPublicationPromptsTest::test_la_parte_del_resto_que_no_compila_tampoco_se_firma
+la parte nueva sí compila
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631'
++'8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationPromptsTest.php:242
+
+145) Tests\Feature\UltronStudio\UltronStudioPublicationPromptsTest::test_la_parte_que_se_arrastra_se_ensena_y_revertir_la_conserva_en_v2
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => '5b897be2-3fa1-4747-858c-53b38153cbd3',
+-    1 => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    1 => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioPublicationPromptsTest.php:267
+
+146) Tests\Feature\UltronStudio\UltronStudioStatusCatalogTest::test_status_tiene_la_forma_del_contrato
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     'prompts' => Array &3 [
+         'key' => 'off',
+         'base' => 'n8n-29de5119',
+-        'compiler' => 7,
++        'compiler' => 8,
+         'legacyBundleHash' => '3f6a5674ad37037f7456d9f84dc8920a0b9f37a9c5e7e90b7d07c3685a86c902',
+         'current' => Array &4 [
+             'mode' => 'legacy',
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/AssertableJsonString.php:243
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:880
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/UltronStudio/UltronStudioStatusCatalogTest.php:33
+
+FAILURES!
+Tests: 586, Assertions: 10973, Failures: 146, Skipped: 1.
+
+real	0m50.721s
+user	0m50.317s
+sys	0m2.959s

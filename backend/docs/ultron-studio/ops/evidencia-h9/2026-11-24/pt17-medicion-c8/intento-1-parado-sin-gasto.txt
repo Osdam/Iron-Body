@@ -1,0 +1,16 @@
+inicio: 23:34:10 UTC · día de Bogotá 24-11-2026 · versión 11b50c57 · compilador 8 · huella 8200e50e3da7…
+cuenta 32 activa como Super Admin
+cierre automático programado en 25 min (pid 395786)
+sesión guardada (600, sin imprimir) · cuenta 32 · Super Admin · 127 permisos · voice_lab_run · ultron.view
+copia local de la sesión: -rw------- 2959 bytes (no se imprime) · 23:34:13 UTC
+── MEDICIÓN DE ACEPTACIÓN · 2026-11-24T23:34:13.834Z ──
+[versión 11b50c57] «Prueba de aceptación 5 · profesional 200» · APPROVED · contenido 24b29173 · íntegra: true
+[escenario combinado] ya existía: E-006 · 4b096019-9ee8-4d4e-83b1-b7665c3fda6c (no se crea otro)
+[comprobación previa] 23:34:15 UTC · máximo por ejecución de 6 casos US$ 0.4027 y la de 1 caso US$ 0.0671 · peor caso de las 5: US$ 1.6778 · queda hoy US$ 1.9163 (tope US$ 2.7000, comprometido US$ 0.7837)
+DETENIDO (23:34:15 UTC): comprobación previa sin estimación: HTTP 422 · {"code":null,"message":"scenario uuids no puede llevar más de 12 elementos.","errors":{"scenarioUuids":["scenario uuids no puede llevar más de 12 elementos."]}}
+código del lanzador: 3
+cuenta 32 en reposo: inactiva, sesiones borradas: 1
+la sesión ya no vale → 403
+fichero de sesión borrado
+copia local borrada: sí · 23:34:17 UTC
+fin: 23:34:17 UTC

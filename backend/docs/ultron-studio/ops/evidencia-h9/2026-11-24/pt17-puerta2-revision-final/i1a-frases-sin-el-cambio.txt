@@ -1,0 +1,11 @@
+null           Claro, con gusto. Estos son nuestros planes: {{LISTA_DE_PLANES}}. ¿Cuál le interesa más?
+null           Claro. Si prefiere pagar por trimestre, también tenemos opciones: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. Cada semestre renovamos las máquinas. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+name_written   Claro. Un entrenamiento de élite está a su alcance: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. En Semana Santa abrimos en horario especial. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. Día a día le acompañamos. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro, para que entrene como un pro: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. Toda la semana puede venir. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. El pago mensual es sencillo. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. Puede pagar la anualidad en cuotas. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?
+null           Claro. También tenemos el Trimestre. Estos son: {{LISTA_DE_PLANES}}. ¿Cuál le interesa?

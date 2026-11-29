@@ -1,0 +1,9 @@
+antes  : {'tests': 1666, 'failures': 1, 'errors': 0, 'skipped': 1} rojos 1
+despues: {'tests': 1699, 'failures': 0, 'errors': 0, 'skipped': 1} rojos 0
+
+siguen rojos:
+
+curados:
+   Tests\Unit\Marketing\Ultron\UltronRegenerarTextosFijosTest::test_los_textos_fijos_de_regenerar_que_aprueba_el_propietario
+
+nuevos rojos:

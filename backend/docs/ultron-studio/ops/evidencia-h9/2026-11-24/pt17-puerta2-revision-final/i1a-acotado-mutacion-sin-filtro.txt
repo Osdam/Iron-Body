@@ -1,0 +1,9 @@
+== mutación: sin el filtro de vendibles (copia en el scratchpad), 22:57:42Z
+-- tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php /test_verify_ve_un_plan_que_no_se_vende_y_no_uno_que_se_vende/
+1) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_ve_un_plan_que_no_se_vende_y_no_uno_que_se_vende
+Failed asserting that 'name_written' is null.
+Tests: 1, Assertions: 8, Failures: 1.
+-- tests/Feature/Marketing/UltronListaDelServidorTest.php /test_i1a_/
+1) Tests\Feature\Marketing\UltronListaDelServidorTest::test_i1a_un_plan_que_se_vende_fuera_de_la_lista_se_puede_nombrar
+Failed asserting that two arrays are identical.
+Tests: 2, Assertions: 13, Failures: 1.

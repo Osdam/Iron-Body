@@ -1,0 +1,15 @@
+== antes del filtro (I1-a sobre todo el catálogo), 22:56:20Z
+-- tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php /test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3|test_verify_ve_un_plan_que_no_se_vende_y_no_uno_que_se_vende/
+1) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · un plan que se vende y no es de la lista no cuenta" ('También hay un Plan Semana. {...ANES}}', [3, 4, 8], null)
+Failed asserting that 'name_written' is identical to null.
+2) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · y sin ranura" ('Le recomiendo el Plan Semana ...eresa?', [3, 4, 8], null)
+Failed asserting that 'name_written' is identical to null.
+3) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_ve_un_plan_que_no_se_vende_y_no_uno_que_se_vende
+Failed asserting that 'name_written' is null.
+Tests: 56, Assertions: 63, Failures: 3.
+-- tests/Feature/Marketing/UltronListaDelServidorTest.php /test_i1a_/
+1) Tests\Feature\Marketing\UltronListaDelServidorTest::test_i1a_un_plan_que_se_vende_fuera_de_la_lista_se_puede_nombrar
+Failed asserting that two arrays are identical.
+Tests: 2, Assertions: 13, Failures: 1.
+-- tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php /test_con_el_compilador_8_el_rechazo_blando/
+OK (1 test, 10 assertions)

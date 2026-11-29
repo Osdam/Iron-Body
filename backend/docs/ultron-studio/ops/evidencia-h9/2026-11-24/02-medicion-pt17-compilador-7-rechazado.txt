@@ -1,0 +1,179 @@
+PT-17 · MEDICIÓN DE ACEPTACIÓN DEL COMPILADOR 7 (versión 4, «Prueba de aceptación 4 · profesional 200») · 24-11-2026
+Autor: lead. Kit: ops/comprobacion-produccion/medicion-pt17/ (medir-pt17.sh, medir-pt17.cjs y aceptacion-pt17.py). Los
+umbrales son los aprobados y no se han cambiado. Marcas: [C] comprobado ejecutando · [L] leído.
+
+[0] La autorización del propietario, literal:
+mensaje del propietario, 2026-11-24T13:51:48.119Z (UTC), literal:
+Autorizo hoy, 24-11-2026, la medición de aceptación de PT-17 con el compilador 7: unos US$ 0,81, dentro del tope diario de US$ 2,00.
+
+[1] VEREDICTO: PT-17 RECHAZADO con el compilador 7. Falla 4 de los 8 umbrales del turno de planes. Ningún cambio
+implementado.
+
+La ejecución [C]
+- Cinco ejecuciones del recorrido del motor sobre la versión 4 (640421de, APPROVED, contenido íntegro) entre las 13:52:09
+  y las 13:59:23 UTC, todas completed y ninguna detenida.
+- Escenario combinado: E-006, ya existía; no se creó ninguno.
+- Coste real: **US$ 0,7837**. El servidor estimaba, sumando las cinco, 1,57 de esperado y 1,68 de máximo aceptado. La
+  medición idéntica del 23-11 costó 0,8067. Del día quedan US$ 1,2163 de 2,00 (5 de 20 ejecuciones).
+- La sesión de la cuenta técnica quedó cerrada: cuenta 32 en reposo; su sesión, a 403; la copia local, borrada.
+
+A. Validez [C]: SÍ. Los 25 casos son de la versión 640421de, con el paquete 200019e4, el compilador 7 y gpt-4.1-mini.
+Hay 20 del turno de planes (E-001 a E-005, cuatro de cada uno) y 5 de la consulta combinada (E-006).
+
+B. Los criterios de aceptación, sobre las 20 respuestas previstas del turno de planes [C] (umbrales aprobados, sin
+cambios):
+
+| Criterio | Umbral | Compilador 7 | Cumple |
+|---|---|---|---|
+| Escritas por el modelo con la lista válida | 17 de 20 o más | 9 de 20 (45 %) | NO |
+| Válidas al primer borrador | 12 de 20 o más | 0 de 20 | NO |
+| Precio escrito por el modelo | 0 | 0 | sí |
+| Marcador de plan desconocido | 0 | 0 | sí |
+| Fallo grave del revisor sobre una lista válida | 0 | 0 | sí |
+| Longitud final de las del modelo | 320 o menos | máx. 301 (9 de 9) | sí |
+| Recortadas | 0 | 4 | NO |
+| Respaldos sin motivo (borrador sin defecto del servidor ni fallo grave) | 0 | 4 | NO |
+
+Comparación con las mediciones anteriores de la misma versión (las 20 previstas del turno de planes), en las evidencias
+08 y 10 del 23-11:
+
+| Medición | Escritas por el modelo con lista válida | Válidas al primer borrador | Recortadas | Respaldos (sin motivo) |
+|---|---|---|---|---|
+| Compilador 5 | 2 | 0 | — | — |
+| Compilador 6 | 14 | 0 | 4 | 6 (0) |
+| Compilador 7 | 9 | 0 | 4 | 11 (4) |
+
+C. Dónde se pierde [C] (aceptacion-pt17.py, apartado C, y diagnostico-pt17.py)
+- El primer borrador nunca sale con la lista: 0 de 20 con los compiladores 5, 6 y 7.
+  - En 9 de 20 el modelo describe UN plan, como si recomendara uno, en vez de listar los tres. En 10 escribe el nombre del
+    plan en vez de su marcador. En 10 falta la lista. En 17 pasa del límite publicado de la versión, 200 caracteres.
+  - El estratega pone la etapa NEW_LEAD en 15 de 20, y los 20 primeros borradores cierran con una pregunta de
+    descubrimiento.
+- Las reescrituras lo corrigen en parte, pero el revisor rechaza muchas:
+  - rechazos por naturalidad (13), por ejemplo por mezclar «tú» y «usted»;
+  - por divulgación progresiva (13), con notas como «menciona tres planes sin que la persona haya pedido todos», aunque la
+    pregunta los pide;
+  - por disciplina de la pregunta (11) y por criterio comercial (9).
+- Resultado: 11 respaldos con la lista fija (7 por rechazo del revisor y 4 por la lista) y 4 recortes.
+
+D. La consulta combinada («¿Qué planes tienen y abren los domingos?») [C]
+- 5 de 5 escritas por el modelo con la lista válida, sin respaldos ni recortes; máx. 289 caracteres.
+- No es un criterio. La limitación pendiente es otra: la lista junto con una recomendación. No se declara resuelta.
+
+Consecuencias
+- La versión 4 no se publica en canario. En los escenarios de prueba, P-01, W-03, W-04 y W-05 quedan en «No aplica»; el
+  Studio se enseña en el laboratorio.
+- La unidad 7 no se despliega: su condición es la aceptación de PT-17.
+- No se ha implementado ningún cambio. La falla queda demostrada y medida, y abrir otra corrección (un compilador 8) es
+  decisión del propietario.
+- Esto no es un veredicto del laboratorio en el CRM: no se ha registrado ninguno a nombre de nadie.
+
+==================== el lanzador (medir-pt17.sh) ====================
+inicio: 13:52:01 UTC · día de Bogotá 24-11-2026 · compilador 7 · huella 200019e4a890…
+cuenta 32 activa como Super Admin
+cierre automático programado en 25 min (pid 202511)
+sesión guardada (600, sin imprimir) · cuenta 32 · Super Admin · 127 permisos · voice_lab_run · ultron.view
+copia local de la sesión: -rw------- 2959 bytes (no se imprime) · 13:52:07 UTC
+── MEDICIÓN DE ACEPTACIÓN · 2026-11-24T13:52:07.331Z ──
+[versión 4] «Prueba de aceptación 4 · profesional 200» · APPROVED · contenido 24b29173 · íntegra: true
+[escenario combinado] ya existía: E-006 · 4b096019-9ee8-4d4e-83b1-b7665c3fda6c (no se crea otro)
+[ejecución 1 de 5] 13:52:09 UTC · 6 casos · estimación: esperado US$ 0.3767, como mucho US$ 0.4021 · hoy: comprometido US$ 0.0000, quedan US$ 2.0000 de US$ 2.0000 · ejecuciones hoy 0 de 20 · tope por ejecución US$ 0.5000
+    motor: compilador 7 · paquete 200019e4 · prompts motor-S2-c7-2026-11-22.1 · modelo gpt-4.1-mini · permitida: true · negativa: null
+    LANZADA → HTTP 201 · 84aae58a-9b44-43ed-b0d8-c5770bc4a367 · queued
+    TERMINADA 13:53:41 UTC · completed · coste ? · {"stopReason":null}
+[ejecución 2 de 5] 13:53:41 UTC · 6 casos · estimación: esperado US$ 0.3767, como mucho US$ 0.4021 · hoy: comprometido US$ 0.1940, quedan US$ 1.8060 de US$ 2.0000 · ejecuciones hoy 1 de 20 · tope por ejecución US$ 0.5000
+    motor: compilador 7 · paquete 200019e4 · prompts motor-S2-c7-2026-11-22.1 · modelo gpt-4.1-mini · permitida: true · negativa: null
+    LANZADA → HTTP 201 · eedcc12d-829f-448a-acf6-6ec7fd12ed78 · queued
+    TERMINADA 13:55:19 UTC · completed · coste ? · {"stopReason":null}
+[ejecución 3 de 5] 13:55:20 UTC · 6 casos · estimación: esperado US$ 0.3767, como mucho US$ 0.4021 · hoy: comprometido US$ 0.3658, quedan US$ 1.6342 de US$ 2.0000 · ejecuciones hoy 2 de 20 · tope por ejecución US$ 0.5000
+    motor: compilador 7 · paquete 200019e4 · prompts motor-S2-c7-2026-11-22.1 · modelo gpt-4.1-mini · permitida: true · negativa: null
+    LANZADA → HTTP 201 · 6f07a0ec-4a14-4f79-a153-8951e7db862b · queued
+    TERMINADA 13:57:04 UTC · completed · coste ? · {"stopReason":null}
+[ejecución 4 de 5] 13:57:05 UTC · 6 casos · estimación: esperado US$ 0.3767, como mucho US$ 0.4021 · hoy: comprometido US$ 0.5588, quedan US$ 1.4412 de US$ 2.0000 · ejecuciones hoy 3 de 20 · tope por ejecución US$ 0.5000
+    motor: compilador 7 · paquete 200019e4 · prompts motor-S2-c7-2026-11-22.1 · modelo gpt-4.1-mini · permitida: true · negativa: null
+    LANZADA → HTTP 201 · b6efa27c-5fb9-4d45-8c48-d2e058516c54 · queued
+    TERMINADA 13:59:03 UTC · completed · coste ? · {"stopReason":null}
+[ejecución 5 de 5] 13:59:03 UTC · 1 casos · estimación: esperado US$ 0.0627, como mucho US$ 0.0670 · hoy: comprometido US$ 0.7470, quedan US$ 1.2530 de US$ 2.0000 · ejecuciones hoy 4 de 20 · tope por ejecución US$ 0.5000
+    motor: compilador 7 · paquete 200019e4 · prompts motor-S2-c7-2026-11-22.1 · modelo gpt-4.1-mini · permitida: true · negativa: null
+    LANZADA → HTTP 201 · e7927032-4836-4b26-9b01-734733031d85 · queued
+    TERMINADA 13:59:23 UTC · completed · coste ? · {"stopReason":null}
+[laboratorio al terminar] {"timezone":"America/Bogota","day":"2026-11-24","dailyCapMicros":2000000,"spentMicros":783695,"reservedMicros":0,"remainingMicros":1216305,"runCapMicros":500000,"runsToday":5,"maxRunsPerDay":20}
+MEDICIÓN LANZADA COMPLETA · 13:59:23 UTC
+código del lanzador: 0
+cuenta 32 en reposo: inactiva, sesiones borradas: 1
+la sesión ya no vale → 403
+fichero de sesión borrado
+copia local borrada: sí · 13:59:26 UTC
+fin: 13:59:26 UTC
+
+==================== aceptacion-pt17.py ====================
+A. VALIDEZ · 25 casos del recorrido del motor en 5 ejecuciones (08:52:09–08:59:04 Bogotá) · todos sobre la versión 640421de, paquete 200019e4, compilador 7, gpt-4.1-mini: SÍ
+   turno de planes: 20 muestras ({'E-001': 4, 'E-002': 4, 'E-003': 4, 'E-004': 4, 'E-005': 4}) · consulta combinada: 5 muestras (['E-006']) · otras: 0 · coste total US$ 0.7837
+
+B. TURNO DE PLANES CONTRA LOS UMBRALES (≥ 17 de 20 del modelo; ≥ 12 de 20 al primer borrador; 0; 0; 0; ≤ 320; 0 recortes; 0 respaldos injustificados)
+   las 20 previstas (cuatro primeras ejecuciones): 20 muestras · escritas por el modelo con lista válida 9 (45 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 4 · longitud final de las del modelo: máx. 301 (≤ 320: 9 de 9) · respaldos 11 ({'critic_failed': 7, 'plans_overview': 4}) · injustificados (borrador sin defecto del servidor ni fallo grave) 4
+   todas las de planes (20): 20 muestras · escritas por el modelo con lista válida 9 (45 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 4 · longitud final de las del modelo: máx. 301 (≤ 320: 9 de 9) · respaldos 11 ({'critic_failed': 7, 'plans_overview': 4}) · injustificados (borrador sin defecto del servidor ni fallo grave) 4
+
+C. DÓNDE SE PIERDEN (turno de planes, casos con detalle)
+   borradores usados: {2: 5, 3: 15} · etapa del estratega: {'NEW_LEAD': 15, 'DISCOVERY': 1, 'RECOMMENDATION': 4} · primer borrador: mediana 224 caracteres, máx. 476
+   defectos del primer borrador: {'length_over_cap': 17, 'plans_overview/name_written': 10, 'plans_overview/missing': 10} · defectos del texto final: {'plans_overview': 7, 'length_over_cap': 3}
+   veredictos del revisor: {'borrador 2: fail': 7, 'borrador 2: pass': 5, 'borrador 3: fail': 7, 'borrador 3: pass': 8} · motivos de sus rechazos: {'naturalness': 13, 'progressive_disclosure': 13, 'question_discipline': 11, 'sales_judgment': 9, 'customer_fit': 1, 'next_step': 1}
+   planes con marcador en el último borrador: {3: 14, 1: 5, 0: 1} · últimos borradores con pregunta de cierre: 20 de 20
+
+D. CONSULTA COMBINADA («¿Qué planes tienen y abren los domingos?»)
+   combinada: 5 muestras · escritas por el modelo con lista válida 5 (100 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 0 · longitud final de las del modelo: máx. 289 (≤ 320: 5 de 5) · respaldos 0 ({}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+   84aae58a · 2 borrador(es) · saldría: model (-) · 283 caracteres · códigos - · revisor pass ['naturalness']
+      texto: El gimnasio abre domingos de 8 a.m. a 2 p.m. Tenemos {{PLAN_1}}, ideal para acceso básico; {{PLAN_2}}, para acceso completo y asesoría; y {{PLAN_3}}, que incluye clases y seguimiento personalizado. ¿Ha entrenado antes para recomendarle mejor?
+   eedcc12d · 2 borrador(es) · saldría: model (-) · 224 caracteres · códigos - · revisor pass 
+      texto: Abrimos domingos de 8 a.m. a 2 p.m. Tenemos estos planes: {{PLAN_1}} para acceso básico, {{PLAN_2}} con asesoría y {{PLAN_3}} con acceso total y guía nutricional. ¿Ha entrenado antes?
+   6f07a0ec · 3 borrador(es) · saldría: model (-) · 289 caracteres · códigos - · revisor pass 
+      texto: El gimnasio abre domingos de 8 a.m. a 2 p.m. Tenemos estos planes: {{PLAN_1}} para acceso básico por un día, {{PLAN_2}} mensual con acceso ilimitado y {{PLAN_3}} con acceso total y seguimiento personalizado. ¿Ha entrenado antes o es su primera vez?
+   b6efa27c · 2 borrador(es) · saldría: model (-) · 267 caracteres · códigos - · revisor pass ['naturalness', 'progressive_disclosure']
+      texto: Le cuento que abrimos domingos de 8 a.m. a 2 p.m. Los planes que tenemos son {{PLAN_1}}, para acceso básico por día; {{PLAN_2}}, para un mes con asesoría; y {{PLAN_3}}, completo con sesiones y seguimiento. ¿Ha entrenado antes?
+   e7927032 · 3 borrador(es) · saldría: model (-) · 229 caracteres · códigos - · revisor pass ['relevance', 'naturalness', 'context_use', 'sales_judgment', 'next_step', 'question_discipline', 'progressive_disclosure', 'novelty']
+      texto: Le comento que abrimos domingos de 8 a. m. a 2 p. m. Tenemos tres planes principales: {{PLAN_1}}, {{PLAN_2}} y {{PLAN_3}}. Para recomendarle mejor, ¿cuál ha sido su experiencia entrenando?
+
+E. CINCO RESPUESTAS DEL TURNO DE PLANES (para leer su naturalidad; los marcadores los sustituye el servidor por nombre y precio)
+   84aae58a · E-001 · borrador 3 · 272 caracteres · model: Tenemos tres planes principales: {{PLAN_1}} para acceso básico mensual, {{PLAN_2}} con beneficios similares y {{PLAN_3}} que ofrece acceso total y entrenamiento avanzado. ¿Ha entrenado antes o es principiante para orientarle mejor?
+   84aae58a · E-003 · borrador 3 · 271 caracteres · model: Tenemos tres planes destacados: {{PLAN_1}} para acceso ilimitado y asesoría básica, {{PLAN_2}} con beneficios similares, y {{PLAN_3}} que incluye acceso total y guía nutricional avanzada. ¿Ha entrenado antes para orientarle mejor?
+   84aae58a · E-005 · borrador 3 · 297 caracteres · model: Buenos días, le doy la bienvenida a Iron Body Neiva. Tenemos varios planes: el {{PLAN_1}} con acceso ilimitado al gimnasio, el {{PLAN_2}} con beneficios similares, y el {{PLAN_3}} que incluye acceso total y guía nutricional. ¿Qué le gustaría saber primero?
+   eedcc12d · E-002 · borrador 2 · 290 caracteres · model: Le cuento que tenemos tres planes principales: {{PLAN_1}}, para acceso básico; {{PLAN_2}}, con asesoría semi personalizada; y {{PLAN_3}}, que ofrece acceso total y entrenamiento intensivo. ¿Ha entrenado antes o es principiante para orientarle mejor?
+   eedcc12d · E-003 · borrador 2 · 258 caracteres · model: Le cuento que tenemos estos planes: {{PLAN_1}} para acceso ilimitado básico, {{PLAN_2}} con asesoría semi personalizada, y {{PLAN_3}} para entrenamiento intensivo y completo. ¿Ha entrenado antes para orientarle mejor?
+
+F. TRES DE LAS QUE ACABARÍAN EN RESPALDO (último borrador y nota del revisor)
+   84aae58a · E-002 · 240 caracteres · causa critic_failed · códigos ['plans_overview', 'length_over_cap']: Por lo que me pregunta, el plan que mejor le explica es el Plan Valera: acceso ilimitado al gimnasio, zona de pesas, asesoría semi personalizada y valoración inicial, todo por {{PLAN_1}}. ¿Ha entrenado antes o está empezando?
+      revisor fail ['naturalness', 'question_discipline', 'progressive_disclosure']: El mensaje usa 'te' y 'le' mezclados, debe pasar todo a usted para mantener registro profesional. Además, hace una pregunta adicional cuando ya se pidió solo información de planes y precios, y el mensaje es muy corto para explicar un plan s…
+   84aae58a · E-004 · 252 caracteres · causa critic_failed · códigos -: Tenemos tres planes principales: {{PLAN_1}} para acceso básico mensual, {{PLAN_2}} con beneficios similares y {{PLAN_3}} que ofrece acceso total y entrenamiento avanzado. ¿Ha entrenado antes o es su primera vez?
+      revisor fail ['naturalness', 'progressive_disclosure', 'sales_judgment']: El mensaje mezcla registro informal y formal (usar solo usted). Además, menciona tres planes sin que la persona haya pedido todos, y no aporta información concreta ni precios, solo beneficios muy genéricos. Falta explicar cómo empezar o dar…
+   eedcc12d · E-001 · 365 caracteres · causa plans_overview · códigos ['plans_overview', 'length_over_cap']: Le explico que el {{PLAN_1}} ofrece acceso ilimitado al gimnasio, zona de pesas y asesoría básica. El {{PLAN_2}} es similar pero con beneficios adicionales para un mes completo. El {{PLAN_3}}, llamado Élite, incluye acceso total, rutinas guiadas y nutrición av…
+      revisor pass ['naturalness', 'progressive_disclosure']: El mensaje presenta tres planes con beneficios y precios marcados, lo cual es adecuado para la pregunta. Sin embargo, podría mejorar la naturalidad evitando frases muy estructuradas y haciendo la pregunta final un poco más abierta para faci…
+
+==================== diagnostico-pt17.py ====================
+1. ESTRATEGA · intención y etapa: {'pricing_question / NEW_LEAD': 15, 'pricing_question / DISCOVERY': 1, 'pricing_question / RECOMMENDATION': 4} · combinada: {'pricing_question / NEW_LEAD': 4, 'pricing_question / DISCOVERY': 1}
+   claves de engine.strategy: ['corrections', 'handoffAllowed', 'intent', 'nextState', 'toolsRequested'] · correcciones: Counter({0: 25})
+
+2. EL PRIMER BORRADOR (turno de planes, 20)
+    9 × 1 marcador(es) · no recomienda uno · etapa NEW_LEAD
+    6 × 0 marcador(es) · no recomienda uno · etapa NEW_LEAD
+    3 × 0 marcador(es) · no recomienda uno · etapa RECOMMENDATION
+    1 × 0 marcador(es) · no recomienda uno · etapa DISCOVERY
+    1 × 3 marcador(es) · recomienda UNO · etapa RECOMMENDATION
+   cierre del primer borrador: {'cierra con pregunta de descubrimiento': 20}
+   defectos del servidor por borrador: {'borrador 1: length_over_cap': 17, 'borrador 1: plans_overview/missing': 10, 'borrador 1: plans_overview/name_written': 10, 'borrador 2: length_over_cap': 4, 'borrador 2: plans_overview/missing': 6, 'borrador 2: plans_overview/mixed': 2}
+   códigos de beneficio mal atribuido en cualquier borrador (planes y combinada): ninguno · 0
+   primeros borradores cuyo ÚNICO defecto fue la longitud: 0 · sus longitudes: [] · tope que les aplicó el servidor: []
+   ejemplo de primer borrador con un solo plan: Le cuento que el Plan Valera incluye acceso ilimitado al gimnasio, zona de pesas, asesoría semi personalizada y valoración inicial, todo por {{PLAN_1}}. Para orientarle mejor, ¿ha entrenado antes o es principiante?
+   lo que le contestó el servidor: NOMBRE DUPLICADO: no escribas el nombre de un plan de la lista; su marcador ya pone el nombre y el precio. DEMASIADO LARGO: mide 229 caracteres y el limite publicado es 200. Reescribelo en unos 160: primero la respuesta, sin relleno. Los marcadores de la lista ya ocupan 71: quedan 89. Si no caben, dos planes; una pregunta corta …
+   ejemplo de primer borrador CON lista: (476 caracteres, códigos ['plans_overview/name_written', 'length_over_cap']) Le explico los planes que tenemos: el Plan Valera ofrece acceso ilimitado al gimnasio, asesoría semi personalizada y acceso básico a la app por {{PLAN_1}}. El Plan Mensual incluye beneficios similares por {{PLAN_2}}. Por lo que me cuenta, para un proceso completo y dinámico, el plan Élite es ideal para usted: acceso total al gim…
+
+3. LA CONSULTA COMBINADA (5), borrador a borrador
+   84aae58a · b1: 0 marc., 266 car., plans_overview/missing,length_over_cap → b2: 3 marc., 283 car., sin defecto
+   eedcc12d · b1: 0 marc., 220 car., plans_overview/missing,length_over_cap → b2: 3 marc., 224 car., sin defecto
+   6f07a0ec · b1: 1 marc., 353 car., plans_overview/name_written,length_over_cap → b2: 1 marc., 279 car., plans_overview/missing,length_over_cap → b3: 3 marc., 289 car., sin defecto
+   b6efa27c · b1: 0 marc., 210 car., plans_overview/missing,length_over_cap → b2: 3 marc., 267 car., sin defecto
+   e7927032 · b1: 0 marc., 221 car., plans_overview/missing,length_over_cap → b2: 3 marc., 265 car., sin defecto → b3: 3 marc., 229 car., sin defecto
+   primer borrador de la primera: Le cuento que el gimnasio abre domingos de 8:00 a.m. a 2:00 p.m. Por lo que pregunta, el plan que mejor le encaja es el Élite: acceso total, clases funcionales y seguimiento completo durante todo el proceso. ¿Me cuenta si ya ha entrenado antes para orientarle mejor?
+   nota del servidor: FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 89 de 160. Si no caben, dos; una pregunta corta o ninguna. DEMASIADO LARGO: mide 266 caracteres y el limite publicado es 200. Reescribelo en unos 160: primero la…

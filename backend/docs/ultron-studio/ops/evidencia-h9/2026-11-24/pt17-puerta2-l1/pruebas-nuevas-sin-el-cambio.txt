@@ -1,0 +1,106 @@
+ROJO(error)      UltronPlansOverviewComposeTest::test_compose_cumple_p1_a_p6_en_todas_las_listas_de_dos_y_de_tres | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_compose_con_el_catalogo_de_produccion_mide_75_y_con_encabezado_102 | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_compose_nunca_devuelve_una_lista_con_forma_de_marcador_ni_con_saltos_de_linea | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_compose_solo_acepta_la_lista_firmada | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_header_en_sus_cuatro_casos | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::HEADER_SOME_MONTHLY
+ROJO(error)      UltronPlansOverviewComposeTest::test_los_encabezados_son_los_de_la_lista_fija_sin_claro | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::HEADER_ALL_MONTHLY
+ROJO(error)      UltronPlansOverviewComposeTest::test_place_con_una_ranura_la_sustituye_exactamente | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_place_con_dos_ranuras_no_elige | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_place_sin_ranura_inserta_antes_de_la_pregunta_final_o_al_final | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(error)      UltronPlansOverviewComposeTest::test_render_en_cada_forma | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista, la ranura" | Failed asserting that null is identical to 'no_list'.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista, otra caja" | Failed asserting that null is identical to 'no_list'.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista, suelta" | Failed asserting that null is identical to 'no_list'.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista, PLAN_1" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista y sin marcas" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "1 · sin lista, un PLAN_PRICE vale" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "2 · PLAN_4 con tres" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "2 · PLAN_0" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "2 · la ranura en minúsculas" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "2 · la ranura en otra caja, antes que la cifr | Failed asserting that two strings are identical.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "2 · PLAN_4 antes que la cifra" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "3 · la ranura y una cifra" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "3 · la cifra antes que la mezcla" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · A y B a la vez" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · A entera y B" | Failed asserting that null is identical to 'mixed'.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · la ranura dos veces" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · la ranura y PLAN_PRICE" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · la ranura y PLAN_NAME" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · la ranura y PLAN_DURATION" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · suelta, sin llaves" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · con una sola llave" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · suelta junto a la buena" | Failed asserting that two strings are identical.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A entera y en orden" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A de dos con dos" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A con dos de tres" | Failed asserting that null is identical to 'missing'.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A con uno (puerta 1: falta la lista)" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A fuera de orden" | Failed asserting that null is identical to 'mixed'.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A de dos fuera de orden" | Failed asserting that null is identical to 'mixed'.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A repetida" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A con PLAN_PRICE" | 
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "5 · A con un nombre a mano" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · la ranura" | Failed asserting that 'missing' is identical to null.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · la ranura con espacios" | Failed asserting that 'missing' is identical to null.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · sin ninguna marca" | Failed asserting that 'missing' is identical to null.
+VERDE            UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · cotiza un plan en vez de la lista" | 
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · un nombre de la lista a mano" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · un nombre a mano sin ranura" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · un plan de fuera de la lista no cuenta" | Failed asserting that 'missing' is identical to null.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "6 · por su lugar, sin nombre" | Failed asserting that 'missing' is identical to null.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · B con PLAN_1 sin llaves (S4)" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · B con una llave (S5)" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · B con un espacio dentro" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · la ranura y llaves sueltas" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · A entera y un PLAN_4 suelto" | Failed asserting that null is identical to 'mixed'.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · lo demás manda: un nombre a mano y un res | Failed asserting that two strings are identical.
+VERDE            UltronPlansOverviewComposeTest::test_verify_sin_la_lista_del_servidor_da_lo_de_hoy | 
+ROJO(error)      UltronPlansOverviewComposeTest::test_server_list_solo_con_studio_y_compilador_8_o_posterior | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::serverList()
+ROJO(error)      UltronPlansOverviewComposeTest::test_shape | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SHAPE_MARKERS
+ROJO(failure)    UltronPlansOverviewComposeTest::test_items_sin_marcadores_con_la_lista_del_servidor | lo mismo que hoy sin la clave `marker`: el modelo ve un solo sistema, la ranura
+ROJO(failure)    UltronPlansOverviewComposeTest::test_la_ranura_solo_vale_en_la_lista_blanca_con_lista_y_con_su_caja | Failed asserting that two arrays are identical.
+ROJO(failure)    UltronPlansOverviewComposeTest::test_la_red_del_commit_ve_la_ranura_con_y_sin_llaves | Estos son: LISTA_DE_PLANES.
+ROJO(error)      UltronListaDelServidorTest::test_decide_firma_el_compilador_8_y_ofrece_la_lista_sin_marcadores | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::serverList()
+ROJO(failure)    UltronListaDelServidorTest::test_1_la_ranura_sale_como_la_lista_entera | Expected response status code [200] but received 422.
+ROJO(error)      UltronListaDelServidorTest::test_1_la_ranura_fuera_de_su_turno_es_un_422_y_no_sale_nada with data set "con un token del compilador 7" | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+ROJO(error)      UltronListaDelServidorTest::test_1_la_ranura_fuera_de_su_turno_es_un_422_y_no_sale_nada with data set "en un turno sin lista" | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+ROJO(error)      UltronListaDelServidorTest::test_1_la_ranura_fuera_de_su_turno_es_un_422_y_no_sale_nada with data set "en un turno de cobro" | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+ROJO(error)      UltronListaDelServidorTest::test_1_la_ranura_fuera_de_su_turno_es_un_422_y_no_sale_nada with data set "con otra caja" | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+ROJO(failure)    UltronListaDelServidorTest::test_1_ai_check_senala_la_ranura_fuera_de_su_turno | Failed asserting that two arrays are identical.
+VERDE            UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "suelta, sin herramientas" | 
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "suelta, con herramientas" | Failed asserting that 'Claro. Le comparto LISTA_DE_PLANES. Le dejo la app. ¿Cuál le interesa?\n
+VERDE            UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "con una llave, sin herramientas" | 
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "con una llave, con herramientas" | Failed asserting that 'Claro. Le comparto {LISTA_DE_PLANES}. Le dejo la app. ¿Cuál le interesa?\n
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "repetida, sin herramientas" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "repetida, con herramientas" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "A y B, con herramientas" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "llaves sueltas, con herramientas" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "bien puesta, con herramientas" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_1_la_ranura_suelta_sin_herramientas_da_la_lista_fija | Failed asserting that two strings are identical.
+ROJO(failure)    UltronListaDelServidorTest::test_2_los_nombres_y_los_precios_se_leen_de_plan_en_el_commit | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_2_en_el_orden_firmado_de_po | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_2_sin_añadir_exclusiones | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_2_un_plan_que_deja_de_venderse_da_la_lista_fija_de_ahora | Expected response status code [200] but received 422.
+ROJO(error)      UltronListaDelServidorTest::test_3_la_nota_de_la_longitud_pide_acortar_la_prosa_y_no_quitar_planes | Error: Call to undefined method App\Services\Marketing\Ultron\UltronPlansOverview::compose()
+ROJO(failure)    UltronListaDelServidorTest::test_3_si_el_ultimo_borrador_no_cabe_sale_la_lista_fija_entera with data set "forma B, con la ranura" | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_3_si_el_ultimo_borrador_no_cabe_sale_la_lista_fija_entera with data set "forma A, entera" | Failed asserting that two strings are identical.
+ROJO(failure)    UltronListaDelServidorTest::test_3_en_la_rendicion_la_lista_fija_tambien_sale_entera | Failed asserting that 'Claro. Algunos planes de un mes: Plan Valera Acceso Total con Asesoría Grupal, $65.000 COP; Plan Mensual Clases Ilimitadas y Zo
+ROJO(failure)    UltronListaDelServidorTest::test_3_si_ni_la_lista_fija_entera_cabe_no_sale_una_parcial | Expected response status code [200] but received 422.
+ROJO(failure)    UltronListaDelServidorTest::test_4_la_forma_a_estricta_y_a_y_b_a_la_vez_dan_su_nota_y_la_lista_fija with data set "dos de tres" | Failed asserting that two arrays are identical.
+ROJO(failure)    UltronListaDelServidorTest::test_4_la_forma_a_estricta_y_a_y_b_a_la_vez_dan_su_nota_y_la_lista_fija with data set "fuera de orden" | Failed asserting that two arrays are identical.
+ROJO(failure)    UltronListaDelServidorTest::test_4_la_forma_a_estricta_y_a_y_b_a_la_vez_dan_su_nota_y_la_lista_fija with data set "A y B a la vez" | Failed asserting that two arrays are identical.
+ROJO(error)      UltronListaDelServidorTest::test_4_la_forma_a_entera_y_en_orden_vale | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SHAPE_MARKERS
+VERDE            UltronRegenerationBudgetNotesTest::test_con_el_catalogo_de_la_prueba_los_marcadores_ocupan_71_y_quedan_89 | 
+VERDE            UltronRegenerationBudgetNotesTest::test_el_texto_literal_de_cada_nota_con_el_presupuesto | 
+VERDE            UltronRegenerationBudgetNotesTest::test_el_borrador_3_de_la_prueba_real_recibe_las_dos_notas_con_su_presupuesto | 
+VERDE            UltronRegenerationBudgetNotesTest::test_un_borrador_de_un_solo_plan_recibe_la_falta_con_su_presupuesto | 
+VERDE            UltronRegenerationBudgetNotesTest::test_la_cifra_del_presupuesto | 
+VERDE            UltronRegenerationBudgetNotesTest::test_sin_tope_o_sin_lista_salen_las_notas_de_hoy_byte_a_byte | 
+VERDE            UltronRegenerationBudgetNotesTest::test_la_lista_y_la_longitud_caben_enteras_en_el_peor_caso | 
+VERDE            UltronRegenerationBudgetNotesTest::test_ninguna_combinacion_pierde_una_nota_de_mas_prioridad_que_hoy_entraba | 
+VERDE            UltronRegenerationBudgetNotesTest::test_cada_variante_declara_sus_huecos_y_no_lleva_llaves | 
+ROJO(error)      UltronRegenerationBudgetNotesTest::test_con_la_lista_del_servidor_la_lista_y_la_longitud_caben_enteras_en_el_peor_caso | Error: Call to undefined method App\Services\Marketing\Ultron\UltronRegenerationNotes::serverNote()
+ROJO(error)      UltronRegenerationBudgetNotesTest::test_con_la_lista_del_servidor_las_demas_combinaciones_se_cuentan | Error: Call to undefined method App\Services\Marketing\Ultron\UltronRegenerationNotes::serverNote()
+ROJO(error)      UltronRegenerationBudgetNotesTest::test_las_notas_del_servidor_declaran_sus_huecos_y_no_llevan_llaves | Error: Call to undefined method App\Services\Marketing\Ultron\UltronRegenerationNotes::serverEntries()
+VERDE            UltronRegenerationBudgetNotesTest::test_los_parametros_de_la_variante_se_exigen_exactos | 
+ROJO(error)      UltronPromptCompiler8Test::test_n8_l_es_el_tope_de_la_lista_del_turno_para_la_forma_a_y_la_b | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+ROJO(error)      UltronPromptCompiler8Test::test_n12_la_guia_pide_la_ranura_lista_de_planes | Error: Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT

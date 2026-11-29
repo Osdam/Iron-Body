@@ -1,0 +1,233 @@
+A1 (AUT-VOZ-1) · LAS LLAMADAS DE VOZ ABIERTAS EN EL CÓDIGO, SIN LLAMADAS · 24-11-2026
+Autor: lead. Base: runbook de la primera llamada (paso 9), Enmienda 22 y la ruta (b) (evidencia 03). Marcas: [C] ejecutado.
+
+[0] La autorización del propietario, literal:
+mensaje del propietario, 2026-11-24T15:13:04.937Z (UTC), literal:
+A1 · AUT-VOZ-1 · 24-11-2026.
+
+Yo, John Alejandro Casas Pinzón, autorizo ejecutar A1 de Sofía Voice por la ruta (b), sin la unidad 7, conforme al runbook y la Enmienda 22.
+
+Autorizo el respaldo previo, el cambio exclusivo de CALLS_ENABLED_IN_CODE de false a true, su commit y push a main, la comprobación previa y el despliegue controlado mediante deploy-h8-backend-fase1.sh --fase=4a --autorizacion=AUT-VOZ-1.
+
+Autorizo, únicamente después de un despliegue COMPLETADO, incorporar las pruebas de apertura previamente revisadas, sin modificar ni debilitar los controles de seguridad.
+
+Reconozco que abrir esta constante restringe los despliegues ordinarios y que la unidad 7 requerirá un procedimiento independiente.
+
+Confirmo que E22-8 dio APARECE y acepto TEMPORALMENTE el riesgo residual del Auth Token principal de Twilio en ElevenLabs hasta su revisión del 30-11-2026, con monitoreo y comprobación de su uso antes de cada fase y diariamente durante el canario. Ante uso no autorizado, se bloquearán las salientes y se evaluará inmediatamente la rotación.
+
+Esta autorización NO permite efectuar llamadas, habilitar salientes, publicar voz ni activar el canario.
+
+Firma: John Alejandro Casas Pinzón.
+Fecha: 24-11-2026.
+
+[1] Resultado: A1 CUMPLIDA SIN DESVÍOS (15:13–15:24 UTC) [C]
+- Previas: E22-8 sin señal (el secreto de Twilio solo lo usa el número); constante cerrada; salientes y entrantes
+  apagadas; identidad ADMITIDA; 14 workers; producción = origin/main = 1a64ed08.
+- Paso 1 · respaldo BK=/var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348 (api-commit 1a64ed08; 260 tablas con
+  datos; volcado de 53 MB con su huella; 700/600 de root).
+- Paso 2 · commit dad258f5 «voice(calls-open): abre las llamadas de voz en el código (AUT-VOZ-1)»: un solo padre
+  (1a64ed08); una sola línea (CALLS_ENABLED_IN_CODE false → true); cita AUT-VOZ-1.
+- Paso 3 · push: 1a64ed08..dad258f5 → main (avance rápido, comprobado antes).
+- Paso 4 · deploy-h8-backend-fase1.sh dad258f $BK --fase=4a --autorizacion=AUT-VOZ-1:
+  - --solo-comprobar: «COMPROBACIONES PREVIAS EN VERDE · MODO 4a»;
+  - el despliegue en tmux (sesión a1): «DESPLIEGUE H8 FASE 4a (voice(calls-open) dad258f, autorización AUT-VOZ-1)
+    COMPLETADO», código 0;
+  - solo cambió la constante: programador 53 3 5 igual, workers 14 0 dos veces, rutas protegidas en 401, el OTP intacto,
+    0 ERROR, el entorno idéntico al respaldo;
+  - verificación de ElevenLabs vigente hasta el 23-12-2026;
+  - registro /root/h8-fase4a-20261124-151520.log.
+- Paso 5 · las pruebas sobre dad258f5:
+  - cherry-pick de 0b9811ab, 4cfc20a1 y 04dc5de1 → 8cf97d60, d7f6ee74 y b0105991;
+  - `range-diff 2a26f703..04dc5de1 HEAD~3..HEAD` da «=» en los tres; nada fuera de backend/tests/;
+  - batería rápida OK (624), grupo amplio OK (7 035, 625 omitidas), fixture OK.
+- Paso 6 · push: dad258f5..b0105991 → main. main quedó en rojo solo entre los dos push.
+- Paso 7 · lecturas posteriores:
+  - constante ABIERTA (callsEnabledInCode=true);
+  - salientes no, entrantes no, cupos 0 y Twilio Voice no;
+  - identidad ADMITIDA, número verified, freno suelto, webhook ok;
+  - conciliación listed con 0 desconocidas; 0 ERROR y 0 incidentes desde las 15:13; 0 llamadas;
+  - producción en dad258f5;
+  - E22-8 igual: solo el número usa el secreto.
+
+[2] Lo que cambia desde ahora
+- Mientras la constante esté abierta se niegan deploy-cierre-lote.sh (la unidad 7), deploy-h9-backend-cierre.sh y
+  deploy-m1-backend.sh. Solo hotfix-backend.sh (E.1) puede llevar app/, pruebas y documentación.
+- Vuelta atrás de nivel 4 (E.2 a, mientras producción siga en dad258f5):
+  `( cd /var/www/api && umask 022 && git checkout -q --detach $(cat $BK/api-commit.txt) )`, las cachés como www-data,
+  queue:restart y las reversiones en el repo. El nivel 0 (salientes off) ya está.
+- Producción sirve dad258f5 y main está en b0105991. La diferencia son solo backend/tests/, que viajan con el primer
+  arreglo de E.1.
+
+[3] Salidas guardadas
+
+==================== paso 1 · respaldo (a1-paso1.txt) ====================
+api-commit: 1a64ed08c955 · tablas con datos: 260 (mínimo 227) · volcado: 53M
+   700 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348
+   600 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/api-commit.txt
+   600 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/app-crm.tgz
+   775 www-data /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/bootstrap-cache
+   600 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/env.backup
+   600 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/ironbody.dump
+   600 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/ironbody.dump.sha256
+   755 root /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348/supervisor-conf.d
+BK=/var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348
+
+==================== paso 2 · commit (a1-paso2.txt) ====================
+   -    public const CALLS_ENABLED_IN_CODE = false;
+   +    public const CALLS_ENABLED_IN_CODE = true;
+commit dad258f · padres 1 · asunto: voice(calls-open): abre las llamadas de voz en el código (AUT-VOZ-1)
+cita AUT-VOZ-1: 2
+push, en orden propia: git -C /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/voz-apertura-a1/Iron-Body push origin HEAD:main
+
+==================== paso 4 · 4a (ensayo y lanzamiento) (a1-paso4.txt) ====================
+── 4a · --solo-comprobar · 15:15:10 UTC
+== deploy-h8-backend-fase1.sh · 2026-11-24T15:15:12Z · ESPERADO=dad258f · PREVIO=a608450 · BK=/var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348 · --solo-comprobar · MODO 4a (voice(calls-open)) · registro /roo
+== AUTORIZACIÓN ESCRITA (referencia que cita el commit): «AUT-VOZ-1»
+0. comprobaciones previas (solo lectura; si algo falla, no se toca nada):
+   modo 4a · base 1a64ed0 (el commit del respaldo; contiene PREVIO=a608450) · producción en 1a64ed0
+   4a: origin/main = dad258f «voice(calls-open): abre las llamadas de voz en el código (AUT-VOZ-1)» · un solo padre · cita la autorización · diff: SOLO la constante en backend/app/Services/Voice/VoiceCallPolicy.php (1 lí
+   sin migraciones entre 1a64ed0 y origin/main (la 4a no trae ninguna)
+   constante: cerrada en 1a64ed0 (producción) → abierta en dad258f (una declaración anclada en cada lado)
+   respaldo /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348: 260 tablas con datos · 700/600 de root · huella del volcado comprobada
+   fase 2 completa (presencia, sin valores): 14 piezas de ElevenLabs y de Twilio · ELEVENLABS_ENABLED=true · TWILIO_VOICE_SIGNING_TOKEN falta (opcional) · VOICE_NUMBER_INBOUND_CAPABLE =false («Outbound Only» declarado) ·
+   worker ironbody-voice: en RUNNING (14 programas)
+   rutas en la caché ahora (informativo en una reanudación): [125 18 8 10 15 6 13 5 8 4]
+   verificación de voz: ok · ELEVENLABS_VERIFIED hasta 2026-12-23T12:20 UTC (quedan 693 h)
+   configuración efectiva antes de la 4a (laboratorio, monitor de voz y publicar, informativos): {"calls_in_code":false,"inbound":false,"outbound":false,"lab":true,"monitor":true,"publishing":true,"twilio_voice":false,"t
+   voice:doctor --telefonia antes: estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si subcuenta=si proveedor=ELEVENLABS_VERIFIED
+   HEAD 1a64ed0 limpio · sin migraciones pendientes · puerta: [] · esquema [137 153 11 27 27 51 4 7] (la referencia del paso 3) · guardas del H8 en la base: ok · función de F · rutas [125 18 8 10 15 6 13 5 8 4] · program
+   filas de las 11 tablas del H8 (informativo; el despliegue no escribe: el paso 4 compara): ultron_studio_voice_agents=4 ultron_studio_voice_lab_sessions=4 ultron_studio_voice_profiles=3 ultron_studio_voice_publications
+   iron_app en libro · asociaciones · canarios · instantáneas · cadena (SELECT/INSERT/UPDATE/DELETE/TRUNCATE): true/true/false/false/false true/true/true/true/false true/true/true/true/false true/true/false/false/false t
+   filas cadena · libro · instantáneas · versiones: 5 61 11 5 · colas fallidas: 2 · sellos studio: 17 · incidentes ultron_studio: 0
+   motor, H4–H7 y voz (informativo; no cambia): {"engine_scope":"canary","publishing_enabled":true,"lab_gate":"required","lab_enabled":true,"lab_driver":"openai","canary_set":true,"ultron_enabled":true,"writes_enabled":t
+   integrations-doctor twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED: 0 · monitor del H7 en seco, integraciones: [ok] (informativo; tiene que seguir igual)
+   el fichero de entorno parsea (antes de tocar nada)
+COMPROBACIONES PREVIAS EN VERDE · MODO 4a · autorización «AUT-VOZ-1» (no se ha tocado nada)
+── 4a · despliegue en tmux (sesión a1) · 15:15:19 UTC
+cut: stdin: Illegal byte sequence
+7. configuración efectiva:
+   {"calls_in_code":true,"inbound":false,"outbound":false,"lab":true,"monitor":true,"publishing":true,"twilio_voice":false,"twilio_from_set":true,"imported_number_set":true,"outbound_cap":0,"inbound_cap":0,"budget":"0","
+   solo cambió la constante: calls_in_code false → true (lo demás, igual que en el paso 0)
+   motor, H4–H7 y voz (proveedor y Studio) iguales que antes del despliegue
+   programador (total · del Studio · de voz): 53 3 5 (esperado 53 3 5: el mismo que en el paso 0; la 4a no programa nada)
+   cola voice: 0 trabajos (E1-10; con las salientes cerradas nada se despacha a la voz)
+8. workers (RUNNING · BACKOFF/FATAL), dos lecturas separadas: [14 0] y [14 0] (14: ironbody-voice instalado)
+   INFO: workers con pid nuevo tras queue:restart: 14 de 14 (el resto termina su trabajo antes de reiniciarse; se reinician además cada hora)
+9. sanidad:
+   HEAD admin/voice/status sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/voice/calls sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/voice/publications sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/voice-lab/status sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/status sin token → 401 · Cache-Control: no-store, private
+   POST webhooks/voice/elevenlabs/initiation sin credencial → 401
+   POST webhooks/voice/elevenlabs/post-call sin credencial → 401
+   POST voice/tools/consultar_planes sin credencial → 401
+   POST webhooks/voice/twilio/usage-trigger sin firma → 401
+   POST iniciación con 9 000 bytes sin credencial → 413 (tope de 8 KB antes de autenticar)
+   POST versions con 70 000 bytes sin token → 413 "code":"payload_too_large"
+   usage-trigger del OTP sin firma → 403 (falla cerrada; T-1, intacto)
+   colas fallidas: 2 (antes 2)
+   sellos studio en marketing_ai_actions (motor leyendo; informativo): 17 → 17
+   security:check-secret-exposure: OK
+   ultron-studio:publication-check: 0 (cuadra)
+   ultron-studio:monitor --dry-run (publicación): 0
+   monitor en seco, integraciones: [ok] (antes [ok])
+   incidentes ultron_studio: 0 (los mismos)
+   fichero de entorno idéntico al respaldo (la 4a no lo toca)
+10. voice:doctor --telefonia (sin red): el de la fase 2 con la constante abierta y nada más
+   estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si subcuenta=si proveedor=ELEVENLABS_VERIFIED
+11. integrations-doctor e integrations-snapshot (S8-b 9: la huella de voz no cambia; la constante no entra en ella):
+   twilio connected_otp_onlyresultado: FIN-CODIGO-0
+
+==================== paso 4 · la salida completa del despliegue (/root/a1-4a.out) (a1-4a.out) ====================
+== deploy-h8-backend-fase1.sh · 2026-11-24T15:15:20Z · ESPERADO=dad258f · PREVIO=a608450 · BK=/var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348 · MODO 4a (voice(calls-open)) · registro /root/h8-fase4a-20261124-151520.log
+== AUTORIZACIÓN ESCRITA (referencia que cita el commit): «AUT-VOZ-1»
+0. comprobaciones previas (solo lectura; si algo falla, no se toca nada):
+   modo 4a · base 1a64ed0 (el commit del respaldo; contiene PREVIO=a608450) · producción en 1a64ed0
+   4a: origin/main = dad258f «voice(calls-open): abre las llamadas de voz en el código (AUT-VOZ-1)» · un solo padre · cita la autorización · diff: SOLO la constante en backend/app/Services/Voice/VoiceCallPolicy.php (1 línea, false → true) · 0 commit(s) de solo documentación antes de él
+   sin migraciones entre 1a64ed0 y origin/main (la 4a no trae ninguna)
+   constante: cerrada en 1a64ed0 (producción) → abierta en dad258f (una declaración anclada en cada lado)
+   respaldo /var/backups/ironbody/ultron-studio-h8-fase4a-20261124-151348: 260 tablas con datos · 700/600 de root · huella del volcado comprobada
+   fase 2 completa (presencia, sin valores): 14 piezas de ElevenLabs y de Twilio · ELEVENLABS_ENABLED=true · TWILIO_VOICE_SIGNING_TOKEN falta (opcional) · VOICE_NUMBER_INBOUND_CAPABLE =false («Outbound Only» declarado) · salientes, entrantes, Twilio Voice, cupos y presupuesto cerrados
+   worker ironbody-voice: en RUNNING (14 programas)
+   rutas en la caché ahora (informativo en una reanudación): [125 18 8 10 15 6 13 5 8 4]
+   verificación de voz: ok · ELEVENLABS_VERIFIED hasta 2026-12-23T12:20 UTC (quedan 693 h)
+   configuración efectiva antes de la 4a (laboratorio, monitor de voz y publicar, informativos): {"calls_in_code":false,"inbound":false,"outbound":false,"lab":true,"monitor":true,"publishing":true,"twilio_voice":false,"twilio_from_set":true,"imported_number_set":true,"outbound_cap":0,"inbound_cap":0,"budget":"0","lab_driver":"elevenlabs","lab_budget":"3.00","h8_pieces":8,"queue_voice":"database","studio_monitor":true}
+   voice:doctor --telefonia antes: estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si subcuenta=si proveedor=ELEVENLABS_VERIFIED
+   HEAD 1a64ed0 limpio · sin migraciones pendientes · puerta: [] · esquema [137 153 11 27 27 51 4 7] (la referencia del paso 3) · guardas del H8 en la base: ok · función de F · rutas [125 18 8 10 15 6 13 5 8 4] · programador 53 tareas, 3 del Studio, 5 de voz · workers 14/0 · facturación activa
+   filas de las 11 tablas del H8 (informativo; el despliegue no escribe: el paso 4 compara): ultron_studio_voice_agents=4 ultron_studio_voice_lab_sessions=4 ultron_studio_voice_profiles=3 ultron_studio_voice_publications=0 voice_brakes=0 voice_call_events=0 voice_calls=0 voice_consents=0 voice_contacts=0 voice_exclusions=0 voice_rne_checks=0
+   iron_app en libro · asociaciones · canarios · instantáneas · cadena (SELECT/INSERT/UPDATE/DELETE/TRUNCATE): true/true/false/false/false true/true/true/true/false true/true/true/true/false true/true/false/false/false true/true/false/false/false
+   filas cadena · libro · instantáneas · versiones: 5 61 11 5 · colas fallidas: 2 · sellos studio: 17 · incidentes ultron_studio: 0
+   motor, H4–H7 y voz (informativo; no cambia): {"engine_scope":"canary","publishing_enabled":true,"lab_gate":"required","lab_enabled":true,"lab_driver":"openai","canary_set":true,"ultron_enabled":true,"writes_enabled":true,"probe_enabled":true,"monitor_enabled":true,"elevenlabs_enabled":true,"twilio_voice_enabled":false,"voice":{"provider":"elevenlabs","state":"ELEVENLABS_UNVERIFIED","enabled":true,"missing":[],"region":"default"},"studio_voice":"ELEVENLABS_VERIFIED"}
+   integrations-doctor twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED: 0 · monitor del H7 en seco, integraciones: [ok] (informativo; tiene que seguir igual)
+   el fichero de entorno parsea (antes de tocar nada)
+1. código: HEAD=dad258f · voice(calls-open) desplegado con la autorización «AUT-VOZ-1»
+   los 1 ficheros del merge son legibles por www-data
+2. variables: ninguna (la 4a no escribe el fichero de entorno; las salientes las enciende después el mando, con su autorización)
+   el fichero de entorno es el del respaldo, byte a byte
+3. migraciones: ninguna (la 4a no trae ninguna; las dos del H8 ya estaban)
+   esquema [137 153 11 27 27 51 4 7]: el mismo que en el paso 0
+4. esquema del Hito 8 (antes de servir las rutas nuevas):
+   funciones nuevas (número · SECURITY DEFINER · dueños): 4 0 ultron_studio_voice_publication_agents:iron,ultron_studio_voice_publication_chain:iron,voice_brake_release:iron,voice_forbid:iron
+   iron_app en las 11 tablas (r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · s secuencia): ultron_studio_voice_agents=rawd-s ultron_studio_voice_lab_sessions=rawd-s ultron_studio_voice_profiles=rawd-s ultron_studio_voice_publications=ra---s voice_brakes=ra---s voice_call_events=ra---s voice_calls=rawd-s voice_consents=ra---s voice_contacts=rawd-s voice_exclusions=ra---s voice_rne_checks=ra---s
+   filas de las 11 tablas del H8, las mismas que en el paso 0 (informativo desde la fase 1; el despliegue no escribe): ultron_studio_voice_agents=4 ultron_studio_voice_lab_sessions=4 ultron_studio_voice_profiles=3 ultron_studio_voice_publications=0 voice_brakes=0 voice_call_events=0 voice_calls=0 voice_consents=0 voice_contacts=0 voice_exclusions=0 voice_rne_checks=0
+   iron_app en las 5 tablas del H6/H7: igual que antes
+   filas de la cadena, el libro, las instantáneas y versiones: 5 61 11 5 (las mismas)
+5. cachés y workers:
+   cachés: www-data 600 · www-data 600
+6. rutas (Studio · integraciones · GET · POST · voz · laboratorio · telefonía · GET · POST · públicas): 125 18 8 10 15 6 13 5 8 4 · auth:coverage --unmapped → []
+7. configuración efectiva:
+   {"calls_in_code":true,"inbound":false,"outbound":false,"lab":true,"monitor":true,"publishing":true,"twilio_voice":false,"twilio_from_set":true,"imported_number_set":true,"outbound_cap":0,"inbound_cap":0,"budget":"0","lab_driver":"elevenlabs","lab_budget":"3.00","h8_pieces":8,"queue_voice":"database","studio_monitor":true}
+   solo cambió la constante: calls_in_code false → true (lo demás, igual que en el paso 0)
+   motor, H4–H7 y voz (proveedor y Studio) iguales que antes del despliegue
+   programador (total · del Studio · de voz): 53 3 5 (esperado 53 3 5: el mismo que en el paso 0; la 4a no programa nada)
+   cola voice: 0 trabajos (E1-10; con las salientes cerradas nada se despacha a la voz)
+8. workers (RUNNING · BACKOFF/FATAL), dos lecturas separadas: [14 0] y [14 0] (14: ironbody-voice instalado)
+   INFO: workers con pid nuevo tras queue:restart: 14 de 14 (el resto termina su trabajo antes de reiniciarse; se reinician además cada hora)
+9. sanidad:
+   HEAD admin/voice/status sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/voice/calls sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/voice/publications sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/voice-lab/status sin token → 401 · Cache-Control: no-store, private
+   HEAD admin/ultron-studio/status sin token → 401 · Cache-Control: no-store, private
+   POST webhooks/voice/elevenlabs/initiation sin credencial → 401
+   POST webhooks/voice/elevenlabs/post-call sin credencial → 401
+   POST voice/tools/consultar_planes sin credencial → 401
+   POST webhooks/voice/twilio/usage-trigger sin firma → 401
+   POST iniciación con 9 000 bytes sin credencial → 413 (tope de 8 KB antes de autenticar)
+   POST versions con 70 000 bytes sin token → 413 "code":"payload_too_large"
+   usage-trigger del OTP sin firma → 403 (falla cerrada; T-1, intacto)
+   colas fallidas: 2 (antes 2)
+   sellos studio en marketing_ai_actions (motor leyendo; informativo): 17 → 17
+   security:check-secret-exposure: OK
+   ultron-studio:publication-check: 0 (cuadra)
+   ultron-studio:monitor --dry-run (publicación): 0
+   monitor en seco, integraciones: [ok] (antes [ok])
+   incidentes ultron_studio: 0 (los mismos)
+   fichero de entorno idéntico al respaldo (la 4a no lo toca)
+10. voice:doctor --telefonia (sin red): el de la fase 2 con la constante abierta y nada más
+   estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si subcuenta=si proveedor=ELEVENLABS_VERIFIED
+11. integrations-doctor e integrations-snapshot (S8-b 9: la huella de voz no cambia; la constante no entra en ella):
+   twilio connected_otp_only�twilio_voice disabled�elevenlabs ELEVENLABS_VERIFIED: 0
+   meta_ads connected_read: 0
+   instantáneas: 11 → 11
+12. laravel.log ERROR desde el inicio del despliegue: 0
+   registro de esta ejecución: /root/h8-fase4a-20261124-151520.log
+DESPLIEGUE H8 FASE 4a (voice(calls-open) dad258f, autorización «AUT-VOZ-1») COMPLETADO
+   las llamadas siguen cerradas por las banderas: lo siguiente, cada paso con su autorización (runbook «Fase 4a-primero»): bash /root/h8-voice-scope.sh salientes on --cupo=1 --presupuesto=2.00 → reconocer la configuración (H-25) → expectativa llamadas si el monitor del H7 está encendido → publicar el canario (en ventana) → SMOKE_PHASE=4a
+FIN-CODIGO-0
+
+==================== paso 5 · pruebas (a1-paso5.txt) ====================
+── range-diff (tiene que ser «=» en los tres)
+1:  0b9811ab = 1:  8cf97d60 test(voice): las pruebas de la constante describen el árbol con las llamadas abiertas (C-4)
+2:  4cfc20a1 = 2:  d7f6ee74 test(voice): la llamada aceptada se encola UNA sola vez, y la copia cerrada exige sus dos lí
+3:  04dc5de1 = 3:  b0105991 test(voice): quien llama a la política del H6 también necesita su copia cerrada, y los comen
+fuera de backend/tests/: 0
+── batería rápida
+OK (624 tests, 25386 assertions)
+── grupo amplio
+OK, but some tests were skipped!
+Tests: 7035, Assertions: 410547, Skipped: 625.
+── fixture
+RESULTADO: OK
+push, en orden propia y solo con todo en verde: git -C /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/voz-apertura-a1/Iron-Body push origin HEAD:main

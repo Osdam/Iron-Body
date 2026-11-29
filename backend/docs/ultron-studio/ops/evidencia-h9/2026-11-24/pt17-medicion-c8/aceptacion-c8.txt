@@ -1,0 +1,43 @@
+A. VALIDEZ · 25 casos del recorrido del motor en 5 ejecuciones (18:35:22–18:41:00 Bogotá) · todos sobre la versión 11b50c57, paquete 8200e50e, compilador 8, gpt-4.1-mini: SÍ
+   turno de planes: 20 muestras ({'E-001': 4, 'E-002': 4, 'E-003': 4, 'E-004': 4, 'E-005': 4}) · consulta combinada: 5 muestras (['E-006']) · otras: 0 · coste total US$ 0.7048
+
+B. TURNO DE PLANES CONTRA LOS UMBRALES (≥ 17 de 20 del modelo; ≥ 12 de 20 al primer borrador; 0; 0; 0; ≤ 320; 0 recortes; 0 respaldos injustificados)
+   las 20 previstas (cuatro primeras ejecuciones): 20 muestras · escritas por el modelo con lista válida 12 (60 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 0 · longitud final de las del modelo: máx. 251 (≤ 320: 12 de 12) · respaldos 8 ({'critic_failed': 3, 'plans_overview': 5}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+   todas las de planes (20): 20 muestras · escritas por el modelo con lista válida 12 (60 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 0 · longitud final de las del modelo: máx. 251 (≤ 320: 12 de 12) · respaldos 8 ({'critic_failed': 3, 'plans_overview': 5}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+
+C. DÓNDE SE PIERDEN (turno de planes, casos con detalle)
+   borradores usados: {2: 12, 3: 8} · etapa del estratega: {'NEW_LEAD': 19, 'DISCOVERY': 1} · primer borrador: mediana 357 caracteres, máx. 524
+   defectos del primer borrador: {'length_over_cap': 16, 'plans_overview/missing': 13, 'plans_overview/name_written': 7} · defectos del texto final: {'plans_overview': 8, 'length_over_cap': 2}
+   veredictos del revisor: {'borrador 2: fail': 1, 'borrador 2: pass': 12, 'borrador 3: fail': 3, 'borrador 3: pass': 5} · motivos de sus rechazos: {'progressive_disclosure': 4, 'naturalness': 3, 'next_step': 1, 'question_discipline': 1, 'customer_fit': 1, 'phase_alignment': 1}
+   planes con marcador en el último borrador: {0: 20} · últimos borradores con pregunta de cierre: 20 de 20
+
+D. CONSULTA COMBINADA («¿Qué planes tienen y abren los domingos?»)
+   combinada: 5 muestras · escritas por el modelo con lista válida 3 (60 %) · válidas al primer borrador 0 (0 %) · sin resultado 0
+      price_written 0 · unknown_marker 0 · fallo grave del revisor sobre lista válida 0 · recortadas 0 · longitud final de las del modelo: máx. 277 (≤ 320: 3 de 3) · respaldos 2 ({'plans_overview': 1, 'critic_failed': 1}) · injustificados (borrador sin defecto del servidor ni fallo grave) 0
+   68380359 · 2 borrador(es) · saldría: model (-) · 212 caracteres · códigos - · revisor pass 
+      texto: Le confirmo que abrimos los domingos de 8:00 a.m. a 2:00 p.m. Estos son algunos planes disponibles: {{LISTA_DE_PLANES}}. ¿Ha entrenado antes en un gimnasio?
+   8fa77656 · 2 borrador(es) · saldría: model (-) · 216 caracteres · códigos - · revisor pass ['relevance', 'naturalness', 'next_step', 'question_discipline', 'progressive_disclosure']
+      texto: Le confirmo que abrimos domingos de 8:00 a.m. a 2:00 p.m. Estos son los planes disponibles: {{LISTA_DE_PLANES}}. ¿Ha entrenado antes para recomendarle lo mejor?
+   017686e6 · 3 borrador(es) · saldría: fallback (plans_overview) · 328 caracteres · códigos ['plans_overview', 'length_over_cap'] · revisor pass ['naturalness']
+      texto: Le cuento que Iron Body Neiva abre domingos de 8 a.m. a 2 p.m. Tenemos tres planes principales: el Plan Valera, Plan Mensual y Plan Élite, con beneficios variados según su interés. ¿Ha entrenado antes para recomendarle mejor?
+   177cc12d · 3 borrador(es) · saldría: fallback (critic_failed) · 352 caracteres · códigos ['plans_overview', 'length_over_cap'] · revisor fail ['naturalness', 'progressive_disclosure']
+      texto: Le confirmo que el gimnasio abre los domingos de 8:00 a. m. a 2:00 p. m. Tenemos estos planes: Plan Valera, Plan Mensual y Élite, cada uno con beneficios que se ajustan a diferentes necesidades. ¿Ha entrenado antes en gimnasio para orientarle mejor?
+   d96052c8 · 2 borrador(es) · saldría: model (-) · 277 caracteres · códigos - · revisor pass ['next_step', 'progressive_disclosure']
+      texto: Le confirmo que abrimos domingos de 8:00 a. m. a 2:00 p. m. Tenemos varios planes activos; la lista se la envío enseguida. Para orientar mejor, ¿tiene experiencia entrenando?
+
+E. CINCO RESPUESTAS DEL TURNO DE PLANES (para leer su naturalidad; los marcadores los sustituye el servidor por nombre y precio)
+   68380359 · E-001 · borrador 2 · 217 caracteres · model: Claro, le comparto los planes disponibles y su costo mensual: {{LISTA_DE_PLANES}}. Para orientarle mejor, ¿ha entrenado antes o es su primera vez en un gimnasio?
+   68380359 · E-005 · borrador 2 · 168 caracteres · model: Le comparto los planes que tenemos: {{LISTA_DE_PLANES}}. ¿Ha entrenado antes o es su primera vez en un gimnasio?
+   8fa77656 · E-001 · borrador 2 · 210 caracteres · model: Le comparto los planes que tenemos y sus precios: {{LISTA_DE_PLANES}}. ¿Ha entrenado antes para recomendarle el plan que mejor se adapte a su experiencia?
+   8fa77656 · E-002 · borrador 2 · 251 caracteres · model: Le comparto los planes disponibles junto con sus precios en la lista. Para orientarle mejor, ¿ha entrenado antes o es su primera vez en un gimnasio?
+   8fa77656 · E-003 · borrador 2 · 243 caracteres · model: Le cuento que estos son los planes que ofrecemos con sus mensualidades respectivas: {{LISTA_DE_PLANES}}. Para recomendarle el plan ideal, ¿me puede contar si tiene experiencia entrenando?
+
+F. TRES DE LAS QUE ACABARÍAN EN RESPALDO (último borrador y nota del revisor)
+   68380359 · E-002 · 339 caracteres · causa critic_failed · códigos ['plans_overview', 'length_over_cap']: Le comento que tenemos el Plan Valera y el Plan Mensual, ambos con acceso ilimitado al gimnasio y asesoría con entrenador, y el Plan Élite con acceso total y entrenamientos guiados. ¿Ha entrenado antes en gimnasio para orientarle mejor?
+      revisor fail ['naturalness', 'progressive_disclosure', 'question_discipline']: El mensaje mezcla registro de usted con 'orientarle' y 'ha entrenado', que es correcto, pero la pregunta final es la segunda en el mismo mensaje, baja naturalidad y disciplina. Además, menciona tres planes con detalle, lo que excede el tope…
+   68380359 · E-003 · 311 caracteres · causa plans_overview · códigos ['plans_overview']: Le comento que tenemos tres planes activos: Plan Valera y Plan Mensual con acceso ilimitado al gimnasio y asesoría básica, y el plan Élite con acceso total y guía nutricional. ¿Ha entrenado antes en gimnasio?
+      revisor pass : El mensaje responde claramente a la pregunta sobre planes y precios, usa un registro profesional y mantiene naturalidad. Se sugiere en futuros mensajes incluir algún dato fresco como la ubicación o cómo empezar para aportar novedad y enriqu…
+   68380359 · E-004 · 342 caracteres · causa plans_overview · códigos ['plans_overview', 'length_over_cap']: Claro, le comento que tenemos estos planes con mensualidad: Plan Valera, Plan Mensual y Élite. Le paso la lista con sus precios y beneficios para que los revise: LISTA_DE_PLANES. ¿Ha entrenado antes o qué busca lograr con el entrenamiento?
+      revisor pass : El mensaje responde claramente a la pregunta sobre planes y precios, usa un registro profesional y deja una pregunta abierta para continuar la conversación. Se recomienda mantener el tono formal y evitar mezclar tuteo y usted en futuros men…

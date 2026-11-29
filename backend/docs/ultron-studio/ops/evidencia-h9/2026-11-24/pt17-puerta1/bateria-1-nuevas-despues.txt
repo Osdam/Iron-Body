@@ -1,0 +1,3 @@
+=== batería b1 DESPUÉS (con la puerta 1) · 19:22:20 UTC
+[PT-17 c7] planes: 18 de 20 escritas por el modelo con la lista válida · válidas al primer borrador 0 · respaldos 2 {"plans_overview":2} · injustificados 0 · recortes 0 · máx. 308 · combinada 5 de 5
+OK (41 tests, 837 assertions)

@@ -1,0 +1,4 @@
+compiler del fichero: 8 · VERSION de PHP: 8 · casos: 306
+rejilla (Node, fichero): 7383dbc752ff9a5067b36994477757eafa0f430760921345f397b16e42860f8b
+rejilla (PHP, compile):  7383dbc752ff9a5067b36994477757eafa0f430760921345f397b16e42860f8b
+v4 (c074): 8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa, 123254 B, 25 parches

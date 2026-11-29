@@ -1,0 +1,20 @@
+=== tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
+OK (56 tests, 299 assertions)
+=== tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
+OK (101 tests, 1175 assertions)
+=== tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
+OK (6 tests, 111 assertions)
+=== tests/Feature/Marketing/UltronCheckEndpointTest.php
+OK (61 tests, 454 assertions)
+=== tests/Feature/Marketing/UltronRegenerationCommitTest.php
+OK (28 tests, 227 assertions)
+=== tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php
+OK (27 tests, 76 assertions)
+=== tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php
+OK (13 tests, 8124 assertions)
+=== tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php
+OK (44 tests, 125 assertions)
+=== tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php
+OK (4 tests, 288 assertions)
+=== tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php
+OK (4 tests, 428 assertions)

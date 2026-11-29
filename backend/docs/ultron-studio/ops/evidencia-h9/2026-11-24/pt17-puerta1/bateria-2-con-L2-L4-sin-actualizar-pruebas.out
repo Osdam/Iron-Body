@@ -1,0 +1,615 @@
+inicio 18:52:02 UTC
+b0105991cb5821fda3fe24ca9ca70f191d41e57c
+ M backend/app/Services/Marketing/Ultron/CriticContract.php
+ M backend/app/Services/Marketing/Ultron/StrategyContract.php
+ M backend/app/Services/Marketing/Ultron/UltronCommitService.php
+ M backend/app/Services/Marketing/Ultron/UltronDecideService.php
+ M backend/app/Services/Marketing/Ultron/UltronDraftCheck.php
+ M backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
+ M backend/app/Services/Marketing/Ultron/UltronPlansOverview.php
+ M backend/app/Services/Marketing/Ultron/UltronReplyFitter.php
+ M backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php
+ M backend/app/Services/UltronStudio/StudioLabChecks.php
+ M backend/app/Services/UltronStudio/StudioLabEngineCase.php
+ M backend/app/Services/UltronStudio/StudioLabEngineCheck.php
+ M backend/app/Services/UltronStudio/StudioLabEngineContext.php
+ M backend/app/Services/UltronStudio/StudioLabRunner.php
+?? backend/tests/Feature/Marketing/CriticListTurnVetoTest.php
+?? backend/tests/Feature/Marketing/StrategyHintsListTurnTest.php
+?? backend/tests/Feature/Marketing/UltronCheckListFinalTest.php
+?? backend/tests/Feature/Marketing/UltronListTurnCapTest.php
+?? backend/tests/Unit/UltronStudio/StudioLabEnginePt17C7ReplayTest.php
+?? backend/tests/fixtures/ultron-studio/pt17-borradores-reales-c7.json
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/pt17/phpunit-pt17.xml
+
+
+[PT-17 c7] planes: 18 de 20 escritas por el modelo con la lista válida · válidas al primer borrador 0 · respaldos 2 {"plans_overview":2} · injustificados 0 · recortes 0 · máx. 308 · combinada 5 de 5
+
+[R11] peor caso del contenido canónico: 7180 bytes de 8192
+
+[TEST9-b] recorrido en sombra: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+
+[SEC9-a] aislamiento: 1016 sentencias, 71 escrituras, todas en tablas del H9
+
+[TEST9-b] recorrido en live: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+
+[SEC9-a] aislamiento: 1123 sentencias, 81 escrituras, todas en tablas del H9
+
+[SEC9-a] aislamiento: 5 sentencias, 1 escrituras, todas en tablas del H9
+
+[TEST9-b] banderas por defecto: 13 rutas de la ejecución y 9 órdenes (outreach:dispatch, outreach:monitor, outreach:reconcile, outreach:replay, outreach:stop, outreach:suppress-subject, outreach:sweep, outreach:voice-outcomes, outreach:whatsapp-outcomes)
+
+[SEC9-a] lectores de ultron_studio_strategies en la ejecución (L9-51, lista cerrada de 9): OutreachSuppressSubjectCommand.php, AssistedQueue.php, OutcomeRecorder.php, OutreachDispatcher.php, OutreachMonitor.php, OutreachPublishedStrategies.php, OutreachReadModels.php, OutreachReconciler.php, OutreachStop.php
+Time: 11:01.510, Memory: 1.04 GB
+
+There were 37 failures:
+
+1) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "un marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200, 'profesional', 1, 7], [3, 4, 8], 'Le recomiendo {{PLAN_1}}, con...sirve?')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+2) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "ningún marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200, 'profesional', 1, 7], [3, 4, 8], 'Tenemos Plan Valera y Plan Me...sirve?')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+3) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "un marcador repetido" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200, 'profesional', 1, 7], [3, 4, 8], '{{PLAN_1}} es el más pedido y...total.')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+4) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "uno de fuera de la lista" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200, 'profesional', 1, 7], [3, 4], 'Tenemos {{PLAN_1}} y {{PLAN_3}}.')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+5) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "los de un plan, no los de la lista" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 200, 'profesional', 1, 7], [3, 4, 8], 'El {{PLAN_NAME}} cuesta {{PLA...mbién.')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+6) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_fuera_de_la_regla_no_hay_tope_de_lista with data set "línea base: un marcador" (['studio', null, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaa', null, null, null, null, 'profesional', 1, 7], [3, 4, 8], 'Le recomiendo {{PLAN_1}}, con...sirve?')
+Failed asserting that 320 is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:159
+
+7) Tests\Unit\Marketing\Ultron\UltronPlansListCapTest::test_ai_check_con_la_lista_mide_contra_320_y_sin_lista_contra_200
+Failed asserting that an array contains 'length_over_cap'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php:210
+
+8) Tests\Unit\Marketing\Ultron\UltronPlansOverviewTest::test_la_precedencia_de_los_detalles
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'mixed'
++'missing'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php:319
+
+9) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "normal, al primer intento" ([['pass', 1, 0.9, [], null, null], ['fit', 120, 0]], 'reply', ['model', 'first', 1, 1, null, [], null, false, false])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+10) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "recortado por el tope" ([['pass', 1, 0.9, [], null, null], ['trimmed', 230, 1]], 'reply', ['model', 'first', true])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+11) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "recortado por el registro" ([['pass', 1, 0.9, [], null, null], ['usted', ['tu'], 'trimmed']], 'reply', ['model', true])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+12) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "histórica: la reescritura del revisor" ([[2, 'pass', 0.9, [], null, null]], 'reply', ['model', 'regenerated', 2, 2, [['critic', [], []]], false])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+13) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "con traza: la pidió el servidor" ([[2, 'pass', 0.9, [], null, null], [2, 1, 2, 0, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']]], [41000, 900], true]], 'reply', ['model', 'regenerated', 2, 1, 2, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']]], true, [41000, 900]])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+14) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "con traza: dos reescrituras" ([[3, 'pass', 0.9, [], null, null], [3, 2, 2, 0, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']], ['critic', [], ['relevance']]], null, true]], 'reply', ['model', 'regenerated', 3, 2, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']], ['critic', [], ['relevance']]]])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+15) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "con traza: al primer intento" ([['pass', 1, 0.9, [], null, null], [1, 1, 1, 0, [], null, true]], 'reply', ['model', 'first', 1, 1, 1, [], true, null])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+16) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "la política sustituyó el borrador" ([['pass', 1, 0.9, [], null, null], ['policy_greeting_sells'], 'Hola, ¿cuál es tu objetivo?'], 'reply', ['fallback', null, 1, 'policy', ['policy_greeting_sells']])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+17) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "la política, tras una reescritura del servidor" ([[2, 'pass', 0.9, [], null, null], [2, 1, 2, 0, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']]], null, true], ['policy_register_mismatch', 'policy_length_exceeded'], '…'], 'reply', ['fallback', 2, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']]], 'policy', ['policy_register_mismatch', 'policy_length_exceeded']])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+18) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "el revisor rechazó los dos intentos" ([['fail', 2, 0.3, ['relevance'], null, 'no contesta'], 'SAFE_CURATED_REPLY', '…'], 'reply', ['fallback', null, 2, 2, [['critic', [], []]], 'critic_rejected', []])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+19) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "el revisor rechazó los tres (con traza)" ([[3, 'fail', 0.3, ['relevance'], null, 'no contesta'], [3, 3, 2, 0, [['server', ['register_tuteo', 'length_over_cap'], ['naturalness', 'progressive_disclosure']], ['critic', [], ['relevance']]], null, true], 'SAFE_CURATED_REPLY'], 'reply', ['fallback', 3, 3, 'critic_rejected'])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+20) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "la rendición (el revisor caído o el commit rechazó)" (['SAFE_CURATED_REPLY', ['critic_unavailable', 2]], 'reply', ['fallback', null, null, [], 'recovery', 'critic_unavailable'])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+21) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "respaldo sin causa conocida" (['SAFE_CURATED_REPLY'], 'reply', ['fallback', 'unknown'])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+22) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "la hora de la visita (la consulta la cuenta como del modelo)" ([['ask', '2026-11-21', ['07:00', '19:00']], '…'], 'reply', ['model', 'unknown', null, 'visit_hour'])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+23) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "repetida y recuperada" ([['repeated_reply'], ['pass', 1, 0.9, [], null, null]], 'repeated_reply_recovered', ['fallback', 'last_resort', 1])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+24) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "reventa recuperada" ([['pass', 1, 0.9, [], null, null]], 'resell_blocked_recovered', ['fallback', 'last_resort'])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+25) Tests\Unit\Marketing\Ultron\UltronReplyOriginTest::test_cada_camino with data set "sin nada (una fila vieja)" (['ultron'], 'reply', ['model', 'unknown', null, null, [], false, null, false])
+la forma, cerrada y en su orden
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     8 => 'recovery_reason',
+     9 => 'server_verdict',
+     10 => 'server_codes',
+-    11 => 'trimmed',
+-    12 => 'server_text',
+-    13 => 'traced',
+-    14 => 'tokens',
++    11 => 'critic_advisory',
++    12 => 'trimmed',
++    13 => 'server_text',
++    14 => 'traced',
++    15 => 'tokens',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php:95
+
+26) Tests\Feature\Marketing\StudioLabEngineCheckParityTest::test_t4b_la_prediccion_del_texto_final_es_la_del_commit with data set "el revisor lo rechaza: respaldo" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_question', 'Claro. Tenemos {{PLAN_1}}, {{...a más?', null, [], 'fail')
+lo que hizo el commit (HTTP 200, causa predicha ninguna, [], 132 caracteres)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'fallback'
++'model'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/StudioLabEngineCheckParityTest.php:305
+
+27) Tests\Feature\Marketing\UltronA4LongitudYPreciosTest::test_si_no_se_puede_recortar_se_descarta_y_sale_el_respaldo_ajustado
+Failed asserting that an array contains 'policy_length_exceeded'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php:462
+
+28) Tests\Feature\Marketing\UltronA4NotasDelServidorTest::test_el_rechazo_de_un_borrador_que_el_servidor_aceptaba_y_sin_studio_nada
+el rechazo del revisor da el respaldo, como hoy
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'Claro. Algunos planes de un mes: Plan Valera, $65.000 COP; Plan Mensual, $80.000 COP; Élite, $180.000 COP. También hay planes por día, por semana y de varios meses. ¿Sobre cuál amplío la información?'
++'Claro. Tenemos el Plan Valera ($65.000 COP), el Plan Mensual ($80.000 COP) y el Élite ($180.000 COP). ¿Cuál le interesa?'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php:307
+
+29) Tests\Feature\Marketing\UltronCheckEndpointTest::test_un_borrador_que_pasa
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+     'defects' => Array &1 [],
+     'issues' => Array &2 [],
+     'notes' => '',
+-    'may_rewrite' => true,
++    'may_rewrite' => false,
+     'rewrite' => false,
+     'budget' => Array &3 [
+         'max_drafts' => 3,
+         'elapsed_s' => 0,
+-        'reason' => null,
++        'reason' => 'list_final',
+     ],
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php:187
+
+30) Tests\Feature\Marketing\UltronCheckEndpointTest::test_el_borrador_del_18_11_recibe_la_nota_de_la_lista
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 89 de 160. Si no caben, dos; una pregunta corta o ninguna.'
++'FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 179 de 250. Si no caben, dos; una pregunta corta o ninguna.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php:318
+
+31) Tests\Feature\Marketing\UltronCheckEndpointTest::test_cada_codigo_con_su_nota_literal with data set "falta la lista" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_question', 'Claro. Tenemos {{PLAN_1}}, de...eresa?', null, [['plans_overview', 'missing', 'relevance']], 'FALTA LA LISTA DE PLANES: una...nguna.')
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 89 de 160. Si no caben, dos; una pregunta corta o ninguna.'
++'FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 179 de 250. Si no caben, dos; una pregunta corta o ninguna.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php:392
+
+32) Tests\Feature\Marketing\UltronCheckEndpointTest::test_cada_codigo_con_su_nota_literal with data set "repetido" ('¿Qué planes tienen y cuánto c...lidad?', 'pricing_question', 'Claro. Tenemos {{PLAN_1}} y o...eresa?', null, [['plans_overview', 'mixed', 'relevance']], 'MARCADOR REPETIDO O MEZCLADO:...e 160.')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => Array &1 [
+         'code' => 'plans_overview',
+-        'detail' => 'mixed',
++        'detail' => 'missing',
+         'issue' => 'relevance',
+     ],
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php:390
+
+33) Tests\Feature\Marketing\UltronCheckEndpointTest::test_ni_la_respuesta_ni_el_log_llevan_texto_de_la_persona_ni_el_token
+las notas llevan parámetros: marcas, números y un beneficio
+Failed asserting that an array contains 'length_over_cap'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php:688
+
+34) Tests\Feature\Marketing\UltronRegenerationCommitTest::test_el_tercer_intento_del_revisor_se_acepta_y_se_audita
+el respaldo de siempre
+Failed asserting that an array has the key 'fallback_mode'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/Marketing/UltronRegenerationCommitTest.php:201
+
+35) Tests\Unit\UltronStudio\StudioLabEnginePlansListCapTest::test_l1_los_24_terceros_borradores_reales_pasan_la_longitud_con_la_regla_y_no_se_recortan
+36/161/E-003: el tope que se le aplica
+Failed asserting that 320 is identical to 200.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php:179
+
+36) Tests\Unit\UltronStudio\StudioLabEnginePt17cBorradoresRealesTest::test_r2_los_primeros_borradores_reales_siguen_dando_sus_codigos_y_uno_con_la_lista_valida_pasa
+38/171/E-003: los mismos códigos que en producción
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'plans_overview/missing',
+-    1 => 'length_over_cap',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php:217
+
+37) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+backend/app/Services/Marketing/Ultron/CriticContract.php
+backend/app/Services/Marketing/Ultron/StrategyContract.php
+backend/app/Services/Marketing/Ultron/UltronCommitService.php
+backend/app/Services/Marketing/Ultron/UltronDecideService.php
+backend/app/Services/Marketing/Ultron/UltronDraftCheck.php
+backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
+backend/app/Services/Marketing/Ultron/UltronPlansOverview.php
+backend/app/Services/Marketing/Ultron/UltronReplyFitter.php
+backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-''
++'backend/app/Services/Marketing/Ultron/CriticContract.php
++backend/app/Services/Marketing/Ultron/StrategyContract.php
++backend/app/Services/Marketing/Ultron/UltronCommitService.php
++backend/app/Services/Marketing/Ultron/UltronDecideService.php
++backend/app/Services/Marketing/Ultron/UltronDraftCheck.php
++backend/app/Services/Marketing/Ultron/UltronDraftDefects.php
++backend/app/Services/Marketing/Ultron/UltronPlansOverview.php
++backend/app/Services/Marketing/Ultron/UltronReplyFitter.php
++backend/app/Services/Marketing/Ultron/UltronReplyOrigin.php'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta1/Iron-Body/backend/tests/Feature/UltronStudio/OutreachIsolationTest.php:374
+
+FAILURES!
+Tests: 10938, Assertions: 300121, Failures: 37, Skipped: 279.
+exit=1
+fin 19:03:05 UTC

@@ -1,0 +1,77 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/phpunit.xml
+
+.........FFFFF.................................................FF 65 / 66 ( 98%)
+F                                                                 66 / 66 (100%)
+
+Time: 00:02.180, Memory: 82.50 MB
+
+There were 8 failures:
+
+1) Tests\Feature\Marketing\UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "en cursiva, con herramientas" ('Con gusto, le comparto _LISTA...eresa?', ['app_links_send'])
+Failed asserting that 'Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). Con gusto, le comparto _LISTA_DE_PLANES_ ¿Cuál le interesa?\n
+\n
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud' [Encoding ignored](length: 359) does not contain "lista_de_planes" [Encoding ignored](length: 15).
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:556
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:261
+
+2) Tests\Feature\Marketing\UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "pegada a una cifra, con herramientas" ('Con gusto, le comparto LISTA_...eresa?', ['app_links_send'])
+Failed asserting that 'Con gusto, le comparto LISTA_DE_PLANES2. Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). ¿Cuál le interesa?\n
+\n
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud' [Encoding ignored](length: 359) does not contain "lista_de_planes" [Encoding ignored](length: 15).
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:556
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:261
+
+3) Tests\Feature\Marketing\UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "pegada a una palabra, con herramientas" ('Con gusto, le comparto laLIST...eresa?', ['app_links_send'])
+Failed asserting that 'Con gusto, le comparto laLISTA_DE_PLANES. Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). ¿Cuál le interesa?\n
+\n
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud' [Encoding ignored](length: 360) does not contain "lista_de_planes" [Encoding ignored](length: 15).
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:556
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:261
+
+4) Tests\Feature\Marketing\UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "_PLAN_1_ en cursiva, con herramientas" ('Con gusto. Tenemos _PLAN_1_ y...eresa?', ['app_links_send'])
+«Con gusto. Tenemos _PLAN_1_ y _PLAN_2_, los dos de un mes. Le dejo la app. Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). ¿Cuál le interesa?
+
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud»
+Failed asserting that 'Con gusto. Tenemos _PLAN_1_ y _PLAN_2_, los dos de un mes. Le dejo la app. Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). ¿Cuál le interesa?\n
+\n
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud' does not match PCRE pattern "/PLAN_[0-9A-Z]|APP_LINKS/i".
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:558
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:261
+
+5) Tests\Feature\Marketing\UltronListaDelServidorTest::test_1_el_texto_final_nunca_lleva_la_ranura_ni_llaves with data set "_APP_LINKS_ en cursiva, con herramientas" ('Con gusto, aquí tiene la app:...o más?', ['app_links_send'])
+«Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). Con gusto, aquí tiene la app: _APP_LINKS_ ¿Le ayudo con algo más?
+
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud»
+Failed asserting that 'Algunos planes de un mes: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180.000 COP). Con gusto, aquí tiene la app: _APP_LINKS_ ¿Le ayudo con algo más?\n
+\n
+Android: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud' does not match PCRE pattern "/PLAN_[0-9A-Z]|APP_LINKS/i".
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:558
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:261
+
+6) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · B con _PLAN_1_ en cursiva" ('Tenemos _PLAN_1_ y _PLAN_2_. ¿Cuál?', [3, 4, 8], 'mixed')
+Failed asserting that null is identical to 'mixed'.
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:416
+
+7) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_la_red_del_commit_ve_la_ranura_con_y_sin_llaves
+Le comparto _LISTA_DE_PLANES_ hoy.
+Failed asserting that false is true.
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:539
+
+8) Tests\Unit\Marketing\Ultron\UltronDraftPlaceholdersTest::test_lo_que_tiene_forma_de_marcador_no_sale
+una palabra que empieza igual
+Failed asserting that false is true.
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Unit/Marketing/Ultron/UltronDraftPlaceholdersTest.php:54
+
+FAILURES!
+Tests: 66, Assertions: 216, Failures: 8.

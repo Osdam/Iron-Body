@@ -1,0 +1,14 @@
+tests/Feature/Marketing/UltronCheckCommitParityTest.php
+tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
+tests/Feature/Marketing/StudioLabEngineContextParityTest.php
+tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php
+tests/Unit/Marketing/Ultron/Prompts/StudioLabEnginePromptsParityTest.php
+tests/Feature/UltronStudio/UltronStudioEngineReadOnlyTest.php
+tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
+tests/Feature/Marketing/UltronA4RegistroYPanoramaTest.php
+tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompileCasesTest.php
+tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompiler8Test.php
+tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php
+tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php
+tests/Unit/UltronStudio/StudioPublicationV2ParityTest.php
+tests/Feature/UltronStudio/UltronStudioLabEngineInvariantsTest.php

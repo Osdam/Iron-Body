@@ -1,0 +1,8 @@
+242c242
+< - **Tope 160** (135) «Claro. Algunos de nuestros planes: PLAN DÍA (1 día), $10.000 COP; Plan Valera (un mes), $65.000 COP. ¿Sobre cuál amplío la información?»
+---
+> - **Tope 160** (136) «Claro. Algunos de nuestros planes: PLAN DÍA (1 día), $10.000 COP; Plan Valera (un mes), $65.000 COP; Plan Mensual (un mes), $80.000 COP.»
+249c249
+< - **Tope 160** (142) «Claro. Algunos de nuestros planes: Trimestre (tres meses), $210.000 COP; Plan Valera (un mes), $65.000 COP. ¿Sobre cuál amplío la información?»
+---
+> - **Tope 160** (143) «Claro. Algunos de nuestros planes: Trimestre (tres meses), $210.000 COP; Plan Valera (un mes), $65.000 COP; Plan Mensual (un mes), $80.000 COP.»

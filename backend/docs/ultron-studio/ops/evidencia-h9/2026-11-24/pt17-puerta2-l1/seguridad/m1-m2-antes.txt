@@ -1,0 +1,154 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+FFFFFFFFFFFFFF......................FFF.......................F.. 65 / 83 ( 78%)
+..............FFFF                                                83 / 83 (100%)
+
+Time: 00:02.394, Memory: 80.50 MB
+
+There were 22 failures:
+
+1) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+000B" ('')
+Failed asserting that 'Plan Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+2) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+000C" ('')
+Failed asserting that 'Plan Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+3) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+0085" ('')
+Failed asserting that 'Plan Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+4) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2028" (' ')
+Failed asserting that 'Plan  Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+5) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2029" (' ')
+Failed asserting that 'Plan  Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+6) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+202A" ('‪')
+Failed asserting that 'Plan ‪Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+7) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+202B" ('‫')
+Failed asserting that 'Plan ‫Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+8) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+202C" ('‬')
+Failed asserting that 'Plan ‬Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+9) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+202D" ('‭')
+Failed asserting that 'Plan ‭Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+10) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+202E" ('‮')
+Failed asserting that 'Plan ‮Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+11) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2066" ('⁦')
+Failed asserting that 'Plan ⁦Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+12) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2067" ('⁧')
+Failed asserting that 'Plan ⁧Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+13) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2068" ('⁨')
+Failed asserting that 'Plan ⁨Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+14) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_compose_no_admite_controles_de_linea_ni_de_direccion_en_un_nombre with data set "U+2069" ('⁩')
+Failed asserting that 'Plan ⁩Oro ($65.000 COP); Mensual, con clases ($80.000 COP)' is null.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:211
+
+15) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · la ranura con triple llave" ('Estos son: {{{LISTA_DE_PLANES...¿Cuál?', [3, 4, 8], 'mixed')
+Failed asserting that null is identical to 'mixed'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:416
+
+16) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · una llave pegada delante" ('Estos son: { {{LISTA_DE_PLANE...¿Cuál?', [3, 4, 8], 'mixed')
+Failed asserting that null is identical to 'mixed'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:416
+
+17) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "4 · una llave pegada detrás" ('Estos son: {{LISTA_DE_PLANES}...¿Cuál?', [3, 4, 8], 'mixed')
+Failed asserting that null is identical to 'mixed'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:416
+
+18) Tests\Unit\Marketing\Ultron\UltronPlansOverviewComposeTest::test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3 with data set "7 · A entera con triple llave" ('{{{PLAN_1}}}, {{PLAN_2}} y {{PLAN_3}}', [3, 4, 8], 'mixed')
+Failed asserting that null is identical to 'mixed'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php:416
+
+19) Tests\Feature\Marketing\UltronListaDelServidorTest::test_m1_la_ranura_con_una_llave_pegada_es_mixed
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 [
+-    0 => Array &1 [
+-        'code' => 'plans_overview',
+-        'detail' => 'mixed',
+-        'issue' => 'relevance',
+-    ],
+-]
++Array &0 []
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:458
+
+20) Tests\Feature\Marketing\UltronListaDelServidorTest::test_i1_sin_la_lista_firmada_el_panorama_va_como_antes
+`decide` no firma la lista
+Failed asserting that an array does not have the key 'po'.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:479
+
+21) Tests\Feature\Marketing\UltronListaDelServidorTest::test_m2_un_nombre_con_controles_no_entra_en_la_lista_y_la_traza_lo_dice with data set "U+202E" ('Plan ‮Mensual')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    0 => false,
+-    1 => 'unsafe_plan_name',
++    0 => true,
++    1 => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:522
+
+22) Tests\Feature\Marketing\UltronListaDelServidorTest::test_m2_un_nombre_con_controles_no_entra_en_la_lista_y_la_traza_lo_dice with data set "U+2028" ('Plan Mensual')
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    0 => false,
+-    1 => 'unsafe_plan_name',
++    0 => true,
++    1 => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Feature/Marketing/UltronListaDelServidorTest.php:522
+
+FAILURES!
+Tests: 83, Assertions: 279, Failures: 22.

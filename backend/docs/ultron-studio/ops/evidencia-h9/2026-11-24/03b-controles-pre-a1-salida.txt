@@ -1,0 +1,78 @@
+CONTROLES DE SEGURIDAD DE LA VOZ ANTES DE A1 · salida de controles-pre-a1.sh (24-11-2026, 14:22 UTC; solo lectura)
+El guion está al final de 03-ruta-b-controles-y-primera-llamada.md, §1. La consulta de frenos falló por el nombre de una columna; el freno lo da el doctor: brakeOpen=false.
+
+
+######## 1 · estado de la voz (mando)
+   código desplegado: HEAD 1a64ed0 · constante de llamadas: cerrada
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED)
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   identidad compartida (VOICE_NUMBER_SHARED_WITH_MESSAGING, enmienda 20): DECLARADA · TWILIO_VOICE_FROM es el visible de WhatsApp: sí
+   el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): NO: «Outbound Only» declarado
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=cerrada encendidas=2 cadena=canary:none,rest:none freno=suelto cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   programador (total · del Studio · de voz): 53 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+
+######## 2 · voice:doctor --telefonia --json (sin red)
+   callsEnabledInCode = false
+   brakeOpen = false
+   number.check = "verified"
+   number.sharedWithMessaging = {"declared":true,"admitted":true,"reason":null}
+   webhookHealth.state = "ok"
+   providerVerification.state = "valid"
+
+######## 3 · h8-twilio-check.sh --dias=17 (GET con la clave restringida)
+OK      credencial: API key SK… con su secreto (las de ElevenLabs y el OTP no se leen)
+INFO    TWILIO_VOICE_SIGNING_TOKEN vacío: el aviso de gasto de Twilio de la voz falla cerrado (401); no lo necesitan las salientes
+INFO    el número de voz es el VISIBLE de WhatsApp como identidad compartida declarada (enmienda 20 del 22-11-2026): solo saliente, caller ID verificado y entrantes apagadas. La ADMISIÓN no se decid
+AVISO   la key no puede leer la cuenta (HTTP 401; permiso /twilio/iam/accounts/read): no se sabe si es subcuenta salvo por la comparación con el OTP
+INFO    la cuenta de voz ES LA DEL OTP (cuenta madre)
+OK      CALLER ID VERIFICADO de esta cuenta (en ElevenLabs, «Outbound Only»): sirve para SALIENTES sin comprar nada
+AVISO   no recibe llamadas por Twilio ni se asigna a un agente: la fase 3 (entrantes) exige un número comprado o portado
+AVISO   declararlo ANTES de publicar: «h8-voice-scope.sh fase 2 set VOICE_NUMBER_INBOUND_CAPABLE=false» (código de B8-g/S8-d). Sin la declaración, publicar el canario intenta asignarle el agente y
+OK      la key NO puede leer mensajes (HTTP 401): no tiene permisos de mensajería
+INFO    llamadas en la cuenta: 0 (con el número de voz 0 · ajenas 0) · por dirección: — · por estado: —
+VEREDICTO: APTA · cuenta principal (enmienda del 22-11-2026, E20-1): la voz en la cuenta MADRE (la del OTP) con una API key restringida solo de voz,
+AVISO   la importación del número en ElevenLabs tiene que estar hecha con una API key SK… restringida, como «Outbound Only» y sin agente: desde aquí no se ve; lo confirma el propietario por esc
+   [código 0]
+
+######## 4 · conciliación en seco
+   carrier = "listed"
+   unknown = 0
+   known = 0
+   wouldOpenBrake = false
+   number = {"result":"outbound_only","observed":"unassigned","expected":"unassigned","seq":null,"outcome":"observed","inboundCapable":false,"inboundDeclared":false,"matchesFrom":true,"collidesWithMessaging":true,"sharedWithMessaging":{"declared":true,"admitte
+
+######## 5 · inicio de sesión (OTP) desde las 05:25 UTC: envíos bien y fallidos
+   enviados 0 · fallidos 0
+
+######## 6 · integraciones (la expectativa de la fase 2)
+   Escrituras: encendidas · sonda de Twilio: encendida
+   meta_ads: connected_read (estado ok)
+   twilio: connected_otp_only (estado ok)
+   twilio_voice: disabled
+   canaries: registry (coherencia engine_canary_not_registered)
+   elevenlabs: connected_read (código ELEVENLABS_VERIFIED)
+   Las banderas son las del proceso web, con su caché de configuración.
+   [código 0]
+
+######## 7 · plataforma: workers, errores, incidentes y llamadas
+   workers:      14 RUNNING 
+   production.ERROR desde las 05:25 UTC: 0
+   ERROR:  column "released_at" does not exist
+   LINE 1: ...os: ' || (select count(*) from voice_brakes where released_a...
+                                                                ^
+
+######## fin · 2026-11-24 14:22:17 UTC
+
+######## 8 · ElevenLabs: número y secretos (GET con la clave del servidor)
+[2] números importados: 1
+  #1 · termina en 5483 · etiqueta «Agente Comercial Ultron» · proveedor twilio · entrantes false · salientes true · agente ninguno · id phnum_7001m8…
+[2] secretos: 3 · ¿hay más páginas?: no
+  #1 · tipo stored · nombre «twilio_token_account_AC936142bc…» · lo usan: tools=0, tools_has_more=boolean, agents=0, age
+  #2 · tipo stored · nombre «ironbody-voz-herramientas» · lo usan: tools=8, tools_has_more=boolean, agents=0, agents_has
+  #3 · tipo stored · nombre «ironbody-voz-iniciacion» · lo usan: tools=0, tools_has_more=boolean, agents=4, agents_has_m

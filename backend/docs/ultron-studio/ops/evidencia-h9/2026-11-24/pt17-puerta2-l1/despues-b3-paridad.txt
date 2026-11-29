@@ -1,0 +1,10 @@
+[despues-b3-paridad] inicio 2026-11-24T21:35:24Z · HEAD 5f9a5967 · 14 rutas
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+Time: 00:47.499, Memory: 177.00 MB
+
+OK (1264 tests, 217215 assertions)
+[despues-b3-paridad] fin 2026-11-24T21:36:12Z · código 0

@@ -1,0 +1,13 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+Time: 01:25.911, Memory: 167.00 MB
+
+OK, but some tests were skipped!
+Tests: 586, Assertions: 12821, Skipped: 1.
+
+real	1m26.124s
+user	1m26.585s
+sys	0m4.649s

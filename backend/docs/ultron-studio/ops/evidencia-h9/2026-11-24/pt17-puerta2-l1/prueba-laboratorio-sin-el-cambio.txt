@@ -1,0 +1,19 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/phpunit.xml
+
+.                                                                   1 / 1 (100%)
+
+Time: 00:01.531, Memory: 72.50 MB
+
+There was 1 PHPUnit error:
+
+1) Tests\Unit\UltronStudio\StudioLabEngineListaDelServidorTest::test_con_el_compilador_8_el_caso_lleva_la_forma_de_la_lista_y_mide_la_lista_puesta
+The data provider specified for Tests\Unit\UltronStudio\StudioLabEngineListaDelServidorTest::test_con_el_compilador_8_el_caso_lleva_la_forma_de_la_lista_y_mide_la_lista_puesta is invalid
+Undefined constant App\Services\Marketing\Ultron\UltronPlansOverview::SLOT
+
+/private/tmp/claude-501/-Users-alejodev-Documents-Dev-IRON-BODY-Iron-Body-Crm/f97300da-2eb3-4c26-8be8-cf5c85f99353/scratchpad/l1/sincambio/backend/tests/Unit/UltronStudio/StudioLabEngineListaDelServidorTest.php:110
+
+ERRORS!
+Tests: 1, Assertions: 3, Errors: 1.

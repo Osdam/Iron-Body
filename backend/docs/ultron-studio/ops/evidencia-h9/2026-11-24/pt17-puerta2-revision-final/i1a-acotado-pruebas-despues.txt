@@ -1,0 +1,7 @@
+== después del filtro (I1-a acotado), 22:57:20Z
+-- tests/Unit/Marketing/Ultron/UltronPlansOverviewComposeTest.php /test_verify_con_la_lista_del_servidor_sigue_la_tabla_de_1_3|test_verify_ve_un_plan_que_no_se_vende_y_no_uno_que_se_vende/
+OK (56 tests, 66 assertions)
+-- tests/Feature/Marketing/UltronListaDelServidorTest.php /test_i1a_/
+OK (2 tests, 16 assertions)
+-- tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php /test_con_el_compilador_8_el_rechazo_blando/
+OK (1 test, 10 assertions)

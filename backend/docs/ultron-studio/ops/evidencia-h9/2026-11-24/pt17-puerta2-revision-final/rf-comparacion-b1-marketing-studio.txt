@@ -1,0 +1,9 @@
+antes  : {'tests': 11124, 'failures': 1, 'errors': 0, 'skipped': 279} rojos 1
+despues: {'tests': 11152, 'failures': 1, 'errors': 0, 'skipped': 279} rojos 1
+
+siguen rojos:
+   Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+
+curados:
+
+nuevos rojos:

@@ -1,0 +1,2 @@
+failure: Tests\Unit\Marketing\Ultron\UltronRegenerarTextosFijosTest::test_los_textos_fijos_de_regenerar_que_aprueba_el_propietario
+TOTAL ROJOS: 1

@@ -1,0 +1,12 @@
+UltronPromptCompiler8Test: OK (13 tests, 165943 assertions)
+UltronPromptCompileCasesTest: OK (647 tests, 4704 assertions)
+UltronPromptOfferEngineTest: OK (5 tests, 21 assertions)
+StudioLabEnginePromptsParityTest: OK (11 tests, 51 assertions)
+UltronStudioLabEngineInvariantsTest: OK (9 tests, 72 assertions)
+UltronA4LongitudYPreciosTest: OK (101 tests, 1175 assertions)
+UltronA4RegistroYPanoramaTest: OK (125 tests, 1512 assertions)
+UltronCheckCommitParityTest: OK (47 tests, 319 assertions)
+StudioLabEngineCheckParityTest: OK (55 tests, 292 assertions)
+StudioLabEngineContextParityTest: OK (13 tests, 912 assertions)
+UltronStudioEngineReadOnlyTest: OK (6 tests, 4098 assertions)
+StudioLabEngineFlowParityTest: Tests: 46, Assertions: 2325, Failures: 1.

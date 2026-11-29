@@ -1,0 +1,332 @@
+diff --git a/backend/tests/Feature/Marketing/StudioLabEngineCheckParityTest.php b/backend/tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
+index fe5f6fef..5adb2874 100644
+--- a/backend/tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
++++ b/backend/tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
+@@ -259,7 +259,11 @@ public static function finales(): array
+             'horario que responde: del modelo' => [self::HORARIO, $h, 'Abrimos de lunes a viernes de 5:00 a. m. a 10:00 p. m. ¿Le gustaría conocer los planes?', null, [], 'pass'],
+             'horario que aplaza (la política del motor no lo marca): del modelo' => [self::HORARIO, $h, 'Le confirmo el horario en un momento. ¿Qué objetivo tiene?', null, [], 'pass'],
+             'saludo que vende: respaldo' => [self::SALUDO, SalesIntents::GREETING, 'Buenas tardes. El {{PLAN_NAME}} cuesta {{PLAN_PRICE}}. ¿Se inscribe hoy?', 4, [], 'pass'],
+-            'el revisor lo rechaza: respaldo' => [self::PANORAMA, $p, self::TRES, null, [], 'fail'],
++            // PT-17, puerta 1, L4 (decisión P-1 del propietario, 24-11-2026): el rechazo sin fallo grave de la lista limpia del turno es un aviso; con fallo grave, el respaldo de siempre.
++            'el revisor lo rechaza sin fallo grave: del modelo' => [self::PANORAMA, $p, self::TRES, null, [], 'fail'],
++            'el revisor lo rechaza con un fallo grave: respaldo' => [self::PANORAMA, $p, self::TRES, null, [], 'grave'],
++            // P-1 A: sin fallo grave pero por exactitud (una dimensión que veta), también el respaldo.
++            'el revisor lo rechaza por exactitud, sin fallo grave: respaldo' => [self::PANORAMA, $p, self::TRES, null, [], 'veto'],
+         ];
+     }
+ 
+@@ -280,7 +284,7 @@ public function test_t4b_la_prediccion_del_texto_final_es_la_del_commit(string $
+         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+         $m = $this->entrante($entrante);
+         $token = (string) $this->postJson('/api/internal/marketing/ai/decide', ['conversation_id' => $this->conversation->id, 'message_id' => $m->id, 'prompt_contract' => 'ultron-prompts/1'], $this->headers())->assertOk()->json('decide_token');
+-        $critic = ['verdict' => $veredicto, 'attempt' => $veredicto === 'pass' ? 1 : 3, 'score' => $veredicto === 'pass' ? 0.9 : 0.2, 'notes' => '', 'issues' => [], 'hard_fail' => null];
++        $critic = ['verdict' => $veredicto === 'pass' ? 'pass' : 'fail', 'attempt' => $veredicto === 'pass' ? 1 : 3, 'score' => $veredicto === 'pass' ? 0.9 : 0.2, 'notes' => '', 'issues' => $veredicto === 'veto' ? ['naturalness', 'factuality'] : [], 'hard_fail' => $veredicto === 'grave' ? 'customer_misfit' : null];
+         $prediccion = app(StudioLabEngineCheck::class)->predict($this->turnoDe($m, $token), ['reply_draft' => $borrador, 'recommended_plan_id' => $plan, 'critic' => $critic], ['intent' => $intent, 'tools_requested' => $tools]);
+ 
+         $r = $this->postJson('/api/internal/marketing/ai/commit', [
+@@ -312,9 +316,12 @@ public function test_t4b_la_prediccion_del_texto_final_es_la_del_commit(string $
+         if (str_contains((string) $this->dataName(), 'entera')) {
+             $this->assertSame([false, true, 320], [$prediccion['trimmed'], $prediccion['withinCap'], $prediccion['cap']]);
+         }
+-        if ($veredicto === 'fail') {
++        if (in_array($veredicto, ['grave', 'veto'], true)) {
+             $this->assertSame(StudioLabEngineCheck::CAUSE_CRITIC, $prediccion['cause']);
+         }
++        if ($veredicto === 'fail') {
++            $this->assertSame([null, true], [$prediccion['cause'], $prediccion['criticAdvisory'] ?? null], 'el aviso del revisor');
++        }
+         $this->assertSame([StudioLabEngineCheck::ORIGIN_MODEL, StudioLabEngineCheck::ORIGIN_FALLBACK], [UltronReplyOrigin::MODEL, UltronReplyOrigin::FALLBACK]);
+     }
+ 
+diff --git a/backend/tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php b/backend/tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
+index 210124fc..e33e7dd7 100644
+--- a/backend/tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
++++ b/backend/tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
+@@ -454,7 +454,8 @@ public function test_los_enlaces_de_la_app_no_cuentan_y_su_linea_no_se_suelta():
+     public function test_si_no_se_puede_recortar_se_descarta_y_sale_el_respaldo_ajustado(): void
+     {
+         $this->publica(200);
+-        $borrador = 'Te confirmo que el plan Élite, que es el que mejor te encaja por todo lo que me has contado hasta ahora, tiene un costo mensual de {{PLAN_PRICE}} e incluye acceso total al gimnasio, sesiones funcionales, rutinas guiadas y seguimiento continuo.';
++        // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: en el turno de lista el tope es 320; el borrador que no se puede recortar, por encima.
++        $borrador = 'Te confirmo que el plan Élite, que es el que mejor te encaja por todo lo que me has contado hasta ahora, tiene un costo mensual de {{PLAN_PRICE}} e incluye acceso total al gimnasio, sesiones funcionales, rutinas guiadas y seguimiento continuo. Además tiene guía nutricional para mejorar resultados, acceso completo a la app y el acompañamiento del equipo durante todo el proceso.';
+         $r = $this->aprobado(SalesIntents::PRICING_QUESTION, self::PREGUNTA_PRECIOS, $borrador, 8);
+ 
+         $this->assertSame(self::PRECIOS_200, $r['reply_final'], 'el respaldo de precios, por la rama de la política');
+@@ -462,7 +463,7 @@ public function test_si_no_se_puede_recortar_se_descarta_y_sale_el_respaldo_ajus
+         $this->assertContains('policy_length_exceeded', $fila->metadata['policy_violations']);
+         $this->assertStringStartsWith('Te confirmo que el plan Élite', $fila->metadata['policy_discarded_draft']);
+         // m-3: la traza dice que el texto se SUSTITUYÓ, con la medida del borrador y la de lo que salió.
+-        $this->assertEquals(['cap' => 200, 'action' => 'replaced', 'from' => UltronReplyFitter::measure(str_replace('{{PLAN_PRICE}}', '$180.000 COP', $borrador)), 'to' => UltronReplyFitter::measure(self::PRECIOS_200), 'dropped' => 0], $fila->metadata['length']);
++        $this->assertEquals(['cap' => 200, 'action' => 'replaced', 'from' => UltronReplyFitter::measure(str_replace('{{PLAN_PRICE}}', '$180.000 COP', $borrador)), 'to' => UltronReplyFitter::measure(self::PRECIOS_200), 'dropped' => 0, 'list_cap' => 320], $fila->metadata['length']);
+         // F3: el turno no cotiza el plan del modelo, enseña varios.
+         $this->assertNull($r['price_source']);
+     }
+diff --git a/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php b/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
+index 1efdf3ea..65343083 100644
+--- a/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
++++ b/backend/tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
+@@ -302,7 +302,8 @@ public function test_el_rechazo_de_un_borrador_que_el_servidor_aceptaba_y_sin_st
+         $m = $this->entrante(self::PANORAMA_CON_PRECIO);
+         $decide = $this->decide($m);
+         $referencia = 'Claro. Tenemos el {{PLAN_1}}, el {{PLAN_2}} y el {{PLAN_3}}. ¿Cuál le interesa?';
+-        $r = $this->commit($this->payload($m, $decide['decide_token'], self::propuesta(SalesIntents::PRICING_QUESTION, $referencia, null), self::RECHAZADO_3, self::REGENERACION))->assertOk()->json();
++        // PT-17, puerta 1, L4 (decisión P-1 del propietario, 24-11-2026): sobre la lista limpia del turno, solo un fallo grave lleva al respaldo (el blando es un aviso: `CriticListTurnVetoTest`).
++        $r = $this->commit($this->payload($m, $decide['decide_token'], self::propuesta(SalesIntents::PRICING_QUESTION, $referencia, null), ['hard_fail' => 'customer_misfit'] + self::RECHAZADO_3, self::REGENERACION))->assertOk()->json();
+         $fila = $this->ultimaAccion();
+         $this->assertSame(self::PRECIOS_200, $r['reply_final'], 'el rechazo del revisor da el respaldo, como hoy');
+         $this->assertMismaTraza(['pass' => true, 'codes' => [], 'length' => 120], $fila->metadata['discarded_draft_check'] ?? null);
+diff --git a/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php b/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php
+index e046e4f6..6f4aeef5 100644
+--- a/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php
++++ b/backend/tests/Feature/Marketing/UltronCheckEndpointTest.php
+@@ -137,6 +137,9 @@ class UltronCheckEndpointTest extends TestCase
+     private const N_R_TE = 'REESCRIBE DE USTED: la version publicada trata a la persona de usted y el borrador tutea (te). Pasa todo el mensaje a usted sin mezclar (le, su, usted, cuenteme, quiere) y conserva lo que decia.';
+ 
+     /** PT-17b: las mismas notas con las cifras del tope de la lista (320 y su objetivo, 250; quedan 250 − 71 = 179). */
++    /** PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: N-P1 con el tope del turno de lista. */
++    private const N_P1_LISTA = 'FALTA LA LISTA DE PLANES: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME ni PLAN_PRICE. Ya expandidos ocupan 71 caracteres: quedan 179 de 250. Si no caben, dos; una pregunta corta o ninguna.';
++
+     private const N_P2_LISTA = 'MARCADOR REPETIDO O MEZCLADO: una frase con PLAN_1 a PLAN_3 entre dobles llaves, cada uno una vez y, en su mencion, para quien es; sin PLAN_NAME, PLAN_PRICE ni PLAN_DURATION. Ya expandidos ocupan 71 caracteres: quedan 179 de 250.';
+ 
+     private const N_L_LISTA = 'DEMASIADO LARGO: mide %d caracteres y el limite publicado es 320. Reescribelo en unos 250: primero la respuesta, sin relleno. Los marcadores de la lista ya ocupan 71: quedan 179. Si no caben, dos planes; una pregunta corta o ninguna.';
+@@ -193,9 +196,10 @@ public function test_un_borrador_que_pasa(): void
+             'defects' => [],
+             'issues' => [],
+             'notes' => '',
+-            'may_rewrite' => true,
++            // PT-17, puerta 1, L4 (decisión P-1 del propietario, 24-11-2026): la lista limpia del turno es firme (riesgo R5: `may_rewrite` también dice «definitivo»).
++            'may_rewrite' => false,
+             'rewrite' => false,
+-            'budget' => ['max_drafts' => 3, 'elapsed_s' => 0, 'reason' => null],
++            'budget' => ['max_drafts' => 3, 'elapsed_s' => 0, 'reason' => 'list_final'],
+         ], $r->json());
+     }
+ 
+@@ -315,7 +319,8 @@ public function test_el_borrador_del_18_11_recibe_la_nota_de_la_lista(): void
+         $r = $this->check($m, $token, 'Claro. El Plan Valera cuesta {{PLAN_PRICE}} al mes e incluye acceso total al gimnasio. ¿Le gustaría conocer más?', plan: 3)->assertOk();
+ 
+         $this->assertSame([['code' => 'plans_overview', 'detail' => 'missing', 'issue' => 'relevance']], $r->json('defects'));
+-        $this->assertSame(self::N_P1, $r->json('notes'));
++        // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: el presupuesto, con el tope del turno (320).
++        $this->assertSame(self::N_P1_LISTA, $r->json('notes'));
+         $this->assertSame([false, true, true], [$r->json('pass'), $r->json('may_rewrite'), $r->json('rewrite')]);
+     }
+ 
+@@ -368,10 +373,12 @@ public static function defectos(): array
+     {
+         return [
+             'tuteo' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, self::TRES_DE_TU, null, [['register_tuteo', null, 'naturalness']], self::N_R_TE],
+-            'falta la lista' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}}, de un mes. ¿Le interesa?', null, [['plans_overview', 'missing', 'relevance']], self::N_P1],
++            // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: con el tope del turno («quedan 179 de 250»).
++            'falta la lista' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}}, de un mes. ¿Le interesa?', null, [['plans_overview', 'missing', 'relevance']], self::N_P1_LISTA],
+             // PT-17b (regla «tope de lista», decisión del propietario del 23-11-2026): afirmaba «quedan 89 de 160»; con dos marcadores de la lista, las cifras del tope de lista («quedan 179 de 250»).
+             'mezcla' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}} y {{PLAN_2}} desde {{PLAN_PRICE}}. ¿Cuál le interesa?', 3, [['plans_overview', 'mixed', 'relevance']], self::N_P2_LISTA],
+-            'repetido' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}} y otra vez {{PLAN_1}}. ¿Cuál le interesa?', null, [['plans_overview', 'mixed', 'relevance']], self::N_P2],
++            // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: un solo plan, repetido: lo que falta es la lista.
++            'repetido' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}} y otra vez {{PLAN_1}}. ¿Cuál le interesa?', null, [['plans_overview', 'missing', 'relevance']], self::N_P1_LISTA],
+             'nombre a mano' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos el Plan Valera {{PLAN_1}} y {{PLAN_2}}. ¿Cuál le interesa?', null, [['plans_overview', 'name_written', 'relevance']], self::N_P3],
+             'marcador inexistente' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}}, {{PLAN_2}} y {{PLAN_4}}. ¿Cuál le interesa?', null, [['plans_overview', 'unknown_marker', 'relevance']], self::N_P4_K3],
+             'cifra escrita' => [self::PANORAMA_CON_PRECIO, SalesIntents::PRICING_QUESTION, 'Claro. Tenemos {{PLAN_1}} y {{PLAN_2}} desde $50.000. ¿Cuál le interesa?', null, [['plans_overview', 'price_written', 'factuality']], self::N_P6],
+@@ -682,7 +689,8 @@ public function test_ni_la_respuesta_ni_el_log_llevan_texto_de_la_persona_ni_el_
+             $logs[] = $e->message.' '.json_encode($e->context, JSON_UNESCAPED_UNICODE);
+         });
+ 
+-        $borrador = 'Claro Ramiro Zuluetagüe, te cuento: {{PLAN_1}} incluye entrenador personal dedicado. '.str_repeat('Te escribo al 3209876543 con todo. ', 5);
++        // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: en el turno de lista el tope es 320; para que la nota de la longitud lleve sus números, más de 320.
++        $borrador = 'Claro Ramiro Zuluetagüe, te cuento: {{PLAN_1}} incluye entrenador personal dedicado. '.str_repeat('Te escribo al 3209876543 con todo. ', 8);
+         $r = $this->check($m, $token, $borrador)->assertOk();
+         foreach (['register_tuteo', 'length_over_cap', 'benefit_misattributed'] as $codigo) {
+             $this->assertContains($codigo, array_column($r->json('defects'), 'code'), 'las notas llevan parámetros: marcas, números y un beneficio');
+diff --git a/backend/tests/Feature/Marketing/UltronRegenerationCommitTest.php b/backend/tests/Feature/Marketing/UltronRegenerationCommitTest.php
+index d9d83be4..c38e47cd 100644
+--- a/backend/tests/Feature/Marketing/UltronRegenerationCommitTest.php
++++ b/backend/tests/Feature/Marketing/UltronRegenerationCommitTest.php
+@@ -194,7 +194,8 @@ public function test_el_tercer_intento_del_revisor_se_acepta_y_se_audita(): void
+         // Y por el camino del revisor que tumba el tercer borrador: el respaldo, con el intento 3 y la traza.
+         $m = $this->entranteNuevo(self::PANORAMA_CON_PRECIO);
+         $token = $this->decide($m);
+-        $this->commit($this->payload($m, $token, self::TRES, ['verdict' => 'fail', 'attempt' => 3, 'score' => 0.2, 'issues' => ['relevance']], self::BLOQUE))->assertOk();
++        // PT-17, puerta 1, L4 (decisión P-1 del propietario, 24-11-2026): sobre la lista limpia del turno, solo un fallo grave lleva al respaldo.
++        $this->commit($this->payload($m, $token, self::TRES, ['verdict' => 'fail', 'attempt' => 3, 'score' => 0.2, 'issues' => ['relevance'], 'hard_fail' => 'customer_misfit'], self::BLOQUE))->assertOk();
+         $fila = $this->ultimaAccion();
+         $this->assertSame([3, 'fail'], [$fila->metadata['critic']['attempt'], $fila->metadata['critic']['verdict']]);
+         $this->assertMismaTraza(self::TRAZA, $fila->metadata['regeneration']);
+diff --git a/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php b/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php
+index 7e044147..b4092cec 100644
+--- a/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php
++++ b/backend/tests/Unit/Marketing/Ultron/UltronPlansListCapTest.php
+@@ -23,8 +23,7 @@
+  *     también en una consulta combinada (la lista y otra respuesta). Cada fila
+  *     usa el `sp` que firma `decide`: con 320, el de la línea base, SIN `n`
+  *     (bloqueante B1 de la revisión del 23-11-2026).
+- *  2. NO se aplica (null: el tope publicado, como hoy) con un marcador, sin
+- *     marcadores, con un marcador repetido o de fuera de la lista, sin lista
++ *  2. NO se aplica (null: el tope publicado, como hoy) sin lista
+  *     (o en un turno de cobro, que llega sin lista), con un tope firmado que no
+  *     vale, en Legacy, y sin el sello del compilador 6 (`sp.k` ausente, 5 o de
+  *     otro tipo): el token de un compilador anterior se mide como hoy. Lo mismo
+@@ -37,6 +36,11 @@
+  *  5. `of()` con la línea base (320, sin `n`): la lista de 310 pasa, la de 450
+  *     da `length_over_cap` con la nota de 320, y sin lista (o con el sello del
+  *     5) 450 no se mide, como hoy.
++ *
++ * PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: en el turno de lista vale
++ * también con un marcador, sin marcadores, con uno repetido o de fuera de la lista
++ * (`enElTurnoDeLista`), y un borrador de un solo plan recibe «falta la lista» con
++ * el presupuesto de 320, sin la longitud de 200.
+  */
+ class UltronPlansListCapTest extends TestCase
+ {
+@@ -130,16 +134,10 @@ public function test_con_la_lista_el_tope_es_el_publicado_y_nunca_menos_de_320(a
+     public static function fueraDeLaRegla(): array
+     {
+         return [
+-            'un marcador' => [self::sp(200), self::PO, 'Le recomiendo {{PLAN_1}}, con acceso total. ¿Le sirve?'],
+-            'ningún marcador' => [self::sp(200), self::PO, 'Tenemos Plan Valera y Plan Mensual. ¿Cuál le sirve?'],
+-            'un marcador repetido' => [self::sp(200), self::PO, '{{PLAN_1}} es el más pedido y {{PLAN_1}} da acceso total.'],
+-            'uno de fuera de la lista' => [self::sp(200), [3, 4], 'Tenemos {{PLAN_1}} y {{PLAN_3}}.'],
+-            'los de un plan, no los de la lista' => [self::sp(200), self::PO, 'El {{PLAN_NAME}} cuesta {{PLAN_PRICE}} y {{PLAN_1}} también.'],
+             'sin lista (no se ofreció, o un turno de cobro)' => [self::sp(200), [], self::TRES],
+             'un tope que no vale' => [self::sp(200, ['n' => 150]), self::PO, self::TRES],
+             'un tope en texto' => [self::sp(200, ['n' => '200']), self::PO, self::TRES],
+             'un tope firmado nulo (no es la línea base)' => [self::sp(200, ['n' => null]), self::PO, self::TRES],
+-            'línea base: un marcador' => [self::spDeLaLineaBase(), self::PO, 'Le recomiendo {{PLAN_1}}, con acceso total. ¿Le sirve?'],
+             'línea base: sin lista' => [self::spDeLaLineaBase(), [], self::TRES],
+             'línea base: sello del compilador 5 (sin k)' => [array_diff_key(self::spDeLaLineaBase(), ['k' => 1]), self::PO, self::TRES],
+             'línea base: Legacy con un sp de más' => [self::spDeLaLineaBase(['m' => 'legacy']), self::PO, self::TRES],
+@@ -159,6 +157,32 @@ public function test_fuera_de_la_regla_no_hay_tope_de_lista(array $sp, array $po
+         $this->assertNull(F::plansListCap($sp, $po, $borrador));
+     }
+ 
++    /**
++     * PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista. Estas filas estaban
++     * «fuera de la regla» porque el borrador no traía dos marcadores de la lista;
++     * ahora el tope es del turno en que el servidor ofreció la lista, lo traiga o
++     * no el borrador (el contrato del redactor: en ese turno, «no pasa de 320»).
++     *
++     * @return array<string, array{array<string,mixed>, list<int>, string}>
++     */
++    public static function enElTurnoDeLista(): array
++    {
++        return [
++            'un marcador' => [self::sp(200), self::PO, 'Le recomiendo {{PLAN_1}}, con acceso total. ¿Le sirve?'],
++            'ningún marcador' => [self::sp(200), self::PO, 'Tenemos Plan Valera y Plan Mensual. ¿Cuál le sirve?'],
++            'un marcador repetido' => [self::sp(200), self::PO, '{{PLAN_1}} es el más pedido y {{PLAN_1}} da acceso total.'],
++            'uno de fuera de la lista' => [self::sp(200), [3, 4], 'Tenemos {{PLAN_1}} y {{PLAN_3}}.'],
++            'los de un plan, no los de la lista' => [self::sp(200), self::PO, 'El {{PLAN_NAME}} cuesta {{PLAN_PRICE}} y {{PLAN_1}} también.'],
++            'línea base: un marcador' => [self::spDeLaLineaBase(), self::PO, 'Le recomiendo {{PLAN_1}}, con acceso total. ¿Le sirve?'],
++        ];
++    }
++
++    #[DataProvider('enElTurnoDeLista')]
++    public function test_en_el_turno_de_lista_el_tope_es_el_del_turno_aunque_el_borrador_no_traiga_la_lista(array $sp, array $po, string $borrador): void
++    {
++        $this->assertSame(320, F::plansListCap($sp, $po, $borrador));
++    }
++
+     // ── 3 ─────────────────────────────────────────────────────────────────────
+ 
+     public function test_a_la_respuesta_con_la_lista_no_se_le_quita_la_pregunta_final(): void
+@@ -204,11 +228,11 @@ public function test_ai_check_con_la_lista_mide_contra_320_y_sin_lista_contra_20
+         $this->assertSame([N::LENGTH_OVER_CAP], array_column($d, 'code'));
+         $this->assertStringContainsString('mide 210 caracteres y el limite publicado es 200', $d[0]['note']);
+ 
+-        // Con un solo marcador de la lista no es una respuesta de lista: 250 falla contra 200.
++        // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: con un solo marcador, en el MISMO turno, el mismo tope (320): 229 cabe; lo que le falta es la lista, con el presupuesto de 320.
+         $uno = 'Le recomiendo {{PLAN_1}}, con acceso total al gimnasio y asesoría semi personalizada desde el primer día, ideal para empezar con buena guía y a su ritmo, sin prisa y con el acompañamiento del equipo. ¿Le sirve así?';
+-        $codigos = array_column(self::defectos($uno, self::sp(200)), 'code');
+-        $this->assertContains(N::LENGTH_OVER_CAP, $codigos);
+-        $this->assertStringContainsString('el limite publicado es 200', self::defectos($uno, self::sp(200))[array_search(N::LENGTH_OVER_CAP, $codigos, true)]['note']);
++        $d = self::defectos($uno, self::sp(200));
++        $this->assertSame([[N::PLANS_OVERVIEW, 'missing']], array_map(static fn (array $x): array => [$x['code'], $x['detail']], $d));
++        $this->assertStringContainsString('Ya expandidos ocupan 71 caracteres: quedan 179 de 250.', $d[0]['note']);
+ 
+         // El sello del compilador 5 (sin `k`): la misma lista de 310 falla contra 200, como hoy.
+         $d = self::defectos($de310, array_diff_key(self::sp(200), ['k' => 1]));
+diff --git a/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php b/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php
+index 631d4217..686e6322 100644
+--- a/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php
++++ b/backend/tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php
+@@ -316,7 +316,9 @@ public function test_la_precedencia_de_los_detalles(): void
+         $po = [3, 4];
+         $this->assertSame(O::UNKNOWN_MARKER, O::verify('{{PLAN_4}} desde $50.000', $po, $c));
+         $this->assertSame(O::PRICE_WRITTEN, O::verify('{{PLAN_1}} {{PLAN_1}} {{PLAN_PRICE}} Plan Valera $50.000', $po, $c));
+-        $this->assertSame(O::MIXED, O::verify('{{PLAN_1}} {{PLAN_1}} Plan Valera', $po, $c));
++        // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: habla de UN solo plan (repetido y con su nombre): lo que falta es la lista.
++        $this->assertSame(O::MISSING, O::verify('{{PLAN_1}} {{PLAN_1}} Plan Valera', $po, $c));
++        $this->assertSame(O::MIXED, O::verify('{{PLAN_1}} {{PLAN_2}} {{PLAN_1}} Plan Valera', $po, $c), 'con dos planes, el repetido sigue siendo mixed');
+         $this->assertSame(O::NAME_WRITTEN, O::verify('{{PLAN_1}} y el Plan Mensual', $po, $c));
+         $this->assertSame(O::DETAILS, [O::MISSING, O::MIXED, O::NAME_WRITTEN, O::UNKNOWN_MARKER, O::NO_LIST, O::PRICE_WRITTEN], 'los seis de §4.4, en su orden');
+     }
+diff --git a/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php b/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php
+index 2a2a4034..01fa0e72 100644
+--- a/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php
++++ b/backend/tests/Unit/Marketing/Ultron/UltronReplyOriginTest.php
+@@ -25,8 +25,8 @@
+  */
+ class UltronReplyOriginTest extends TestCase
+ {
+-    /** La forma cerrada; `server_verdict` y `server_codes`, desde la corrección (1b) del 22-11-2026. */
+-    private const CLAVES = ['origin', 'attempt', 'drafts', 'critics', 'checks', 'rewrites', 'fallback_reason', 'policy_codes', 'recovery_reason', 'server_verdict', 'server_codes', 'trimmed', 'server_text', 'traced', 'tokens'];
++    /** La forma cerrada; `server_verdict` y `server_codes`, desde la corrección (1b) del 22-11-2026; `critic_advisory`, desde PT-17, puerta 1, L4 (decisión P-1 del propietario, 24-11-2026). */
++    private const CLAVES = ['origin', 'attempt', 'drafts', 'critics', 'checks', 'rewrites', 'fallback_reason', 'policy_codes', 'recovery_reason', 'server_verdict', 'server_codes', 'critic_advisory', 'trimmed', 'server_text', 'traced', 'tokens'];
+ 
+     /** Un bloque `metadata.regeneration` tal como lo deja `UltronRegenerationTrace`. */
+     private static function traza(int $drafts, ?int $critics, array $rewrites, ?array $tokens = null, ?int $checks = 2): array
+diff --git a/backend/tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php b/backend/tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php
+index e458a8d9..a76aa206 100644
+--- a/backend/tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php
++++ b/backend/tests/Unit/UltronStudio/StudioLabEnginePlansListCapTest.php
+@@ -34,8 +34,8 @@
+  *      (`tests/fixtures/ultron-studio/pt17b-terceros-borradores-v4.json`,
+  *      todos ≤ 300): con el compilador 6 ninguno tiene `length_over_cap` ni
+  *      en `ai/check` ni en el commit, ninguno se recorta, y los 23 que traen
+- *      la lista se miden contra 320 (el que trae un solo marcador mide 200 y
+- *      se mide contra el publicado). Con el sello del compilador 5, los 23 que
++ *      la lista se miden contra 320, y el que trae un solo marcador también
++ *      (PT-17 L2: un solo tope por turno de lista). Con el sello del compilador 5, los 23 que
+  *      pasan de 200 siguen fallando, como hoy.
+  *  L2. Paridad con el commit: con tope 200, una lista de 310 con su pregunta
+  *      sale del modelo entera; una de 330 no se recorta y es respaldo por la
+@@ -176,7 +176,8 @@ public function test_l1_los_24_terceros_borradores_reales_pasan_la_longitud_con_
+             $this->assertNotContains(N::LENGTH_OVER_CAP, $commit['codes'], "{$nombre}: el commit no lo descarta por la longitud");
+             $this->assertFalse($commit['trimmed'], "{$nombre}: no se le quita la pregunta final");
+             $this->assertSame([$mide, $mide, true], [$commit['measured'], $commit['chars'], $commit['withinCap']], "{$nombre}: sale entero");
+-            $this->assertSame($lista ? 320 : 200, $commit['cap'], "{$nombre}: el tope que se le aplica");
++            // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: también el que no trae la lista.
++            $this->assertSame(320, $commit['cap'], "{$nombre}: el tope que se le aplica");
+         }
+         $this->assertSame(23, $conLista, '23 traen la lista; 36/161/E-003 trae un solo marcador (y mide 200)');
+ 
+diff --git a/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php b/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php
+index a58e34e9..e37e2dd0 100644
+--- a/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php
++++ b/backend/tests/Unit/UltronStudio/StudioLabEnginePt17cBorradoresRealesTest.php
+@@ -37,9 +37,9 @@
+  *      lista (tres planes, `PLAN_3` = Élite, id 8) y el horario del domingo,
+  *      sin recorte; con `recommended_plan_id` 3 o 8 (la referencia del
+  *      contrato no cambia el texto).
+- *  R2. PRIMEROS BORRADORES: los 25 reales siguen dando EXACTAMENTE sus
+- *      códigos de forma (la lista que falta o el nombre a mano, la longitud),
+- *      medidos con lo mismo que en el laboratorio; y uno con la lista válida
++ *  R2. PRIMEROS BORRADORES: los 25 reales siguen dando sus códigos de la lista
++ *      (la que falta o el nombre a mano) y, con un solo tope por turno de lista
++ *      (PT-17 L2), la longitud solo a los que pasan de 320; y uno con la lista válida
+  *      (el segundo borrador real de 38/171) pasa ya como primer intento.
+  *  R3. SIN RECHAZOS INJUSTIFICADOS: los 14 textos finales reales que escribió
+  *      el modelo y los 5 segundos borradores de la combinada pasan todas las
+@@ -214,10 +214,12 @@ public function test_r2_los_primeros_borradores_reales_siguen_dando_sus_codigos_
+             $turno = $turnos[str_ends_with($nombre, '/E-006') ? 'combinada' : 'planes'];
+             $this->assertNotSame([], $caso['codes'], "{$nombre}: ningún primer borrador fue válido en la medición");
+             [$check, $commit] = $this->pasa($turno, $caso['text'], 1);
+-            $this->assertSame($caso['codes'], self::codigos($check), "{$nombre}: los mismos códigos que en producción");
++            // PT-17, puerta 1, L2 (diagnóstico del 24-11-2026): un solo tope por turno de lista: la longitud, solo si pasa de 320 (lo traiga o no la lista).
++            $esperados = $caso['labChars'] <= 320 ? array_values(array_diff($caso['codes'], ['length_over_cap'])) : $caso['codes'];
++            $this->assertSame($esperados, self::codigos($check), "{$nombre}: los códigos de la medición con un solo tope");
+             $this->assertFalse($check['pass'], $nombre);
+             $this->assertTrue($check['rewrite'], "{$nombre}: en el primer intento, el servidor pide reescribir");
+-            $this->assertSame([$caso['labChars'], $caso['labCap']], [$commit['measured'], $commit['cap'] ?? 200], "{$nombre}: medido como en el laboratorio");
++            $this->assertSame([$caso['labChars'], 320], [$commit['measured'], $commit['cap']], "{$nombre}: medido como en el laboratorio, contra el tope del turno");
+             foreach ($caso['codes'] as $codigo) {
+                 $porCodigo[$codigo] = ($porCodigo[$codigo] ?? 0) + 1;
+             }

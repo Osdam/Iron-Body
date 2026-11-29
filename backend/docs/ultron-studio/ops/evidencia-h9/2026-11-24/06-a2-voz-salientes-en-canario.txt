@@ -1,0 +1,135 @@
+A2 (AUT-VOZ-2) · SALIENTES DE VOZ ENCENDIDAS SOLO EN CANARIO, SIN LLAMADAS · 24-11-2026
+Autor: lead. Base: runbook de la primera llamada, paso 10 (ops/RUNBOOK_PRIMERA_LLAMADA.md en main), Enmienda 22 y la
+ruta (b) (evidencia 03). Marcas: [C] ejecutado o leído en producción; [L] leído en el código desplegado.
+
+[1] Resultado: A2 CUMPLIDA, con UN desvío propio (el incidente #8, §2) [C]
+- Previas (15:27 UTC):
+  - E22-8 sin señal: el secreto twilio_token_account_AC936142bc… lo usa solo el número (phone_numbers=1, tools 0,
+    agents 0);
+  - constante abierta; salientes y entrantes apagadas;
+  - identidad ADMITIDA, número verified y freno suelto;
+  - 14 workers; la expectativa del H7 confirmada.
+- Integraciones (sonda de solo lectura): voice, twilio y meta_ads en never_authorized. `config_drift:<p>` solo existe en
+  el estado `drift`, que solo existe tras un reconocimiento (StudioIntegrationConfig::stateFor y MonitorCommand:256-268)
+  [L]. Por eso «salientes on» no podía abrir config_drift:voice.
+- 15:29:25–15:29:49 · `bash /root/h8-voice-scope.sh salientes on --cupo=1 --presupuesto=2.00` → «MANDO salientes-on
+  APLICADO»:
+  - 5 claves: TWILIO_VOICE_DAILY_CALL_CAP, TWILIO_VOICE_ENABLED, VOICE_DAILY_BUDGET_USD, VOICE_OUTBOUND_ENABLED y
+    VOICE_OUTBOUND_SCOPE;
+  - budget 0 → 2.00, outbound false → true, outbound_cap 0 → 1, twilio_voice false → true;
+  - reserva de la puerta: 0.9605 US$ a un móvil colombiano y 1.1220 US$ a otro destino, peor caso 1.1220 (mínimo 1.13);
+  - identidad ADMITIDA; programador 53 3 5; workers 14 0 dos veces; copia previa
+    /root/env-pre-voice-salientes-on-20261124-152929.
+- 15:30:02–15:30:29 · `bash /root/h8-voice-scope.sh expectativa llamadas` → «MANDO expectativa-llamadas APLICADO»:
+  - la expectativa pasa a twilio:connected_otp_only,twilio_voice:connected_voice,elevenlabs:ELEVENLABS_VERIFIED;
+  - copia previa /root/env-pre-voice-expectativa-llamadas-20261124-153009.
+- 15:31 · smoke del H8 instalado: /root/smoke-run-h8.sh, desde origin/main b0105991, con la huella COMPLETA comprobada a
+  los dos lados (c738f96b39ed8b71…), 700 root. No había uno antes. Sintaxis bien. No se ha ejecutado: va después de
+  publicar, con SMOKE_PHASE=4a.
+- Posteriores (15:32 UTC):
+  - salientes sí, en canary, cupo 1/día, presupuesto 2.00 US$/día, Twilio Voice sí; entrantes no;
+  - la expectativa confirmada por integrations-doctor; el monitor en seco da «integrations: OK»;
+  - identidad ADMITIDA; cadena canary:none (sin publicación: la puerta niega, como se espera); freno suelto;
+  - conciliación listed con 0 desconocidas; 0 filas en voice_calls; producción dad258f5;
+  - 0 ERROR desde las 15:30:07;
+  - E22-8 igual.
+
+[2] El desvío: incidente #8 integrations_drift (abierto, 1 ocurrencia, 15:30:06 UTC) [C]
+- Qué pasó. El monitor del H7 (ultron-studio:monitor) corre CADA 30 MINUTOS (routes/console.php:429-432,
+  everyThirtyMinutes), no cada hora. La pasada de las 15:30:06 cayó entre «salientes on» (15:29:49) y «expectativa
+  llamadas» (15:30:09). Vio twilio_voice=connected_voice con la expectativa vieja (disabled) y abrió el incidente #8,
+  «twilio_voice:disabled->connected_voice». El laravel.log guarda el fallo programado (código 1) de las 15:30:06.
+- Causa raíz: error del lead. Supuse que la pasada era horaria y no leí la programación antes de empezar. El runbook dice
+  «la expectativa y el reconocimiento van en menos de 30 minutos». Eso no basta: la pasada puede caer en cualquier
+  segundo de esa ventana.
+- Alcance [L] (MonitorCommand:47-64): el monitor «solo lee y solo informa: no frena, no revierte, no llama a ningún
+  proveedor y no notifica fuera de IRON GUARD». En app/, integrations_drift solo lo nombra el monitor. La puerta de
+  salientes no mira incidentes. El smoke solo exige que el recuento de incidentes del Studio no cambie MIENTRAS corre.
+- Estado: la deriva duró unos 20 s. Desde las 15:30:09 la expectativa cuadra (monitor en seco: integrations OK).
+- El monitor NO cierra incidentes solo: #8 queda abierto hasta que una persona lo cierre en IRON GUARD con esta nota:
+  «Deriva transitoria de ~20 s durante A2 (AUT-VOZ-2): la pasada de las 15:30:06 cayó entre `salientes on` (15:29:49)
+  y `expectativa llamadas` (15:30:09). Desde las 15:30:09 cuadra. Sin efecto en llamadas ni en el motor.»
+- Corrección para la próxima vez: toda orden que cambie la clasificación de una integración va con su expectativa en la
+  misma ventana, justo después de una pasada (de :01 a :25 o de :31 a :55), nunca de :26 a :30 ni de :56 a :00. Hay
+  que enmendar el runbook (paso 6.4, paso 10 y la vuelta atrás `salientes off`).
+
+[3] Lo que queda para la primera llamada
+- B, en el CRM:
+  - reconocer la configuración de la voz (Studio → Integraciones → Voz; H-25). Hoy no corre prisa: voice está en
+    never_authorized. Al reconocerla, la deriva futura de la voz SÍ abrirá config_drift:voice, y por eso tras
+    `salientes off` hay que reconocer otra vez;
+  - aprobar el perfil rev. 3;
+  - dar el veredicto de la sesión de laboratorio que abra P;
+  - autorizar y activar el canario …6026 que registre P.
+- Publicar en canario de 07:00 a 19:00 de Bogotá: lo hace quien no creó la versión ni el perfil (P). Después,
+  `estado` y `SMOKE_PHASE=4a bash /root/smoke-run-h8.sh`.
+- E22-11 (Twilio, suspensión del 06-11) antes de A3; A3 y la llamada, en horario legal.
+- Copias de entorno con secretos que se borran con `shred -u` tras la primera llamada (además de las de A0):
+  /root/env-pre-voice-salientes-on-20261124-152929 y /root/env-pre-voice-expectativa-llamadas-20261124-153009.
+
+[0] La autorización del propietario, literal:
+mensaje del propietario, 2026-11-24T15:26:46.048Z (UTC), literal:
+A2 · AUT-VOZ-2 · 24-11-2026.
+
+Yo, John Alejandro Casas Pinzón, autorizo habilitar las llamadas salientes de Sofía Voice exclusivamente en canario mediante:
+
+bash /root/h8-voice-scope.sh salientes on --cupo=1 --presupuesto=2.00
+
+Autorizo un máximo de una llamada diaria y un presupuesto diario de US$2,00. Reconozco que la reserva para un móvil colombiano es de US$0,9605 y de US$1,1220 para otros destinos.
+
+Autorizo actualizar la expectativa «llamadas» del monitor H7 e instalar el smoke-test H8 (smoke-run-h8.sh), verificando su huella c738f96b.
+
+Antes de habilitar las salientes debe comprobarse nuevamente E22-8 y detener la operación ante cualquier anomalía.
+
+Esta autorización no permite efectuar llamadas, publicar voz ni activar el canario. Esas operaciones conservan sus controles y autorizaciones correspondientes.
+
+Firma: John Alejandro Casas Pinzón.
+Fecha: 24-11-2026.
+
+==================== salientes on (a2-salientes-on.txt) ====================
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente) (VoiceNumberGuard::sharedIdentity())
+   reserva de la puerta por saliente (OutboundGate → VoiceCostGuard, 300 s con un tramo de transferencia a fijo, SIEMPRE; precios del 2026-11-03): 0.9605 US$ a un móvil colombiano (+573…) · 1.1220 US$ a cualquier otro destino · peor caso 1.1220 US$ (presupuesto mínimo: 1.13); el presupuesto (2.00 US$) la cubre
+0. salientes-on · copia previa: /root/env-pre-voice-salientes-on-20261124-152929 (600, root) · fichero www-data:www-data 600 · programador 53 3 5 · workers 14 0 · constante abierta
+   TWILIO_VOICE_DAILY_CALL_CAP sustituida
+   TWILIO_VOICE_ENABLED sustituida
+   VOICE_DAILY_BUDGET_USD sustituida
+   VOICE_OUTBOUND_ENABLED sustituida
+   VOICE_OUTBOUND_SCOPE añadida
+1. claves escritas (sin valores): TWILIO_VOICE_DAILY_CALL_CAP TWILIO_VOICE_ENABLED VOICE_DAILY_BUDGET_USD VOICE_OUTBOUND_ENABLED VOICE_OUTBOUND_SCOPE · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): budget: "0" → "2.00" · outbound: false → true · outbound_cap: 0 → 1 · twilio_voice: false → true
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 5 clave(s) de la orden
+4. programador (total · del Studio · de voz): 53 3 5 → 53 3 5 (esperado 53 3 5)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3266 → 3266
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=4 cadena=canary:none,rest:none freno=suelto cupos=1/0/2000000 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   AVISO (H-25, OPS8-d): salientes on/off cambian la huella de voz del Studio (twilioVoice.enabled y dailyCallCap): reconocer otra vez la configuración autorizada (CRM → Studio → Integraciones → Voz) o, con el monitor del H7 encendido, saltará config_drift:voice
+   AVISO: la puerta deniega igualmente sin una publicación de voz en canary, con el freno echado, sin canarios de voz activos o con ElevenLabs sin verificar en la telefonía (E4-6); la primera saliente, a un canario y desde el CRM («Voz y telefonía»)
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-salientes-on-20261124-152929 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+   vuelta atrás funcional: bash /root/h8-voice-scope.sh salientes off
+MANDO salientes-on APLICADO (copia previa: /root/env-pre-voice-salientes-on-20261124-152929)
+CODIGO-0
+
+==================== expectativa llamadas (a2-expectativa.txt) ====================
+configuración efectiva del monitor (proceso CLI, la misma caché que el programador): monitor=on
+{"monitor_enabled":true,"monitor_expect_default":false}
+schedule:list (total · del monitor): 53 2 (encendido: sus 2, ultron-studio:monitor e integrations-snapshot; apagado: 0) · otras ultron-studio:* que no cuentan: 2 (ultron-studio:integrations-snapshot --verify-voice, ultron-studio:meta-templates-sync)
+0. expectativa-llamadas · copia previa: /root/env-pre-voice-expectativa-llamadas-20261124-153009 (600, root) · fichero www-data:www-data 600 · programador 53 3 5 · workers 14 0 · constante abierta
+   ULTRON_STUDIO_MONITOR_EXPECT sustituida
+1. claves escritas (sin valores): ULTRON_STUDIO_MONITOR_EXPECT · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): expect: "twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED" → "twilio:connected_otp_only,twilio_voice:connected_voice,elevenlabs:ELEVENLABS_VERIFIED"
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 53 3 5 → 53 3 5 (esperado 53 3 5)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3267 → 3267
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=4 cadena=canary:none,rest:none freno=suelto cupos=1/0/2000000 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-expectativa-llamadas-20261124-153009 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO expectativa-llamadas APLICADO (copia previa: /root/env-pre-voice-expectativa-llamadas-20261124-153009)
+CODIGO-0

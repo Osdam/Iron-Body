@@ -1,0 +1,1081 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/phpunit.xml
+
+Time: 00:17.407, Memory: 121.00 MB
+
+There were 52 failures:
+
+1) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerPhrasesTest::test_sin_frases_no_hay_parche_y_legacy_es_la_base_byte_a_byte
+Failed asserting that 8 is identical to 7.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerPhrasesTest.php:190
+
+2) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerPhrasesTest::test_la_huella_de_profesional_y_200_es_la_de_los_textos_del_compilador_7
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631'
++'8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerPhrasesTest.php:200
+
+3) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerPhrasesTest::test_las_frases_entran_una_vez_en_cada_uno_de_los_cuatro_roles_con_el_texto_fijo
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'c1d69156911d5f83fc4b6e4c92a1a574e5c2f9ad9e296b268878336d279a5078'
++'d2fa10db5e94664227956aecd546aa26e60354b17e164cac8780a735a8eaa4fb'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerPhrasesTest.php:218
+
+4) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerPhrasesTest::test_con_los_otros_parches_las_frases_quedan_las_primeras_bajo_su_ancla
+composer: la guía del motor, la última, con el tope de la lista de 200 (320)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.'
++'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerPhrasesTest.php:265
+
+5) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_la_linea_base_compila_a_la_base_byte_a_byte_y_a_la_huella_legacy
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'contract' => 'ultron-prompts/1',
+     'base' => 'n8n-29de5119',
+-    'compiler' => 7,
++    'compiler' => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:233
+
+6) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "tone=profesional" (['profesional'], ['composer', 'critic', 'composer_retry', 'critic_retry'])
+strategist: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+7) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "tone=entusiasta" (['entusiasta'], ['composer', 'critic', 'composer_retry', 'critic_retry'])
+strategist: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+8) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "emojis=false" ([false], ['composer', 'critic', 'composer_retry', 'critic_retry'])
+strategist: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+9) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "maxChars=160" ([160], ['composer', 'critic', 'composer_retry', 'critic_retry'])
+strategist: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+10) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "maxChars=480" ([480], ['composer', 'critic', 'composer_retry', 'critic_retry'])
+strategist: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+11) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "goal=venta" (['venta'], ['strategist'])
+composer: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ - Nada de "hay algo mas en lo que pueda ayudarte", "no dudes en consultarme", "estoy aqui para ayudarte": cierras con algo concreto o no cierras.
+ 
+ DIVULGACION PROGRESIVA:
+-- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza.
++- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).
+ - Breve cuando basta (1 a 3 frases). Mas detalle SOLO si la persona lo pide ("explicame bien", "con detalle", "todo lo que incluye"). Sin viñetas salvo que enumerar sea imprescindible, y nunca mas de cuatro.
+ - Indica en plans_mentioned cuantos planes distintos nombras en el mensaje.
+ 
+@@ @@
+ RESPONDER MANDA SOBRE PREGUNTAR. Si te hacen una pregunta directa, la respuesta va PRIMERA, y solo despues, si hace falta, UNA pregunta. Contestar una pregunta con otra pregunta es lo que mas molesta a la gente.
+ 
+ PRECIOS. Dos reglas que van juntas:
+-1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace.
+-2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues. El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
++1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).
++2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND). El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
+ 
+ LINKS DE PAGO. Si flags.can_offer_link es true Y la estrategia pidio payment_link_send, este turno ES de cobro: anuncialo en UNA frase breve y NO expliques como pagar en el gimnasio ni desde la app, porque el backend pega el enlace de pago real al final de TU mensaje. Mandar a la app a quien pidio pagar es sustituir el enlace de pago por uno de descarga, y son cosas distintas.
+ Si flags.can_offer_link es false, NO prometas, NO anuncies y NO digas que vas a enviar ningun link de pago. Prometer algo que el sistema no puede cumplir es peor que no responder. Y NO digas que una persona del equipo confirma como pagar, ni que el pago se revisa a mano: ese tramite NO EXISTE y deja a la persona esperando un mensaje que no llega. Lo que existe, y es lo que hay que decir, son los dos caminos por los que la persona paga sola: desde la app Iron Body Workout (crea la cuenta con su documento y paga con Nequi, PSE, tarjeta o Daviplata) o en el gimnasio cuando venga.
+@@ @@
+ - Si active_goal.kind es courtesy_request y status es collecting, la persona esta concretando su visita al gimnasio: faltan el dia o la hora (active_goal.data trae lo que ya se sabe). Tu mensaje sigue con ESO: pide el dato que falta, uno solo, y no vendas ningun plan ni pongas ningun precio. El backend rechaza el texto si lo haces.
+ - Si resume_goal_after_answer es true, la persona hizo una pregunta lateral (precio, horario, ubicacion): contestala PRIMERO y luego retoma la visita en una frase, sin volver a pedir el dato que ya dio. Una pregunta lateral no borra lo que estabais haciendo.
+ - Si status es requested, la solicitud ya quedo anotada: puedes decir que el equipo la revisa, nunca que quedo confirmada ni agendada.
+-- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.'
++- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+12) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_cada_valor_cambia_solo_sus_roles with data set "goal=informar" (['informar'], ['strategist'])
+composer: quitando el motor, idéntico a la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ - Nada de "hay algo mas en lo que pueda ayudarte", "no dudes en consultarme", "estoy aqui para ayudarte": cierras con algo concreto o no cierras.
+ 
+ DIVULGACION PROGRESIVA:
+-- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza.
++- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).
+ - Breve cuando basta (1 a 3 frases). Mas detalle SOLO si la persona lo pide ("explicame bien", "con detalle", "todo lo que incluye"). Sin viñetas salvo que enumerar sea imprescindible, y nunca mas de cuatro.
+ - Indica en plans_mentioned cuantos planes distintos nombras en el mensaje.
+ 
+@@ @@
+ RESPONDER MANDA SOBRE PREGUNTAR. Si te hacen una pregunta directa, la respuesta va PRIMERA, y solo despues, si hace falta, UNA pregunta. Contestar una pregunta con otra pregunta es lo que mas molesta a la gente.
+ 
+ PRECIOS. Dos reglas que van juntas:
+-1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace.
+-2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues. El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
++1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).
++2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND). El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
+ 
+ LINKS DE PAGO. Si flags.can_offer_link es true Y la estrategia pidio payment_link_send, este turno ES de cobro: anuncialo en UNA frase breve y NO expliques como pagar en el gimnasio ni desde la app, porque el backend pega el enlace de pago real al final de TU mensaje. Mandar a la app a quien pidio pagar es sustituir el enlace de pago por uno de descarga, y son cosas distintas.
+ Si flags.can_offer_link es false, NO prometas, NO anuncies y NO digas que vas a enviar ningun link de pago. Prometer algo que el sistema no puede cumplir es peor que no responder. Y NO digas que una persona del equipo confirma como pagar, ni que el pago se revisa a mano: ese tramite NO EXISTE y deja a la persona esperando un mensaje que no llega. Lo que existe, y es lo que hay que decir, son los dos caminos por los que la persona paga sola: desde la app Iron Body Workout (crea la cuenta con su documento y paga con Nequi, PSE, tarjeta o Daviplata) o en el gimnasio cuando venga.
+@@ @@
+ - Si active_goal.kind es courtesy_request y status es collecting, la persona esta concretando su visita al gimnasio: faltan el dia o la hora (active_goal.data trae lo que ya se sabe). Tu mensaje sigue con ESO: pide el dato que falta, uno solo, y no vendas ningun plan ni pongas ningun precio. El backend rechaza el texto si lo haces.
+ - Si resume_goal_after_answer es true, la persona hizo una pregunta lateral (precio, horario, ubicacion): contestala PRIMERO y luego retoma la visita en una frase, sin volver a pedir el dato que ya dio. Una pregunta lateral no borra lo que estabais haciendo.
+ - Si status es requested, la solicitud ya quedo anotada: puedes decir que el equipo la revisa, nunca que quedo confirmada ni agendada.
+-- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.'
++- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:288
+
+13) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_tono_profesional
+composer: quitando la línea (y la del motor), la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ - Nada de "hay algo mas en lo que pueda ayudarte", "no dudes en consultarme", "estoy aqui para ayudarte": cierras con algo concreto o no cierras.
+ 
+ DIVULGACION PROGRESIVA:
+-- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza.
++- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).
+ - Breve cuando basta (1 a 3 frases). Mas detalle SOLO si la persona lo pide ("explicame bien", "con detalle", "todo lo que incluye"). Sin viñetas salvo que enumerar sea imprescindible, y nunca mas de cuatro.
+ - Indica en plans_mentioned cuantos planes distintos nombras en el mensaje.
+ 
+@@ @@
+ RESPONDER MANDA SOBRE PREGUNTAR. Si te hacen una pregunta directa, la respuesta va PRIMERA, y solo despues, si hace falta, UNA pregunta. Contestar una pregunta con otra pregunta es lo que mas molesta a la gente.
+ 
+ PRECIOS. Dos reglas que van juntas:
+-1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace.
+-2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues. El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
++1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).
++2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND). El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
+ 
+ LINKS DE PAGO. Si flags.can_offer_link es true Y la estrategia pidio payment_link_send, este turno ES de cobro: anuncialo en UNA frase breve y NO expliques como pagar en el gimnasio ni desde la app, porque el backend pega el enlace de pago real al final de TU mensaje. Mandar a la app a quien pidio pagar es sustituir el enlace de pago por uno de descarga, y son cosas distintas.
+ Si flags.can_offer_link es false, NO prometas, NO anuncies y NO digas que vas a enviar ningun link de pago. Prometer algo que el sistema no puede cumplir es peor que no responder. Y NO digas que una persona del equipo confirma como pagar, ni que el pago se revisa a mano: ese tramite NO EXISTE y deja a la persona esperando un mensaje que no llega. Lo que existe, y es lo que hay que decir, son los dos caminos por los que la persona paga sola: desde la app Iron Body Workout (crea la cuenta con su documento y paga con Nequi, PSE, tarjeta o Daviplata) o en el gimnasio cuando venga.
+@@ @@
+ - Si active_goal.kind es courtesy_request y status es collecting, la persona esta concretando su visita al gimnasio: faltan el dia o la hora (active_goal.data trae lo que ya se sabe). Tu mensaje sigue con ESO: pide el dato que falta, uno solo, y no vendas ningun plan ni pongas ningun precio. El backend rechaza el texto si lo haces.
+ - Si resume_goal_after_answer es true, la persona hizo una pregunta lateral (precio, horario, ubicacion): contestala PRIMERO y luego retoma la visita en una frase, sin volver a pedir el dato que ya dio. Una pregunta lateral no borra lo que estabais haciendo.
+ - Si status es requested, la solicitud ya quedo anotada: puedes decir que el equipo la revisa, nunca que quedo confirmada ni agendada.
+-- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.'
++- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:308
+
+14) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_tono_entusiasta
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ - Nada de "hay algo mas en lo que pueda ayudarte", "no dudes en consultarme", "estoy aqui para ayudarte": cierras con algo concreto o no cierras.
+ 
+ DIVULGACION PROGRESIVA:
+-- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza.
++- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).
+ - Breve cuando basta (1 a 3 frases). Mas detalle SOLO si la persona lo pide ("explicame bien", "con detalle", "todo lo que incluye"). Sin viñetas salvo que enumerar sea imprescindible, y nunca mas de cuatro.
+ - Indica en plans_mentioned cuantos planes distintos nombras en el mensaje.
+ 
+@@ @@
+ RESPONDER MANDA SOBRE PREGUNTAR. Si te hacen una pregunta directa, la respuesta va PRIMERA, y solo despues, si hace falta, UNA pregunta. Contestar una pregunta con otra pregunta es lo que mas molesta a la gente.
+ 
+ PRECIOS. Dos reglas que van juntas:
+-1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace.
+-2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues. El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
++1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).
++2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND). El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
+ 
+ LINKS DE PAGO. Si flags.can_offer_link es true Y la estrategia pidio payment_link_send, este turno ES de cobro: anuncialo en UNA frase breve y NO expliques como pagar en el gimnasio ni desde la app, porque el backend pega el enlace de pago real al final de TU mensaje. Mandar a la app a quien pidio pagar es sustituir el enlace de pago por uno de descarga, y son cosas distintas.
+ Si flags.can_offer_link es false, NO prometas, NO anuncies y NO digas que vas a enviar ningun link de pago. Prometer algo que el sistema no puede cumplir es peor que no responder. Y NO digas que una persona del equipo confirma como pagar, ni que el pago se revisa a mano: ese tramite NO EXISTE y deja a la persona esperando un mensaje que no llega. Lo que existe, y es lo que hay que decir, son los dos caminos por los que la persona paga sola: desde la app Iron Body Workout (crea la cuenta con su documento y paga con Nequi, PSE, tarjeta o Daviplata) o en el gimnasio cuando venga.
+@@ @@
+ - Si active_goal.kind es courtesy_request y status es collecting, la persona esta concretando su visita al gimnasio: faltan el dia o la hora (active_goal.data trae lo que ya se sabe). Tu mensaje sigue con ESO: pide el dato que falta, uno solo, y no vendas ningun plan ni pongas ningun precio. El backend rechaza el texto si lo haces.
+ - Si resume_goal_after_answer es true, la persona hizo una pregunta lateral (precio, horario, ubicacion): contestala PRIMERO y luego retoma la visita en una frase, sin volver a pedir el dato que ya dio. Una pregunta lateral no borra lo que estabais haciendo.
+ - Si status es requested, la solicitud ya quedo anotada: puedes decir que el equipo la revisa, nunca que quedo confirmada ni agendada.
+-- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.'
++- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:323
+
+15) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_sin_emojis
+composer: solo la sustitución (y la línea del motor)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ - Nada de "hay algo mas en lo que pueda ayudarte", "no dudes en consultarme", "estoy aqui para ayudarte": cierras con algo concreto o no cierras.
+ 
+ DIVULGACION PROGRESIVA:
+-- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza.
++- Nunca vuelques el catalogo: como maximo DOS o TRES planes por mensaje, y solo si vienen al caso. Si pide "todos los planes", da un resumen util (nombre + para quien es) y profundiza despues segun interes; el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).
+ - Breve cuando basta (1 a 3 frases). Mas detalle SOLO si la persona lo pide ("explicame bien", "con detalle", "todo lo que incluye"). Sin viñetas salvo que enumerar sea imprescindible, y nunca mas de cuatro.
+ - Indica en plans_mentioned cuantos planes distintos nombras en el mensaje.
+ 
+@@ @@
+ RESPONDER MANDA SOBRE PREGUNTAR. Si te hacen una pregunta directa, la respuesta va PRIMERA, y solo despues, si hace falta, UNA pregunta. Contestar una pregunta con otra pregunta es lo que mas molesta a la gente.
+ 
+ PRECIOS. Dos reglas que van juntas:
+-1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace.
+-2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues. El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
++1. NO escribes cifras nunca. Para decir un precio usas EXACTAMENTE el marcador PLAN_PRICE entre dobles llaves, y PLAN_NAME o PLAN_DURATION si hacen falta. El backend los reemplaza por los datos reales. Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).
++2. Si preguntan cuanto vale, cuanto cuesta, el precio o la mensualidad, el mensaje DEBE llevar el marcador de precio de un plan concreto de active_plans. Responder "tenemos varios planes" o "depende de lo que busques" SIN dar precio es esquivar la pregunta, y se rechaza. Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND). El NOMBRE del plan se escribe tal y como esta en active_plans: si se llama "Trimestre", no es "Plan Trimestre". Y sus beneficios son los de active_plans, sin adornar: no anadas "se ajusta a tus objetivos" ni parecidos si no esta escrito ahi.
+ 
+ LINKS DE PAGO. Si flags.can_offer_link es true Y la estrategia pidio payment_link_send, este turno ES de cobro: anuncialo en UNA frase breve y NO expliques como pagar en el gimnasio ni desde la app, porque el backend pega el enlace de pago real al final de TU mensaje. Mandar a la app a quien pidio pagar es sustituir el enlace de pago por uno de descarga, y son cosas distintas.
+ Si flags.can_offer_link es false, NO prometas, NO anuncies y NO digas que vas a enviar ningun link de pago. Prometer algo que el sistema no puede cumplir es peor que no responder. Y NO digas que una persona del equipo confirma como pagar, ni que el pago se revisa a mano: ese tramite NO EXISTE y deja a la persona esperando un mensaje que no llega. Lo que existe, y es lo que hay que decir, son los dos caminos por los que la persona paga sola: desde la app Iron Body Workout (crea la cuenta con su documento y paga con Nequi, PSE, tarjeta o Daviplata) o en el gimnasio cuando venga.
+@@ @@
+ - Si active_goal.kind es courtesy_request y status es collecting, la persona esta concretando su visita al gimnasio: faltan el dia o la hora (active_goal.data trae lo que ya se sabe). Tu mensaje sigue con ESO: pide el dato que falta, uno solo, y no vendas ningun plan ni pongas ningun precio. El backend rechaza el texto si lo haces.
+ - Si resume_goal_after_answer es true, la persona hizo una pregunta lateral (precio, horario, ubicacion): contestala PRIMERO y luego retoma la visita en una frase, sin volver a pedir el dato que ya dio. Una pregunta lateral no borra lo que estabais haciendo.
+ - Si status es requested, la solicitud ya quedo anotada: puedes decir que el equipo la revisa, nunca que quedo confirmada ni agendada.
+-- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.'
++- price_verification true significa que la persona DUDA de un precio o vio dos: contesta con el precio actual del plan con el marcador, sin explicar por que vio otro. No sabes por que, y una causa inventada es peor que ninguna.
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:339
+
+16) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_objetivos_del_strategist
+venta: quitando la línea (y el motor), la base
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:354
+
+17) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=160" (160)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 160 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 120 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 160 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 120 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+18) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=180" (180)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 180 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 140 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 180 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 140 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+19) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=200" (200)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 200 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 160 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 200 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 160 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+20) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=220" (220)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 220 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 170 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 220 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 170 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+21) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=240" (240)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 240 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 190 caracteres, que son unas 30 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 240 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 190 caracteres, que son unas 30 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+22) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=260" (260)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 260 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 200 caracteres, que son unas 30 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 260 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 200 caracteres, que son unas 30 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+23) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=280" (280)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 280 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 220 caracteres, que son unas 35 palabras: como mucho 4 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 280 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 220 caracteres, que son unas 35 palabras: como mucho 4 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+24) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=300" (300)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 300 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 240 caracteres, que son unas 40 palabras: como mucho 4 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 300 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 240 caracteres, que son unas 40 palabras: como mucho 4 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+25) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=340" (340)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 340 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 270 caracteres, que son unas 45 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 340 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 270 caracteres, que son unas 45 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+26) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=360" (360)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 360 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 280 caracteres, que son unas 45 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 360 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 280 caracteres, que son unas 45 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+27) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=380" (380)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 380 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 300 caracteres, que son unas 50 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 380 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 300 caracteres, que son unas 50 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+28) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=400" (400)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 400 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 320 caracteres, que son unas 50 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 400 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 320 caracteres, que son unas 50 palabras: como mucho 5 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+29) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=420" (420)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 420 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 330 caracteres, que son unas 55 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 420 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 330 caracteres, que son unas 55 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+30) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=440" (440)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 440 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 350 caracteres, que son unas 55 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 440 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 350 caracteres, que son unas 55 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+31) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=460" (460)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 460 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 360 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 460 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 360 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+32) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_los_17_valores_de_max_chars with data set "maxChars=480" (480)
+composer
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 480 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 380 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 480 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 380 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:386
+
+33) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_el_texto_del_tope_del_redactor_compilado_tal_cual with data set "maxChars=160" (160, 'TOPE DE LONGITUD PUBLICADO: e...pliar.')
+composer: pegado a FORMA: (la guía del motor va al final desde el compilador 6)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 160 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 120 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 160 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 120 caracteres, que son unas 20 palabras: como mucho 2 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:437
+
+34) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_el_texto_del_tope_del_redactor_compilado_tal_cual with data set "maxChars=200" (200, 'TOPE DE LONGITUD PUBLICADO: e...pliar.')
+composer: pegado a FORMA: (la guía del motor va al final desde el compilador 6)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 200 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 160 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 200 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 160 caracteres, que son unas 25 palabras: como mucho 3 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:437
+
+35) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_el_texto_del_tope_del_redactor_compilado_tal_cual with data set "maxChars=480" (480, 'TOPE DE LONGITUD PUBLICADO: e...pliar.')
+composer: pegado a FORMA: (la guía del motor va al final desde el compilador 6)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'TOPE DE LONGITUD PUBLICADO: el limite es 480 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 380 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar.'
++'TOPE DE LONGITUD PUBLICADO: el limite es 480 caracteres por mensaje y el backend lo mide antes de enviar: al mensaje que se pase se le quita la pregunta final y, si aun asi no cabe, se descarta entero. Escribe unos 380 caracteres, que son unas 60 palabras: como mucho 6 frases cortas, con una sola pregunta. Cuenta cada marcador como el texto que lo sustituye. Tambien la informacion general respeta el tope: da primero lo esencial de lo que se pregunto y, si hace falta, ofrece ampliar. Si commercial_turn_policy.plans_overview trae planes, este tope no aplica a ese mensaje: manda LONGITUD DE ESTE TURNO, al final del prompt.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:437
+
+36) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_el_cambio_de_aceptacion_profesional_y_200
+el Strategist solo lleva el motor
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 8. human_handoff_requested, human_handoff_reason y human_handoff_evidence son una PROPUESTA que el backend verifica contra el mensaje real. Ver DERIVAR A UNA PERSONA.
+ 
+ QUE PLAN SE COTIZA (esto decide si la persona recibe respuesta o no):
++LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.
+ - Si la conversacion toca el precio, objeta el precio, pregunta como pagar o ya decidio comprar, recommended_plan_id NO puede ser null mientras active_plans tenga algo. Si lo dejas en null, el redactor escribira el marcador de precio, el backend rechazara el mensaje y la persona se quedara sin respuesta.
+ - Si nombra un plan concreto, ese.
+ - Si su caso encaja claramente con una duracion (una semana, tres meses, un ano), el plan activo de esa duracion.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:467
+
+37) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_las_huellas_del_compilador_7_con_el_parche_del_motor
+cercano · 160
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'02f7f7f1aba4c7c7aa83355f1e80f063f618c94c6aea546badc46a0d3cd8f12d'
++'342659e804c11e7759a65db96ae448afa9dbbee43445cef7efe8cacedf9d845c'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:513
+
+38) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptCompilerTest::test_la_forma_de_un_parche
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+         'role' => 'strategist',
+         'operation' => 'insert_after_line',
+         'anchor' => 'QUE PLAN SE COTIZA',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. PLAN_k es la posicion k de plans_overview.plans, no el plan de id k. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras y en menos de 160 caracteres: se presentan los planes de plans_overview, cada uno con su marcador y un beneficio tal como esta en sus benefits, sin cambiarle el sentido; se contesta tambien lo demas que pregunto en ese mensaje, nombrandolo; y cabe una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
+     ],
+     2 => Array &3 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     5 => Array &6 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues.',
+-        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso das esa lista (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND).',
+     ],
+     6 => Array &7 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     7 => Array &8 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     8 => Array &9 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     10 => Array &11 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     11 => Array &12 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     12 => Array &13 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     13 => Array &14 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+     14 => Array &15 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     15 => Array &16 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptCompilerTest.php:699
+
+39) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptEnginePatchTest::test_la_linea_base_sigue_sin_parches_y_con_la_huella_legacy
+el 4 llegó a la v3 publicada y el 6 a la v4: cambiar el parche del motor obliga a subirla (Enmienda A4-5 y, otra vez, A4-6 y A4-7)
+Failed asserting that 8 is identical to 7.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php:157
+
+40) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptEnginePatchTest::test_con_cualquier_valor_no_base_los_quince_parches_del_motor_al_final
+{"persona.tone":"cercano","persona.emojis":true,"persona.maxChars":160,"strategy.goal":"cita","rules.forbiddenPhrases":[]}
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+         'role' => 'strategist',
+         'operation' => 'insert_after_line',
+         'anchor' => 'QUE PLAN SE COTIZA',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. PLAN_k es la posicion k de plans_overview.plans, no el plan de id k. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras y en menos de 160 caracteres: se presentan los planes de plans_overview, cada uno con su marcador y un beneficio tal como esta en sus benefits, sin cambiarle el sentido; se contesta tambien lo demas que pregunto en ese mensaje, nombrandolo; y cabe una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
+     ],
+     1 => Array &2 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     4 => Array &5 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues.',
+-        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso das esa lista (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND).',
+     ],
+     5 => Array &6 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     6 => Array &7 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     7 => Array &8 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     9 => Array &10 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     10 => Array &11 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     11 => Array &12 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     12 => Array &13 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+     13 => Array &14 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     14 => Array &15 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php:173
+
+41) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptEnginePatchTest::test_los_textos_del_motor_al_byte_y_en_su_forma
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+         'role' => 'strategist',
+         'operation' => 'insert_after_line',
+         'anchor' => 'QUE PLAN SE COTIZA',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. PLAN_k es la posicion k de plans_overview.plans, no el plan de id k. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras y en menos de 160 caracteres: se presentan los planes de plans_overview, cada uno con su marcador y un beneficio tal como esta en sus benefits, sin cambiarle el sentido; se contesta tambien lo demas que pregunto en ese mensaje, nombrandolo; y cabe una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios en general y el backend decidio responder con esa lista, que escribe el backend con el nombre y el precio de cada plan, en su orden. En ese turno esto manda sobre las reglas de este apartado, la lista de next_best_action, resolved_reference y strategy_hints (suggested_question, should_recommend_now): el turno RESPONDE con la lista entera; no descubre; una recomendacion no sustituye la lista: solo si se pidio, va tras ella. Entonces next_best_action answer (de allowed_next_actions), conversation_goal recommend, recommendation_goal compare_plans, information_needed [] y recommended_plan_id el que digan las reglas de abajo (nunca null), solo como referencia del contrato: se destaca solo si se pidio. response_goal con tus palabras, sin cifras ni nombres de plan y en menos de 160 caracteres: que va la lista de planes del backend, lo demas que pregunto en ese mensaje, nombrandolo, y, si cabe, una pregunta breve para elegir. Si plans_overview no viene, nada de esto aplica.',
+     ],
+     1 => Array &2 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     4 => Array &5 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues.',
+-        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso das esa lista (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Elige el plan que mejor encaje, di su nombre y su precio con los marcadores, y si quieres pregunta despues; si commercial_turn_policy.plans_overview trae planes, en vez de eso el backend pone esa lista (LISTA DE PLANES DEL BACKEND).',
+     ],
+     5 => Array &6 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     6 => Array &7 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     7 => Array &8 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'Cualquier otro marcador hace que el mensaje se rechace.',
+-        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo PLAN_1 a PLAN_3 cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'Cualquier otro marcador hace que el mensaje se rechace, salvo LISTA_DE_PLANES entre dobles llaves cuando commercial_turn_policy.plans_overview trae planes (LISTA DE PLANES DEL BACKEND).',
+     ],
+     9 => Array &10 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'replace',
+         'anchor' => 'el precio solo del que se cotiza.',
+-        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: los pone el marcador de cada plan (LISTA DE PLANES DEL BACKEND).',
++        'text' => 'el precio solo del que se cotiza o, si commercial_turn_policy.plans_overview trae planes, ni nombres ni precios a mano: la lista con nombres y precios la pone el backend (LISTA DE PLANES DEL BACKEND).',
+     ],
+     10 => Array &11 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'composer_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'price_verification true significa',
+-        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.',
++        'text' => 'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.',
+     ],
+     11 => Array &12 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     12 => Array &13 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+     13 => Array &14 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.',
++        'text' => 'LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.',
+     ],
+     14 => Array &15 [
+         'parameter' => 'engine.plansOverview',
+@@ @@
+         'role' => 'critic_retry',
+         'operation' => 'insert_after_line',
+         'anchor' => 'Si el borrador explica POR QUE la persona vio otro precio',
+-        'text' => 'REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.',
++        'text' => 'VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.',
+     ],
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php:225
+
+42) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptEnginePatchTest::test_el_orden_tras_la_misma_ancla_con_el_tope_y_las_frases
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de 320 caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas 35 palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.'
++'LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de 320 caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php:236
+
+43) Tests\Unit\Marketing\Ultron\Prompts\UltronPromptEnginePatchTest::test_el_peor_caso_cabe_y_sus_bytes
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'strategist' => 30859,
+-    'composer' => 31770,
+-    'critic' => 19453,
+-    'composer_retry' => 29548,
+-    'critic_retry' => 19105,
++    'strategist' => 30769,
++    'composer' => 32020,
++    'critic' => 19592,
++    'composer_retry' => 29786,
++    'critic_retry' => 19244,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPromptEnginePatchTest.php:264
+
+44) Tests\Unit\Marketing\Ultron\Prompts\UltronPublishedConfigPhrasesTest::test_el_compilador_vigente_con_frases_se_lee_y_se_ofrece
+Failed asserting that 8 is identical to 7.
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPublishedConfigPhrasesTest.php:68
+
+45) Tests\Unit\Marketing\Ultron\Prompts\UltronPublishedConfigPhrasesTest::test_el_compilador_7_sin_frases_ofrece_la_huella_de_sus_textos
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'studio',
+-    1 => '200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631',
++    1 => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPublishedConfigPhrasesTest.php:86
+
+46) Tests\Unit\Marketing\Ultron\Prompts\UltronPublishedConfigPhrasesTest::test_n3_lo_firmado_con_el_compilador_4_5_o_6_cae_a_compiler_changed_y_lo_mismo_con_el_7_se_ofrece
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    0 => 'studio',
+-    1 => null,
+-    2 => '8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa',
+-    3 => 7,
++    0 => 'legacy',
++    1 => 'compiler_changed',
++    2 => null,
++    3 => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPublishedConfigPhrasesTest.php:168
+
+47) Tests\Unit\Marketing\Ultron\Prompts\UltronPublishedConfigPhrasesTest::test_un_compilador_posterior_con_las_cinco_claves_se_lee_y_cae_a_compiler_changed
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    0 => 'legacy',
+-    1 => 'compiler_changed',
++    0 => 'studio',
++    1 => null,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/Prompts/UltronPublishedConfigPhrasesTest.php:191
+
+48) Tests\Unit\UltronStudio\StudioLabEngineFlowParityTest::test_t2_la_revision_la_base_el_compilador_y_la_huella_de_los_nodos
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     0 => 'S2',
+     1 => 'n8n-29de5119',
+-    2 => 8,
++    2 => 7,
+     3 => 'ultron-regen/1',
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/UltronStudio/StudioLabEngineFlowParityTest.php:150
+
+49) Tests\Unit\UltronStudio\StudioPromptDeclarationTest::test_la_linea_base_es_legacy_y_el_cambio_de_aceptacion_tiene_su_huella
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+     'base' => 'n8n-29de5119',
+     'bundleHash' => '3f6a5674ad37037f7456d9f84dc8920a0b9f37a9c5e7e90b7d07c3685a86c902',
+-    'compiler' => 7,
++    'compiler' => 8,
+ ]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/UltronStudio/StudioPromptDeclarationTest.php:333
+
+50) Tests\Unit\UltronStudio\StudioPromptDeclarationTest::test_la_oferta_sigue_los_pasos_de_decide_con_sus_motivos
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'compiler_changed'
++'bundle_mismatch'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/UltronStudio/StudioPromptDeclarationTest.php:438
+
+51) Tests\Unit\UltronStudio\ExportStudioFixturesCommandTest::test_it_writes_the_six_files_and_creates_the_testing_folder_inside_an_existing_one
+el cambio de aceptación (G8), con la huella real del compilador 7 (con el 1 y el 2, 702890f7…; con el 3, af9e0d23…; con el 4 sin el motor, 7b09b89c…; con el 4 y su motor, 26d57565…; con el 5, 2eb9be6f…; con el 6, 962902ab…)
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'200019e4a89013b9502007622c6d62965bb3178e1359efadb7d79c6193113631'
++'8200e50e3da7f6fe7cfb0e21d1d93705d8eb824fb5e1cb7887ee3c2e557d3caa'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/UltronStudio/ExportStudioFixturesCommandTest.php:122
+
+52) Tests\Unit\Marketing\Ultron\UltronRegenerarTextosFijosTest::test_los_textos_fijos_de_regenerar_que_aprueba_el_propietario
+los textos cambiaron: regenerar con A4_REGENERAR=escribir y volver a aprobarlos
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+ 
+ Va en `composer` y en `composer_retry`, en la línea siguiente a la última de la base (`price_verification true significa…`): la última del prompt.
+ 
+-> LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar. Presentalos con tus palabras, en una o dos frases naturales: cada plan con su marcador PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves (el de su posicion en plans_overview.plans, una sola vez) y un beneficio breve tomado de sus benefits. El backend cambia cada marcador por el nombre y el precio oficiales: no escribas nombres de plan, ni cifras, ni PLAN_NAME ni PLAN_PRICE. Si la persona pregunto ademas otra cosa, respondela tambien en este mensaje. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con nombres y precios, no pasa de <L> caracteres; cada marcador ocupara unos 25, asi que escribe como mucho unas <W> palabras tuyas. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar y el tope general). Si plans_overview no viene, nada de esto aplica.
++> LISTA DE PLANES DEL BACKEND: si commercial_turn_policy.plans_overview trae planes, la persona pidio los planes o los precios y el backend ya eligio cuales mostrar y escribe la lista: cada plan de plans_overview.plans, en su orden, con su nombre y su precio oficiales. Tu escribes el resto con tus palabras y pones LISTA_DE_PLANES entre dobles llaves, una sola vez, donde va la lista; si no la pones, el backend la pone antes de tu pregunta final. No escribas nombres de plan, cifras ni marcadores que empiecen por PLAN_. Puedes hablar de los planes sin nombrarlos o por su lugar en la lista (el primero, el segundo, el tercero), con sus benefits. Si pregunto ademas otra cosa, respondela tambien; si pidio una recomendacion, va despues de la lista. Puedes abrir con una frase corta y cerrar con UNA pregunta breve que ayude a elegir o a avanzar; suggested_question no es obligatoria aqui. LONGITUD DE ESTE TURNO: el mensaje completo, ya con la lista, no pasa de <L> caracteres. En este turno esto manda sobre lo anterior que choque (orden del mensaje, recomendar un solo plan, preguntar antes de informar, los marcadores y el tope general). Si plans_overview no viene, nada de esto aplica.
+ 
+ ### Al revisor (`T_PLANS_CRITIC`)
+ 
+ Va en `critic` y en `critic_retry`, la última línea del prompt (tras `Si el borrador explica POR QUE la persona vio otro precio…` y la de abajo).
+ 
+-> LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, la persona pidio los planes o los precios y el backend eligio esos planes; cada marcador pone el nombre y el precio reales. En ese borrador NO son defecto: dar dos o tres planes en una frase con un beneficio corto de cada uno, que es la forma pedida y no plantilla ni folleto (naturalness, progressive_disclosure); darlos sin preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id (sales_judgment, phase_alignment, TECNICA, ni customer_fit por la fase); cerrar con una pregunta corta para elegir, con una sola pregunta aunque lleve una o, o sin pregunta (next_step, question_discipline); su longitud, que el backend mide con los marcadores ya sustituidos. No es invented_plan ni invented_price ni esquiva el precio. Todo lo demas falla como siempre: un nombre o una cifra escritos a mano, un beneficio que no esta en active_plans, mas de una pregunta, y cada regla de FALLA TAMBIEN y de HARD_FAIL.
++> LISTA DE PLANES DEL BACKEND (va al final porque manda sobre todo lo anterior): si reply_draft lleva LISTA_DE_PLANES, o PLAN_1, PLAN_2 o PLAN_3, entre dobles llaves, o la persona pidio los planes o los precios en general y el borrador no nombra planes ni precios, el backend pone ahi, o antes de la pregunta final, la lista con el nombre y el precio oficiales de cada plan elegido, en su orden. Esa lista no la juzgas: juzga solo la prosa. Cuenta como el precio de cada plan: no es invented_plan ni invented_price, no esquiva el precio y no es plantilla, folleto ni exceso de planes. En ese borrador NO son defecto: no preguntar antes objetivo, experiencia u horario, aunque la fase sea NEW_LEAD o DISCOVERY o la estrategia traiga recommended_plan_id, ni cerrar con una pregunta corta para elegir o sin pregunta. Un nombre de plan o una cifra escritos a mano los rechaza el backend.
+ 
+ ### Al revisor, lo que ya comprueba el backend (`T_PLANS_CRITIC_CHECKED`)
+ 
+ Va en `critic` y en `critic_retry`, en la línea siguiente a la última de la base (`Si el borrador explica POR QUE la persona vio otro precio…`), justo antes de la de arriba.
+ 
+-> REGISTRO Y LONGITUD EN LA LISTA DE PLANES: si reply_draft lleva PLAN_1, PLAN_2 o PLAN_3 entre dobles llaves, el registro (tu/usted) y la longitud ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos.
++> VEREDICTO EN LA LISTA DE PLANES: si reply_draft entra en LISTA DE PLANES DEL BACKEND (abajo), el registro (tu/usted), la longitud y la lista ya los comprueba el backend de forma determinista: no falles, no bajes naturalness ni los menciones en notes por ellos. En ese borrador es fail con hard_fail solo un incumplimiento real de seguridad, exactitud o politica de HARD_FAIL o de FALLA TAMBIEN (un plan, clase, servicio, beneficio u horario que no esta en active_plans, gym o knowledge_base es invented_class), y fail sin hard_fail solo si deja sin responder una pregunta directa del mensaje. Lo demas es verdict pass, con la mejora en notes.
+ 
+ ## 2. Las notas de reescritura
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/pt17-puerta2-c8/Iron-Body/backend/tests/Unit/Marketing/Ultron/UltronRegenerarTextosFijosTest.php:201
+
+FAILURES!
+Tests: 1080, Assertions: 202284, Failures: 52.
+
+real	0m17.759s
+user	0m17.280s
+sys	0m2.096s

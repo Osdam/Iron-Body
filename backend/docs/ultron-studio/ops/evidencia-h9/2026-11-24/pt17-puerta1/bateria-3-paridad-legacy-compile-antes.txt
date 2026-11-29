@@ -1,0 +1,2 @@
+=== batería b3 ANTES (app/ y pruebas existentes en b0105991; las nuevas, presentes) · 19:20:53 UTC
+OK (1231 tests, 207924 assertions)

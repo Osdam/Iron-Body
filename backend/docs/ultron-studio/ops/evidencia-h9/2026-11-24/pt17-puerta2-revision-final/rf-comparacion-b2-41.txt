@@ -1,0 +1,8 @@
+antes  : {'tests': 1699, 'failures': 0, 'errors': 0, 'skipped': 1} rojos 0
+despues: {'tests': 1706, 'failures': 0, 'errors': 0, 'skipped': 1} rojos 0
+
+siguen rojos:
+
+curados:
+
+nuevos rojos:
