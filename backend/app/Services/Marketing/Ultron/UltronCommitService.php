@@ -990,9 +990,15 @@ class UltronCommitService
          * Una pregunta de MEMORIA pide repetir por definición: «¿a qué hora
          * era mi visita?» por segunda vez en el día merece la misma hora, no un
          * «cuéntame en qué te ayudo». Mismo criterio que la política.
+         *
+         * Y con la versión del Studio (IM-OC-1), quien REPITE una pregunta suya
+         * anterior también pide que se lo repitan: «¿Qué incluye el Plan
+         * Mensual?» por segunda vez merece la misma respuesta, no el último
+         * recurso ({@see repitePreguntaAnterior()}). Legacy, como siempre.
          */
         $pideRepetir = $this->novelty->isExplicitRepeatRequest((string) $message->body)
-            || CommercialTurnPolicy::esTurnoDeMemoria((string) $sanitized['intent'], (string) $message->body, $this->knowledge->activePlans(), $resolution);
+            || CommercialTurnPolicy::esTurnoDeMemoria((string) $sanitized['intent'], (string) $message->body, $this->knowledge->activePlans(), $resolution)
+            || ($turno['studio'] && $this->repitePreguntaAnterior($conversation, $message));
         $duplicadoDe = $pideRepetir
             ? null // «me repites la dirección?»: repetir es exactamente lo que pidió.
             : $this->novelty->nearDuplicateOf($replyFinal, $previas);
@@ -2879,7 +2885,8 @@ class UltronCommitService
             ? $this->respaldoDePrecios($this->politicaDePrecios($conversation, (string) $message->body), $turno['tope'], $topeDeLaLista)
             : null;
         // IM-OC-1 (a): con la versión del Studio, a quien pregunta por UN plan vendible concreto, el dato de ese plan del catálogo; no la ficha.
-        if ($precios === null && $turno['studio'] && $intent === SalesIntents::GENERAL_INFO) {
+        // Quien pregunta cómo empezar recibe el proceso (b), aunque la memoria tenga un plan en foco: no preguntó por él.
+        if ($precios === null && $turno['studio'] && $intent === SalesIntents::GENERAL_INFO && ! ConversationMemoryService::preguntaComoEmpezar((string) $message->body)) {
             $precios = $this->respaldoDeUnPlan($conversation, (string) $message->body, $turno['tope'], $turno['tono']);
         }
 

@@ -12,6 +12,7 @@ use App\Services\Marketing\CommercialPhaseMachine as P;
 use App\Services\Marketing\OutboundContentGuard;
 use App\Services\Marketing\SalesIntents;
 use App\Services\Marketing\Ultron\CriticContract;
+use App\Services\Marketing\Ultron\NoveltyGuard;
 use App\Services\Marketing\Ultron\UltronFormalReplies;
 use App\Services\Marketing\Ultron\UltronReplyOrigin as Origin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -323,6 +324,119 @@ class CriticStyleOnlyOverrideTest extends TestCase
         }
     }
 
+    // ── 6 · La reproducción de la canaria #991 con la historia real ───────────
+
+    /** La respuesta de las 04:10 (#9246, 172 caracteres). */
+    private const RESPUESTA_0410 = 'El Plan Mensual incluye acceso ilimitado al gimnasio por 30 días para que entrene con total flexibilidad. ¿Le gustaría que le explique cómo iniciar su proceso con nosotros?';
+
+    /** La ficha que salió en #9270. */
+    private const FICHA = 'Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?';
+
+    /** El borrador real de #9272, con el marcador de la app. */
+    private const BORRADOR_EMPEZAR_REAL = 'Para iniciar en Iron Body Neiva, solo debe acercarse al gimnasio y realizar el pago del Plan Mensual para activar su membresía. ¿Me cuenta cuál es su objetivo principal para entrenar? {{APP_LINKS}}';
+
+    public function test_6_reproduccion_de_la_canaria_991_con_la_historia_real(): void
+    {
+        $this->assertSame(172, mb_strlen(self::RESPUESTA_0410));
+        $this->assertSame(132, mb_strlen(self::BORRADOR_PLAN));
+
+        // 04:10 · la primera vez: el revisor aprueba y sale la respuesta de 172.
+        Carbon::setTestNow(Carbon::parse('2026-12-01 04:10:00', 'UTC'));
+        [$m0, $t0] = $this->turno(self::PLAN_MENSUAL, true);
+        $this->commit($m0, $t0, self::RESPUESTA_0410, ['verdict' => 'pass', 'attempt' => 1, 'score' => 0.9, 'issues' => [], 'hard_fail' => null])->assertOk();
+        $this->assertSame(self::RESPUESTA_0410, $this->ultimoSaliente()?->body, 'la historia: la respuesta de las 04:10');
+
+        // 18:10 · catorce horas después, la MISMA pregunta (#9270).
+        Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:00', 'UTC'));
+        [$m1, $t1] = $this->turno(self::PLAN_MENSUAL, true);
+        $this->commit($m1, $t1, self::BORRADOR_PLAN, self::REVISOR_PLAN)->assertOk();
+        $sale1 = (string) $this->ultimoSaliente()?->body;
+        $fila1 = $this->ultimaAccion();
+
+        // La historia de producción: tras #9270 salió la ficha.
+        Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:30', 'UTC'));
+        MarketingMessage::create([
+            'conversation_id' => $this->conversation->id, 'direction' => MarketingMessage::DIRECTION_OUTBOUND,
+            'sender_type' => MarketingMessage::SENDER_AI, 'body' => self::FICHA, 'status' => 'dry_run',
+        ]);
+
+        // 18:12 · «¿Cómo hago para empezar?» (#9272), con el borrador real y su marcador de la app.
+        Carbon::setTestNow(Carbon::parse('2026-12-01 18:12:00', 'UTC'));
+        [$m2, $t2] = $this->turno(self::EMPEZAR, true);
+        $this->commit($m2, $t2, self::BORRADOR_EMPEZAR_REAL, self::REVISOR_EMPEZAR)->assertOk();
+        $sale2 = (string) $this->ultimoSaliente()?->body;
+        $fila2 = $this->ultimaAccion();
+
+        $traza = json_encode([
+            'caso_1' => ['sale' => $sale1, 'action_type' => $fila1->action_type, 'fallback_mode' => $fila1->metadata['fallback_mode'] ?? null,
+                'override' => $fila1->metadata['critic_override'] ?? null, 'risk_flags' => $fila1->metadata['risk_flags'] ?? null,
+                'policy_violations' => $fila1->metadata['policy_violations'] ?? null, 'check' => $fila1->metadata['discarded_draft_check'] ?? null],
+            'caso_2' => ['sale' => $sale2, 'action_type' => $fila2->action_type, 'fallback_mode' => $fila2->metadata['fallback_mode'] ?? null,
+                'override' => $fila2->metadata['critic_override'] ?? null, 'risk_flags' => $fila2->metadata['risk_flags'] ?? null,
+                'policy_violations' => $fila2->metadata['policy_violations'] ?? null, 'check' => $fila2->metadata['discarded_draft_check'] ?? null],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+
+        // Caso 1: sale ESE borrador; ni el último recurso ni la ficha.
+        $this->assertSame(self::BORRADOR_PLAN, $sale1, "caso 1\n{$traza}");
+        $this->assertSame(['issues' => ['repetition', 'novelty', 'progressive_disclosure'], 'reason' => 'style_only'], self::ordenado($fila1->metadata['critic_override'] ?? []), "caso 1\n{$traza}");
+        // Caso 2: el borrador enriquecido o, si el servidor lo tumba, el proceso documentado; nunca la ficha.
+        $this->assertStringNotContainsString('centro de acondicionamiento', $sale2, "caso 2\n{$traza}");
+        $this->assertTrue(str_starts_with($sale2, 'Para iniciar en Iron Body Neiva') || str_starts_with($sale2, 'El pago lo hace usted mismo'), "caso 2\n{$traza}");
+        $this->assertStringNotContainsString('{{', $sale2, "caso 2: ningún marcador sale\n{$traza}");
+    }
+
+    public function test_6b_la_misma_pregunta_con_un_borrador_casi_copia_de_la_respuesta_anterior_sale(): void
+    {
+        $this->historia0410();
+
+        // 18:10 · la MISMA pregunta; el modelo contesta casi lo mismo que a las 04:10 (Jaccard ≥ 0,85).
+        Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:00', 'UTC'));
+        $casiCopia = 'El Plan Mensual incluye acceso ilimitado al gimnasio por 30 días para que entrene con total flexibilidad. ¿Le gustaría que le explique cómo iniciar su proceso?';
+        $this->assertGreaterThanOrEqual(NoveltyGuard::NEAR_DUPLICATE, app(NoveltyGuard::class)->similarity($casiCopia, self::RESPUESTA_0410));
+        [$m1, $t1] = $this->turno(self::PLAN_MENSUAL, true);
+        $this->commit($m1, $t1, $casiCopia, self::REVISOR_PLAN)->assertOk();
+
+        $fila = $this->ultimaAccion();
+        $traza = json_encode(['sale' => $this->ultimoSaliente()?->body, 'action_type' => $fila->action_type, 'risk_flags' => $fila->metadata['risk_flags'] ?? null,
+            'policy_violations' => $fila->metadata['policy_violations'] ?? null], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $this->assertSame($casiCopia, $this->ultimoSaliente()?->body, "la persona lo volvió a pedir: sale, no el último recurso\n{$traza}");
+        $this->assertNotContains('repeated_reply', (array) ($fila->metadata['risk_flags'] ?? []), $traza);
+        $this->assertArrayNotHasKey('policy_violations', $fila->metadata, "la política no lo tumba por repetir la pregunta de cierre\n{$traza}");
+    }
+
+    public function test_6c_una_pregunta_nueva_con_un_borrador_casi_copia_sigue_tumbada_por_novedad(): void
+    {
+        $this->historia0410();
+
+        // 18:10 · una pregunta NUEVA, y el modelo repite casi lo mismo: la novedad lo tumba, como hoy (con el revisor a favor y en contra).
+        foreach (['revisor a favor' => ['verdict' => 'pass', 'attempt' => 1, 'score' => 0.9, 'issues' => [], 'hard_fail' => null], 'solo estilo' => ['issues' => ['naturalness']] + self::REVISOR_PLAN] as $nombre => $revisor) {
+            Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:00', 'UTC')->addMinutes($nombre === 'solo estilo' ? 5 : 0));
+            [$m1, $t1] = $this->turno($nombre === 'solo estilo' ? '¿Tienen casilleros para guardar las cosas?' : '¿Tienen parqueadero para carros?', true);
+            $this->commit($m1, $t1, self::RESPUESTA_0410, $revisor)->assertOk();
+
+            $fila = $this->ultimaAccion();
+            $this->assertNotSame(self::RESPUESTA_0410, $this->ultimoSaliente()?->body, "{$nombre}: no se repite");
+            $this->assertContains('repeated_reply', (array) ($fila->metadata['risk_flags'] ?? []), "{$nombre}: tumbado por novedad");
+        }
+    }
+
+    /** 04:10 · la primera vez: el revisor aprueba y sale la respuesta de 172 (#9246). */
+    private function historia0410(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-01 04:10:00', 'UTC'));
+        [$m0, $t0] = $this->turno(self::PLAN_MENSUAL, true);
+        $this->commit($m0, $t0, self::RESPUESTA_0410, ['verdict' => 'pass', 'attempt' => 1, 'score' => 0.9, 'issues' => [], 'hard_fail' => null])->assertOk();
+        $this->assertSame(self::RESPUESTA_0410, $this->ultimoSaliente()?->body, 'la historia: la respuesta de las 04:10');
+    }
+
+    /** @param array<string,mixed> $a */
+    private static function ordenado(array $a): array
+    {
+        ksort($a);
+
+        return $a;
+    }
+
     // ── 5 · El contrato del revisor ───────────────────────────────────────────
 
     public function test_5_solo_estilo_en_el_vocabulario_del_revisor(): void
@@ -390,14 +504,14 @@ class CriticStyleOnlyOverrideTest extends TestCase
     }
 
     /** @param array<string,mixed> $extra p. ej. el bloque `recovery` de la rendición de n8n */
-    private function commit(MarketingMessage $m, string $token, string $borrador, array $revisor, array $extra = [], string $intent = SalesIntents::GENERAL_INFO): TestResponse
+    private function commit(MarketingMessage $m, string $token, string $borrador, array $revisor, array $extra = [], string $intent = SalesIntents::GENERAL_INFO, array $tools = []): TestResponse
     {
         return $this->postJson('/api/internal/marketing/ai/commit', $extra + [
             'source_type' => 'inbound_message', 'source_event_id' => $m->id, 'idempotency_key' => $m->meta_message_id,
             'conversation_id' => $this->conversation->id, 'decide_token' => $token,
             'proposal' => [
                 'strategy_goal' => 'resolve_objection', 'next_state' => P::GOAL_DISCOVERY, 'intent' => $intent, 'reply_draft' => $borrador,
-                'recommended_plan_id' => null, 'main_barrier' => null, 'next_best_action' => 'answer', 'confidence' => 0.9, 'tools_requested' => [],
+                'recommended_plan_id' => null, 'main_barrier' => null, 'next_best_action' => 'answer', 'confidence' => 0.9, 'tools_requested' => $tools,
             ],
             'critic' => $revisor,
         ], $this->headers());
