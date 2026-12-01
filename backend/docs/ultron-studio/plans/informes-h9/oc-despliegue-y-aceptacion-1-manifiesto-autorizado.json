@@ -1,0 +1,152 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "OC-DESPLIEGUE-Y-ACEPTACION-1",
+  "status": "DEPLOYED_VERIFIED_ACCEPTED",
+  "recordedAtUtc": "2026-12-01T20:54:16Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 01-12-2026, tras el veredicto de aceptación técnica del lead (20:41 UTC)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-01 20:44:01",
+    "verbatim": "Claude, revisé los resultados y ACEPTO FORMALMENTE EL CENTRO DE OPERACIONES DE ULTRON STUDIO.\n\nApruebo los despliegues de los pasos 1 y 2, la interfaz Operación del CRM y el simulacro AU-5, incluyendo la activación del freno, el bloqueo efectivo de respuestas y la liberación a cuatro ojos.\n\nAutorizo el cierre documental:\n\n1. Registrar la aceptación del módulo y sus evidencias técnicas.\n2. Actualizar avance.py y las matrices correspondientes, utilizando los valores que resulten del modelo de avance.\n3. Crear y subir únicamente los commits documentales necesarios en las ramas correspondientes, sin forzar.\n4. Anonimizar toda evidencia antes de incluirla en el repositorio.\n5. Confirmar que las ramas autorizadas queden sincronizadas y que producción permanezca sin cambios.\n\nNo autorizo borrar todavía los árboles temporales ni las ramas antiguas. Esa limpieza la haremos por separado.\n\nMantén General y la asignación automática apagados, la capacidad en una plaza y Sofía Voice protegida.\n\nIM-OC-1 permanece como frente independiente. Finaliza su revisión local y entrégame el resultado con los riesgos y la autorización necesaria para integrarlo; no hagas merge ni despliegue de esa corrección todavía.\n\nCuando termines, presenta el informe definitivo de cierre del Centro de Operaciones y el estado actualizado de los pendientes."
+  },
+  "deployAuthorizations": [
+    {
+      "question": "AU-3 · ¿Autoriza el despliegue controlado del PASO 1 del Centro de Operaciones (A.1 y B juntos, sin A.2), desde main 9b011038, con el kit revisado? Va por el guion de lotes, con las 5 migraciones (rol dueño), las rutas y el programador declarados. La #991 queda como única plaza; General y asignación automática, apagados; el freno de voz, echado. ¿En qué ventana? (Hora UTC; Bogotá es UTC−5.)",
+      "chosenOption": "Autorizo: 17:32 UTC (12:32 Bogotá) (Recomendado)",
+      "chosenOptionDescription": "Hago las comprobaciones previas en solo lectura y lanzo de 17:32 a 17:35 UTC si todo está en verde. Después, sonda posterior y vigilancia de 15 minutos. Usted no escribe a la #991 durante el despliegue y al terminar envía un mensaje real.",
+      "atUtc": "2026-12-01 16:42:32",
+      "id": "AU-3",
+      "step": "PASO 1"
+    },
+    {
+      "question": "Para cerrar el Centro de Operaciones: ¿acepta el PASO 1 en lo técnico (lo de A5–A8 queda en IM-OC-1, separado) y autoriza los pasos restantes? El orden sería: PASO 2 (A.2, por E.1) en la ventana de 19:32 UTC (14:32 Bogotá), después el CRM con la pantalla Operación, y después el simulacro de freno a cuatro ojos desde la pantalla. Sigue igual: una sola canaria (#991), General y asignación automática apagados, Sofía protegida y n8n sin tocar.",
+      "chosenOption": "Acepto PASO 1 y autorizo todo (Recomendado)",
+      "chosenOptionDescription": "PASO 2 a las 19:32 UTC con su kit y vigilancia; en cuanto salga en verde, despliegue del CRM (0e8b18f); después, simulacro de freno (AU-5) con dos cuentas Super Admin. Si algo no sale en verde, me detengo.",
+      "atUtc": "2026-12-01 18:30:20",
+      "id": "AU-4 · AU-9 · AU-5",
+      "step": "aceptación técnica del PASO 1; PASO 2, CRM y simulacro de freno"
+    }
+  ],
+  "drillReports": [
+    {
+      "atUtc": "2026-12-01 20:33:56",
+      "verbatim": "Claude, envié «Prueba de freno» a la conversación #991 con el freno activado.\n\nULTRON no respondió. La prueba visual fue satisfactoria.\n\nVerifica ahora en producción, en solo lectura:\n- 0 eventos de generación de IA.\n- 0 llamadas a decide.\n- 0 mensajes salientes de ULTRON.\n- Que el mensaje entrante quedó registrado.\n- Que el freno sigue echado y no hay errores inesperados.\n\nSi todo cumple, confirma que podemos continuar con la liberación a cuatro ojos del simulacro AU-5."
+    },
+    {
+      "atUtc": "2026-12-01 20:39:57",
+      "verbatim": "Claude, completamos la liberación a cuatro ojos del simulacro AU-5.\n\nLa cuenta A solicitó liberar el freno con el motivo «Fin del simulacro» y la segunda cuenta Super Admin aprobó la solicitud.\n\nVerifica en producción:\n1. Que no queden frenos activos.\n2. Que la solicitud y la aprobación estén registradas correctamente y correspondan a dos personas autorizadas distintas.\n3. Que el modo haya regresado a Canarios.\n4. Que la conversación #991 conserve su plaza y vuelva a estar autorizada.\n5. Que no existan errores nuevos.\n\nSi todo cumple, entrégame el veredicto final de aceptación técnica del Centro de Operaciones. No actives General ni la asignación automática."
+    }
+  ],
+  "deployments": [
+    {
+      "step": "PASO 1",
+      "commit": "9b0110387c5ba133be374cecedc867b7ed646b6e",
+      "via": "deploy-cierre-lote.sh --migraciones --orden=migracion-primero --rutas --programador --sin-filas --llamadas=abiertas",
+      "scriptSha256": "7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0",
+      "startUtc": "2026-12-01 17:32:24",
+      "endUtc": "2026-12-01 17:33:24",
+      "result": "LOTE DESPLEGADO SIN DESVÍOS (código 0)",
+      "backup": "/var/backups/ironbody/cierre-lote-20261201-173229",
+      "verified": "5 migraciones aplicadas al primer intento con el rol dueño; rutas 1052 → 1072; programador 53 → 55; oc-posterior.php en verde; vigilancia 17:37, 17:47 y 18:20 UTC en verde (0 errores, 0 5xx, 0 429)"
+    },
+    {
+      "step": "PASO 2",
+      "commit": "290d5007b9b9b398f407f3abe4529b8567e31b1e",
+      "via": "E.1 hotfix-backend.sh",
+      "scriptSha256": "cc00d2df103f41d4560db692e1a55dc015fc8a752386886affdd82e99c3f3730",
+      "mainPushedUtc": "2026-12-01 19:31",
+      "startUtc": "2026-12-01 19:32:23",
+      "endUtc": "2026-12-01 19:32:54",
+      "result": "CORRECCIÓN DESPLEGADA SIN DESVÍOS (código 0)",
+      "gitBlobs": {
+        "backend/app/Services/Marketing/WhatsappOutboxService.php": {
+          "before": "92ac4cbc1b1676d9605754b608f4e8ecb73d408e",
+          "after": "62c6f7f4f255897d2b0afb3ebf11f3ef8a63bf40"
+        },
+        "backend/app/Services/Marketing/MarketingMessageDispatcher.php": {
+          "before": "a53fc16755e9bb969914e9ba004ab10c226ea72e",
+          "after": "2d274f6dc95ab5541f4c4a8c5e1a190d51233ed9"
+        }
+      },
+      "routeCacheSha256Unchanged": "a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012",
+      "verified": "oc-posterior.php en verde con N2; vigilancia 19:38 y 19:47 UTC en verde (0 errores, 0 5xx, 0 fallidos, 14/14 workers)"
+    },
+    {
+      "step": "CRM",
+      "commit": "0e8b18fc9f85fb565f6d12dd1fc8a77314a423f4",
+      "via": "npm run build:prod (sellado, dirty=false) + deploy-crm.sh",
+      "scriptSha256": "b8c22a458289da4894afc35db16c258f3c2d0cc821777e6019a5689d3ea85943",
+      "startUtc": "2026-12-01 19:33:13",
+      "endUtc": "2026-12-01 19:33:30",
+      "result": "CRM PUBLICADO Y VERIFICADO",
+      "backup": "/var/backups/ironbody/crm-pre-0e8b18f-20261201-193313",
+      "verified": "version.json 0e8b18f; main-YPBZX2FW.js y el anterior en 200; /marketing/ultron-studio 200; las 5 rutas GET de la página responden 401 sin sesión"
+    },
+    {
+      "step": "Simulacro de freno AU-5",
+      "brakeId": 4,
+      "engagedUtc": "2026-12-01 20:32:14",
+      "ownerMessageUtc": "2026-12-01 20:33:01",
+      "releaseRequestedUtc": "2026-12-01 20:37:27",
+      "releasedUtc": "2026-12-01 20:39:41",
+      "result": "0 eventos hacia n8n, 0 llamadas a ai/decide|check|commit y 0 salientes con el freno echado; soltado a cuatro ojos (petición #1 approved, dos personas distintas; CHECK uoa_four_eyes); después 0 frenos, modo canary y #991 admitida; 0 errores y 0 5xx desde las 20:25 UTC",
+      "verified": "kit/oc-simulacro-freno.sh echado|suelto, oc-posterior.php completo y la sonda de estado de la vigilancia"
+    }
+  ],
+  "origin": "Centro de Operaciones de ULTRON STUDIO (la «ampliación por etapas» del bloque E del apartado 4): integrado en main con A4-20 (L9-136) en dos pasos desplegables.",
+  "baseCommit": "eafe5ab1a5ca486e48d67f454a54514034d84623",
+  "servedCommit": "290d5007b9b9b398f407f3abe4529b8567e31b1e",
+  "crmBaseCommit": "744dfc2",
+  "crmServedCommit": "0e8b18fc9f85fb565f6d12dd1fc8a77314a423f4",
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio, activa 7bef452f)"
+  },
+  "finalState": {
+    "slots": "1 (plaza 1 = #991, fijada, origen migrated)",
+    "canaryCapacity": 1,
+    "generalActive": false,
+    "canaryAutoAssign": false,
+    "paused": false,
+    "openBrakes": 0,
+    "canaryEnvVariable": "991 (solo la lee la migración 2026_12_01_100005)",
+    "callsSends": "CALLS true · SENDS false (como antes)",
+    "paymentLinksEnabled": false
+  },
+  "observations": [
+    {
+      "id": "IM-OC-1",
+      "text": "Respuestas genéricas del motor comercial en la #991 tras el PASO 1 (el revisor de n8n rechaza borradores válidos y el respaldo de general_info es la ficha del gimnasio). Anterior al módulo y sin relación causal con él. Corrección local en fix/im-oc-1, sin integrar: necesita autorización y su propia enmienda."
+    },
+    {
+      "id": "O-U7-1",
+      "text": "JSON de beneficios inválido en los planes 2 y 4: corregir antes de la activación general (AU-12)."
+    },
+    {
+      "id": "O-U7-2",
+      "text": "400 recurrente del servidor MCP de n8n (POST /mcp-server/http), visto otra vez el 01-12 de 20:31 a 20:34 UTC; ajeno a la API."
+    },
+    {
+      "id": "O-U7-3",
+      "text": "Rotación pendiente de la clave de OpenAI del laboratorio, con autorización independiente."
+    }
+  ],
+  "progress": {
+    "model": "backend/docs/ultron-studio/ops/herramientas-lead/avance.py (rama feat/ultron-studio-h9)",
+    "function": "Bloque E · ampliación por etapas: 1,00 × 4 = 4,0",
+    "blockE": "8,0 de 12",
+    "apartado4": "96,0 %",
+    "global": "75,6 % (exacto 75,60)"
+  },
+  "verdict": "Centro de Operaciones de ULTRON STUDIO ACEPTADO por el propietario el 01-12-2026 a las 20:44 UTC: PASO 1 y PASO 2 desplegados y verificados en producción, la interfaz Operación del CRM publicada y el simulacro de freno AU-5 superado en real.",
+  "notDispensed": [
+    "Ampliar plazas o la capacidad, encender la asignación automática o activar el modo General.",
+    "Integrar o desplegar la corrección de IM-OC-1.",
+    "Cualquier cambio en n8n, en los prompts o en c9.8, y cualquier llamada de Sofía Voice.",
+    "Borrar los árboles temporales o las ramas antiguas (limpieza aparte)."
+  ]
+}
