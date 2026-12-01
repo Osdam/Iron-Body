@@ -9,7 +9,7 @@
 #   bash /root/deploy-cierre-lote.sh <commit que sirve producción> <commit nuevo = origin/main> <lista>
 #        [--migraciones=<fichero> --orden=migracion-primero|codigo-primero] [--config=<fichero>] [--rutas=<fichero>]
 #        [--programador=<fichero>] [--sin-filas=<fichero>] [--bootstrap=<sha256> --marcador=<fichero>] [--solo-comprobar]
-#        [--sin-tmux]
+#        [--llamadas=abiertas] [--sin-tmux]
 #   bash /root/deploy-cierre-lote.sh <previo> <nuevo> <lista> --vuelta-atras=<directorio del respaldo> [--sin-tmux]
 # El despliegue y la vuelta atrás se niegan a correr fuera de tmux o screen (C2: un corte de ssh deja el guion a medias y
 # sin la línea PARAR); --sin-tmux lo salta a sabiendas. --solo-comprobar no toca nada y no lo exige.
@@ -41,12 +41,19 @@
 #   --marcador     UNA línea «GET api/<ruta> <código> <cabecera> <en el previo> <en el nuevo>» (presente | ausente, uno
 #                  de cada): un GET sin credenciales cuya respuesta distingue el código previo del nuevo. Lo único que
 #                  imprime de la respuesta es el código y si la cabecera está; nunca su valor. Solo con --bootstrap.
+#   --llamadas=abiertas  (no es un fichero) el operador DECLARA que VoiceCallPolicy::CALLS_ENABLED_IN_CODE está abierta
+#                  en lo que sirve producción y en el commit nuevo (lo dice la ficha del lote). Sin ella, todo como
+#                  antes: cerrada en los dos. Con ella: abierta en los DOS, y este guion sigue sin ser quien la abre
+#                  ni quien la cierra (ningún commit `voice(calls-open):` y VoiceCallPolicy.php fuera del diff). Exige
+#                  --sin-filas con una línea de voice_calls (los estados de una llamada viva): ninguna en curso, mirado
+#                  dos veces. Los envíos (OutreachSendGate), cerrados SIEMPRE. No va con --vuelta-atras.
 # Los commits, en hexadecimal (7 a 40 cifras): se resuelven y se comparan enteros.
 #
 # 0. Comprobaciones previas (si una falla: «ABORTA (no se ha tocado nada)», código 1; con --solo-comprobar termina aquí):
 #    producción en el commit previo y con el árbol limpio; tras git fetch, origin/main es EXACTAMENTE el commit nuevo y
-#    desciende del previo; ningún commit `outreach(sends-open):` ni `voice(calls-open):`; las dos constantes cerradas en
-#    los dos commits y sus ficheros sin tocar; el diff (--no-renames) coincide EXACTAMENTE con la lista; migraciones solo
+#    desciende del previo; ningún commit `outreach(sends-open):` ni `voice(calls-open):`; los envíos cerrados en los dos
+#    commits y las llamadas también (o, SOLO con --llamadas=abiertas, abiertas en los dos); los ficheros de las dos
+#    constantes, sin tocar; el diff (--no-renames) coincide EXACTAMENTE con la lista; migraciones solo
 #    las declaradas y AÑADIDAS; backend/config solo con --config; backend/routes solo con --rutas (console.php, con
 #    --programador); de bootstrap solo app.php, con --rutas y únicamente para montar un fichero de rutas nuevo, o con
 #    --bootstrap y exactamente la huella declarada; nada de composer ni vendor. En el servidor: los workers esperados en
@@ -128,6 +135,7 @@ CACHE_RUTAS=bootstrap/cache/routes-v7.php
 CACHE_CONFIG=bootstrap/cache/config.php
 VCP=backend/app/Services/Voice/VoiceCallPolicy.php
 OSG=backend/app/Services/Outreach/Run/OutreachSendGate.php
+VOZ_TABLA=voice_calls
 RE_SENDS='^outreach\(sends-open\):'
 RE_CALLS='^voice\(calls-open\):'
 DIR_MIG=backend/database/migrations
@@ -154,7 +162,7 @@ RE_SHA256='^[0-9a-f]{64}$'
 RE_MARCADOR='^GET api/[a-z0-9_-]+(/[a-z0-9_-]+)* [1-5][0-9][0-9] [a-z0-9][a-z0-9-]{0,63} (presente|ausente) (presente|ausente)$'
 
 uso() {
-  echo "uso: bash $GUION <commit que sirve producción> <commit nuevo = origin/main> <lista> [--migraciones=<f> --orden=migracion-primero|codigo-primero] [--config=<f>] [--rutas=<f>] [--programador=<f>] [--sin-filas=<f>] [--bootstrap=<sha256> --marcador=<f>] [--solo-comprobar] [--sin-tmux]"
+  echo "uso: bash $GUION <commit que sirve producción> <commit nuevo = origin/main> <lista> [--migraciones=<f> --orden=migracion-primero|codigo-primero] [--config=<f>] [--rutas=<f>] [--programador=<f>] [--sin-filas=<f>] [--bootstrap=<sha256> --marcador=<f>] [--llamadas=abiertas] [--solo-comprobar] [--sin-tmux]"
   echo "     bash $GUION <previo> <nuevo> <lista> --vuelta-atras=<respaldo> [--sin-tmux]"
   echo "     Despliegue y vuelta atrás, solo dentro de tmux o screen (un corte de ssh los dejaría a medias sin aviso);"
   echo "     --sin-tmux lo salta a sabiendas. --solo-comprobar no toca nada y no lo exige."
@@ -163,7 +171,7 @@ uso() {
 # ── Argumentos ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [ "$#" -ge 3 ] || { uso; echo "no se ha tocado nada"; exit 2; }
 PREVIO=$1; NUEVO=$2; LISTA=$3; shift 3
-MODO=despliegue; BK=""; ORDEN=""; SIN_TMUX=0
+MODO=despliegue; BK=""; ORDEN=""; SIN_TMUX=0; LLAMADAS=cerrada
 F_migraciones=""; F_config=""; F_rutas=""; F_programador=""; F_sin_filas=""; F_marcador=""; BOOT_SHA=""
 for a in "$@"; do
   case "$a" in
@@ -171,6 +179,7 @@ for a in "$@"; do
     --vuelta-atras=?*) [ "$MODO" = despliegue ] || { uso; echo "--vuelta-atras va sola; no se ha tocado nada"; exit 2; }; MODO=vuelta; BK=${a#--vuelta-atras=} ;;
     --orden=migracion-primero|--orden=codigo-primero) [ -z "$ORDEN" ] || { echo "--orden repetido; no se ha tocado nada"; exit 2; }; ORDEN=${a#--orden=} ;;
     --sin-tmux) SIN_TMUX=1 ;;
+    --llamadas=abiertas) LLAMADAS=abierta ;;
     --bootstrap=?*)
       [ -z "$BOOT_SHA" ] || { echo "--bootstrap repetido; no se ha tocado nada"; exit 2; }
       BOOT_SHA=${a#--bootstrap=}
@@ -187,7 +196,7 @@ done
 [[ "$PREVIO" =~ $RE_COMMIT ]] && [[ "$NUEVO" =~ $RE_COMMIT ]] || { echo "los commits van en hexadecimal, de 7 a 40 cifras (git rev-parse --short=8 …); no se ha tocado nada"; exit 2; }
 case "$LISTA" in /*) ;; *) LISTA="$PWD/$LISTA" ;; esac
 if [ "$MODO" = vuelta ]; then
-  [ -z "$ORDEN$F_migraciones$F_config$F_rutas$F_programador$F_sin_filas$F_marcador$BOOT_SHA" ] || { uso; echo "la vuelta atrás lee las declaraciones del respaldo: no se le pasan; no se ha tocado nada"; exit 2; }
+  [ -z "$ORDEN$F_migraciones$F_config$F_rutas$F_programador$F_sin_filas$F_marcador$BOOT_SHA" ] && [ "$LLAMADAS" = cerrada ] || { uso; echo "la vuelta atrás lee las declaraciones del respaldo: no se le pasan; no se ha tocado nada"; exit 2; }
 else
   if [ -n "$F_migraciones" ]; then [ -n "$ORDEN" ] || { echo "--migraciones exige --orden=migracion-primero|codigo-primero (la ficha del lote lo dice); no se ha tocado nada"; exit 2; }
   else [ -z "$ORDEN" ] || { echo "--orden solo va con --migraciones; no se ha tocado nada"; exit 2; }; fi
@@ -884,6 +893,12 @@ if [ -n "$F_config" ]; then m=$(valida_config "$F_config") || aborta "--config: 
 if [ -n "$F_rutas" ]; then m=$(valida_rutas "$F_rutas") || aborta "--rutas: $m"; fi
 if [ -n "$F_programador" ]; then m=$(valida_programador "$F_programador") || aborta "--programador: $m"; fi
 if [ -n "$F_sin_filas" ]; then m=$(valida_sin_filas "$F_sin_filas") || aborta "--sin-filas: $m"; fi
+# --llamadas=abiertas: con las llamadas abiertas puede haber una viva, y este guion reinicia el worker de la voz y rehace
+# las cachés. Por eso la declaración arrastra --sin-filas con los estados vivos de voice_calls (los de la ficha), que el
+# paso 0 y el instante antes del primer cambio exigen a cero. Sin tubería hacia grep -q (m1).
+if [ "$LLAMADAS" = abierta ]; then
+  { [ -n "$F_sin_filas" ] && grep -q "^$VOZ_TABLA " <<< "$(decl "$F_sin_filas")"; } || aborta "--llamadas=abiertas exige --sin-filas con una línea de $VOZ_TABLA (los estados de una llamada viva, los de la ficha del lote): con las llamadas abiertas no se despliega sin comprobar que no hay ninguna en curso"
+fi
 if [ -n "$F_marcador" ]; then m=$(lee_marcador "$F_marcador") || aborta "--marcador: $m"; lee_marcador "$F_marcador" > /dev/null; fi
 [ -z "$BOOT_SHA" ] || say "   declaraciones de PT-19: bootstrap/app.php con huella ${BOOT_SHA:0:16}… (--bootstrap) · marcador $F_marcador: GET api/$MC_RUTA → $MC_CODIGO, $MC_CAB $MC_ANTES en el previo y $MC_DESPUES en el nuevo"
 g rev-parse --is-inside-work-tree > /dev/null 2>&1 || aborta "$APP no es un checkout de git"
@@ -904,8 +919,13 @@ while IFS= read -r l; do
   if [[ $s =~ $RE_SENDS ]]; then aborta "el commit ${l:0:8} abre los envíos de la automatización (\`outreach(sends-open):\`): nunca por este guion"; fi
   if [[ $s =~ $RE_CALLS ]]; then aborta "el commit ${l:0:8} abre las llamadas (\`voice(calls-open):\`): solo deploy-h8-backend-fase1.sh --fase=4a"; fi
 done <<< "$COMMITS"
+# Las llamadas: el MISMO estado en los dos lados, y el declarado: cerrada (sin declarar nada, como siempre) o abierta
+# (--llamadas=abiertas). Este guion nunca es quien las abre ni quien las cierra: arriba, ningún commit
+# `voice(calls-open):`; abajo, VoiceCallPolicy.php fuera del diff. Los envíos no tienen declaración: cerrados SIEMPRE.
+if [ "$LLAMADAS" = abierta ]; then MOTIVO_LLAMADAS="--llamadas=abiertas declara las llamadas ABIERTAS en los dos lados: este guion ni las abre ni las cierra"
+else MOTIVO_LLAMADAS="este guion solo despliega con las llamadas cerradas en los dos lados; abiertas en los dos y sin tocar, solo con --llamadas=abiertas y si la ficha del lote lo dice"; fi
 for lado in "$P" "$N"; do
-  e=$(estado_constante "$lado" "$VCP" CALLS_ENABLED_IN_CODE); [ "$e" = cerrada ] || aborta "VoiceCallPolicy::CALLS_ENABLED_IN_CODE en $(corto "$lado"): $e (este guion solo despliega con las llamadas cerradas en los dos lados)"
+  e=$(estado_constante "$lado" "$VCP" CALLS_ENABLED_IN_CODE); [ "$e" = "$LLAMADAS" ] || aborta "VoiceCallPolicy::CALLS_ENABLED_IN_CODE en $(corto "$lado"): $e ($MOTIVO_LLAMADAS)"
   e=$(estado_constante "$lado" "$OSG" SENDS_ENABLED_IN_CODE); [ "$e" = cerrada ] || aborta "OutreachSendGate::SENDS_ENABLED_IN_CODE en $(corto "$lado"): $e (este guion solo despliega con los envíos cerrados en los dos lados)"
 done
 # La lista: EXACTAMENTE el diff (--no-renames: un renombrado lleva el nombre viejo y el nuevo), línea a línea.
@@ -980,7 +1000,8 @@ cuenta() { printf '%s\n' "$DIFF_ORD" | grep -cE "$1" || true; }
 say "   producción $(corto "$P") limpia · origin/main $(corto "$N") · $K commit(s) · $NF_TOTAL ficheros = la lista: $(cuenta '^backend/app/') de backend/app · $(cuenta '^backend/config/') de config · $(cuenta '^backend/routes/') de routes · $(cuenta "^$DIR_MIG/") migración(es) · $(cuenta '^backend/bootstrap/') de bootstrap · $(cuenta '^backend/tests/') de tests · $(cuenta '^backend/docs/') de docs · $(cuenta '^(backend/(app|config|routes|database|bootstrap|tests|docs)/)' | awk -v t="$NF_TOTAL" '{print t - $1}') otros"
 say "   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config $([ "$HAY_CONFIG" = 1 ] && echo "con --config" || echo "sin cambios") · rutas HTTP $([ "$HAY_RUTAS$HAY_BOOT" != 00 ] && echo "con --rutas${RUTAS_NUEVAS:+ (fichero nuevo:$RUTAS_NUEVAS, montado en bootstrap/app.php)}" || echo "sin cambios") · programador $([ "$HAY_CONSOLA" = 1 ] && echo "con --programador" || echo "sin cambios en routes/console.php")"
 [ -z "$BOOT_SHA" ] || say "   bootstrap/app.php: sha256 en $(corto "$N") = la declarada con --bootstrap (${BOOT_SHA:0:16}…): el fichero revisado, byte a byte; sin caché que lo contenga: lo prueba el marcador"
-say "   constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en $(corto "$P") y en $(corto "$N"); los dos ficheros sin cambios"
+if [ "$LLAMADAS" = abierta ]; then say "   constante de llamadas (VoiceCallPolicy): ABIERTA en $(corto "$P") y en $(corto "$N"), declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cambios"
+else say "   constantes de llamadas (VoiceCallPolicy) y de envíos (OutreachSendGate): cerradas en $(corto "$P") y en $(corto "$N"); los dos ficheros sin cambios"; fi
 while IFS= read -r l; do if [ -n "$l" ]; then say "      ${l:0:8} $(printf '%s' "${l#* }" | cut -c1-110)"; fi; done <<< "$(printf '%s\n' "$COMMITS" | sed -n 1,12p)"
 [ "$K" -le 12 ] || say "      … y $((K - 12)) commit(s) más"
 

@@ -1,7 +1,7 @@
 # Despliegue por lotes del cierre de ULTRON STUDIO (`deploy-cierre-lote.sh`)
 
 **Fecha:** 22-11-2026; el orden del cierre operativo, 23-11-2026. **Autor:** `devops`. **Estado:** lote 2 **DESPLEGADO** en producción (`fddd3450`, 14:58 UTC, sin desvíos: `evidencia-h9/2026-11-22/05-lote-2-despliegue.txt`). **El ORDEN DEL CIERRE OPERATIVO (§5 quater: siete unidades, de PT-19 a PT-15, una por `N` y cada una con la autorización del propietario) está PREPARADO Y ENSAYADO ENCADENADO EN LOCAL, NO EJECUTADO** (`evidencia-h9/2026-11-23/01-ensayo-de-la-cadena-de-despliegues.txt`). Sin `ssh` ni push. La **unidad 6 (voz)** solo con la **autorización específica del propietario**.
-**Guion:** `ops/deploy-cierre-lote.sh`, con las correcciones de la revisión independiente (`plans/informes-cierre/informe-reviewer-guion.md`: C1–C3, m1–m9), la enmienda de PT-19 (`--bootstrap` y `--marcador`; sin ellas, todo igual) y la de la unidad 2b (`texto:<palabra>` admite «.»: `gpt-4.1-mini`) · **huella sha256 `db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a`** (con PT-19 y sin 2b, `ca03c1b5…`; antes de PT-19, `7c7298d8…`; la que desplegó el lote 2, `6911f61a…`). **La enmienda de 2b está pendiente de revisión** (reviewer y security), como lo estuvo la de PT-19. **Declaraciones:** `ops/cierre-lotes/{pt-19,lote-5,pt-17,lote-4,pt-16,lote-3,pt-15}/` (las siete unidades) y `lote-2/`. **Banco:** `ops/banco-cierre/`.
+**Guion:** `ops/deploy-cierre-lote.sh`, con las correcciones de la revisión independiente (`plans/informes-cierre/informe-reviewer-guion.md`: C1–C3, m1–m9), la enmienda de PT-19 (`--bootstrap` y `--marcador`; sin ellas, todo igual) la de la unidad 2b (`texto:<palabra>` admite «.»: `gpt-4.1-mini`) y la de la unidad 7 (`--llamadas=abiertas`, §2 bis; sin ella, todo igual) · **huella sha256 `7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0`** (sin la de la unidad 7, `db4bc1f5…`; con PT-19 y sin 2b, `ca03c1b5…`; antes de PT-19, `7c7298d8…`; la que desplegó el lote 2, `6911f61a…`). **La enmienda de 2b está pendiente de revisión** (reviewer y security), como lo estuvo la de PT-19; **la de la unidad 7 la revisaron los dos el 30-11-2026** (apto con condiciones: §5 quater, unidad 7). Si el guion de `N` no da esta huella, PARAR. **Declaraciones:** `ops/cierre-lotes/{pt-19,lote-5,pt-17,lote-4,pt-16,lote-3,pt-15}/` (las siete unidades) y `lote-2/`. **Banco:** `ops/banco-cierre/`.
 **Marcas:** **[C]** comprobado (ensayo o lectura del código) · **[L]** leído en un documento o una memoria · **[S]** supuesto, sin verificar.
 
 ## 0. En cinco líneas
@@ -46,6 +46,16 @@ done
 ```
 
 En el servidor: `tmux new -s lote$L` (o `tmux attach`), y ahí, primero `--solo-comprobar` (esa no exige tmux) y, con la orden, la misma línea sin esa bandera. **Fuera de tmux el despliegue y la vuelta atrás se niegan** (código 2); `--sin-tmux` lo salta a sabiendas y queda como AVISO en el registro.
+
+### 2 bis. `--llamadas=abiertas` (enmienda de la unidad 7, guion `7a2fc9e3…`)
+
+Declara que `VoiceCallPolicy::CALLS_ENABLED_IN_CODE` está **abierta** en el commit que sirve producción y en el nuevo (abierta desde A1, 24-11). Sin la opción, todo como antes: cerrada en los dos lados, y con la constante abierta el guion aborta (1). Con ella, abierta en los DOS; el guion sigue sin ser quien la abre o la cierra (ningún commit `voice(calls-open):` y `VoiceCallPolicy.php` fuera del diff) y los envíos (`OutreachSendGate`), cerrados siempre. Condiciones [C, banco del 29-11; revisión de seguridad del 30-11]:
+
+1. **La ficha del lote la dice.** Solo admite `abiertas`: `=cerradas`, vacía u otro valor → código 2. **No va con `--vuelta-atras`** (código 2): la vuelta lee las declaraciones del respaldo.
+2. **Exige `--sin-filas` con una línea de `voice_calls`** (si no, aborta): ninguna llamada viva, mirado en el paso 0 y justo antes del primer cambio. El guion solo mira que la línea **empiece** por `voice_calls `; **la línea exacta, `voice_calls status requested,ambiguous,dialing,active` (= `VoiceCall::LIVE`), la exige la ficha o su kit** (NB-1; el de la unidad 7 la compara literal antes de subir nada).
+3. **El freno de voz echado** mientras dura: con él suelto podría empezar una llamada entre la segunda comprobación y el `queue:restart` (2–5 s). Lo comprueba el kit, no el guion.
+4. **No se reutiliza en un lote que traiga ficheros de voz o de telefonía** sin enmendar antes el guion o la ficha (NB-2): con la constante abierta deciden `config/voice.php`, `VoiceBrake` y las puertas, y el guion solo fija `VoiceCallPolicy.php`.
+5. **La primera ejecución en el servidor es su `--solo-comprobar`** (bash 5 y mawk; el banco solo tiene bash 3.2). Quien sube este guion conserva el anterior al lado (`/root/deploy-cierre-lote.sh.anterior-<8 cifras>`); sin la opción se comporta como `db4bc1f5…`.
 
 ## 3. Lote 2: gobierno, motores y aviso de pagos — DESPLEGADO (22-11-2026, `45b53023 → fddd3450`)
 
@@ -185,7 +195,7 @@ curl -s -o /dev/null -D - -H 'Accept: application/json' https://api.ironbodyneiv
 | 4 | **Lote 4** · `integracion/consent` `ba4b143e` | `lote-4/`: `--migraciones --orden=migracion-primero --config --rutas` | `tabla outreach_consents`, **deshacer** | 6 `legal.*=null` y `complaints.per_account_per_day=null` | 6 rutas de administración nuevas, sin llaves asignadas (§5) | Privilegios uno a uno; 1046 → 1052 rutas; la GET nueva → 401; `auth:coverage` vacío | Cachés y código; la tabla, solo vacía |
 | 5 | **PT-16** · `cierre/pagos-guarda-iva` `e1c2af3c` | `pt-16/`: **ninguna** | — | — | Solo con `billing.pricing.v2_enabled` = `true`: el cobro manual de un plan con IVA adicional deja de chocar con la regla del precio crudo | Antes y después, `config:show billing.pricing.v2_enabled`; un cobro manual, la persona | Código |
 | 6 | **Voz: lote 3 + PT-14** · `cierre/voz-catalogo` `e610d035` · **autorización específica del propietario** | `lote-3/`: `--migraciones --orden=migracion-primero --config` | `transicion voice_calls vc_status_forward ambiguous>failed_to_start` (**deshacer**) y `columna plans commercial_sale_by bigint` (**conservar**; la otra y las dos llaves, a mano) | `voice.number.shared_with_messaging=false` | Ninguna llamada posible (§4); **el nombre y los beneficios de un plan vendible, solo con `plans.commercial_text` (por defecto, solo Super Admin)** | `voice:doctor`; la consulta de las dos columnas y las dos llaves (abajo) | Código; el disparador; las columnas y sus llaves se quedan |
-| 7 | **PT-15** · `cierre/planes-condiciones` `a994b050` | `pt-15/`: `--config --rutas` (diferencia vacía) | — | `automation.rate_limits.marketing_ai_check=60` | `ai/check` en su propio cubo (60 por minuto): ya no gasta el del asesor | **`route:list -v --path=internal/marketing/ai/check`** con `throttle:internal-marketing-ai-check`; la sonda | Cachés y código: `ai/check` vuelve al cubo del asesor |
+| 7 | **PT-15, EN DOS PASOS (30-11)** · paso 1 `N1` por `hotfix-backend.sh` (la aplicación y el limitador registrado, sin ruta); paso 2 `N2` por este guion | `pt-15/`: `--config --rutas` (diferencia vacía) `--sin-filas --llamadas=abiertas` | — | `automation.rate_limits.marketing_ai_check=60` | `ai/check` en su propio cubo (60 por minuto): ya no gasta el del asesor | `route:list -v` con `throttle:internal-marketing-ai-check`; `ai/check` por nginx y FPM, 422 con tope 60 | **Primero el paso 2** (cachés y código: `ai/check` vuelve al cubo del asesor); después, si hace falta, el 1 |
 
 **Fusiones en `main`** [C, en el clon de la cadena]: las unidades 1 a 5 entran sin choques. La **3** lleva, además de la rama, el pegamento del laboratorio: el commit `c4323242` de `integracion/final` (`StudioLabEngineFlow::COMPILER = 5` y dos pruebas), que entra limpio (`cherry-pick -x`). Sin él, `StudioLabEngineFlowParityTest` falla con el compilador 5. La **6** choca en `AuthorizationMap.php` y en `UltronStudioEngineReadOnlyTest.php`; la **7**, en `ULTRON_STUDIO_H5_CONTRACT.md`. Los tres choques se resuelven con los guiones del lead (`resuelve-fusion-pt14.py` y `resuelve-contrato.py`), que conservan las dos partes, y el resultado es byte a byte el de `integracion/final`. **Lo que `integracion/final` tiene y la cadena no** [C]: una prueba, `tests/…/UltronRecorridoWhatsappSimuladoTest.php` (PT-12, `14a99e69`, un commit hecho directamente en `integracion/final`, que no está en ninguna rama de unidad). No es producto ni cambia ninguna lista, pero si se quiere en `main` hay que llevarla aparte.
 
@@ -199,7 +209,7 @@ N=$(git rev-parse --short=8 origin/main)
 git merge-base --is-ancestor "$P" "$N" && echo "avance rápido"
 diff <(git diff --name-only --no-renames "$P" "$N" | grep -v '^backend/docs/' | LC_ALL=C sort) \
      <(git show "$N:backend/docs/ultron-studio/ops/cierre-lotes/$U/fuera-de-docs.txt" | grep -v '^#') && echo "fuera de docs/: lo de la unidad, exacto"
-git show "$N:backend/docs/ultron-studio/ops/deploy-cierre-lote.sh" | shasum -a 256         # db4bc1f5… (si no, PARAR)
+git show "$N:backend/docs/ultron-studio/ops/deploy-cierre-lote.sh" | shasum -a 256         # 7a2fc9e3… desde la unidad 7, paso 2 (db4bc1f5… hasta la 6). Si no, PARAR
 git show "$N:backend/docs/ultron-studio/ops/deploy-cierre-lote.sh" \
   | ssh ironbody-vps 'umask 077; cat > /root/deploy-cierre-lote.sh && chmod 700 /root/deploy-cierre-lote.sh && sha256sum /root/deploy-cierre-lote.sh'
 git diff --name-only --no-renames "$P" "$N" | ssh ironbody-vps "umask 077; mkdir -p /root/cierre-$U && cat > /root/cierre-$U/lista.txt && sha256sum /root/cierre-$U/lista.txt"
@@ -317,24 +327,39 @@ sudo -u postgres psql -X -Atq -d ironbody \
 #           plans_commercial_sale_by_foreign → admins · ON DELETE n · validada true / plans_commercial_text_by_foreign → … true
 ```
 
-### Unidad 7 · PT-15: las condiciones previas a ampliar WhatsApp
+### Unidad 7 · PT-15: las condiciones previas a ampliar WhatsApp — EN DOS PASOS (30-11-2026)
 
-**Alcance** [C, frente a la unidad 6: 11 ficheros, 9 fuera de `docs/`]: `routes/marketing.php` (`POST api/internal/marketing/ai/check` pasa a su propio grupo, con el mismo secreto, `automation.internal`, y el limitador `throttle:internal-marketing-ai-check`; **ninguna ruta nueva ni quitada**), `config/automation.php` (`rate_limits.marketing_ai_check`, 60 por defecto), `AppServiceProvider` (el limitador nuevo, por minuto y con su propio cubo) y `CommercialTurnPolicy` (C-1: una petición del panorama vale solo si acaba ahí), más 5 pruebas. La fusión choca en el contrato del H5 y se resuelve con `resuelve-contrato.py` [C].
+**Alcance** [C, la candidata del 30-11 sobre `aac0871a`]: la condición 2 de PT-15 (`ai/check` en su propio cubo: el limitador en `AppServiceProvider`, la clave en `config/automation.php` y la ruta en `routes/marketing.php`, los tres byte a byte los de `a994b050`) y, con ella, la memoria tras el respaldo, el «Sí» suelto y la regla de agradecer (compilador 9). **Ninguna ruta nueva ni quitada; sin migraciones.**
+
+**Por qué en dos pasos** [C, banco del 29-11]: con el limitador, la clave y la ruta en el mismo despliegue, entre el `merge` y el final de `route:cache` una petición a `ai/check` podía cargar las rutas nuevas (que nombran `internal-marketing-ai-check`) con el `AppServiceProvider` anterior todavía en OPcache (`revalidate_freq` = 2 s): **500** (`MissingRateLimiterException`, `ThrottleRequests.php:207`), y el guion terminaba con **3, «DESVÍO»**, porque la traza no nombra ningún fichero del diff (1 de 4 despliegues con tráfico continuo). Falla cerrado (500, nunca sin puerta ni sin límite), pero es un error en producción y un 3 que hay que reconocer a mano. **En dos pasos el proveedor ya registra el limitador y no cambia cuando llega la ruta que lo nombra: esa ventana no existe** (ensayo del 30-11, §8).
+
+| Paso | Commit | Vía | Fuera de `docs/` |
+|---|---|---|---|
+| 1 | `N1`, integración 1 en `main` | `hotfix-backend.sh` (E.1), como los despliegues del 29-11: no admite rutas ni configuración y no rehace cachés | 13: `AppServiceProvider.php` (el limitador, **registrado sin que ninguna ruta lo nombre**), `CommercialTurnPolicy.php`, `ConversationMemory.php`, `ConversationMemoryService.php`, `UltronCommercialDeliveryReceipt.php`, `UltronCommitService.php` y 7 de pruebas |
+| 2 | `N2`, integración 2 en `main` | este guion (`7a2fc9e3…`), con el kit `comprobacion-produccion/unidad-7/` | 4: `config/automation.php`, `routes/marketing.php`, `LimitadoresInternosTest.php` e `InternalSecretAuthoritySurfaceTest.php`. En `docs/`, el guion, `cierre-lotes/pt-15/sin-filas.txt` (nuevo) y `fuera-de-docs.txt` (rehecho: esos 4) |
+
+**Paso 1**: `hotfix-backend.sh aac0871 <N1, 7 cifras> <cada ruta del diff aac0871a..N1, una a una>` (las 13 de fuera de `docs/` y los documentos de sus enmiendas: ese guion exige en su lista TODO fichero del diff); después, `comprobacion-produccion/verificacion-tras-e1.sh` (rama de documentación). Su vuelta (`git checkout --detach aac0871` y `queue:restart`), **solo con el paso 2 sin desplegar o ya vuelto**: la orden del kit (`LEEME.md`, «Vuelta atrás», 2), encadenada a su comprobación, no la que imprime ese guion, que no mira la caché de rutas (abajo).
+
+**Paso 2**: desde el Mac, el kit (`LEEME.md`: `u7-previas.sh`, `u7-fase.sh antes`, la subida de `N2` y `u7-desplegar.sh`, que sube el guion de `N2`, las declaraciones y la lista, y lanza en tmux):
 
 ```bash
-# en tmux new -s u7
-bash /root/deploy-cierre-lote.sh $P $N /root/cierre-pt-15/lista.txt \
-  --config=/root/cierre-pt-15/config.txt --rutas=/root/cierre-pt-15/rutas.txt [--solo-comprobar]
+# en el servidor, en tmux new -s u7p2 (lo abre u7-desplegar.sh, tras su --solo-comprobar con código 0)
+bash /root/deploy-cierre-lote.sh <N1> <N2> /root/cierre-pt-15/lista.txt \
+  --config=/root/cierre-pt-15/config.txt --rutas=/root/cierre-pt-15/rutas.txt \
+  --sin-filas=/root/cierre-pt-15/sin-filas.txt --llamadas=abiertas [--solo-comprobar]
 ```
 
 | Qué | Detalle |
 |---|---|
-| Impacto | `ai/check` deja de gastar el cupo del asesor (120 por minuto) y tiene el suyo (60 por minuto): el `commit` de un turno del Studio ya no recibe un 429 por las comprobaciones del mismo turno. Si se agota, n8n trata el 429 como «no reescribir» y el turno sigue. El asesor deja de dar la lista de planes ante preguntas por una característica («¿qué planes tienen sauna?»): esas las contesta el modelo |
-| Configuración | `automation.rate_limits.marketing_ai_check=60`: el paso 0 tiene que dar `ausente` (la clave no existe hoy) y el paso 4, `60`. **Si el entorno de producción ya tuviera `MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE`, PARAR y preguntar** |
-| Rutas | `--rutas` con la diferencia **vacía** (`rutas.txt` solo lleva comentarios): `route:cache`, `route:list` sin ninguna diferencia (1052 → 1052 en el banco) y `auth:coverage --unmapped` vacío. **El guion compara «MÉTODO uri» y no ve el limitador** |
-| Antes y después (obligatorio) | **`cd /var/www/api/backend && sudo -u www-data php artisan route:list -v --path=internal/marketing/ai/check`**: después, la ruta con `automation.internal` y **`throttle:internal-marketing-ai-check`**; antes y tras la vuelta, `throttle:internal-marketing-ai` [C en el banco]. Y **la sonda** con las clases de `N`: `HUELLA` **`ff5042f4fb3910f6`** (la del banco), con 215 expresiones y 0 que no compilan. Es la misma huella que en las unidades 2 y 3: su corpus fijo no ejercita los casos nuevos, así que la sonda mide la compatibilidad del PCRE, no el comportamiento. Esta unidad trae `\p{L}` y `\p{N}` nuevos en `CommercialTurnPolicy`, y el PCRE de producción no es el local |
+| Impacto | `ai/check` deja de gastar el cupo del asesor (120 por minuto) y tiene el suyo (60 por minuto, global): el `commit` de un turno del Studio ya no recibe un 429 por las comprobaciones del mismo turno; agotado, n8n trata el 429 como «no reescribir» y el turno sigue. Como en todos los lotes, las dos cachés de toda la API se rehacen (1–3 s sin caché: más lento, no roto) y los 14 workers se reinician; nada se para (ni FPM ni nginx se recargan) |
+| Configuración | `automation.rate_limits.marketing_ai_check=60`: el paso 0 tiene que dar `ausente` y el 4, `60`. **Si el entorno de producción ya tuviera `MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE`, PARAR y preguntar** |
+| Rutas | `--rutas` con la diferencia **vacía**: `route:cache`, `route:list` sin diferencia (1052 → 1052) y `auth:coverage --unmapped` vacío. El guion compara «MÉTODO uri» y **no ve el limitador** |
+| Llamadas | Abiertas en el código desde A1: **`--llamadas=abiertas`** (§2 bis), con `--sin-filas` = exactamente `voice_calls status requested,ambiguous,dialing,active` (el kit lo compara literal: NB-1) y el freno de voz echado (las previas) |
+| Antes (las previas del kit) | Producción sirve `N1`; **el limitador ya está en el código servido**: el `AppServiceProvider` en disco con el blob de `N1` (`fc7829c6…`), más viejo que `revalidate_freq` + 30 s y con OPcache revalidando (también los `php_admin_value` de un pool), la caché de rutas sin nombrarlo, y `RateLimiter::limiter('internal-marketing-ai-check')` → 60 por 60 s con su clave. El proveedor, idéntico en `N1` y `N2` |
+| Antes y después (obligatorio) | `cd /var/www/api/backend && sudo -u www-data php artisan route:list -v --path=internal/marketing/ai/check`: antes y tras la vuelta, `throttle:internal-marketing-ai`; después, `throttle:internal-marketing-ai-check`. **`ai/check` por nginx y FPM** (`u7-sonda-ai-check.php`, NB-3: con el secreto y cuerpo `{}`; la validación lo rechaza antes de nada): **422 con tope 120** antes y **422 con tope 60** después; el lanzador sale con **6** si el guion da 0 y la sonda no |
 | Bloqueos | Ninguno; `route:cache` y `config:cache` como `www-data` |
-| Vuelta atrás | Cachés y código: `ai/check` vuelve al cubo del asesor (el 429 del `commit` puede volver) |
+| Vuelta atrás | **Siempre el paso 2 antes que el 1.** Paso 2: `bash /root/deploy-cierre-lote.sh <N1> <N2> /root/cierre-pt-15/lista.txt --vuelta-atras=<respaldo>`, sin más declaraciones: las cachés del respaldo y el código de `N1`; `ai/check` vuelve al cubo del asesor y el limitador queda registrado, sin ruta. Paso 1, solo después y si hace falta, con la orden del kit, que antes comprueba `HEAD` = `N1` y `grep -c internal-marketing-ai-check …/bootstrap/cache/routes-v7.php` = `0` y no toca nada si no se cumple. **Al revés no**: con la caché de rutas del paso 2 y el `AppServiceProvider` de `aac0871a`, todo `ai/check` da 500 hasta rehacer la caché (`hotfix-backend.sh` no la toca) [C, banco del 30-11]. En `main`: `git revert -m 1 <N2>` y después, si acaso, `git revert -m 1 <N1>` |
+| «3 · DESVÍO» | El conocido, `MissingRateLimiterException` en `ai/check`, era del despliegue en uno. En dos pasos no debe salir; si sale, el FPM no servía el proveedor del paso 1: decide la sonda de `ai/check` (un 500 que se repite → vuelta atrás del paso 2) |
 | Después (una persona) | En n8n, ningún 429 nuevo en `commit`; las llamadas a `ai/check` con los códigos de siempre |
 
 ## 6. Si no termina en verde
@@ -343,7 +368,7 @@ bash /root/deploy-cierre-lote.sh $P $N /root/cierre-pt-15/lista.txt \
 |---|---|---|
 | **1** `ABORTA (no se ha tocado nada)` | Falló una comprobación previa (incluidas la autoprueba del analizador de errores y `--sin-filas`) | Leer el motivo y corregir la causa; nunca se salta una comprobación |
 | **2** | Uso, un respaldo que no cuadra con su `SHA256SUMS`, o **fuera de tmux/screen** | Revisar la orden; entrar en tmux |
-| **3** `LOTE DESPLEGADO CON DESVÍO` | Todo en verde salvo errores nuevos **ajenos al diff** (ninguno nombra un fichero del lote). Producción en `<N>` | Mirar en `laravel.log` las entradas que lista (clase y fichero:línea). Si son del despliegue, la vuelta atrás que imprime el guion; si son ajenas, seguir con la vigilancia |
+| **3** `LOTE DESPLEGADO CON DESVÍO` | Todo en verde salvo errores nuevos **ajenos al diff** (ninguno nombra un fichero del lote). Producción en `<N>` | Mirar en `laravel.log` las entradas que lista (clase y fichero:línea). Si son del despliegue, la vuelta atrás que imprime el guion; si son ajenas, seguir con la vigilancia. **Uno conocido:** `MissingRateLimiterException` en `ai/check` al desplegar a la vez un limitador y la ruta que lo nombra (unidad 7, «3 · DESVÍO»): por eso esa unidad va en dos pasos |
 | **4** `VUELTA ATRÁS AUTOMÁTICA HECHA` | Falló una migración, el `merge`, una caché o una comprobación posterior (o un error nuevo **nombra un fichero del diff**). Producción en `<P>` | Diagnosticar con `registro.log` y `migracion-*-intento-*.log` del respaldo; no repetir sin la causa |
 | **5** `PARAR` | La vuelta atrás no quedó limpia, o una salida inesperada a medias | Ver abajo |
 
@@ -359,7 +384,7 @@ bash /root/deploy-cierre-lote.sh $P $N /root/cierre-pt-15/lista.txt \
 - `production.ERROR` nuevos en `laravel.log` desde la hora del despliegue; si el guion salió con 3, las entradas que listó (clase y fichero:línea) y si se repiten.
 - `failed_jobs` desde la hora del despliegue; 5xx en `access.log`.
 - Lote 3: `voice:doctor` como antes. Lote 4: ningún 5xx en `/api/admin/commercial-automation/`. Lote 5: `publication-check` con salida 0 y el `labGate` de la canaria igual (§5 bis).
-- Orden del cierre (§5 quater). Unidad 2: las 6 banderas y el modelo en `lab/status`. Unidad 3: `ultron:prompt-trace` (`compiler_changed` en la canaria es lo esperado) y los turnos de la canaria sin mudos. Unidad 5: un cobro manual, si V2 está encendido. Unidad 6: la consulta de las dos columnas y las dos llaves, y ningún 403 inesperado en `PUT …/plans` (la llave nueva). Unidad 7: `route:list -v` y ningún 429 nuevo en `commit`.
+- Orden del cierre (§5 quater). Unidad 2: las 6 banderas y el modelo en `lab/status`. Unidad 3: `ultron:prompt-trace` (`compiler_changed` en la canaria es lo esperado) y los turnos de la canaria sin mudos. Unidad 5: un cobro manual, si V2 está encendido. Unidad 6: la consulta de las dos columnas y las dos llaves, y ningún 403 inesperado en `PUT …/plans` (la llave nueva). Unidad 7 (paso 2): `route:list -v`, `ai/check` por nginx y FPM (422, tope 60) y ningún 429 nuevo en `commit`.
 - No lanzarlo a la hora de `logrotate`/`cron.daily` (m6: el recuento de errores es ciego si el registro se rota en medio).
 
 ## 8. El ensayo en local [C]
@@ -413,6 +438,20 @@ Banco en el scratchpad (nada en el repo): `banco-cierre/montar.sh <banco> fddd34
 | `entorno-lab.sh`, casos límite (aparte) | claves ausentes → añadidas al final, lo demás intacto (0) · una clave repetida → 1, sin respaldo · `export` y sangría → sin `export`, con su sangría (0) · modo 640 → 640 (0) · declarar `…_API_KEY` → 1 · `.env` enlace → 1 · respaldo alterado → 2 · sin salto de línea final (0) |
 | Final | Producción del banco en `u7`; 354 migraciones, ninguna pendiente; producto = `integracion/final`. La clave sintética, el secreto interno y el modelo previo: 0 apariciones en la evidencia |
 
+**La unidad 7 en dos pasos, con el guion `7a2fc9e3…`** (30-11-2026, 03:16–03:43 UTC; salidas en la entrega del cierre, `unidad-7/cierre/despliegue-dos-pasos/salidas/`). `montar.sh` y `ensayar.sh` sin tocar; «producción» del banco en `aac0871a`; `n1` y `n2` compuestos en una fuente desechable con los blobs de la candidata (16 de 16 con la huella del plan) como los commits 1–4 y sus dos fusiones; declaraciones sacadas con `u7-declaraciones.sh`; un secreto interno sintético; dentro de tmux, sin `--sin-tmux`; `php -S` (un proceso, OPcache con `revalidate_freq` = 2). La base `ultron_studio_ops2_u7p2a`, borrada al terminar.
+
+| Caso | Resultado |
+|---|---|
+| Paso 1 simulado (las dos órdenes de `hotfix-backend.sh` que tocan algo: `merge --ff-only` y `queue:restart`), con muestreo | 0; `ai/check` 422 con tope 120 antes, durante y después; la caché de rutas no cambia; el limitador, registrado (`60 por 60 s`) y sin ruta |
+| Paso 2: comprobar · desplegar · volver · desplegar otra vez, con muestreo continuo | **0 · 0 · 0 · 0**; `ausente` → `60`; 1052 → 1052 rutas; `auth:coverage` vacío; 14 de 14; 0 errores |
+| Tres ciclos más de volver → desplegar | 0 · 0 en los tres. **455 muestras** en total (cada una, `/up`, `admin/voice/status` y `ai/check`): `ai/check` **422 en las 455**, tope 120 → 60 → 120…; **ningún 5xx**. Con todo junto (29-11) fue 1 de 4 despliegues |
+| **La ventana congelada 8 s**: el código de `n2` en disco y SIN caché de rutas (el instante entre el `merge` y el final de `route:cache`), con el proveedor de `n1` | 46 muestras dentro de la ventana: `ai/check` **422 con tope 60 en las 46**; ningún error en `laravel.log` |
+| **Al revés**: la vuelta del paso 1 con el paso 2 desplegado | **todo `ai/check` da 500** (`MissingRateLimiterException`) desde ~1 s después del `checkout` y mientras dura: 10 de 10 muestras y 4 sondas a lo largo de 65 s, hasta devolver el banco a `n2`; 14 entradas de error |
+| En orden: la vuelta del paso 2 (el guion) y después la del paso 1 | 0 y 0; antes de la segunda, HEAD = `n1` y 0 menciones del limitador en la caché de rutas; ningún 5xx |
+| `u7-declaraciones.sh validar`: el bueno y 14 variantes | 15 de 15 con el código esperado (NB-1: un estado, dos líneas, otra columna → 1; CRLF y comentario sangrado → 0) |
+| `u7-desplegar.sh` con un `ssh` doble que no conecta | 14 de 14: cada guarda corta con **0 llamadas** al servidor; con todo en regla, la primera es el `mkdir` |
+| `u7-previas.sh` contra el banco, con un `ssh` doble que ejecuta aquí (estado general con respuesta fija) | paso 1 sin desplegar → 1 (sirve, proveedor, limitador) · desplegado → **0** y `u7-previas.ok` · OPcache sin revalidar en `conf.d` → 1 · **en un pool (`php_admin_value`), que el paso 0 del guion no ve** → 1 · `revalidate_freq` 900 → 1 · el proveedor recién cambiado → 1 |
+
 ## 9. Lo que NO se puede comprobar en local, y cómo lo ve el lead con `--solo-comprobar`
 
 - **bash 5 y glibc (m2)**: en el lote 3, `migración … transicion voice_calls vc_status_forward ambiguous>failed_to_start · esquema [1 true voice_forbid 6 false] = antes` y no «transicion exige…».
@@ -429,6 +468,7 @@ Banco en el scratchpad (nada en el repo): `banco-cierre/montar.sh <banco> fddd34
 - **Unidad 5**: el valor real de `billing.pricing.v2_enabled`, que decide si hay impacto.
 - **Unidad 6**: el tamaño de `plans` y el tráfico de cobros durante el ALTER (en el banco, 24 ms sin nadie); los cerrojos sobre `admins`, que el paso 0 no mira; qué cuentas editan hoy planes vendibles sin ser Super Admin (las que la llave nueva deja fuera).
 - **Unidades 3 y 7**: la huella de la sonda con el PCRE de producción (10.39 [L]; el banco, 10.47) y `route:list -v` sobre la caché de rutas real.
+- **Unidad 7, paso 2**: el guion `7a2fc9e3…` en bash 5 (su primer `--solo-comprobar` en el servidor), y que el FPM sirve el `AppServiceProvider` del paso 1. Sin ruta que use el limitador no se ve por HTTP: lo deducen las previas (el blob en disco, OPcache sin `validate_timestamps=0`, el fichero más viejo que `revalidate_freq` + 30 s y el limitador leído por la consola) y lo confirma la sonda de `ai/check` tras desplegar. La reacción de n8n a un 429 o un 500 de `ai/check` sale del comentario del código, no de una medida.
 
 ## 10. Riesgos y deuda
 
@@ -438,6 +478,7 @@ Banco en el scratchpad (nada en el repo): `banco-cierre/montar.sh <banco> fddd34
 - **PT-19**: `hotfix-backend.sh` **sigue rechazando** todo `backend/bootstrap/*`, a propósito: PT-19 va solo por este guion. Cada lectura del marcador con el previo gasta 1 de los 120 por minuto del asesor (en el paso 0, 1; tras la vuelta, 1; si el FPM tarda, hasta ~7 en el paso 4). La comprobación de OPcache del paso 0 solo lee líneas `opcache.*=` de `/etc/php/*/fpm/`: no ve un `php_admin_value[...]` en un pool ni `opcache.preload`. Es anterior a la enmienda y no se toca; en los lotes con `--marcador` lo cubre el marcador.
 - **El tipo «columna» y las llaves foráneas** (unidad 6): el guion comprueba una columna por migración y ninguna llave. PT-14 se cubre por la atomicidad de su migración y por la consulta a mano obligatoria del «Después». La enmienda que lo cerraría (`columna_fk`, propuesta en `informe-ops-orden.md`) no está hecha.
 - **La enmienda de 2b** (`RE_CONFIG`) cambia la huella del guion a `db4bc1f5…`: **reviewer y security tienen que verla antes de usarla**, y `N` tiene que traer `cierre/ops-orden` desde la unidad 1 (o, como muy tarde, la 2).
+- **La enmienda de la unidad 7** (`--llamadas=abiertas`, §2 bis) cambia la huella a `7a2fc9e3…` y va en `N2`: revisada el 30-11 por `reviewer` y `security` (apto con condiciones). El lanzador del kit sustituye `/root/deploy-cierre-lote.sh` antes de `--solo-comprobar`: si después no se despliega, el servidor se queda con el nuevo, que sin la opción se comporta como el anterior. NB-2 (no reutilizar la opción en un lote de voz) sigue abierto. NB-4 (la carpeta fija `/var/tmp/sonda-u7` de las previas) lo cierra el kit: la carpeta la crea `mktemp -d` y su nombre se valida antes de usarlo (`nb4.parche` de `security`, integrado en el kit final del 30-11).
 - **Unidad 3: la canaria vuelve a Legacy** hasta que el propietario publique una versión con el compilador 5. Es lo esperado, no un fallo.
 - **La prueba de PT-12** (`UltronRecorridoWhatsappSimuladoTest.php`) está en `integracion/final` y en ninguna unidad: si se quiere en `main`, va aparte (solo pruebas).
 - `shellcheck`, sin pasar (no está instalado). Ningún secreto expuesto ni que rotar: los registros del ensayo no llevan la clave de la aplicación ni la del dueño del banco.

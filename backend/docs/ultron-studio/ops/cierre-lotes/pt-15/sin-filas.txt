@@ -1,0 +1,5 @@
+# Unidad 7 (PT-15) con las llamadas ABIERTAS en el código (--llamadas=abiertas) · --sin-filas: ninguna llamada viva mientras
+# se despliega. Los cuatro estados de VoiceCall::LIVE (app/Models/Voice/VoiceCall.php): pedida, ambigua, marcando y en curso.
+# El paso 0, y otra vez justo antes del primer cambio, exigen 0 filas. Si hay alguna: esperar a que termine (o resolverla
+# por su vía: voice:resolve-ambiguous) y repetir; nunca quitar la línea.
+voice_calls status requested,ambiguous,dialing,active

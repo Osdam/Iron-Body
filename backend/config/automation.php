@@ -26,6 +26,13 @@ return [
 
         // El asesor. Bajo volumen por naturaleza: un turno son dos llamadas.
         'marketing_ai' => (int) env('MARKETING_AI_RATE_LIMIT_PER_MINUTE', 120),
+
+        // La comprobación del borrador (`ai/check`), en su cubo propio (R-2 de
+        // seguridad, Enmienda A4-6 del contrato H5): un turno del Studio hace
+        // hasta dos, y en el cubo del asesor dejaban sin cupo al `commit` del
+        // mismo turno. Más estrecho que el del asesor: si se agota, n8n trata
+        // el 429 como «no reescribir» y el turno sigue; nadie se queda mudo.
+        'marketing_ai_check' => (int) env('MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE', 60),
     ],
 
 

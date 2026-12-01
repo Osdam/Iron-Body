@@ -92,7 +92,7 @@ Route::middleware(['automation.internal', 'throttle:internal-marketing-ai'])
          * {@see \Tests\Feature\Marketing\InternalSecretAuthoritySurfaceTest}.
          */
         Route::post('ai/decide', [UltronController::class, 'decide']);
-        Route::post('ai/check', [UltronController::class, 'check']);
+        // `ai/check` va en su propio grupo, justo debajo de este: el mismo secreto y el mismo prefijo, otro cubo (R-2).
         Route::post('ai/commit', [UltronController::class, 'commit']);
         // Por donde el workflow avisa de una averia. Alimenta IRON GUARD.
         Route::post('ai/ultron/incidents', [UltronController::class, 'incident']);
@@ -101,6 +101,21 @@ Route::middleware(['automation.internal', 'throttle:internal-marketing-ai'])
         Route::get('knowledge/doctor', [InternalMarketingKnowledgeController::class, 'doctor']);
         Route::get('knowledge', [InternalMarketingKnowledgeController::class, 'index']);
         Route::post('knowledge', [InternalMarketingKnowledgeController::class, 'upsert']);
+    });
+
+/*
+ * LA COMPROBACIÓN DEL BORRADOR, EN SU PROPIO CUBO (R-2 de seguridad; Enmienda
+ * A4-6 del contrato H5). La misma puerta que el grupo de arriba (el secreto
+ * interno) y el mismo prefijo; lo único que cambia es el limitador. Un turno
+ * del Studio hace hasta dos comprobaciones y, en el cubo del asesor, dejaban
+ * sin cupo al `commit` del mismo turno. Un 429 aquí no deja a nadie sin
+ * respuesta: n8n trata todo lo que no sea un 200 bien formado como «no
+ * reescribir». {@see \App\Providers\AppServiceProvider::limitadoresInternos()}.
+ */
+Route::middleware(['automation.internal', 'throttle:internal-marketing-ai-check'])
+    ->prefix('internal/marketing')
+    ->group(function (): void {
+        Route::post('ai/check', [UltronController::class, 'check']);
     });
 
 // ── Agente comercial — endpoint admin (CRM): generar link desde el panel ──────
