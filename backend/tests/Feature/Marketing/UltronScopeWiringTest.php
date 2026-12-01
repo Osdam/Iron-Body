@@ -75,8 +75,8 @@ class UltronScopeWiringTest extends TestCase
         config()->set('automation.webhook_secret', 'secreto-de-n8n-de-prueba');
 
         Plan::create(['name' => 'Mensual', 'price' => 80000, 'duration_days' => 30, 'active' => true]);
-        $this->canaria = $this->conversacion('3150536026');
-        $this->otra = $this->conversacion('3150536027');
+        $this->canaria = $this->conversacion('3000000101');
+        $this->otra = $this->conversacion('3000000102');
         $this->ultronSoloCanaria($this->canaria);
     }
 
@@ -422,7 +422,7 @@ class UltronScopeWiringTest extends TestCase
     public function test_m2_en_general_sin_conversacion_no_sale_ni_la_crea(): void
     {
         $this->general();
-        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536099', 'meta_user_id' => '573150536099', 'name' => 'Nuevo', 'status' => MarketingLead::STATUS_NEW]);
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3000000199', 'meta_user_id' => '573000000199', 'name' => 'Nuevo', 'status' => MarketingLead::STATUS_NEW]);
 
         $this->postJson('/api/internal/marketing/send-message', ['marketing_lead_id' => $lead->id, 'body' => 'Hola.'], $this->cabeceras())
             ->assertStatus(403)->assertJsonPath('code', 'no_conversation');

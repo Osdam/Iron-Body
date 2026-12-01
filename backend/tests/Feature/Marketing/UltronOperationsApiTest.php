@@ -48,7 +48,7 @@ class UltronOperationsApiTest extends TestCase
         DB::table('marketing_agent_settings')->where('id', 1)->update(['general_budget_turns_per_hour' => null,
             'general_budget_turns_per_day' => null, 'general_recency_minutes' => 15, 'human_cooldown_minutes' => 1440]);
         $this->owner = $this->admin('Propietario', Admin::ROLE_SUPER_ADMIN);
-        $this->conversation = $this->conversacion('Alejandro Casas Pinto', '3150536026');
+        $this->conversation = $this->conversacion('Prospecto Sintético Uno', '3000000101');
     }
 
     // ── Andamio ─────────────────────────────────────────────────────────────
@@ -133,18 +133,18 @@ class UltronOperationsApiTest extends TestCase
             'idle_expires_at', 'long_occupancy', 'suspended_at', 'suspend_reason', 'released_at', 'release_reason', 'served', 'last_turn'], array_keys($plaza));
         $this->assertSame(['id', 'lead_name', 'phone_last4', 'status', 'last_inbound_at', 'last_outbound_at', 'human_takeover',
             'assigned_to_human', 'staff_review_pending'], array_keys($plaza['conversation']));
-        $this->assertSame('Alejandro C.', $plaza['conversation']['lead_name'], 'nombre de pila e inicial del apellido');
-        $this->assertSame('6026', $plaza['conversation']['phone_last4'], 'nunca el teléfono completo');
-        $this->assertStringNotContainsString('3150536026', (string) $plazas->getContent());
+        $this->assertSame('Prospecto S.', $plaza['conversation']['lead_name'], 'nombre de pila e inicial del apellido');
+        $this->assertSame('0101', $plaza['conversation']['phone_last4'], 'nunca el teléfono completo');
+        $this->assertStringNotContainsString('3000000101', (string) $plazas->getContent());
         $this->assertSame(['version8' => 'd11d7485', 'part' => 'canary', 'mode' => 'studio', 'at' => $plaza['served']['at']], $plaza['served']);
         $this->assertSame('sent', $plaza['last_turn']['outcome']);
         $this->assertSame('Propietario', $plaza['assigned_by']);
 
-        $candidatas = $this->getJson(self::BASE.'/candidates?q=6026', $this->as($this->owner))->assertOk();
+        $candidatas = $this->getJson(self::BASE.'/candidates?q=0101', $this->as($this->owner))->assertOk();
         $this->assertSame(['id', 'lead_name', 'phone_last4', 'status', 'last_inbound_at', 'has_slot', 'eligibility'], array_keys($candidatas->json('data.0')));
         $this->assertSame(['eligible', 'blockers', 'warnings'], array_keys($candidatas->json('data.0.eligibility')));
         $candidatas->assertJsonPath('data.0.has_slot', true)->assertJsonPath('data.0.eligibility.blockers', ['already_assigned']);
-        $this->getJson(self::BASE.'/candidates?q=Alejandro', $this->as($this->owner))->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
+        $this->getJson(self::BASE.'/candidates?q=Prospecto', $this->as($this->owner))->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
         $this->getJson(self::BASE.'/candidates?q='.$this->conversation->id, $this->as($this->owner))->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
 
         $eventos = $this->getJson(self::BASE.'/events?event=slot.assigned', $this->as($this->owner))->assertOk();
@@ -228,15 +228,15 @@ class UltronOperationsApiTest extends TestCase
             return $this->getJson(self::BASE.'/candidates?q='.rawurlencode($q), $cabeceras);
         };
 
-        foreach (['Al', 'a1b2', '+573150536026', '315-053', '%%%', 'Ale%', 'Ana_', '123456789012345678901'] as $malo) {
+        foreach (['Pr', 'a1b2', '+573000000101', '300-000', '%%%', 'Ale%', 'Ana_', '123456789012345678901'] as $malo) {
             $buscar($malo)->assertStatus(422)->assertJsonPath('code', 'validation_failed')
                 ->assertJsonStructure(['message', 'code', 'details' => ['errors' => ['q']]]);
         }
         $this->getJson(self::BASE.'/candidates', $cabeceras)->assertStatus(422)->assertJsonPath('code', 'validation_failed');
         $peticiones++;
 
-        $buscar('Alejandro')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
-        $buscar('6026')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
+        $buscar('Prospecto')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
+        $buscar('0101')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
         $buscar((string) $this->conversation->id)->assertOk()->assertJsonCount(1, 'data');
         $buscar('Zoe')->assertOk()->assertJsonCount(0, 'data');
 
@@ -247,14 +247,14 @@ class UltronOperationsApiTest extends TestCase
         $log->shouldHaveReceived('info')->withArgs(fn (string $evento): bool => $evento === 'ultron.operations.candidates_searched')->times(4);
         $sobre = array_flip(['event', 'service', 'environment', 'release', 'host', 'correlation_id', 'conversation_id', 'agent_run_id']);
         $log->shouldNotHaveReceived('info', [\Mockery::any(), \Mockery::on(fn ($c): bool => is_array($c)
-            && preg_match('/Alejandro|Zoe|6026/', (string) json_encode(array_diff_key($c, $sobre))) === 1)]);
+            && preg_match('/Prospecto|Zoe|0101/', (string) json_encode(array_diff_key($c, $sobre))) === 1)]);
 
         // El limitador propio: 30 por minuto y credencial (también cuentan las rechazadas); otra credencial sigue.
         while ($peticiones < 30) {
-            $buscar('Alejandro')->assertOk();
+            $buscar('Prospecto')->assertOk();
         }
-        $buscar('Alejandro')->assertStatus(429)->assertJsonPath('code', 'too_many_searches');
-        $this->getJson(self::BASE.'/candidates?q=Alejandro', $this->as($this->owner))->assertOk();
+        $buscar('Prospecto')->assertStatus(429)->assertJsonPath('code', 'too_many_searches');
+        $this->getJson(self::BASE.'/candidates?q=Prospecto', $this->as($this->owner))->assertOk();
         // Y el resto de lecturas no gasta ese cupo ni lo comparte.
         $this->getJson(self::BASE, $cabeceras)->assertOk();
     }
@@ -288,10 +288,10 @@ class UltronOperationsApiTest extends TestCase
      */
     public function test_un_nombre_de_perfil_con_cifras_no_se_ensena(): void
     {
-        foreach (['3150536026', 'Juan 3150536026', '+57 315 053 6026', '(315) 053-6026', 'Ana 12345', '57315.053.60'] as $nombre) {
+        foreach (['3000000101', 'Juan 3000000101', '+57 300 000 0101', '(300) 000-0101', 'Ana 12345', '57300.000.01'] as $nombre) {
             $this->assertNull(OperationsReadModel::leadName($nombre), $nombre);
         }
-        $this->assertSame('Alejandro C.', OperationsReadModel::leadName('Alejandro Casas Pinto'));
+        $this->assertSame('Prospecto S.', OperationsReadModel::leadName('Prospecto Sintético Uno'));
         $this->assertSame('María', OperationsReadModel::leadName('María'));
 
         $telefono = $this->conversacion('3157778899', '3157778899');

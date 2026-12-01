@@ -44,7 +44,7 @@ class TakeoverConversationBusyTest extends TestCase
         $admin = Admin::create(['name' => 'Asesora', 'email' => 'relevo-ocupado@ironbody.test', 'password' => 'x',
             'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
         $this->headers = $this->actingAsAdmin($admin);
-        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536026',
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3000000101',
             'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $this->conversation = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp',
             'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);

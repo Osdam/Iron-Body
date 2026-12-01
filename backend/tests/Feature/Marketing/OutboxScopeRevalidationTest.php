@@ -41,8 +41,8 @@ class OutboxScopeRevalidationTest extends TestCase
         config()->set('meta.whatsapp_phone_number_id', '123456');
         config()->set('marketing.outbox.max_attempts', 3);
 
-        $this->canaria = $this->conversacion('3150536026');
-        $this->otra = $this->conversacion('3150536027');
+        $this->canaria = $this->conversacion('3000000101');
+        $this->otra = $this->conversacion('3000000102');
         $this->ultronSoloCanaria($this->canaria);
     }
 

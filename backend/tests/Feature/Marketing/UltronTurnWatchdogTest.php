@@ -112,8 +112,8 @@ class UltronTurnWatchdogTest extends TestCase
     private function otraConversacion(): MarketingConversation
     {
         $lead = MarketingLead::create([
-            'channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536027',
-            'meta_user_id' => '573150536027', 'name' => 'Otro prospecto', 'status' => MarketingLead::STATUS_NEW,
+            'channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3000000102',
+            'meta_user_id' => '573000000102', 'name' => 'Otro prospecto', 'status' => MarketingLead::STATUS_NEW,
         ]);
 
         return MarketingConversation::create([

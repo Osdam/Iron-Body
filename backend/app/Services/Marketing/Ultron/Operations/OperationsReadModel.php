@@ -517,7 +517,7 @@ class OperationsReadModel
     // ── Utilidades ──────────────────────────────────────────────────────────
 
     /**
-     * «Alejandro Casas Pinto» → «Alejandro C.». Nunca el nombre completo ni el teléfono: un nombre de perfil con 5
+     * «Prospecto Sintético Uno» → «Prospecto S.». Nunca el nombre completo ni el teléfono: un nombre de perfil con 5
      * cifras o más seguidas (también separadas por espacios, puntos, guiones, paréntesis o «+», como se escribe un
      * teléfono) no se enseña: null.
      */
