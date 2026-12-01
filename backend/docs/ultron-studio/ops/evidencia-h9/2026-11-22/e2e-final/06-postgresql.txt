@@ -1,0 +1,105 @@
+PT-12 · PostgreSQL 14 (127.0.0.1:55432) · lo que solo se demuestra allí · 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6 (+ la prueba nueva)
+Orden: PGGSSENCMODE=disable UNIT_DB=ultron_studio_cierre_e2efinal bash backend/docs/ultron-studio/ops/pgunit.sh --no-logging --log-junit <xml> <29 ficheros>
+TIPO: INTEGRACIÓN contra PostgreSQL real (base desechable ultron_studio_*); las carreras abren una segunda conexión de verdad.
+
+## Resultado
+  Time: 05:20.454, Memory: 161.00 MB
+  OK (344 tests, 10120 assertions)
+  Ninguna omitida: las «solo en PostgreSQL» de 01, 03, 04 y 05 corren aquí.
+### Concurrencia (dos conexiones reales, cerrojos, carreras)
+  OutreachConcurrencyTest: 7 pruebas, 165 aserciones, 0 fallos, 0 omitidas
+  H9AssistedClaimRaceTest: 4 pruebas, 114 aserciones, 0 fallos, 0 omitidas
+  OutreachRaceTest: 1 pruebas, 29 aserciones, 0 fallos, 0 omitidas
+  ReplyClassifierRaceTest: 1 pruebas, 34 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallHangupRaceTest: 5 pruebas, 45 aserciones, 0 fallos, 0 omitidas
+  PaymentMintRaceTest: 5 pruebas, 19 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationRaceTest: 38 pruebas, 2763 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationV2RaceTest: 2 pruebas, 75 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationPromptsRaceTest: 3 pruebas, 184 aserciones, 0 fallos, 0 omitidas
+  UltronStudioConcurrencyRuleLockTest: 2 pruebas, 17 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceRaceTest: 1 pruebas, 27 aserciones, 0 fallos, 0 omitidas
+  UltronStudioIntegrationsRaceTest: 37 pruebas, 1079 aserciones, 0 fallos, 0 omitidas
+  UltronStudioLabCancelLockTest: 4 pruebas, 66 aserciones, 0 fallos, 0 omitidas
+  UltronStudioLabBudgetLockTest: 4 pruebas, 27 aserciones, 0 fallos, 0 omitidas
+### Doble procesamiento (idempotencia con la base de verdad)
+  H9IdempotencyRaceTest: 1 pruebas, 65 aserciones, 0 fallos, 0 omitidas
+  OutboundIdempotencyTest: 3 pruebas, 33 aserciones, 0 fallos, 0 omitidas
+### Consentimiento y quejas del lote 4 (rol de la aplicación sin UPDATE ni DELETE, carreras de confirmar y retirar)
+  OutreachConsentsApiTest: 24 pruebas, 750 aserciones, 0 fallos, 0 omitidas
+  OutreachConsentsSchemaTest: 21 pruebas, 378 aserciones, 0 fallos, 0 omitidas
+  OutreachComplaintsApiTest: 13 pruebas, 192 aserciones, 0 fallos, 0 omitidas
+  H9AssistedEligibilityTest: 33 pruebas, 492 aserciones, 0 fallos, 0 omitidas
+### Exclusión (supresiones 1581)
+  OutreachConsentSuppression1581Test: 1 pruebas, 409 aserciones, 0 fallos, 0 omitidas
+  VoiceSuppression1581Test: 1 pruebas, 1137 aserciones, 0 fallos, 0 omitidas
+  CommercialSuppression1581Test: 1 pruebas, 379 aserciones, 0 fallos, 0 omitidas
+### Gobierno (cadena de solo inserción, publicar y revertir, auditoría en read committed)
+  UltronStudioImmutabilityTest: 9 pruebas, 98 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationLifecycleTest: 77 pruebas, 758 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationRollbackTest: 23 pruebas, 369 aserciones, 0 fallos, 0 omitidas
+  UltronStudioAuditTest: 9 pruebas, 84 aserciones, 0 fallos, 0 omitidas
+### WhatsApp (la consulta jsonb del informe de origen y el recorrido nuevo)
+  UltronOriginReportCommandTest: 11 pruebas, 252 aserciones, 0 fallos, 0 omitidas
+  UltronRecorridoWhatsappSimuladoTest: 3 pruebas, 80 aserciones, 0 fallos, 0 omitidas
+
+## La primera pasada (mismo grupo sin CommercialSuppression1581Test ni UltronStudioAuditTest), literal
+  Time: 05:04.584, Memory: 157.78 MB
+  FAILURES!
+  Tests: 334, Assertions: 9648, Failures: 1.
+    1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_un_turno_de_planes_de_punta_a_punta_entrada_studio_reescritura_envio_memoria_y_auditoria
+    Failed asserting that two arrays are identical.
+    --- Expected
+    +++ Actual
+    @@ @@
+     Array &0 [
+    -    'offered' => Array &1 [
+    +    'used' => Array &1 [
+             0 => 3,
+             1 => 4,
+             2 => 8,
+         ],
+    -    'used' => Array &2 [
+    +    'valid' => true,
+    +    'detail' => null,
+    +    'offered' => Array &2 [
+             0 => 3,
+             1 => 4,
+             2 => 8,
+         ],
+    -    'valid' => true,
+    -    'detail' => null,
+     ]
+  Era MI prueba nueva: comparaba el orden de las claves de un jsonb. Corregida (sin orden de claves, valores exactos) y
+  repetida arriba en verde; las otras 333 de esa pasada ya estaban en verde.
+
+## Lista de ficheros
+  tests/Feature/Outreach/Schema/OutreachConcurrencyTest.php
+  tests/Feature/Outreach/Run/H9AssistedClaimRaceTest.php
+  tests/Feature/Outreach/Run/H9IdempotencyRaceTest.php
+  tests/Feature/Outreach/Run/OutreachRaceTest.php
+  tests/Feature/Outreach/AI9/ReplyClassifierRaceTest.php
+  tests/Feature/Outreach/Run/OutreachConsentsApiTest.php
+  tests/Feature/Outreach/Schema/OutreachConsentsSchemaTest.php
+  tests/Feature/Outreach/Run/OutreachComplaintsApiTest.php
+  tests/Feature/Outreach/Run/H9AssistedEligibilityTest.php
+  tests/Feature/Outreach/Schema/OutreachConsentSuppression1581Test.php
+  tests/Feature/Telephony/Schema/VoiceSuppression1581Test.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallHangupRaceTest.php
+  tests/Feature/Telephony/OutboundIdempotencyTest.php
+  tests/Feature/Marketing/PaymentMintRaceTest.php
+  tests/Feature/Marketing/UltronOriginReportCommandTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationRaceTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationV2RaceTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationPromptsRaceTest.php
+  tests/Feature/UltronStudio/UltronStudioConcurrencyRuleLockTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceRaceTest.php
+  tests/Feature/UltronStudio/UltronStudioIntegrationsRaceTest.php
+  tests/Feature/UltronStudio/UltronStudioLabCancelLockTest.php
+  tests/Feature/UltronStudio/UltronStudioLabBudgetLockTest.php
+  tests/Feature/UltronStudio/UltronStudioImmutabilityTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationLifecycleTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationRollbackTest.php
+  tests/Feature/Marketing/UltronRecorridoWhatsappSimuladoTest.php
+  tests/Feature/Commercial/CommercialSuppression1581Test.php
+  tests/Feature/UltronStudio/UltronStudioAuditTest.php

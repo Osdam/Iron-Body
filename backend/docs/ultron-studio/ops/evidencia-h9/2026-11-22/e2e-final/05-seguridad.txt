@@ -1,0 +1,153 @@
+PT-12 · Recorrido de SEGURIDAD · evidencia de las ejecuciones del 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6
+INTEGRACIÓN en proceso (SQLite) y, para concurrencia, roles y libros de solo inserción, PostgreSQL 14 con dos conexiones
+reales (06-postgresql.txt). Los casos de seguridad que recorren los arneses de extremo a extremo están en 02 y 03.
+
+## 1. Las pruebas existentes por caso (SQLite)
+  Time: 00:30.020, Memory: 195.78 MB
+  FAILURES!
+  Tests: 596, Assertions: 162649, Failures: 1, Skipped: 4.
+  EL ÚNICO FALLO es el conocido y ajeno que anunció el lead: la puerta de diff del H9 frente a origin/main, que lista
+  exactamente los tres ficheros comerciales del lote 4 y pasa sola al subirlo (MATRIZ §11, PT-02). Literal:
+    1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+    La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
+    backend/app/Observers/Commercial/ComplaintCommercialEmitter.php
+    backend/app/Observers/Commercial/MarketingAiActionCommercialObserver.php
+    backend/app/Services/Commercial/CommercialVocabulary.php
+    Failed asserting that two strings are identical.
+  Las 4 omitidas son solo PostgreSQL (OutreachComplaintsApiTest nb3, y las tres supresiones 1581); corren en 06-postgresql.txt.
+### Consentimiento revocado
+  H9AssistedEligibilityTest: 33 pruebas, 492 aserciones, 0 fallos, 0 omitidas
+  ConsentReopenTest: 14 pruebas, 63 aserciones, 0 fallos, 0 omitidas
+  ConsentAuthorityTest: 46 pruebas, 62 aserciones, 0 fallos, 0 omitidas
+  MarketingLeadConsentTest: 10 pruebas, 22 aserciones, 0 fallos, 0 omitidas
+### Queja (registrar, descartar con autoridad, reciente, simulación de estrategia, eventos)
+  H9AssistedComplaintTest: 4 pruebas, 39 aserciones, 0 fallos, 0 omitidas
+  H9ComplaintDismissalTest: 15 pruebas, 148 aserciones, 0 fallos, 0 omitidas
+  H9ComplaintRecentTest: 9 pruebas, 79 aserciones, 0 fallos, 0 omitidas
+  H9ComplaintDismissAuthorityTest: 6 pruebas, 250 aserciones, 0 fallos, 0 omitidas
+  OutreachComplaintsApiTest: 13 pruebas, 189 aserciones, 0 fallos, 1 omitidas
+  ComplaintEventWiringTest: 11 pruebas, 36 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategyComplaintSimulationTest: 7 pruebas, 267 aserciones, 0 fallos, 0 omitidas
+### No contactar (opt-out por teléfono, en todos los medios, palabras, bandeja)
+  OptOutPorTelefonoTest: 9 pruebas, 22 aserciones, 0 fallos, 0 omitidas
+  OptOutAcrossMediaTest: 3 pruebas, 71 aserciones, 0 fallos, 0 omitidas
+  OptOutWordHardeningTest: 7 pruebas, 1209 aserciones, 0 fallos, 0 omitidas
+  H9AssistedOptOutStrategyTest: 27 pruebas, 309 aserciones, 0 fallos, 0 omitidas
+  AssistedQueueOptedOutTest: 65 pruebas, 66 aserciones, 0 fallos, 0 omitidas
+### Menor (subject_minor; edad mínima)
+  MembershipFactsTest: 9 pruebas, 55 aserciones, 0 fallos, 0 omitidas
+  MinimumRegistrationAgeTest: 15 pruebas, 39 aserciones, 0 fallos, 0 omitidas
+### Exclusión (supresiones 1581 en los tres libros)
+  OutreachConsentSuppression1581Test: 1 pruebas, 0 aserciones, 0 fallos, 1 omitidas
+  CommercialSuppression1581Test: 1 pruebas, 0 aserciones, 0 fallos, 1 omitidas
+  VoiceSuppression1581Test: 1 pruebas, 0 aserciones, 0 fallos, 1 omitidas
+### Freno (voz: abrir, rearmar, salud del webhook; comercial)
+  VoiceBrakeTest: 3 pruebas, 22 aserciones, 0 fallos, 0 omitidas
+  VoiceBrakeRearmTest: 4 pruebas, 48 aserciones, 0 fallos, 0 omitidas
+  VoiceWebhookHealthBrakeTest: 9 pruebas, 174 aserciones, 0 fallos, 0 omitidas
+  FactsBrakesTest: 3 pruebas, 8 aserciones, 0 fallos, 0 omitidas
+### Falla externa (WhatsApp, voz, Meta, IA, n8n caído, conciliación)
+  TransientVoiceFailureTest: 5 pruebas, 41 aserciones, 0 fallos, 0 omitidas
+  TransientWhatsappFailureTest: 5 pruebas, 37 aserciones, 0 fallos, 0 omitidas
+  ChaosMetaChannelTest: 13 pruebas, 73 aserciones, 0 fallos, 0 omitidas
+  ChaosCommercialTest: 11 pruebas, 51 aserciones, 0 fallos, 0 omitidas
+  ChaosAiTest: 11 pruebas, 68 aserciones, 0 fallos, 0 omitidas
+  HermesFallbackTest: 9 pruebas, 21 aserciones, 0 fallos, 0 omitidas
+  VoiceAmbiguousResolutionTest: 10 pruebas, 141 aserciones, 0 fallos, 0 omitidas
+  VoiceReconcilerTest: 4 pruebas, 47 aserciones, 0 fallos, 0 omitidas
+### Doble procesamiento (idempotencia)
+  OutboundIdempotencyTest: 3 pruebas, 33 aserciones, 0 fallos, 0 omitidas
+  PaymentReferenceIdempotencyTest: 6 pruebas, 15 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallTest: 6 pruebas, 44 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallRecheckTest: 8 pruebas, 55 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallDeadlineTest: 6 pruebas, 60 aserciones, 0 fallos, 0 omitidas
+  VoiceHangupCanceledTest: 5 pruebas, 51 aserciones, 0 fallos, 0 omitidas
+  VoiceInitiationWebhookTest: 11 pruebas, 342 aserciones, 0 fallos, 0 omitidas
+  VoicePostCallWebhookTest: 26 pruebas, 233 aserciones, 0 fallos, 0 omitidas
+  VoiceToolsTest: 36 pruebas, 207 aserciones, 0 fallos, 0 omitidas
+  VoiceEvidenceTest: 5 pruebas, 33 aserciones, 0 fallos, 0 omitidas
+  VoiceCostCapZeroBudgetTest: 5 pruebas, 56 aserciones, 0 fallos, 0 omitidas
+  VoiceProductionNoNetworkTest: 1 pruebas, 33 aserciones, 0 fallos, 0 omitidas
+### Autorización insuficiente (Studio, publicación, integraciones, estrategias, telefonía, secreto interno, matriz de ULTRON)
+  UltronStudioPermissionsTest: 13 pruebas, 1665 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationAccessTest: 6 pruebas, 225 aserciones, 0 fallos, 0 omitidas
+  UltronStudioIntegrationsPermissionsTest: 9 pruebas, 524 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategyRoutesTest: 5 pruebas, 256 aserciones, 0 fallos, 0 omitidas
+  TelephonyRoutesTest: 2 pruebas, 114 aserciones, 0 fallos, 0 omitidas
+  VoiceCrmRoutesTest: 8 pruebas, 170 aserciones, 0 fallos, 0 omitidas
+  InternalSecretAuthoritySurfaceTest: 13 pruebas, 55 aserciones, 0 fallos, 0 omitidas
+  UltronAuthorityMatrixTest: 6 pruebas, 32 aserciones, 0 fallos, 0 omitidas
+  OutreachFourEyesGuardTest: 3 pruebas, 31 aserciones, 0 fallos, 0 omitidas
+  OutreachFlagsGuardTest: 3 pruebas, 455 aserciones, 0 fallos, 0 omitidas
+### Aislamiento (puertas de diff y de alcance)
+  OutreachIsolationTest: 5 pruebas, 2621 aserciones, 1 fallos, 0 omitidas
+  TelephonyIsolationTest: 12 pruebas, 151190 aserciones, 0 fallos, 0 omitidas
+
+## 2. Casos de seguridad dentro de los recorridos de extremo a extremo
+Voz (h8-e2e.sh, 02-voz.txt): no canario → denied (not_an_active_voice_canary); no_volver_a_llamar → exclusión oral inmediata;
+  consentimiento sin confirmar, cuatro ojos, RNE, exclusión y revocación tras encolar (salientes test_f, 32 OK); freno que se
+  abre solo por seal_mismatch y que solo suelta otra persona (abierta test_e, 45 OK); credencial mala, cubo de fallos y
+  cupos en las cuatro rutas públicas (salientes test_h, 13 OK); identidad del número → number_mismatch (test_g2, 11 OK).
+Automatización (h9-e2e.sh, 03): N1 consent_denied y no_consent_for_purpose_channel; PARADA GLOBAL que no suelta quien la
+  echó y que el servidor niega (parada, 10 OK); el despacho no reclama nada con la parada.
+WhatsApp (prueba nueva, 01 §1): la toma de una persona corta a ULTRON en el mensaje siguiente.
+
+## 3. Lista de ficheros ejecutados
+  tests/Feature/Outreach/Run/H9AssistedEligibilityTest.php
+  tests/Feature/Marketing/ConsentReopenTest.php
+  tests/Unit/Marketing/ConsentAuthorityTest.php
+  tests/Unit/Marketing/MarketingLeadConsentTest.php
+  tests/Feature/Outreach/Run/H9AssistedComplaintTest.php
+  tests/Feature/Outreach/Run/H9ComplaintDismissalTest.php
+  tests/Feature/Outreach/Run/H9ComplaintRecentTest.php
+  tests/Feature/Outreach/Run/H9ComplaintDismissAuthorityTest.php
+  tests/Feature/Outreach/Run/OutreachComplaintsApiTest.php
+  tests/Feature/Commercial/ComplaintEventWiringTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyComplaintSimulationTest.php
+  tests/Feature/Marketing/OptOutPorTelefonoTest.php
+  tests/Feature/Outreach/W9/OptOutAcrossMediaTest.php
+  tests/Feature/Outreach/W9/OptOutWordHardeningTest.php
+  tests/Feature/Outreach/Run/H9AssistedOptOutStrategyTest.php
+  tests/Unit/Outreach/Run/AssistedQueueOptedOutTest.php
+  tests/Feature/Outreach/Facts/MembershipFactsTest.php
+  tests/Feature/MinimumRegistrationAgeTest.php
+  tests/Feature/Outreach/Schema/OutreachConsentSuppression1581Test.php
+  tests/Feature/Commercial/CommercialSuppression1581Test.php
+  tests/Feature/Telephony/Schema/VoiceSuppression1581Test.php
+  tests/Feature/Telephony/VoiceBrakeTest.php
+  tests/Feature/Telephony/VoiceBrakeRearmTest.php
+  tests/Feature/Telephony/VoiceWebhookHealthBrakeTest.php
+  tests/Feature/Outreach/Facts/FactsBrakesTest.php
+  tests/Feature/Outreach/B9Cierre/TransientVoiceFailureTest.php
+  tests/Feature/Outreach/B9Cierre/TransientWhatsappFailureTest.php
+  tests/Feature/Chaos/ChaosMetaChannelTest.php
+  tests/Feature/Chaos/ChaosCommercialTest.php
+  tests/Feature/Chaos/ChaosAiTest.php
+  tests/Feature/Marketing/HermesFallbackTest.php
+  tests/Feature/Telephony/VoiceAmbiguousResolutionTest.php
+  tests/Feature/Telephony/VoiceReconcilerTest.php
+  tests/Feature/Telephony/OutboundIdempotencyTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallRecheckTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallDeadlineTest.php
+  tests/Feature/Telephony/VoiceHangupCanceledTest.php
+  tests/Feature/Telephony/VoiceInitiationWebhookTest.php
+  tests/Feature/Telephony/VoicePostCallWebhookTest.php
+  tests/Feature/Telephony/VoiceToolsTest.php
+  tests/Feature/Telephony/VoiceEvidenceTest.php
+  tests/Feature/Telephony/VoiceCostCapZeroBudgetTest.php
+  tests/Feature/Telephony/VoiceProductionNoNetworkTest.php
+  tests/Feature/Payments/PaymentReferenceIdempotencyTest.php
+  tests/Feature/UltronStudio/UltronStudioPermissionsTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationAccessTest.php
+  tests/Feature/UltronStudio/UltronStudioIntegrationsPermissionsTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyRoutesTest.php
+  tests/Feature/Telephony/TelephonyRoutesTest.php
+  tests/Feature/Telephony/VoiceCrmRoutesTest.php
+  tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php
+  tests/Feature/Marketing/UltronAuthorityMatrixTest.php
+  tests/Feature/Outreach/Guards/OutreachFourEyesGuardTest.php
+  tests/Feature/Outreach/Guards/OutreachFlagsGuardTest.php
+  tests/Feature/UltronStudio/OutreachIsolationTest.php
+  tests/Feature/Telephony/TelephonyIsolationTest.php

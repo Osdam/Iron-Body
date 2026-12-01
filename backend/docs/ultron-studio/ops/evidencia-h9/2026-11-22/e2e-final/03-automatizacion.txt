@@ -1,0 +1,427 @@
+PT-12 · Recorrido de AUTOMATIZACIÓN (H9) · evidencia de las ejecuciones del 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6
+Todo en SOMBRA: OutreachSendGate::SENDS_ENABLED_IN_CODE = false (lo comprueba el lanzador en la copia y en la app arrancada).
+Ningún WhatsApp ni llamada sale: en sombra el despacho usa el canal SIMULADO; W9 y V9 son puertas cerradas por la constante.
+La «acción canaria» real (un envío de W9/V9 a una persona canaria) NO se puede demostrar aquí: pendiente (real).
+
+## 1. E2E del H9 con navegador real (SIMULADA DE EXTREMO A EXTREMO; PostgreSQL 14 desechable con los roles de producción)
+Orden (desde la raíz del árbol):
+  H9_E2E_EVIDENCIA=0 H9_E2E_DB=ultron_studio_h9_e2e_final H9_E2E_DIR=~/.cache/ironbody-h9-e2e-final \
+  H9_CRM_DIR=<worktree del CRM con dependencias> H9_CRM_REF=<commit> H9_E2E_PUERTO_API=8471 H9_E2E_PUERTO_VALLA=8474 \
+  bash backend/docs/ultron-studio/ops/h9-e2e/h9-e2e.sh recorridos
+Backend: copia git archive de 445c30e6. Chrome headless sin resolver más que 127.0.0.1; la valla anota cualquier host.
+
+### 1a. Con el CRM 7a58f16 (el del último E2E del H9, 11-11; ya compilado): 208 comprobaciones, 205 OK, 3 FALLO
+Hash 4d403da70bb128ddd588a2358be313fa65db9779d97994e0b6401c92d55c4d25: IDÉNTICO al de la línea base
+(evidencia-h9/2026-11-11/e2e/20261111T033646Z-07e70dac-crm-7a58f16): mismas 208 comprobaciones con el mismo resultado.
+Los 3 FALLO son los de esa línea base: H9-E2E-4 (la URL de la estrategia tras «Abrir» y tras F5), un defecto de ESE CRM,
+corregido en el CRM c8de97c («abrir una estrategia la deja en la URL en una sola navegación (H9-E2E-4)»), que está en
+eeb4b79 (el CRM de producción); y «el guion salió con 0», su consecuencia. No es del backend.
+Salida literal:
+  == guion · 2026-11-22T19:22:41Z
+     ── humo
+       OK    Ana abre «Campañas automáticas»
+       OK    a: chips del gobierno (encendido, publicar, persona vinculada) — {"gobierno":"toggle_on Gobierno encendido","publicar":"rocket_launch Publicar: ventana abierta","persona":"how_to_reg Persona vinculada","parada":"","cadena":""}
+       OK    a: canal en vivo conectado (SSE) — live
+       OK    a: «Estado de activación» con las 7 funciones de las campañas, cada una con su estado (ninguna se queda en «Leyendo…») — [["gobierno","operativa"],["sombra","contractual"],["asistido","contractual"],["whatsapp","proveedor"],["voz","contractual"],["en-vivo","operativa"],["programador","lista"]]
+       OK    Beto abre «Campañas automáticas»
+       OK    b: chips del gobierno (encendido, publicar, persona vinculada) — {"gobierno":"toggle_on Gobierno encendido","publicar":"rocket_launch Publicar: ventana abierta","persona":"how_to_reg Persona vinculada","parada":"","cadena":""}
+       OK    b: canal en vivo conectado (SSE) — live
+       OK    b: «Estado de activación» con las 7 funciones de las campañas, cada una con su estado (ninguna se queda en «Leyendo…») — [["gobierno","operativa"],["sombra","contractual"],["asistido","contractual"],["whatsapp","proveedor"],["voz","contractual"],["en-vivo","operativa"],["programador","lista"]]
+       OK    el panel enseña el modo sombra y la constante de envío cerrada
+       OK    GET outreach/status: maestra, sombra, constante cerrada — {"status":200,"config":{"enabled":true,"mode":"shadow","sends":false}}
+     ── plantillas
+       OK    Ana abre Plantillas
+       OK    Ana ve «Nueva versión de plantilla»
+       OK    Ana crea la plantilla en borrador
+       OK    la plantilla existe en borrador — {"status":"DRAFT","canal":"assisted","finalidad":"commercial"}
+       OK    Ana (autora) no puede aprobar su plantilla (ni botón ni servidor) — {"boton":false,"servidor":{"allowed":false,"code":"four_eyes_required"}}
+       OK    Beto abre Plantillas
+       OK    Beto abre la plantilla de Ana
+       OK    Beto ve «Aprobar»
+       OK    Beto confirma la aprobación
+       OK    la plantilla queda APROBADA por Beto (cuatro ojos por persona) — {"status":"APPROVED","revisor":"Beto Revisor (E2E H9)"}
+     ── e1
+       OK    Ana ve «Nueva estrategia»
+       OK    Ana crea la estrategia
+       OK    H9-E2E-1: al crearla, el CRM lee el alta (201) y abre el constructor
+       OK    la estrategia nueva existe en el servidor (por su clave) y tiene uuid — {"uuid":"03da4033-aab7-417f-9441-6fc28c1f6ae0","clave":"renovacion-7d-192241"}
+       OK    H9-E2E-1: el constructor que abre tras el alta es el de la estrategia nueva (su clave en el título) — {"titulo":"Renovación a 7 días (E2E) renovacion-7d-192241","clave":"renovacion-7d-192241"}
+       OK    H9-E2E-1: el detalle trae el borrador vacío como objeto (`"content":{}`) o null, nunca `[]` — {"status":200,"contenidoCrudo":"{}","revision":1}
+       OK    la estrategia nueva aparece en la lista de Estrategias
+       OK    H9-E2E-1: abierta después desde la lista, el constructor carga el borrador vacío sin error — {"resultado":"ok"}
+       OK    la forma en vivo es válida (espejo del servidor, sin texto libre)
+       OK    Ana guarda el borrador
+       OK    el borrador queda guardado — ["check_circle Borrador guardado (revisión 2). close"]
+       OK    Ana valida en el servidor
+       OK    el servidor contesta la validación
+       OK    el servidor: sin bloqueantes y la misma huella que la forma en vivo — {"servidor":"verified Sin bloqueantes · 1 aviso(s) · huella af139f71196fe5e3…","enVivo":"af139f71196fe5e3"}
+       OK    Ana abre «Simular»
+       OK    la pestaña Simulación queda lista
+       OK    la simulación del BORRADOR pasa (sin bloqueantes) con las decisiones esperadas por persona — {"pasa":"si","decisiones":{"p-autorizada":"plan","p-negada":"deny","p-sin-eventos":"plan"},"esperadas":{"p-autorizada":"plan","p-negada":"deny","p-sin-eventos":"plan"}}
+       OK    H9-E2E-2: el CRM manda `events: []` y `contacts: []` (listas vacías, no null) por cada persona de prueba
+       OK    H9-E2E-2: ninguna persona de prueba sin eventos se niega por «pidió hablar con alguien» (ni en la frase ni en los recuentos) — {"conLaFrase":[],"recuentosPorMotivo":{"consent_denied":1},"hallazgo":"H9-E2E-2"}
+       OK    H9-E2E-2: la persona de prueba autorizada y SIN eventos se planifica (`plan`), como la del caso positivo
+       OK    Ana congela la versión
+       OK    la versión 1 existe y su huella es la de la forma en vivo — {"status":"REVIEW_REQUIRED","huella":"af139f71196fe5e3","enVivo":"af139f71196fe5e3"}
+       OK    la pestaña Simulación queda lista
+       OK    la simulación de la VERSIÓN pasa (sin bloqueantes): la puerta de aprobar — {"pasa":"si","decisiones":{"p-autorizada":"plan","p-negada":"deny","p-sin-eventos":"plan"}}
+       OK    Ana (autora) no ve «Aprobar» y el servidor tampoco se lo permite — {"boton":false,"servidor":{"allowed":false,"code":"four_eyes_required"}}
+       OK    Beto abre la versión
+       OK    Beto ve «Aprobar»
+       OK    se abre el diálogo de aprobar
+       OK    Beto confirma la aprobación
+       OK    la versión queda APROBADA por otra persona — {"status":"APPROVED","avisosReconocidos":1,"avisos":["check_circle Versión aprobada. close"]}
+       OK    Beto ve «Publicar en canario»
+       OK    el diálogo enseña la huella que se publica
+       OK    Beto confirma la publicación
+       OK    la cadena tiene la entrada `publish` VERIFICADA con la huella del diálogo y el canario activo
+     ── e2
+       OK    Ana ve «Nueva estrategia»
+       OK    Ana crea la estrategia
+       OK    H9-E2E-1: al crearla, el CRM lee el alta (201) y abre el constructor
+       OK    la estrategia nueva existe en el servidor (por su clave) y tiene uuid — {"uuid":"b8cc2a3b-1c51-4dc5-9612-7f2f5b6ff86f","clave":"invitacion-clase-192241"}
+       OK    H9-E2E-1: el constructor que abre tras el alta es el de la estrategia nueva (su clave en el título) — {"titulo":"Invitación a clase con cupo (E2E) invitacion-clase-192241","clave":"invitacion-clase-192241"}
+       OK    H9-E2E-1: el detalle trae el borrador vacío como objeto (`"content":{}`) o null, nunca `[]` — {"status":200,"contenidoCrudo":"{}","revision":1}
+       OK    la estrategia nueva aparece en la lista de Estrategias
+       OK    H9-E2E-1: abierta después desde la lista, el constructor carga el borrador vacío sin error — {"resultado":"ok"}
+       OK    la forma en vivo es válida (espejo del servidor, sin texto libre)
+       OK    Ana guarda el borrador
+       OK    el borrador queda guardado — ["check_circle Borrador guardado (revisión 2). close"]
+       OK    Ana valida en el servidor
+       OK    el servidor contesta la validación
+       OK    el servidor: sin bloqueantes y la misma huella que la forma en vivo — {"servidor":"verified Sin bloqueantes · 1 aviso(s) · huella 4f09cef1fd02451e…","enVivo":"4f09cef1fd02451e"}
+       OK    Ana abre «Simular»
+       OK    la pestaña Simulación queda lista
+       OK    la simulación del BORRADOR pasa (sin bloqueantes) con las decisiones esperadas por persona — {"pasa":"si","decisiones":{"p-sin-reserva":"plan","p-con-reserva":"exclude"},"esperadas":{"p-sin-reserva":"plan","p-con-reserva":"exclude"}}
+       OK    H9-E2E-2: el CRM manda `events: []` y `contacts: []` (listas vacías, no null) por cada persona de prueba
+       OK    H9-E2E-2: ninguna persona de prueba sin eventos se niega por «pidió hablar con alguien» (ni en la frase ni en los recuentos) — {"conLaFrase":[],"recuentosPorMotivo":{"not_in_audience":1},"hallazgo":"H9-E2E-2"}
+       OK    Ana congela la versión
+       OK    la versión 1 existe y su huella es la de la forma en vivo — {"status":"REVIEW_REQUIRED","huella":"4f09cef1fd02451e","enVivo":"4f09cef1fd02451e"}
+       OK    la pestaña Simulación queda lista
+       OK    la simulación de la VERSIÓN pasa (sin bloqueantes): la puerta de aprobar — {"pasa":"si","decisiones":{"p-sin-reserva":"plan","p-con-reserva":"exclude"}}
+       OK    Ana (autora) no ve «Aprobar» y el servidor tampoco se lo permite — {"boton":false,"servidor":{"allowed":false,"code":"four_eyes_required"}}
+       OK    Beto abre la versión
+       OK    Beto ve «Aprobar»
+       OK    se abre el diálogo de aprobar
+       OK    Beto confirma la aprobación
+       OK    la versión queda APROBADA por otra persona — {"status":"APPROVED","avisosReconocidos":1,"avisos":["check_circle Versión aprobada. close"]}
+       OK    Beto ve «Publicar en canario»
+       OK    el diálogo enseña la huella que se publica
+       OK    Beto confirma la publicación
+       OK    la cadena tiene la entrada `publish` VERIFICADA con la huella del diálogo y el canario activo
+     ── e3
+       OK    Ana ve «Nueva estrategia»
+       OK    Ana crea la estrategia
+       OK    H9-E2E-1: al crearla, el CRM lee el alta (201) y abre el constructor
+       OK    la estrategia nueva existe en el servidor (por su clave) y tiene uuid — {"uuid":"dcb8eec6-6f08-4dab-b8da-24be0d49f74d","clave":"seguimiento-prospectos-192241"}
+       OK    H9-E2E-1: el constructor que abre tras el alta es el de la estrategia nueva (su clave en el título) — {"titulo":"Seguimiento de prospectos autorizados (E2E) seguimiento-prospectos-192241","clave":"seguimiento-prospectos-192241"}
+       OK    H9-E2E-1: el detalle trae el borrador vacío como objeto (`"content":{}`) o null, nunca `[]` — {"status":200,"contenidoCrudo":"{}","revision":1}
+       OK    la estrategia nueva aparece en la lista de Estrategias
+       OK    H9-E2E-1: abierta después desde la lista, el constructor carga el borrador vacío sin error — {"resultado":"ok"}
+       OK    la forma en vivo es válida (espejo del servidor, sin texto libre)
+       OK    Ana guarda el borrador
+       OK    el borrador queda guardado — ["check_circle Borrador guardado (revisión 2). close"]
+       OK    Ana valida en el servidor
+       OK    el servidor contesta la validación
+       OK    el servidor: sin bloqueantes y la misma huella que la forma en vivo — {"servidor":"verified Sin bloqueantes · 1 aviso(s) · huella d6f9e4ea69e81283…","enVivo":"d6f9e4ea69e81283"}
+       OK    Ana abre «Simular»
+       OK    la pestaña Simulación queda lista
+       OK    la simulación del BORRADOR pasa (sin bloqueantes) con las decisiones esperadas por persona — {"pasa":"si","decisiones":{"l-autorizado":"plan","l-sin-permiso":"deny"},"esperadas":{"l-autorizado":"plan","l-sin-permiso":"deny"}}
+       OK    H9-E2E-2: el CRM manda `events: []` y `contacts: []` (listas vacías, no null) por cada persona de prueba
+       OK    H9-E2E-2: ninguna persona de prueba sin eventos se niega por «pidió hablar con alguien» (ni en la frase ni en los recuentos) — {"conLaFrase":[],"recuentosPorMotivo":{"no_consent_for_purpose_channel":1},"hallazgo":"H9-E2E-2"}
+       OK    Ana congela la versión
+       OK    la versión 1 existe y su huella es la de la forma en vivo — {"status":"REVIEW_REQUIRED","huella":"d6f9e4ea69e81283","enVivo":"d6f9e4ea69e81283"}
+       OK    la pestaña Simulación queda lista
+       OK    la simulación de la VERSIÓN pasa (sin bloqueantes): la puerta de aprobar — {"pasa":"si","decisiones":{"l-autorizado":"plan","l-sin-permiso":"deny"}}
+       OK    Ana (autora) no ve «Aprobar» y el servidor tampoco se lo permite — {"boton":false,"servidor":{"allowed":false,"code":"four_eyes_required"}}
+       OK    Beto abre la versión
+       OK    Beto ve «Aprobar»
+       OK    se abre el diálogo de aprobar
+       OK    Beto confirma la aprobación
+       OK    la versión queda APROBADA por otra persona — {"status":"APPROVED","avisosReconocidos":1,"avisos":["check_circle Versión aprobada. close"]}
+       OK    Beto ve «Publicar en canario»
+       OK    el diálogo enseña la huella que se publica
+       OK    Beto confirma la publicación
+       OK    la cadena tiene la entrada `publish` VERIFICADA con la huella del diálogo y el canario activo
+     ── consola
+       OK    Ana abre el panel antes de la pasada
+       OK    outreach:sweep por consola sale con 0 — h9-e2e reloj: desfase de 70518 s (solo Carbon en este proceso)
+     
+       OK    el canal en vivo entrega al panel abierto los eventos `outreach.runs` de la pasada (sin recargar) — {"antes":0,"despues":4,"temas":{"ready":25,"outreach.jobs":4,"outreach.outcomes":2,"outreach.runs":4}}
+       OK    S1 (vence en 7, autorizada, canario) queda inscrita en vencimientos — [{"uuid":"57533ca2-10f2-49e1-ba46-9f0d1d067590","estrategia":"renovacion-7d-192241","subject_key":"m:1","status":"active","mode":"shadow","part":"canary","persona":"S1"}]
+       OK    S3 (vence en 8) NO entra en vencimientos (ventana de 7)
+       OK    L1 (seguimiento vencido, autorizado) queda inscrito en prospectos — [{"uuid":"085f37a2-c7cf-4ae7-ad6b-159eddb7398c","estrategia":"seguimiento-prospectos-192241","subject_key":"l:6","status":"active","mode":"shadow","part":"canary","persona":"L1"}]
+       OK    S6 (ya reservó la clase) NO entra en la invitación a clase
+       OK    S2 (autorización denegada): la escalera niega en N1 con `consent_denied` — [{"nivel":"N1","motivos":["consent_denied"]}]
+       OK    L2 (sin autorización expresa): N1 niega `no_consent_for_purpose_channel` — [{"nivel":"N1","motivos":["no_consent_for_purpose_channel"]}]
+       OK    el barrido planifica trabajos en sombra (uno por persona como mucho)
+       OK    outreach:dispatch --inline por consola sale con 0 — h9-e2e reloj: desfase de 70997 s (solo Carbon en este proceso)
+     
+       OK    el despacho deja los trabajos SIMULADOS (sombra: canal `simulated`, nada sale)
+       OK    cada trabajo simulado tiene su resultado `not_attempted` (detalle `shadow_mode`) — [{"outcome":"blocked","source":"system","channel":null,"detail_code":null,"n":2},{"outcome":"not_attempted","source":"simulated","channel":"simulated","detail_code":null,"n":4}]
+       OK    las pasadas `sweep` y `dispatch` constan como completadas
+     ── panel
+       OK    el panel enseña la última pasada de barrido y de despacho
+       OK    la tabla de inscripciones lista las del barrido — {"enDom":8,"enBase":8}
+       OK    la tabla de trabajos enseña los simulados
+       OK    Ana abre la inscripción de S1
+       OK    el detalle de la inscripción se abre
+       OK    la decisión se explica en frases y su traceHash coincide con la base
+     ── parada
+       OK    Ana ve el botón PARADA GLOBAL
+       OK    la PARADA GLOBAL queda abierta, a nombre de Ana — {"alcance":"global","abierta":{"type":"person","name":"Ana Autora (E2E H9)"},"motivo":"manual"}
+       OK    el panel de Beto, abierto, ve la PARADA GLOBAL sin recargar (canal en vivo `outreach.brakes`) — {"activaEnBeto":true,"eventos":1}
+       OK    con la PARADA GLOBAL el despacho por consola no reclama nada
+       OK    H9-E2E-3: junto a «Soltar la parada», el panel le dice a quien la echó que la echó ella y que la suelta OTRA persona (cuatro ojos)
+       OK    el servidor rechaza que Ana suelte su propia parada y la parada sigue abierta — {"mensaje":"Nadie suelta un freno que abrió: tiene que soltarlo otra persona, con otra cuenta."}
+       OK    la API rechaza la suelta por la misma persona (403 four_eyes_required) — {"servidor":403,"codigo":"four_eyes_required"}
+       OK    H9-E2E-3: a otra persona (Beto) la explicación le nombra a quien la echó (Ana), no a quien mira — {"explicacion":"La echó Ana Autora (E2E H9). Quien la echó no puede soltarla: la suelta otra persona y el servidor lo exige (cuatro ojos).","mira":"Beto Revisor (E2E H9)","hallazgo":"H9-E2E-3"}
+       OK    Beto ve «Soltar la parada»
+       OK    Beto suelta la PARADA GLOBAL con nota (otra persona) — {"suelta":true,"por":"Beto Revisor (E2E H9)","nota":true}
+     ── pausa
+       OK    Beto abre el gobierno de la campaña de prospectos
+       OK    Beto ve «Pausar»
+       OK    la cadena registra la pausa VERIFICADA y la estrategia queda en pausa
+       OK    tras la pausa, la pasada no planifica nada de la campaña pausada — {"codigo":0,"planificados":0}
+     ── asistido
+       OK    la API vuelve en modo live con el asistido encendido (solo la copia local)
+       OK    tras el reinicio, todos los procesos de la API llevan la valla — {"procesos":17,"conValla":17}
+       OK    preflight: modo live, asistido encendido y constante de envío cerrada — {"modo":"live","asistido":true,"cupo":20,"constante":false}
+       OK    siembra de la fase asistida (una socia nueva que vence en 7 días) — {"ok":true,"phase":"asistido","bogotaToday":"2026-11-23","people":8}
+       OK    outreach:sweep (live) sale con 0 — h9-e2e reloj: desfase de 71164 s (solo Carbon en este proceso)
+     
+       OK    S4 queda planificada en live por el canal asistido
+       OK    outreach:dispatch --inline (live) sale con 0 — h9-e2e reloj: desfase de 71704 s (solo Carbon en este proceso)
+     
+       OK    el trabajo asistido queda abierto en la bandeja (`started`) — {"uuid":"6be5c8b2-26a6-4153-aa36-d0deece7fea9","status":"started","channel":"assisted"}
+       OK    Beto abre la bandeja asistida
+       OK    el trabajo aparece en la bandeja
+       OK    antes de reclamar, la bandeja no enseña la ficha ni el guion (m-2)
+       OK    Beto reclama el trabajo
+       OK    tras reclamar, aparece «Registrar el resultado»
+       OK    quien reclamó ve el guion y el enlace a la ficha — {"guion":true,"ficha":true}
+       OK    Ana no ve el guion, la ficha ni el botón de resultado del trabajo de Beto — {"guion":false,"ficha":false,"reclamar":false,"resultado":false}
+       OK    se abre el formulario del resultado
+       OK    Beto registra el resultado
+       OK    el resultado del personal queda registrado (`answered`, fuente `staff`) y la tarea sale de la bandeja — {"status":"started","outcome":"answered","source":"staff","enLaBandeja":false}
+       OK    la inscripción sigue el mapa de resultados (answered → end_success) — {"status":"completed","last_outcome":"answered"}
+     ── url
+       OK    Ana pulsa «Abrir» en la fila de vencimientos
+       OK    el constructor abre vencimientos
+       FALLO H9-E2E-4: abierta con «Abrir» desde la lista, la URL lleva la estrategia (?estrategia=<uuid>) para F5 y enlaces — {"url":{"pestana":"constructor","estrategia":null},"esperada":"03da4033-aab7-417f-9441-6fc28c1f6ae0","hallazgo":"H9-E2E-4"}
+       OK    Ana ve «Nueva estrategia» (con vencimientos elegida en la URL)
+       OK    Ana crea la estrategia nueva
+       OK    el constructor abre la nueva
+       OK    la estrategia nueva existe en el servidor — url-f5-192241
+       FALLO H9-E2E-4: con otra estrategia elegida, tras crear una nueva y recargar (F5) el constructor sigue en la nueva — {"urlAntesDeF5":{"pestana":"constructor","estrategia":"03da4033-aab7-417f-9441-6fc28c1f6ae0"},"nueva":"edaba2b1-86e2-4e3c-84f9-b8f438c3069c","anterior":"03da4033-aab7-417f-9441-6fc28c1f6ae0","laUrlApuntaA":"la ANTERIOR","constructorTrasF5":"Renovación a 7 días (E2E) renovacion-7d-192241","hallazgo":"H9-E2E-4"}
+     ── barrido
+       OK    a · panel: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · estrategias: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · plantillas: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · bandeja: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · vinculos: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a: ningún nombre ni teléfono sintético en las respuestas de la API ni en los eventos SSE — {"cuerposBarridos":395,"eventosSSE":77,"fugas":[]}
+       OK    a: 0 hosts fuera de 127.0.0.1 alcanzados (los intentos mueren en el resolver) — {"peticiones":1843,"intentosFuera":33,"hostsIntentados":["fonts.googleapis.com"],"alcanzadas":[]}
+       OK    a: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida) — {"fuera":[],"durante502DelReinicio":0}
+       OK    a: ningún error de página — []
+       OK    b · panel: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · estrategias: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · plantillas: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · bandeja: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · vinculos: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b: ningún nombre ni teléfono sintético en las respuestas de la API ni en los eventos SSE — {"cuerposBarridos":304,"eventosSSE":36,"fugas":[]}
+       OK    b: 0 hosts fuera de 127.0.0.1 alcanzados (los intentos mueren en el resolver) — {"peticiones":1303,"intentosFuera":23,"hostsIntentados":["fonts.googleapis.com"],"alcanzadas":[]}
+       OK    b: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida) — {"fuera":[],"durante502DelReinicio":0}
+       OK    b: ningún error de página — []
+       → 197/199 OK en 177 s
+  == cierre · 2026-11-22T19:25:38Z
+     OK      valla: ningún host fuera de 127.0.0.1 salvo las 2 sondas del arranque  [ninguno]
+     OK      valla: ningún tráfico local por la valla (no_proxy respetado)
+     OK      lsof: ninguna conexión de la API fuera de 127.0.0.1  [128 muestras · 0 líneas fuera]
+     OK      laravel.log sin ERROR  [0]
+     OK      failed_jobs vacío  [0]
+     OK      proxy del CRM: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida)  [0 fuera · 0 durante el reinicio]
+     OK      barrido: ningún nombre ni teléfono sintético, APP_KEY ni sesión en registros, red, comprobaciones ni tablas del H9  [barrido: 44 valores buscados (8 personas sintéticas, APP_KEY y sesiones) en 42 ficheros]
+     FALLO   el guion salió con 0  [código 1]
+     OK      parada limpia: los 4 puertos (CRM, proxy, API y valla) libres
+  E2E H9 (prueba #26) · backend 445c30e6 (445c30e6dfa717f9a835a91146991e0c6e147929) · CRM 7a58f16 (7a58f16198bda333640589feb626f7196af4f649) · 2026-11-22T19:25:42Z · 191 s
+  arnés (sha256 de ops/h9-e2e: guion, ayudante, barrido, lanzador y plantilla): f0bd0d632482b9cd
+  ventana de publicar: 07:00-19:00 · reloj del motor (consola): 2026-11-23T15:00:00Z
+  208 comprobaciones (205 OK, 3 FALLO)
+  hash de resultados (sha256 de las comprobaciones ordenadas: fase, paso, nombre, ok): 4d403da70bb128ddd588a2358be313fa65db9779d97994e0b6401c92d55c4d25
+  exit=1
+
+### 1b. Con el CRM de producción eeb4b79: el guion se detiene en «plantillas» (2 ejecuciones, el mismo resultado)
+42 comprobaciones (39 OK, 3 FALLO) las dos veces. Ana rellena «Nueva versión de plantilla» y el clic en «Crear borrador»
+([data-ca-plantilla-enviar], en su centro) cae en el botón flotante del copiloto IRON, que en 1440×900 tapa la mitad derecha
+del botón: se abre el chat de IRON y el formulario no se envía (el registro de red no tiene NINGÚN POST a
+strategies/templates). Capturas p-01-ana-plantilla-formulario.png (el robot sobre el botón) y zz-fallo-plantillas-a.png
+(el chat abierto) en ~/.cache/ironbody-h9-e2e-final/run-20261122T191937Z-… y run-20261122T192605Z-…-crm-eeb4b79.
+Es un hallazgo del CRM (NO BLOQUEANTE, ver el informe); el guion no se adaptó. Salida literal de la repetición:
+  == guion · 2026-11-22T19:26:17Z
+     ── humo
+       OK    Ana abre «Campañas automáticas»
+       OK    a: chips del gobierno (encendido, publicar, persona vinculada) — {"gobierno":"toggle_on Gobierno encendido","publicar":"rocket_launch Publicar: ventana abierta","persona":"how_to_reg Persona vinculada","parada":"","cadena":""}
+       OK    a: canal en vivo conectado (SSE) — live
+       OK    a: «Estado de activación» con las 7 funciones de las campañas, cada una con su estado (ninguna se queda en «Leyendo…») — [["gobierno","operativa"],["sombra","contractual"],["asistido","contractual"],["whatsapp","contractual"],["voz","contractual"],["en-vivo","operativa"],["programador","lista"]]
+       OK    Beto abre «Campañas automáticas»
+       OK    b: chips del gobierno (encendido, publicar, persona vinculada) — {"gobierno":"toggle_on Gobierno encendido","publicar":"rocket_launch Publicar: ventana abierta","persona":"how_to_reg Persona vinculada","parada":"","cadena":""}
+       OK    b: canal en vivo conectado (SSE) — live
+       OK    b: «Estado de activación» con las 7 funciones de las campañas, cada una con su estado (ninguna se queda en «Leyendo…») — [["gobierno","operativa"],["sombra","contractual"],["asistido","contractual"],["whatsapp","contractual"],["voz","contractual"],["en-vivo","operativa"],["programador","lista"]]
+       OK    el panel enseña el modo sombra y la constante de envío cerrada
+       OK    GET outreach/status: maestra, sombra, constante cerrada — {"status":200,"config":{"enabled":true,"mode":"shadow","sends":false}}
+     ── plantillas
+       OK    Ana abre Plantillas
+       OK    Ana ve «Nueva versión de plantilla»
+       OK    Ana crea la plantilla en borrador
+       FALLO la plantilla existe en borrador
+       FALLO el paso «plantillas» terminó sin excepción — la plantilla existe en borrador
+       (paso imprescindible: el guion se detiene; el barrido final sí corre)
+     ── barrido
+       OK    a · panel: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · estrategias: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · plantillas: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · bandeja: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a · vinculos: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    a: ningún nombre ni teléfono sintético en las respuestas de la API ni en los eventos SSE — {"cuerposBarridos":77,"eventosSSE":10,"fugas":[]}
+       OK    a: 0 hosts fuera de 127.0.0.1 alcanzados (los intentos mueren en el resolver) — {"peticiones":393,"intentosFuera":7,"hostsIntentados":["fonts.googleapis.com"],"alcanzadas":[]}
+       OK    a: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida) — {"fuera":[],"durante502DelReinicio":0}
+       OK    a: ningún error de página — []
+       OK    b · panel: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · estrategias: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · plantillas: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · bandeja: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b · vinculos: ningún nombre ni teléfono sintético en el DOM, el almacenamiento, la URL ni la consola — {"dom":[],"almacenamiento":[],"url":[],"consola":[],"tokenEnDom":false}
+       OK    b: ningún nombre ni teléfono sintético en las respuestas de la API ni en los eventos SSE — {"cuerposBarridos":70,"eventosSSE":8,"fugas":[]}
+       OK    b: 0 hosts fuera de 127.0.0.1 alcanzados (los intentos mueren en el resolver) — {"peticiones":338,"intentosFuera":6,"hostsIntentados":["fonts.googleapis.com"],"alcanzadas":[]}
+       OK    b: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida) — {"fuera":[],"durante502DelReinicio":0}
+       OK    b: ningún error de página — []
+       → 31/33 OK en 54 s
+  == cierre · 2026-11-22T19:27:10Z
+     OK      valla: ningún host fuera de 127.0.0.1 salvo las 2 sondas del arranque  [ninguno]
+     OK      valla: ningún tráfico local por la valla (no_proxy respetado)
+     OK      lsof: ninguna conexión de la API fuera de 127.0.0.1  [25 muestras · 0 líneas fuera]
+     OK      laravel.log sin ERROR  [0]
+     OK      failed_jobs vacío  [0]
+     OK      proxy del CRM: ninguna respuesta 5xx de la API (salvo 502 dentro del reinicio deliberado de la fase asistida)  [0 fuera · 0 durante el reinicio]
+     OK      barrido: ningún nombre ni teléfono sintético, APP_KEY ni sesión en registros, red, comprobaciones ni tablas del H9  [barrido: 39 valores buscados (7 personas sintéticas, APP_KEY y sesiones) en 33 ficheros]
+     FALLO   el guion salió con 0  [código 1]
+     OK      parada limpia: los 4 puertos (CRM, proxy, API y valla) libres
+  E2E H9 (prueba #26) · backend 445c30e6 (445c30e6dfa717f9a835a91146991e0c6e147929) · CRM eeb4b79 (eeb4b79d7eeb66c7c9ed658ea2d6e1056ef7102e) · 2026-11-22T19:27:15Z · 70 s
+  arnés (sha256 de ops/h9-e2e: guion, ayudante, barrido, lanzador y plantilla): f0bd0d632482b9cd
+  ventana de publicar: 07:00-19:00 · reloj del motor (consola): 2026-11-23T15:00:00Z
+  42 comprobaciones (39 OK, 3 FALLO)
+  hash de resultados (sha256 de las comprobaciones ordenadas: fase, paso, nombre, ok): a1e06dc574e573a01971877befae795cee3f01c80822559ee2e09ecfb19d2304
+  exit=1
+(Un primer intento con H9_CRM_DIR=Iron_Body_Crm/Iron-Body_Front no compiló: su node_modules no tiene @foblex, que eeb4b79
+declara; instalar dependencias exige red. El worktree _worktrees/ultron-h8/Iron-Body_Front sí las tiene; solo se leyó.)
+
+## 2. Las pruebas existentes por paso (INTEGRACIÓN en proceso con las clases reales, salvo las Unit; SQLite)
+  Time: 00:36.002, Memory: 171.00 MB
+  OK, but some tests were skipped!
+  Tests: 746, Assertions: 11353, Skipped: 10.
+  Las 10 omitidas son «solo en PostgreSQL» (libro de autorizaciones: rol de la aplicación, carreras); corren en 06-postgresql.txt.
+### Disparador (periódicos y eventos del CRM, desde su emisor real; cursor; día de Bogotá)
+  H9SweepTriggersEndToEndTest: 6 pruebas, 115 aserciones, 0 fallos, 0 omitidas
+  H9CrmEventTriggersEndToEndTest: 4 pruebas, 78 aserciones, 0 fallos, 0 omitidas
+  H9EventSegmentTest: 3 pruebas, 36 aserciones, 0 fallos, 0 omitidas
+  H9SweepCursorTest: 8 pruebas, 67 aserciones, 0 fallos, 0 omitidas
+  H9MembershipExpiredBogotaDayTest: 1 pruebas, 28 aserciones, 0 fallos, 0 omitidas
+  H9RenewalWindowBogotaDayTest: 1 pruebas, 19 aserciones, 0 fallos, 0 omitidas
+### Elegibilidad (escalera N1–N7)
+  OutreachPolicyTest: 6 pruebas, 50 aserciones, 0 fallos, 0 omitidas
+  H9PolicyLadderN1Test: 5 pruebas, 27 aserciones, 0 fallos, 0 omitidas
+  PolicyAndChannelParityTest: 179 pruebas, 488 aserciones, 0 fallos, 0 omitidas
+### Consentimiento (libro de autorizaciones del lote 4, hechos de consentimiento)
+  OutreachConsentFactsTest: 20 pruebas, 1185 aserciones, 0 fallos, 0 omitidas
+  OutreachConsentsApiTest: 24 pruebas, 399 aserciones, 0 fallos, 6 omitidas
+  OutreachConsentsSchemaTest: 21 pruebas, 253 aserciones, 0 fallos, 4 omitidas
+### Estrategia (crear, validar, simular, cuatro ojos, revertir)
+  UltronStudioStrategyLifecycleTest: 1 pruebas, 64 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategyValidationTest: 10 pruebas, 72 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategySimulationTest: 6 pruebas, 66 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategyFourEyesTest: 4 pruebas, 48 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStrategyRollbackTest: 3 pruebas, 45 aserciones, 0 fallos, 0 omitidas
+### Decisión (planificador, traza y pureza, estrategias en conflicto)
+  OutreachPlannerTest: 8 pruebas, 89 aserciones, 0 fallos, 0 omitidas
+  DecisionTraceAndPurityTest: 7 pruebas, 1157 aserciones, 0 fallos, 0 omitidas
+  H9ConflictingStrategiesTest: 3 pruebas, 183 aserciones, 0 fallos, 0 omitidas
+### Acción canaria (sombra: solo simulada; asistido; puertas de W9 y V9)
+  H9ShadowCanaryOnlyTest: 4 pruebas, 28 aserciones, 0 fallos, 0 omitidas
+  H9ShadowNeverRunsLiveTest: 2 pruebas, 19 aserciones, 0 fallos, 0 omitidas
+  OutreachDispatcherTest: 9 pruebas, 110 aserciones, 0 fallos, 0 omitidas
+  OutreachStopAndGateTest: 9 pruebas, 114 aserciones, 0 fallos, 0 omitidas
+  H9AssistedConditionsTest: 11 pruebas, 185 aserciones, 0 fallos, 0 omitidas
+  WhatsappTemplateChannelTest: 14 pruebas, 121 aserciones, 0 fallos, 0 omitidas
+  WhatsappW9IsolationTest: 2 pruebas, 36 aserciones, 0 fallos, 0 omitidas
+  V9VoiceChannelTest: 6 pruebas, 75 aserciones, 0 fallos, 0 omitidas
+  V9StrategyGateTest: 24 pruebas, 166 aserciones, 0 fallos, 0 omitidas
+### Respuesta (resultados de W9, V9 y de la bandeja)
+  OutreachOutcomesTest: 6 pruebas, 101 aserciones, 0 fallos, 0 omitidas
+  WhatsappTemplateOutcomesTest: 9 pruebas, 94 aserciones, 0 fallos, 0 omitidas
+  V9VoiceOutcomesTest: 8 pruebas, 89 aserciones, 0 fallos, 0 omitidas
+### Clasificación (clasificador de respuestas: apagado no llama; encendido solo añade frenos)
+  ReplyClassifierEndToEndTest: 46 pruebas, 356 aserciones, 0 fallos, 0 omitidas
+  ReplyClassifierHealthTest: 6 pruebas, 61 aserciones, 0 fallos, 0 omitidas
+  ReplyClassifierPureTest: 54 pruebas, 289 aserciones, 0 fallos, 0 omitidas
+### Seguimiento
+  H9LeadFollowupTest: 4 pruebas, 67 aserciones, 0 fallos, 0 omitidas
+  OutcomesAndFollowUpParityTest: 177 pruebas, 4366 aserciones, 0 fallos, 0 omitidas
+  H9OutcomeTableTest: 3 pruebas, 51 aserciones, 0 fallos, 0 omitidas
+### Auditoría (API del panel, canal en vivo, monitor, línea de tiempo, outreach:replay, reversión y pausa)
+  OutreachApiTest: 7 pruebas, 137 aserciones, 0 fallos, 0 omitidas
+  OutreachStreamTest: 2 pruebas, 86 aserciones, 0 fallos, 0 omitidas
+  H9MonitorThresholdsTest: 3 pruebas, 94 aserciones, 0 fallos, 0 omitidas
+  CancelDecisionTimelineTest: 3 pruebas, 21 aserciones, 0 fallos, 0 omitidas
+  H9RollbackTest: 5 pruebas, 108 aserciones, 0 fallos, 0 omitidas
+  H9PauseCancelTest: 3 pruebas, 72 aserciones, 0 fallos, 0 omitidas
+### El bucle comercial (de extremo a extremo en proceso)
+  CommercialE2ETest: 9 pruebas, 38 aserciones, 0 fallos, 0 omitidas
+
+## 3. Lista de ficheros ejecutados
+  tests/Feature/Outreach/Run/H9SweepTriggersEndToEndTest.php
+  tests/Feature/Outreach/Run/H9CrmEventTriggersEndToEndTest.php
+  tests/Feature/Outreach/Run/H9EventSegmentTest.php
+  tests/Feature/Outreach/Run/H9SweepCursorTest.php
+  tests/Feature/Outreach/Run/H9MembershipExpiredBogotaDayTest.php
+  tests/Feature/Outreach/Run/H9RenewalWindowBogotaDayTest.php
+  tests/Feature/Outreach/Run/OutreachPolicyTest.php
+  tests/Unit/Outreach/Core/H9PolicyLadderN1Test.php
+  tests/Unit/Outreach/Core/PolicyAndChannelParityTest.php
+  tests/Feature/Outreach/Facts/OutreachConsentFactsTest.php
+  tests/Feature/Outreach/Run/OutreachConsentsApiTest.php
+  tests/Feature/Outreach/Schema/OutreachConsentsSchemaTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyLifecycleTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyValidationTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategySimulationTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyFourEyesTest.php
+  tests/Feature/UltronStudio/Strategies/UltronStudioStrategyRollbackTest.php
+  tests/Feature/Outreach/Run/OutreachPlannerTest.php
+  tests/Unit/Outreach/Core/DecisionTraceAndPurityTest.php
+  tests/Unit/Outreach/Core/H9ConflictingStrategiesTest.php
+  tests/Feature/Outreach/Run/H9ShadowCanaryOnlyTest.php
+  tests/Feature/Outreach/Run/H9ShadowNeverRunsLiveTest.php
+  tests/Feature/Outreach/Run/OutreachDispatcherTest.php
+  tests/Feature/Outreach/Run/OutreachStopAndGateTest.php
+  tests/Feature/Outreach/Run/H9AssistedConditionsTest.php
+  tests/Feature/Outreach/W9/WhatsappTemplateChannelTest.php
+  tests/Feature/Outreach/W9/WhatsappW9IsolationTest.php
+  tests/Feature/Outreach/V9/V9VoiceChannelTest.php
+  tests/Feature/Outreach/V9/V9StrategyGateTest.php
+  tests/Feature/Outreach/Run/OutreachOutcomesTest.php
+  tests/Feature/Outreach/W9/WhatsappTemplateOutcomesTest.php
+  tests/Feature/Outreach/V9/V9VoiceOutcomesTest.php
+  tests/Feature/Outreach/AI9/ReplyClassifierEndToEndTest.php
+  tests/Feature/Outreach/AI9/ReplyClassifierHealthTest.php
+  tests/Unit/Outreach/Run/ReplyClassifierPureTest.php
+  tests/Feature/Outreach/Run/H9LeadFollowupTest.php
+  tests/Unit/Outreach/Core/OutcomesAndFollowUpParityTest.php
+  tests/Unit/Outreach/Core/H9OutcomeTableTest.php
+  tests/Feature/Outreach/Run/OutreachApiTest.php
+  tests/Feature/Outreach/Run/OutreachStreamTest.php
+  tests/Feature/Outreach/Run/H9MonitorThresholdsTest.php
+  tests/Feature/Outreach/B9Cierre/CancelDecisionTimelineTest.php
+  tests/Feature/Outreach/Run/H9RollbackTest.php
+  tests/Feature/Outreach/Run/H9PauseCancelTest.php
+  tests/Feature/Commercial/CommercialE2ETest.php

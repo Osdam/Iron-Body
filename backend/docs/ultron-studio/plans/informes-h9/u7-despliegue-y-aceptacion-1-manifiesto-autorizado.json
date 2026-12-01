@@ -1,0 +1,298 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "U7-DESPLIEGUE-Y-ACEPTACION-1",
+  "status": "DEPLOYED_VERIFIED_ACCEPTED",
+  "recordedAtUtc": "2026-12-01T04:32:46Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 30-11-2026 (Bogotá), tras el informe de aceptación técnica de la unidad 7",
+    "ownerApproved": true,
+    "atUtc": "2026-12-01 04:22:03",
+    "verbatim": "Claude, revisé el informe y ACEPTO FORMALMENTE LA UNIDAD 7, con sus pasos 1 y 2 desplegados y verificados en producción.\n\nMi valoración de la prueba real es 10/10.\n\nAutorizo proceder con el cierre documental completo:\n\n1. Elaborar y registrar el acta formal de aceptación de Unidad 7, con las evidencias correspondientes.\n2. Anonimizar todos los datos personales, nombres, teléfonos e identificadores de WhatsApp antes de incluir evidencias en el repositorio.\n3. Registrar las autorizaciones de despliegue en los contratos H5 y H9.\n4. Actualizar las dos matrices de cierre.\n5. Actualizar avance.py para reflejar Global 74,9 % y Apartado 4: 92,0 %, siempre que esos valores sean consistentes con el modelo de avance.\n6. Incorporar los 11 documentos históricos pendientes de la unidad.\n7. Incorporar los informes finales de los despliegues y las pruebas.\n8. Ejecutar las validaciones documentales, crear los commits correspondientes y subirlos a sus ramas autorizadas, sin forzar ni modificar producción.\n\nRegistra como observaciones separadas:\n- La entrega incompleta de beneficios de planes al contexto de comprobación, pendiente de corrección antes de la activación general.\n- El error recurrente 400 del servidor MCP de n8n.\n- La rotación pendiente de la clave de OpenAI expuesta, que requiere un procedimiento seguro y autorización independiente.\n\nNo autorices ni ejecutes cambios funcionales nuevos, despliegues, modificaciones a n8n, llamadas de Sofía Voice ni activación general de ULTRON.\n\nCuando termines, entrégame el acta definitiva, los hashes de los commits, el estado limpio de las ramas y el resumen actualizado del proyecto. Después planificaremos el siguiente frente de trabajo.",
+    "scope": "Aceptación formal de la unidad 7 (pasos 1 y 2) y su cierre documental: acta y evidencias anonimizadas, registro de los despliegues en H5 y H9, matrices, avance, los documentos históricos y los informes; commits y subida sin forzar. Fuera: cambios funcionales, despliegues, n8n, Sofía Voice y la activación general."
+  },
+  "deployAuthorizations": [
+    {
+      "step": 1,
+      "atUtc": "2026-12-01 02:24:17",
+      "verbatim": "Autorizo el despliegue controlado del PASO 1 de Unidad 7 en producción, desde main fb7d5a8d, utilizando exclusivamente la vía E.1 y el procedimiento aprobado.\n\nAntes de ejecutar, confirma que seguimos en una ventana segura, sin oleadas de avisos ni cambios inesperados en producción, y que las condiciones del runbook se cumplen.\n\nEjecuta el despliegue, verifica inmediatamente la salud de la API, los registros, las guardas correspondientes y el limitador registrado.\n\nMantén preparada la reversión segura. Si alguna comprobación crítica falla, detén el procedimiento y aplica únicamente la recuperación autorizada que corresponda.\n\nNo toques n8n, las llamadas de Sofía Voice ni la configuración ajena al paso 1.\n\nCuando termine correctamente, dame el informe de producción con commit desplegado, verificaciones y errores. Después coordinamos la repetición de los tres mensajes de PT-17 en una conversación de prueba limpia, sin modificar su aceptación histórica.\n\nNo ejecutes el paso 2 ni actives ULTRON para todos los clientes sin mi siguiente autorización."
+    },
+    {
+      "step": "conversación de prueba limpia",
+      "atUtc": "2026-12-01 02:47:09",
+      "verbatim": "Claude, autorizo preparar una nueva conversación limpia exclusivamente para la regresión real del paso 1 de Unidad 7, conservando íntegramente la aceptación histórica y las evidencias de PT-17.\n\nRealiza el respaldo, verifica que la versión comercial aceptada siga asignada únicamente a mi número de prueba y deja preparada la reversión segura.\n\nCuando esté lista, indícame que puedo enviar el primer mensaje por WhatsApp.\n\nRevisaremos cada turno individualmente con A1–A8, comprobando especialmente que el backend nuevo no genere regresiones de memoria, precios ni continuidad. No exijas redacción idéntica si la respuesta sigue siendo comercialmente correcta y cumple los criterios.\n\nNo ejecutes todavía el paso 2 ni actives ULTRON para otros clientes."
+    },
+    {
+      "step": 2,
+      "atUtc": "2026-12-01 03:44:49",
+      "verbatim": "Claude, autorizo el despliegue controlado del PASO 2 de Unidad 7 en producción desde main eafe5ab1, utilizando el kit final ee847434.\n\nAutorizo expresamente la sustitución de /root/deploy-cierre-lote.sh por el guion revisado con huella 7a2fc9e3…, únicamente después de verificar su integridad, respaldo y correspondencia con el procedimiento aprobado.\n\nEjecuta en la próxima ventana operativa segura y solo si se cumplen las ocho condiciones de seguridad.\n\nAntes de desplegar, confirma nuevamente las comprobaciones previas, la batería y guardas del código integrado, el freno de voz, cero llamadas vivas, la ausencia de tareas incompatibles y el silencio de la conversación #991.\n\nSi falla una condición crítica, detente sin desplegar.\n\nMantén preparada la reversión del paso 2. No reviertas el paso 1 sin una autorización adicional.\n\nNo modifiques n8n, Sofía Voice, la configuración de llamadas ni actives ULTRON para otros clientes.\n\nAl finalizar, verifica el limitador independiente ai/check de 60 solicitudes por minuto, la salud de la API, los registros, los procesos de cola y las integraciones.\n\nEntrégame el informe del despliegue y confirma cuándo puedo enviar el mensaje real de WhatsApp para la última verificación.\n\nNo declares Unidad 7 aceptada hasta completar las verificaciones de producción."
+    }
+  ],
+  "deployments": [
+    {
+      "step": 1,
+      "commit": "fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "via": "E.1 hotfix-backend.sh",
+      "startUtc": "2026-12-01 02:32:05",
+      "endUtc": "2026-12-01 02:32:21",
+      "result": "SIN DESVÍOS",
+      "verified": "verificacion-tras-e1.sh y regresión real en la conversación #991 (tres turnos A1–A8, propietario 10/10)"
+    },
+    {
+      "step": 2,
+      "commit": "eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "via": "deploy-cierre-lote.sh 7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0 --llamadas=abiertas",
+      "startUtc": "2026-12-01 04:03:59",
+      "result": "LOTE DESPLEGADO SIN DESVÍOS (código 0)",
+      "backup": "/var/backups/ironbody/cierre-lote-20261201-040403",
+      "rollbackPrepared": "bash /root/deploy-cierre-lote.sh fb7d5a8d eafe5ab1 /root/cierre-pt-15/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261201-040403",
+      "verified": "previas, fase antes y después, sonda 422 con tope 60, verificación de producción, vigilancia de 15 minutos (código 0) y prueba real en #991 (A1–A8, propietario 10/10)"
+    }
+  ],
+  "origin": "Unidad 7 del cierre: H4-11 (memoria y continuidad tras el respaldo y tras varios planes) y el cubo de H4-13 (ai/check con su propio cupo, PT-15 condición 2), con las enmiendas A4-16, A4-17 y A4-18.",
+  "baseCommit": "aac0871a785797c2694060115f653d9b0050816c",
+  "servedCommit": "eafe5ab1a5ca486e48d67f454a54514034d84623",
+  "bindings": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemory.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "09f236bfd7e1abdef52b6c971d3ae892b476b61b74e3914615c056bfa636889e",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "4743e51b6ed765cad77ce399ddd90e5876c5f33ddcef0df748bb7d06a10d5d01",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 18470
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "4cada94e1c6a93c5d8ef0e8113ef22b64f48f8b303bcc60b338b1f96db0af77c",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 33067
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "7f95944a84647b992682877c6d6707b5b0eaf587436bf1088c92401483f28e35",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 12948
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "339dd4cc99be649bd2eb9b818335246497ae3c0f73bd7a1465aec850e1c9b011",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "de9e81fe2e98b38aca7c6c20b9c6a220d7bb1ff79535ff01fb80b6687bedc704",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 353862
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCheckCommitParityTest.php",
+      "class": "prueba",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "1de25c9d2407f094cd07ba47793733cc532ff50f70b20757b7024f67c41c43cb",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "aadd196e9ff5697f5fd9d09ff7e0327ace54e81bd2b1e7cb760aa53e80e720c6",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 46851
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+      "class": "prueba",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "ddd0831f14c6cf68af82bfa21ac513263f70d536ed9564a6f46cb58a2d5c7479",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "19e86a8229c5be5b2e9549f0c44db915071ffddc15cdefba5042dddc89eba544",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 47897
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+      "class": "prueba",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "fb1a292a6e62685c9d9aa8ea5b2831804e2b0e634f6090e2735be0160da67154",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "100dfbed3d8079a7293e21e1ab7f059b05b76141436ebd30c08707484841a9ee",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 37442
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronContinuidadTrasVariosPlanesTest.php",
+      "class": "prueba",
+      "step": 1,
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "3fae92d48e3994b35d6a84733cbfc28ed8432723e4c6bb5cd886123dfeedd3bc",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 103981
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronRecorridoWhatsappSimuladoTest.php",
+      "class": "prueba",
+      "step": 1,
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "30c8343907892f2b573b2d223d18c30b390d0e309a147c1551f373b415673746",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 31473
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "c0f65383122d97e798f07d4f0c8653a3cf829ebc66fc074021d3613d183894cb",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "f24430e26c4df1fe2e193d30b28223df9104125cd851e43b6f6773b4a48a1be3",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 91681
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC1C9Test.php",
+      "class": "prueba",
+      "step": 1,
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "31cc3e641ea04fc3ec14b988380d86591d41329bbd943c731c7be04e6913bb9a",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 149128
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-a4/panorama-c9-pt17.json",
+      "class": "prueba",
+      "step": 1,
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "26687258d46a121bfad8282f4e9671ffd969d55c6202f80e5a24dfad5ac21c73",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 54809
+    },
+    {
+      "path": "backend/app/Providers/AppServiceProvider.php",
+      "class": "producto",
+      "step": 1,
+      "new": false,
+      "beforeSha256": "9d2a16f550051cff61505b3388768b814389dcf4c1d7fe59958485889abdfabb",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "c1e976a685a7908e14c6185eb0c21666f09dbf8e6342d485e32d99c39258f62f",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 46030
+    },
+    {
+      "path": "backend/config/automation.php",
+      "class": "configuración",
+      "step": 2,
+      "new": false,
+      "beforeSha256": "d4416a8fba4feff611f1e2fb961f13cab2a9eed3e69cab92689859cfbae8de7e",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "9c8078beed5229befab7dbacd5ddf668a58659df74adc83dfcdbaff906626c0e",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 3949
+    },
+    {
+      "path": "backend/routes/marketing.php",
+      "class": "rutas",
+      "step": 2,
+      "new": false,
+      "beforeSha256": "64f6df3fd0690ba457cf2d504453a1effffc0713a7fa16be93fc162849580362",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "ce0f048be87fb5423fcba293fca1368843c2626fe6880769ce2976830144c3a7",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 23239
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/LimitadoresInternosTest.php",
+      "class": "prueba",
+      "step": 2,
+      "new": false,
+      "beforeSha256": "7487e889d6acc0925f80b2625ec08553357072295d99c9f100a51470492abe87",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "e35ef574b0cbaff2b25f31037ec7fa9a145513cfd02ab358cb9511f3a9bbcfd7",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 8069
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php",
+      "class": "prueba",
+      "step": 2,
+      "new": false,
+      "beforeSha256": "52c5c2d39b608e9fae7b146192d82d079075769f34f4aa11ae9ef61e36732705",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "9fa12d9c7d6e0c9f9fbb0e6f788b411e5ebaca8d371489844fd3d32720282b69",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 14616
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/deploy-cierre-lote.sh",
+      "class": "operación",
+      "step": 2,
+      "new": false,
+      "beforeSha256": "db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 111201
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/cierre-lotes/pt-15/sin-filas.txt",
+      "class": "operación",
+      "step": 2,
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "5effdfc469b4f06c5b241002fe315d124bfa412818fe600b0fc14f3a7f78d9c0",
+      "afterSource": "git:eafe5ab1a5ca486e48d67f454a54514034d84623",
+      "afterBytes": 504
+    }
+  ],
+  "allBindingsCanonicalSha256": "b1b14c6e6fdd3162f4f5225221243983855de365f8b13a96acdf21fe673436f5",
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio, activa 7bef452f)"
+  },
+  "observations": [
+    {
+      "id": "O-U7-1",
+      "text": "Entrega incompleta de los beneficios de los planes al contexto de comprobación (plans.benefits es texto con JSON; el contexto de entrega los pasa vacíos; UltronCommercialEvidence anota catalogue_support_incomplete desde PT-17). Anterior a la unidad 7. Corregir antes de la activación general."
+    },
+    {
+      "id": "O-U7-2",
+      "text": "Error 400 recurrente en POST /mcp-server/http (servidor MCP de n8n), cada 18 minutos desde las 00:19 UTC del 01-12-2026, de un cliente de línea de órdenes. Ajeno a la API y anterior a los despliegues."
+    },
+    {
+      "id": "O-U7-3",
+      "text": "Rotación pendiente de la clave de OpenAI expuesta del laboratorio: exige un procedimiento seguro y una autorización independiente del propietario."
+    }
+  ],
+  "erratum": {
+    "row": "L9-134",
+    "was": "7 vinculaciones; base aac0871a",
+    "is": "6 vinculaciones; base fb7d5a8d (como u7-cupo-ai-check-1-manifiesto-autorizado.json)"
+  },
+  "verdict": "Unidad 7 ACEPTADA por el propietario el 01-12-2026 a las 04:22 UTC, con sus pasos 1 y 2 desplegados y verificados en producción.",
+  "notDispensed": [
+    "La activación general de ULTRON (el motor solo entrega la versión del Studio a una conversación).",
+    "Ningún cambio funcional ni despliegue nuevo, ninguna modificación de n8n ni ninguna llamada de Sofía Voice."
+  ]
+}

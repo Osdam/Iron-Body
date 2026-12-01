@@ -1,0 +1,240 @@
+PT-12 · Recorrido de WHATSAPP · evidencia de las ejecuciones del 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6 (sin la corrección del turno de planes, PT-17)
+Nada sale a la red: Meta (Graph) y n8n son Http::fake; OpenAI, un simulador en 127.0.0.1; el modelo nunca se llama.
+NINGUNA de estas pruebas equivale a una conversación real de WhatsApp.
+
+## 1. Prueba nueva: el recorrido encadenado (INTEGRACIÓN SIMULADA, en proceso, SQLite y PostgreSQL 14)
+tests/Feature/Marketing/UltronRecorridoWhatsappSimuladoTest.php
+Qué encadena, con los datos de un eslabón pasados al siguiente: webhook de Meta firmado → mensaje guardado → UN evento
+firmado hacia n8n (Http::fake; se lee el cuerpo que recibió n8n) → decide como S2 (prompt_contract) con la versión
+«profesional, 200» publicada SOLO en la canaria → check del borrador 1 (tutea: register_tuteo y la nota literal) → check
+del borrador 2 (pasa) → commit con el bloque prompts (S2) y la traza de la regeneración → el texto final sale UNA vez hacia
+Graph (Http::fake) y el saliente guarda el id de Meta → la memoria anota los tres precios → la fila lleva el sello del
+Studio (declarado y observado «applied»), la regeneración coherente y la lista válida → ultron:prompt-trace y
+ultron:origin-report lo cuentan. Segundo caso: tres borradores sin lista válida (los modos de fallo de la cuarta prueba
+real) → la lista fija sale por Graph y el informe la cuenta como respaldo. Tercero: «quiero hablar con una persona» →
+derivación (fase HUMAN_HANDOFF, revisión pendiente, el aviso sale por Graph) → una persona toma la conversación en el
+Inbox → el mensaje siguiente se guarda pero no llega a n8n ni sale nada automático.
+El modelo NO existe: los borradores son literales (como UltronFixturesTest). La entrada de la cadena del Studio la escribe
+el andamio PromptPublications, firmada con la firma del motor; el gobierno por HTTP lo prueban otras clases (04-gobierno).
+
+### 1b. Salida (SQLite y PostgreSQL 14)
+  Time: 00:01.705, Memory: 89.00 MB
+  
+  Ultron Recorrido Whatsapp Simulado (Tests\Feature\Marketing\UltronRecorridoWhatsappSimulado)
+   ✔ Un turno de planes de punta a punta entrada studio reescritura envio memoria y auditoria
+   ✔ Si los tres borradores no dan una lista valida sale la lista fija por meta y queda como respaldo
+   ✔ La derivacion pedida pasa a una persona y el mensaje siguiente ya no llega a ultron
+  
+  OK (3 tests, 80 assertions)
+PGGSSENCMODE=disable UNIT_DB=ultron_studio_cierre_e2efinal bash backend/docs/ultron-studio/ops/pgunit.sh --testdox <la prueba>
+  Time: 00:02.880, Memory: 89.00 MB
+  
+  Ultron Recorrido Whatsapp Simulado (Tests\Feature\Marketing\UltronRecorridoWhatsappSimulado)
+   ✔ Un turno de planes de punta a punta entrada studio reescritura envio memoria y auditoria
+   ✔ Si los tres borradores no dan una lista valida sale la lista fija por meta y queda como respaldo
+   ✔ La derivacion pedida pasa a una persona y el mensaje siguiente ya no llega a ultron
+  
+  OK (3 tests, 80 assertions)
+
+La primera pasada en PostgreSQL cayó por MI aserción: comparaba el ORDEN de las claves de metadata.plans_overview, y jsonb
+las reordena (used, valid, detail, offered) con los mismos valores. Se pasó a comparar sin orden de claves, como hace
+assertMismaTraza en las pruebas A4; ningún valor se aflojó. Ese primer resultado está en 06-postgresql.txt.
+Antes, en SQLite, dos errores de MI simulación de n8n (no del producto): un tercer check que S2 no hace (el contrato limita
+checks a 2: 422) y una propuesta con {{PLAN_PRICE}} sin el plan de la estrategia (422 plan_required_for_placeholder).
+
+### 1c. Comprueba que cae si se rompe lo que prueba: mutaciones de una línea, temporales, restauradas desde copia
+(guion mutar.sh; tras cada una, git diff del fichero vacío)
+  [M1-entrada-sin-evento-a-n8n] mutación: > // MUTADO
+  [M1-entrada-sin-evento-a-n8n] 1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_un_turno_de_planes_de_punta_a_punta_entrada_studio_reescritura_envio_memoria_y_auditoria
+  [M1-entrada-sin-evento-a-n8n] 2) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_si_los_tres_borradores_no_dan_una_lista_valida_sale_la_lista_fija_por_meta_y_queda_como_respaldo
+  [M1-entrada-sin-evento-a-n8n] 3) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_la_derivacion_pedida_pasa_a_una_persona_y_el_mensaje_siguiente_ya_no_llega_a_ultron
+  [M1-entrada-sin-evento-a-n8n] FAILURES!
+  [M1-entrada-sin-evento-a-n8n] Tests: 3, Assertions: 7, Failures: 3.
+  [M1-entrada-sin-evento-a-n8n] restaurado: idéntico a HEAD
+  [M2-reescritura-sin-detector-de-tuteo] mutación: > { return [];
+  [M2-reescritura-sin-detector-de-tuteo] 1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_un_turno_de_planes_de_punta_a_punta_entrada_studio_reescritura_envio_memoria_y_auditoria
+  [M2-reescritura-sin-detector-de-tuteo] FAILURES!
+  [M2-reescritura-sin-detector-de-tuteo] Tests: 3, Assertions: 57, Failures: 1.
+  [M2-reescritura-sin-detector-de-tuteo] restaurado: idéntico a HEAD
+  [M3-envio-otro-texto] mutación: > mb_strtoupper($replyFinal),
+  [M3-envio-otro-texto] 1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_un_turno_de_planes_de_punta_a_punta_entrada_studio_reescritura_envio_memoria_y_auditoria
+  [M3-envio-otro-texto] 2) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_si_los_tres_borradores_no_dan_una_lista_valida_sale_la_lista_fija_por_meta_y_queda_como_respaldo
+  [M3-envio-otro-texto] 3) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_la_derivacion_pedida_pasa_a_una_persona_y_el_mensaje_siguiente_ya_no_llega_a_ultron
+  [M3-envio-otro-texto] FAILURES!
+  [M3-envio-otro-texto] Tests: 3, Assertions: 51, Failures: 3.
+  [M3-envio-otro-texto] restaurado: idéntico a HEAD
+  [M5-memoria-sin-precios] mutación: > // MUTADO $this->push('prices_delivered', ['plan_id' => $planId, 'at' => $at, 'message_id' => $messageId]);
+  [M5-memoria-sin-precios] 1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_un_turno_de_planes_de_punta_a_punta_entrada_studio_reescritura_envio_memoria_y_auditoria
+  [M5-memoria-sin-precios] 2) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_si_los_tres_borradores_no_dan_una_lista_valida_sale_la_lista_fija_por_meta_y_queda_como_respaldo
+  [M5-memoria-sin-precios] FAILURES!
+  [M5-memoria-sin-precios] Tests: 3, Assertions: 65, Failures: 2.
+  [M5-memoria-sin-precios] restaurado: idéntico a HEAD
+  [M4a-derivacion-sin-la-puerta-de-la-toma] mutación: > if (false) {
+  [M4a-derivacion-sin-la-puerta-de-la-toma] OK (3 tests, 80 assertions)
+  [M4a-derivacion-sin-la-puerta-de-la-toma] restaurado: idéntico a HEAD
+  [M4b-derivacion-sin-la-toma-ni-la-ia-del-hilo] mutación: > if (false) {
+  > if (false) {
+  [M4b-derivacion-sin-la-toma-ni-la-ia-del-hilo] 1) Tests\Feature\Marketing\UltronRecorridoWhatsappSimuladoTest::test_la_derivacion_pedida_pasa_a_una_persona_y_el_mensaje_siguiente_ya_no_llega_a_ultron
+  [M4b-derivacion-sin-la-toma-ni-la-ia-del-hilo] FAILURES!
+  [M4b-derivacion-sin-la-toma-ni-la-ia-del-hilo] Tests: 3, Assertions: 78, Failures: 1.
+  [M4b-derivacion-sin-la-toma-ni-la-ia-del-hilo] restaurado: idéntico a HEAD
+M4a sobrevive porque la toma manual apaga TAMBIÉN la IA del hilo (MarketingManualTakeoverService.php:85, ai_enabled => false), y el emisor tiene
+las dos puertas (human_takeover e ai_enabled): con una sola quitada el comportamiento observable no cambia. Con las dos (M4b)
+la prueba cae. Es defensa en profundidad, no un hueco de la prueba.
+
+## 2. El laboratorio frente al motor con el worker REAL (SIMULADA DE EXTREMO A EXTREMO, PostgreSQL 14)
+Orden: E2E_DB=ultron_studio_cierre_e2efinal_lab PGGSSENCMODE=disable bash backend/tests/fixtures/ultron-studio/e2e/run-lab-motor-e2e.sh
+Qué recorre: versión «profesional, 200» aprobada → ejecución fidelity=engine encolada → queue:work lab en OTRO proceso →
+estratega, redactor, comprobación 1 y revisor del port de S2 contra el simulador de la Responses API → juez → veredicto de otra
+persona → puerta de publicar con ULTRON_STUDIO_PUBLISH_LAB_SOURCE=simulation (409 lab_verdict_required) y =engine (publica).
+  PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+  
+  Runtime:       PHP 8.3.33
+  Configuration: ~/Documents/Dev/IRON_BODY/_worktrees/ultron-suite/Iron-Body/backend/phpunit.xml
+  
+  .                                                                   1 / 1 (100%)
+  
+  Time: 00:03.410, Memory: 87.02 MB
+  
+  OK (1 test, 55 assertions)
+  exit=0
+
+## 3. Los comprobadores del flujo de n8n (offline, sin tocar n8n; INTEGRACIÓN: ejecutan los Code e IF reales en vm)
+S1: node backend/docs/ultron-studio/ops/motores/verificar-flujo.cjs n8n/flujos/ultron-studio-s1/flujo-s1.json
+  A. Base del repositorio
+  B. Nodos
+  C. Los nodos del respaldo, sin cambios fuera de §B.7
+  D. Parámetros de §B.7
+  E. Conexiones
+  F. El selector, ejecutado en vm
+  G. Preparar Commit, ejecutado en vm
+  OK (121 comprobaciones)
+  exit=0
+S2: node backend/docs/ultron-studio/ops/motores/verificar-flujo.cjs --rev=S2 n8n/flujos/ultron-studio-s2/flujo-s2.json --s1=n8n/flujos/ultron-studio-s1/flujo-s1.json --generado=n8n/flujos/ultron-studio-s2
+  A. Base del repositorio, S1 de referencia y vocabulario del servidor
+  B. Nodos
+  C. Los 25 nodos de S1, sin cambios (salvo el jsCode de Preparar Commit y el FLOW_REV del selector)
+  D. Los parámetros de los nuevos y de Preparar Commit
+  E. Conexiones
+  F. El selector, ejecutado en vm
+  G. Preparar Commit, ejecutado en vm junto al de S1 con los mismos datos
+  H. Los Code nuevos, ejecutados en vm con los fixtures de ai/check
+  I. El grafo y los recorridos
+  J. El cuerpo de la comprobación
+  OK (226 comprobaciones)
+  exit=0
+Comprueban el JSON del flujo versionado en el repositorio, no el n8n de producción (eso lo verificó el gate 4-I en real).
+
+## 4. Las pruebas existentes por paso (INTEGRACIÓN por HTTP con las clases reales, salvo las Unit; SQLite)
+Orden: php vendor/bin/phpunit --no-logging --log-junit <xml> <46 ficheros>  (lista literal en la sección 5)
+  Time: 02:37.133, Memory: 257.00 MB
+  OK, but some tests were skipped!
+  Tests: 1501, Assertions: 19604, Skipped: 1.
+  La omitida: UltronOriginReportCommandTest::test_en_postgresql_la_consulta_de_la_linea_base_da_lo_mismo (solo PostgreSQL; corre en 06-postgresql.txt).
+### Entrada (webhook firmado de Meta → mensaje guardado → evento firmado a n8n)
+  InboundWebhookTest: 18 pruebas, 62 aserciones, 0 fallos, 0 omitidas
+  MetaWebhookTest: 4 pruebas, 7 aserciones, 0 fallos, 0 omitidas
+  UltronEventBridgeTest: 24 pruebas, 69 aserciones, 0 fallos, 0 omitidas
+  WebhookDurabilityTest: 9 pruebas, 38 aserciones, 0 fallos, 0 omitidas
+  AdversarialInboundTest: 19 pruebas, 97 aserciones, 0 fallos, 0 omitidas
+### Aplicación de Studio (oferta de decide, sello declarado y observado, lector del motor)
+  UltronDecidePromptsTest: 138 pruebas, 2484 aserciones, 0 fallos, 0 omitidas
+  UltronCommitPromptsTest: 35 pruebas, 232 aserciones, 0 fallos, 0 omitidas
+  UltronCommitStudioStampTest: 30 pruebas, 226 aserciones, 0 fallos, 0 omitidas
+  UltronPublishedConfigTest: 217 pruebas, 331 aserciones, 0 fallos, 0 omitidas
+### Respuesta del LLM (contratos del estratega y del revisor; 25 escenarios decide → commit con propuestas escritas a mano)
+  UltronDecideTest: 25 pruebas, 113 aserciones, 0 fallos, 0 omitidas
+  UltronFixturesTest: 28 pruebas, 113 aserciones, 0 fallos, 0 omitidas
+  UltronStrategistContractTest: 11 pruebas, 76 aserciones, 0 fallos, 0 omitidas
+  UltronCriticContractTest: 8 pruebas, 40 aserciones, 0 fallos, 0 omitidas
+### Datos dinámicos del CRM (catálogo, horario, membresía, clases, base de conocimiento)
+  UltronGymContextTest: 2 pruebas, 20 aserciones, 0 fallos, 0 omitidas
+  UltronMembershipContextTest: 11 pruebas, 63 aserciones, 0 fallos, 0 omitidas
+  UltronPlanClassesFactTest: 4 pruebas, 15 aserciones, 0 fallos, 0 omitidas
+  KnowledgeTrustBoundaryTest: 26 pruebas, 126 aserciones, 0 fallos, 0 omitidas
+  UltronA4LongitudYPreciosTest: 101 pruebas, 1175 aserciones, 0 fallos, 0 omitidas
+### Reescritura (ai/check, notas del servidor, traza de la regeneración)
+  UltronCheckEndpointTest: 61 pruebas, 451 aserciones, 0 fallos, 0 omitidas
+  UltronA4NotasDelServidorTest: 5 pruebas, 92 aserciones, 0 fallos, 0 omitidas
+  UltronRegenerationCommitTest: 28 pruebas, 227 aserciones, 0 fallos, 0 omitidas
+  UltronRegenerationNotesTest: 12 pruebas, 215 aserciones, 0 fallos, 0 omitidas
+### Validación (paridad check ↔ commit, guarda de contenido, lista de planes, tono)
+  UltronCheckCommitParityTest: 45 pruebas, 307 aserciones, 0 fallos, 0 omitidas
+  OutboundContentGuardTest: 12 pruebas, 60 aserciones, 0 fallos, 0 omitidas
+  UltronA4ListaDelModeloTest: 41 pruebas, 390 aserciones, 0 fallos, 0 omitidas
+  UltronA4RegistroYPanoramaTest: 125 pruebas, 1512 aserciones, 0 fallos, 0 omitidas
+  UltronPlansOverviewTest: 13 pruebas, 8123 aserciones, 0 fallos, 0 omitidas
+  CommercialTurnPolicyPanoramaTest: 95 pruebas, 127 aserciones, 0 fallos, 0 omitidas
+### Envío (commit → outbox → Graph; reintentos; el hilo correcto)
+  UltronCommitTest: 48 pruebas, 281 aserciones, 0 fallos, 0 omitidas
+  OutboxDeliveryTest: 15 pruebas, 42 aserciones, 0 fallos, 0 omitidas
+  SendMessageTest: 10 pruebas, 50 aserciones, 0 fallos, 0 omitidas
+  OutboundLandsInItsConversationTest: 5 pruebas, 19 aserciones, 0 fallos, 0 omitidas
+### Memoria
+  UltronMemoryArcTest: 2 pruebas, 70 aserciones, 0 fallos, 0 omitidas
+  UltronMemoryGuardsTest: 6 pruebas, 34 aserciones, 0 fallos, 0 omitidas
+### Auditoría (prompt-trace, origin-report, canary-report, incidentes)
+  UltronPromptsTraceCommandTest: 5 pruebas, 31 aserciones, 0 fallos, 0 omitidas
+  UltronOriginReportCommandTest: 11 pruebas, 247 aserciones, 0 fallos, 1 omitidas
+  UltronCanaryReportTest: 32 pruebas, 82 aserciones, 0 fallos, 0 omitidas
+  UltronIncidentTest: 18 pruebas, 75 aserciones, 0 fallos, 0 omitidas
+### Derivación (cerrojo de la derivación, toma manual, necesita persona)
+  HumanTakeoverHandoverTest: 10 pruebas, 22 aserciones, 0 fallos, 0 omitidas
+  UltronHandoffHardGuardTest: 17 pruebas, 120 aserciones, 0 fallos, 0 omitidas
+  LeadNeedsHumanLifecycleTest: 14 pruebas, 45 aserciones, 0 fallos, 0 omitidas
+### Turnos sin silencio, pausa y vigilante
+  UltronZeroSilentTurnsTest: 25 pruebas, 124 aserciones, 0 fallos, 0 omitidas
+  MarketingAgentPauseTest: 38 pruebas, 299 aserciones, 0 fallos, 0 omitidas
+  UltronTurnWatchdogTest: 32 pruebas, 82 aserciones, 0 fallos, 0 omitidas
+### El laboratorio frente al motor (paridad del port de S2)
+  StudioLabEngineCheckParityTest: 53 pruebas, 278 aserciones, 0 fallos, 0 omitidas
+  StudioLabEngineContextParityTest: 13 pruebas, 912 aserciones, 0 fallos, 0 omitidas
+
+## 5. Lista de ficheros ejecutados
+  tests/Feature/Marketing/InboundWebhookTest.php
+  tests/Feature/Marketing/MetaWebhookTest.php
+  tests/Feature/Marketing/UltronEventBridgeTest.php
+  tests/Feature/Marketing/WebhookDurabilityTest.php
+  tests/Feature/Marketing/AdversarialInboundTest.php
+  tests/Feature/Marketing/UltronDecidePromptsTest.php
+  tests/Feature/Marketing/UltronCommitPromptsTest.php
+  tests/Feature/Marketing/UltronCommitStudioStampTest.php
+  tests/Unit/Marketing/UltronPublishedConfigTest.php
+  tests/Feature/Marketing/UltronDecideTest.php
+  tests/Feature/Marketing/UltronFixturesTest.php
+  tests/Feature/Marketing/UltronStrategistContractTest.php
+  tests/Feature/Marketing/UltronCriticContractTest.php
+  tests/Feature/Marketing/UltronGymContextTest.php
+  tests/Feature/Marketing/UltronMembershipContextTest.php
+  tests/Feature/Marketing/UltronPlanClassesFactTest.php
+  tests/Feature/Marketing/KnowledgeTrustBoundaryTest.php
+  tests/Feature/Marketing/UltronA4LongitudYPreciosTest.php
+  tests/Feature/Marketing/UltronCheckEndpointTest.php
+  tests/Feature/Marketing/UltronA4NotasDelServidorTest.php
+  tests/Feature/Marketing/UltronRegenerationCommitTest.php
+  tests/Unit/Marketing/Ultron/UltronRegenerationNotesTest.php
+  tests/Feature/Marketing/UltronCheckCommitParityTest.php
+  tests/Feature/Marketing/OutboundContentGuardTest.php
+  tests/Feature/Marketing/UltronA4ListaDelModeloTest.php
+  tests/Feature/Marketing/UltronA4RegistroYPanoramaTest.php
+  tests/Unit/Marketing/Ultron/UltronPlansOverviewTest.php
+  tests/Unit/Marketing/Ultron/CommercialTurnPolicyPanoramaTest.php
+  tests/Feature/Marketing/UltronCommitTest.php
+  tests/Feature/Marketing/OutboxDeliveryTest.php
+  tests/Feature/Marketing/SendMessageTest.php
+  tests/Feature/Marketing/OutboundLandsInItsConversationTest.php
+  tests/Feature/Marketing/UltronMemoryArcTest.php
+  tests/Feature/Marketing/UltronMemoryGuardsTest.php
+  tests/Feature/Marketing/UltronPromptsTraceCommandTest.php
+  tests/Feature/Marketing/UltronOriginReportCommandTest.php
+  tests/Feature/Marketing/UltronCanaryReportTest.php
+  tests/Feature/Marketing/UltronIncidentTest.php
+  tests/Feature/Marketing/HumanTakeoverHandoverTest.php
+  tests/Feature/Marketing/UltronHandoffHardGuardTest.php
+  tests/Feature/Marketing/LeadNeedsHumanLifecycleTest.php
+  tests/Feature/Marketing/UltronZeroSilentTurnsTest.php
+  tests/Feature/Marketing/MarketingAgentPauseTest.php
+  tests/Feature/Marketing/UltronTurnWatchdogTest.php
+  tests/Feature/Marketing/StudioLabEngineCheckParityTest.php
+  tests/Feature/Marketing/StudioLabEngineContextParityTest.php
