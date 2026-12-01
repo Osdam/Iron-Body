@@ -1,0 +1,60 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "U7-REGLA-AGRADECER-1",
+  "status": "AUTHORIZED_INTEGRATION_NO_DEPLOY",
+  "recordedAtUtc": "2026-12-01T01:35:48Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 30-11-2026 (Bogotá), tras el veredicto APTO de la unidad 7",
+    "ownerApproved": true,
+    "verbatim": "Claude, recibo y acepto el veredicto APTO de Unidad 7 para integración. Autorizo crear los commits 1, 2 y 3 de Unidad 7, con sus enmiendas A4-16 y A4-17, en la rama cierre/u7-sobre-c9, partiendo de la base verificada. Autorizo su integración en main sin force push y la subida de la rama y de main. Antes de integrar, verifica que la base y el remoto no hayan cambiado inesperadamente. Después, ejecuta las puertas de diferencias y las verificaciones correspondientes sobre los commits reales. No incluyas el commit 4, no despliegues producción y no alteres la configuración de llamadas. Entrégame los hashes definitivos, los resultados de las verificaciones y el estado exacto de main. Si todo queda correcto, prepararemos la autorización independiente del paso 1 de despliegue.",
+    "scope": "Commits 1, 2 y 3 de la unidad 7 con sus enmiendas A4-16 y A4-17 en cierre/u7-sobre-c9 desde aac0871a; integración en main sin force push; subida de la rama y de main. Fuera: commit 4, despliegue y configuración de llamadas."
+  },
+  "origin": "Medición de referencia del 30-11-2026 sobre la versión aceptada d11d7485 (laboratorio, 54 casos): ante «Gracias por los precios» y «Gracias por las tarifas» la lista se repetía en 10 de 10.",
+  "baseCommit": "aac0871a785797c2694060115f653d9b0050816c",
+  "bindings": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "c0f65383122d97e798f07d4f0c8653a3cf829ebc66fc074021d3613d183894cb",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "f24430e26c4df1fe2e193d30b28223df9104125cd851e43b6f6773b4a48a1be3",
+      "afterBytes": 91681
+    },
+    {
+      "path": "backend/tests/Unit/Marketing/Ultron/CommercialTurnPolicyC1C9Test.php",
+      "class": "prueba",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "31cc3e641ea04fc3ec14b988380d86591d41329bbd943c731c7be04e6913bb9a",
+      "afterBytes": 149128
+    },
+    {
+      "path": "backend/tests/fixtures/ultron-a4/panorama-c9-pt17.json",
+      "class": "prueba",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "26687258d46a121bfad8282f4e9671ffd969d55c6202f80e5a24dfad5ac21c73",
+      "afterBytes": 54809
+    }
+  ],
+  "allBindingsCanonicalSha256": "0beb33318327d3d34c5c3ac54ab1e75b9c9ac57e74303c4d98a576dc7b3fd8db",
+  "h9ProtectedZone": [
+    "backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php"
+  ],
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio)"
+  },
+  "verdict": "Unidad 7: APTO para integración, paso 1 y paso 2 (01-12-2026, 00:55 UTC), tras la revisión única final y la reproducción exacta de su medición de B-U1.",
+  "notDispensed": [
+    "No concede el despliegue: cada paso tiene autorización propia.",
+    "La puerta de diff del H9 queda en FAIL en la rama y pasa sobre main."
+  ]
+}
