@@ -1,8 +1,12 @@
 <?php
 
-// SOLO LECTURA. Lo que exige el paso 0 del guion para la UNIDAD 7 (PT-15 + Enmienda A4-8), leído en producción ANTES
-// de desplegar: la clave de configuración nueva tiene que estar ausente, la variable de entorno también, y ai/check
-// tiene que estar hoy en el cubo común del asesor. Sin secretos. La sesión de la base va en solo lectura.
+// SOLO LECTURA. Lo que exige el paso 0 del guion para el PASO 2 de la UNIDAD 7 (PT-15), leído en producción ANTES de
+// desplegar: la clave de configuración nueva tiene que estar ausente, la variable de entorno también, y ai/check tiene
+// que estar hoy en el cubo común del asesor. Desde el paso 1, el limitador internal-marketing-ai-check tiene que estar
+// YA registrado por el código que se sirve (60 por minuto, su propia clave): es lo que quita la ventana del 500. Y,
+// porque las llamadas están ABIERTAS en el código (el guion va con --llamadas=abiertas): ninguna llamada viva, ningún
+// trabajo de voz en espera y el estado del freno de voz. Sin secretos ni datos de personas. La sesión de la base va en
+// solo lectura; leer el limitador solo construye su Limit (no toca el almacén del cupo).
 // Uso: cd /var/www/api/backend && sudo -u www-data php < u7-previa.php
 
 require 'vendor/autoload.php';
@@ -27,9 +31,20 @@ foreach (app('router')->getRoutes() as $r) {
     }
 }
 echo 'POST api/internal/marketing/ai/check hoy: '.($ruta === null ? 'NO EXISTE' : 'middleware '.implode(' · ', array_map('strval', $ruta->gatherMiddleware())))."\n";
-echo 'limitador internal-marketing-ai-check registrado hoy: '.(RateLimiter::limiter('internal-marketing-ai-check') === null ? 'no' : 'SÍ')."\n";
+$cb = RateLimiter::limiter('internal-marketing-ai-check');
+$lim = $cb === null ? null : $cb(Illuminate\Http\Request::create('/api/internal/marketing/ai/check', 'POST'));
+$lim = is_array($lim) ? ($lim[0] ?? null) : $lim;
+echo 'limitador internal-marketing-ai-check registrado hoy: '.($cb === null ? 'no' : 'SÍ · '.($lim instanceof Illuminate\Cache\RateLimiting\Limit
+    ? $lim->maxAttempts.' por '.$lim->decaySeconds.' s · clave '.$lim->key : 'sin Limit legible'))."\n";
 echo 'limitador internal-marketing-ai (el común del asesor) registrado: '.(RateLimiter::limiter('internal-marketing-ai') === null ? 'NO' : 'sí')."\n";
 echo 'rutas registradas: '.count(app('router')->getRoutes())."\n";
 echo 'compilador del asesor en producción: '.(defined('App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler::VERSION') ? var_export(constant('App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler::VERSION'), true) : '?')."\n";
 echo 'llaves de llamadas y envíos: CALLS '.var_export(constant('App\Services\Voice\VoiceCallPolicy::CALLS_ENABLED_IN_CODE'), true).' · SENDS '.var_export(constant('App\Services\Outreach\Run\OutreachSendGate::SENDS_ENABLED_IN_CODE'), true)."\n";
+try {
+    echo 'voz: llamadas vivas '.App\Models\Voice\VoiceCall::query()->whereIn('status', App\Models\Voice\VoiceCall::LIVE)->count()
+        .' ('.implode(', ', App\Models\Voice\VoiceCall::LIVE).') · trabajos en la cola voice: '.DB::table('jobs')->where('queue', 'voice')->count()."\n";
+    echo 'freno de voz: '.(App\Services\Telephony\VoiceBrake::isOpen() ? 'ECHADO' : 'suelto')."\n";
+} catch (Throwable $e) {
+    echo 'voz: NO SE PUDO LEER ('.class_basename($e).")\n";
+}
 echo "FIN (solo lectura)\n";

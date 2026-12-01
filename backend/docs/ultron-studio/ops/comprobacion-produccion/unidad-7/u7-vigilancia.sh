@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNIDAD 7: vigilancia a los 15 minutos del despliegue. SOLO LECTURA. Toma el estado general, el tráfico por grupo
+# UNIDAD 7, PASO 2: vigilancia a los 15 minutos del despliegue. SOLO LECTURA (la sonda de ai/check anota 1 intento en su cupo). Toma el estado general, el tráfico por grupo
 # de rutas (con las llamadas internas del asesor y sus 429 aparte), las respuestas 4xx una por una, la tabla de
 # mensajes con el código desplegado y las sondas de fuera. Deja un resumen en $U7_TMP/u7-vigilancia-resumen.txt.
 # Uso (desde el Mac):  U7_TMP=<carpeta temporal> bash u7-vigilancia.sh "<hora del despliegue, UTC: AAAA-MM-DD HH:MM:SS>"
@@ -20,6 +20,8 @@ PHP="export LC_ALL=C; cd /var/www/api/backend && sudo -u www-data php"
   echo "── la lista de planes y el cubo de ai/check, con el código desplegado ──"
   ssh "${O[@]}" ironbody-vps "$PHP" < "$AQUI/u7-posterior.php" > "$S/u7-posterior-vigilancia.txt" 2>&1
   grep -E "marketing_ai_check|ai/check:|RESULTADO|compilador|llaves de llamadas|WhatsApp|colas|precios" "$S/u7-posterior-vigilancia.txt" | cut -c1-220
+  echo "── ai/check por nginx y FPM, con el secreto y cuerpo vacío (NB-3): 422 y tope 60 ──"
+  ssh "${O[@]}" ironbody-vps "export LC_ALL=C; cd /tmp && sudo -u www-data php -- 60" < "$AQUI/u7-sonda-ai-check.php" 2>&1 | cut -c1-220
   echo "── desde fuera ──"
   bash "$AQUI/http.sh" > "$S/u7-http-vigilancia.txt" 2>&1
   d=$(diff <(grep -v '^#' "$S/u7-http-antes.txt" 2>/dev/null) <(grep -v '^#' "$S/u7-http-vigilancia.txt"))
