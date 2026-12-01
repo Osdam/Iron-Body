@@ -169,6 +169,8 @@ class OutboundLandsInItsConversationTest extends TestCase
      */
     public function test_send_message_files_the_reply_in_the_conversation_it_was_told(): void
     {
+        // Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido; con plaza, como siempre.
+        $this->ultronSoloCanaria($this->actual);
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'conversation_id' => $this->actual->id,
             'body' => 'Mensaje dirigido a un hilo concreto',
@@ -188,6 +190,8 @@ class OutboundLandsInItsConversationTest extends TestCase
      */
     public function test_naming_the_closed_conversation_is_honoured(): void
     {
+        // Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido; con plaza, como siempre.
+        $this->ultronSoloCanaria($this->vieja);
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'conversation_id' => $this->vieja->id,
             'body' => 'Mensaje al hilo viejo, a propósito',

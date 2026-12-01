@@ -3,6 +3,7 @@
 namespace Tests\Feature\Marketing;
 
 use App\Jobs\SendUltronEventToN8n;
+use App\Models\Admin;
 use App\Models\Incident;
 use App\Models\MarketingAgentSetting;
 use App\Models\MarketingAiAction;
@@ -338,6 +339,104 @@ class UltronScopeWiringTest extends TestCase
         $this->postJson('/api/internal/marketing/send-message', ['conversation_id' => $this->otra->id, 'body' => 'Hola.'], $this->cabeceras())
             ->assertStatus(403)->assertJsonPath('code', 'not_canary_conversation');
         $this->assertSame(0, MarketingMessage::query()->where('direction', 'outbound')->count());
+    }
+
+    // ── M2 · `send-message` en General sin plaza ────────────────────────────
+
+    /** General activo con la canaria conservando su plaza; la otra, sin plaza (parte `rest`). */
+    private function general(int $recencia = 30, int $cortesia = 60): void
+    {
+        $this->prepararOperacionesUltronPorDefecto();
+        MarketingAgentSetting::query()->whereKey(MarketingAgentSwitch::ROW_ID)->update([
+            'general_activated_at' => now()->subHour(), 'general_recency_minutes' => $recencia, 'human_cooldown_minutes' => $cortesia,
+        ]);
+    }
+
+    /** Un turno de ULTRON de la conversación, nacido hace `$hace` minutos. */
+    private function turno(MarketingConversation $c, string $estado, int $hace): void
+    {
+        $m = $this->entrante($c, 'hola');
+        $this->evento($m)->forceFill(['status' => $estado, 'created_at' => now()->subMinutes($hace)])->save();
+    }
+
+    private function enviaComoIa(MarketingConversation $c): TestResponse
+    {
+        return $this->postJson('/api/internal/marketing/send-message', ['conversation_id' => $c->id, 'body' => 'Hola, te escribo del gimnasio.'], $this->cabeceras());
+    }
+
+    private function salientes(): int
+    {
+        return MarketingMessage::query()->where('direction', 'outbound')->count();
+    }
+
+    public function test_m2_en_general_sin_un_turno_admitido_reciente_no_sale(): void
+    {
+        $this->general();
+        $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', 'no_admitted_ultron_turn')->assertJsonPath('sent', false);
+
+        $this->turno($this->otra, MarketingAutomationEvent::STATUS_SKIPPED, 5);
+        $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', 'no_admitted_ultron_turn');
+        $this->turno($this->otra, MarketingAutomationEvent::STATUS_SENT, 90);
+        $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', 'no_admitted_ultron_turn');
+        $this->general(recencia: 15);
+        $this->turno($this->otra, MarketingAutomationEvent::STATUS_SENT, 20);
+        $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', 'no_admitted_ultron_turn');
+
+        $this->assertSame(0, $this->salientes(), 'saltado, anterior a la activación o fuera de la recencia: ninguno respalda el envío');
+    }
+
+    public function test_m2_en_general_con_un_turno_admitido_reciente_sale(): void
+    {
+        $this->general();
+        $this->turno($this->otra, MarketingAutomationEvent::STATUS_SENT, 5);
+
+        $this->enviaComoIa($this->otra)->assertOk()->assertJsonPath('dry_run', true);
+        $this->assertSame(1, $this->salientes());
+    }
+
+    public function test_m2_en_general_no_sale_donde_atiende_una_persona(): void
+    {
+        $admin = Admin::create(['name' => 'Asesor', 'email' => 'asesor-'.uniqid().'@ironbody.test', 'password' => 'secret-password', 'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
+        $this->general();
+        $this->turno($this->otra, MarketingAutomationEvent::STATUS_SENT, 5);
+
+        $casos = [
+            'assigned_to_human' => ['assigned_to_admin_id' => $admin->id],
+            'human_takeover' => ['human_takeover' => true, 'human_takeover_source' => 'system'],
+            'staff_review_pending' => ['staff_review_pending' => true],
+        ];
+        foreach ($casos as $motivo => $estado) {
+            $this->otra->forceFill($estado)->save();
+            $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', $motivo);
+            $this->otra->forceFill(['assigned_to_admin_id' => null, 'human_takeover' => false, 'human_takeover_source' => null, 'staff_review_pending' => false])->save();
+        }
+        MarketingMessage::create([
+            'conversation_id' => $this->otra->id, 'direction' => MarketingMessage::DIRECTION_OUTBOUND,
+            'sender_type' => MarketingMessage::SENDER_HUMAN, 'body' => 'le atiende una persona', 'status' => 'sent',
+        ]);
+        $this->enviaComoIa($this->otra)->assertStatus(403)->assertJsonPath('code', 'recent_human_intervention');
+
+        $this->assertSame(1, $this->salientes(), 'solo el de la persona: ningún mensaje de la máquina');
+    }
+
+    public function test_m2_en_general_sin_conversacion_no_sale_ni_la_crea(): void
+    {
+        $this->general();
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536099', 'meta_user_id' => '573150536099', 'name' => 'Nuevo', 'status' => MarketingLead::STATUS_NEW]);
+
+        $this->postJson('/api/internal/marketing/send-message', ['marketing_lead_id' => $lead->id, 'body' => 'Hola.'], $this->cabeceras())
+            ->assertStatus(403)->assertJsonPath('code', 'no_conversation');
+        $this->assertSame(0, MarketingConversation::query()->where('lead_id', $lead->id)->count());
+        $this->assertSame(0, $this->salientes());
+    }
+
+    /** Con plaza, `send-message` decide igual que antes, también en General: no le hace falta un turno admitido. */
+    public function test_m2_con_plaza_igual_que_antes(): void
+    {
+        $this->general();
+
+        $this->enviaComoIa($this->canaria)->assertOk()->assertJsonPath('dry_run', true);
+        $this->assertSame(1, $this->salientes());
     }
 
     /** H6: con la base caída, el freno se da por echado, deja un ERROR y UN incidente que suma ocurrencias. */

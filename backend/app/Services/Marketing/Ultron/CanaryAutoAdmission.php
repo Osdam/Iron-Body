@@ -29,7 +29,8 @@ use Ramsey\Uuid\Uuid;
  * Exige, en este orden (el primer motivo que falla es el del rechazo): WhatsApp, conversación abierta, sin «no
  * contactar», `ai_enabled`, sin relevo, sin persona asignada, sin revisión pendiente, sin intervención humana reciente
  * (`human_cooldown_minutes`), que no sea el canario de cobro, un prospecto sin membresía vigente, actividad reciente
- * (el primer entrante de la conversación dentro de `canary_auto_recent_hours`) y el entrante con menos de 15 minutos.
+ * (el primer entrante de la conversación dentro de `canary_auto_recent_hours`) y el entrante con menos de 15 minutos,
+ * contados desde que lo ESCRIBIÓ la persona ({@see UltronScope::inboundWrittenAt()}), no desde que lo guardó el job.
  * Después, DENTRO de la reserva de plazas ({@see CanarySlots::admitAutomatically()}): el tope por hora
  * (`canary_auto_max_per_hour`) y la capacidad.
  *
@@ -164,7 +165,8 @@ class CanaryAutoAdmission
         if ($desde === null || $desde->lt(now()->subHours(max(1, (int) $settings->canary_auto_recent_hours)))) {
             return 'not_recent_activity';
         }
-        $creado = $inbound->created_at;
+        // Cuándo ESCRIBIÓ la persona, no cuándo lo guardó el job (R1): con la cola atascada, un mensaje viejo no abre plaza.
+        $creado = UltronScope::inboundWrittenAt($inbound);
         if ($creado === null || $creado->lt(now()->subMinutes(self::MAX_INBOUND_AGE_MINUTES))) {
             return 'stale_inbound';
         }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Marketing;
 
+use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\Payment;
@@ -66,8 +67,21 @@ class SendMessageTest extends TestCase
         return ['Authorization' => 'Bearer '.self::INTERNAL_SECRET];
     }
 
+    /**
+     * Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido (y nunca a una
+     * conversación que aún no existe). Estas pruebas miran el envío, no el alcance: la conversación del prospecto con
+     * plaza, como siempre.
+     */
+    private function ultronAtiende(MarketingLead $lead): void
+    {
+        $this->ultronSoloCanaria(MarketingConversation::create([
+            'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false,
+        ]));
+    }
+
     public function test_send_message_with_meta_disabled_is_dry_run_and_calls_no_provider(): void
     {
+        $this->ultronAtiende($this->lead);
         Http::fake();
 
         $res = $this->postJson('/api/internal/marketing/send-message', [
@@ -92,6 +106,7 @@ class SendMessageTest extends TestCase
 
     public function test_do_not_contact_blocks_send(): void
     {
+        $this->ultronAtiende($this->lead);
         Http::fake();
         $this->lead->update(['do_not_contact' => true]);
 
@@ -115,6 +130,7 @@ class SendMessageTest extends TestCase
             'channel' => 'whatsapp', 'source' => 'inbound', 'name' => 'Sin Tel',
             'status' => MarketingLead::STATUS_NEW,
         ]);
+        $this->ultronAtiende($noPhone);
 
         $this->postJson('/api/internal/marketing/send-message', [
             'marketing_lead_id' => $noPhone->id,
@@ -138,6 +154,7 @@ class SendMessageTest extends TestCase
 
     public function test_meta_enabled_but_unconfigured_is_dry_run_not_500(): void
     {
+        $this->ultronAtiende($this->lead);
         Http::fake();
         // enabled pero SIN access_token/app_secret → isConfigured()=false → dry_run.
         config()->set('meta.enabled', true);
@@ -157,6 +174,7 @@ class SendMessageTest extends TestCase
 
     public function test_meta_configured_sends_real_message(): void
     {
+        $this->ultronAtiende($this->lead);
         config()->set('meta.enabled', true);
         config()->set('meta.access_token', 'tok_x');
         config()->set('meta.app_secret', 'sec_x');
@@ -196,6 +214,7 @@ class SendMessageTest extends TestCase
             'channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536026',
             'name' => 'Cel CO', 'status' => MarketingLead::STATUS_NEW,
         ]);
+        $this->ultronAtiende($lead);
 
         Http::fake([
             'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.NORM']]], 200),
