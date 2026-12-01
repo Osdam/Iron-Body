@@ -1,0 +1,93 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "IM-OC-1-CORRECCION-1",
+  "status": "AUTHORIZED_INTEGRATION_NO_DEPLOY",
+  "recordedAtUtc": "2026-12-01T21:43:00Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario tras el informe final de IM-OC-1 (01-12-2026)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-01 21:26:06",
+    "verbatim": "Claude, recibí el informe final de IM-OC-1.\n\nAutorizo integrar la corrección 38ac140d en main, con la enmienda A4-22/L9-138 y sus registros correspondientes.\n\nCondiciones:\n\n1. Mantener intactos los controles comerciales de seguridad, precios, hechos, herramientas y promesas.\n2. Confirmar las pruebas de antes/después y resolver cualquier inconsistencia en sus recuentos.\n3. Ejecutar la batería completa y las 150 guardas sobre el código realmente integrado.\n4. Subir sin forzar, únicamente si todo cumple.\n5. Preparar el kit de despliegue E.1 y su reversión a 290d5007.\n6. Mantener documentado el riesgo residual de hechos no detectados y la diferencia del laboratorio.\n7. No ampliar canarios ni habilitar General.\n\nNo autorizo todavía el despliegue de IM-OC-1.\n\nCuando termines, confírmame si está APTO para una prueba en producción exclusivamente con la conversación #991, con vigilancia y reversión preparadas.\n\nQuiero cerrar IM-OC-1 sin modificar el Centro de Operaciones, n8n, Sofía Voice ni c9.8."
+  },
+  "originAuthorization": {
+    "source": "Encargo de la corrección puntual, desarrollo local en rama aislada",
+    "atUtc": "2026-12-01 18:41:43",
+    "verbatim": "Claude, iniciamos la CORRECCIÓN PUNTUAL IM-OC-1, en paralelo al cierre del Centro de Operaciones de ULTRON STUDIO.\n\nOBJETIVO: corregir definitivamente el rechazo de respuestas comerciales correctas y evitar que ULTRON termine enviando fichas genéricas ante preguntas concretas.\n\nYa existe un diagnóstico con evidencia. No repitas investigaciones innecesarias.\n\nCASOS DEMOSTRADOS:\n\nCASO 1:\nCliente: «¿Qué incluye el Plan Mensual?»\nEl modelo generó una respuesta correcta, pero el revisor la rechazó por repetición y falta de novedad, terminando en SAFE_CURATED_REPLY.\n\nCASO 2:\nCliente: «¿Cómo hago para empezar?»\nEl modelo generó un borrador razonable, el revisor lo rechazó repetidamente y volvió a enviarse la ficha genérica del gimnasio.\n\nMISIÓN:\n\n1. Identificar la regla exacta del revisor que causa ambos rechazos, utilizando la evidencia IM-OC-1 existente.\n2. Corregir la lógica para permitir repetir información correcta cuando el cliente vuelve a solicitarla explícitamente.\n3. Mantener los rechazos por información falsa, precios incorrectos, promesas indebidas o incumplimientos de seguridad.\n4. Evitar que una pregunta específica termine en un respaldo genérico que no responde a su intención.\n5. Corregir la selección de respuestas de respaldo conservando los límites de seguridad.\n6. Garantizar que «¿Cómo hago para empezar?» reciba una explicación útil basada exclusivamente en el proceso comercial documentado.\n7. Crear pruebas automatizadas de ambos casos, incluyendo preguntas repetidas, variaciones de intención y casos que realmente deben rechazarse.\n8. Ejecutar las regresiones pertinentes de Unidad 7 y PT-17.\n\nTRABAJO AUTORIZADO:\n\n- Desarrollo y pruebas locales en una rama o worktree aislado.\n- Preparación de cambios mínimos en el motor o en una copia exportada del flujo de n8n, si son necesarios.\n- Revisión independiente del resultado.\n- Evidencia reproducible antes/después.\n\nPROHIBIDO:\n\n- Modificar n8n de producción.\n- Modificar el Centro de Operaciones en despliegue.\n- Hacer merge a main.\n- Desplegar o activar clientes.\n- Modificar c9.8 sin autorización independiente.\n- Exponer credenciales.\n- Relajar el revisor indiscriminadamente para conseguir respuestas aprobadas.\n\nQuiero una corrección mínima, no un rediseño del agente.\n\nCICLO: implementar → probar → corregir → repetir hasta validar los dos casos y los controles negativos.\n\nENTREGA:\n\n- Causa exacta de ambos fallos.\n- Archivos o nodos afectados.\n- Corrección preparada.\n- Resultados de pruebas.\n- Riesgos y compatibilidad.\n- Procedimiento mínimo para integrar y desplegar después de cerrar el Centro de Operaciones.\n\nNo interrumpas ni alteres el despliegue programado del Centro de Operaciones.\n\nCOMIENZA LA CORRECCIÓN LOCAL DE IM-OC-1.\nmira mientras ya tienez autotizada el despliegue a las horas que me enviaste corrijamos ese inconveniente que salio conlo dle turno con eso para ahorra mas tiempo y aprovechar como veo es algo sencillo no es complicado necesito arrglarlo ya que ya casi acabamos todo y poder finalizar todo bien y no tener mas inconvenientes acuerdate que estamos poco de tiempo entonces no quiero que empieces  extenderte  ni nada quiero que soluciones el errror que eso quede bien nada de inconvenientes sien performace debemos aprovechar cada desgundo y miuto y hora asi que avanza para solucionar eso y darle cierre y listo todo no quiero que te enredes ni nada ya esta programada el despligue solo es corregir esot que srugio y listo entendiste bien"
+  },
+  "integrated": {
+    "branch": "fix/im-oc-1",
+    "commits": [
+      "22608b90",
+      "54731aa6",
+      "75cedcab",
+      "e33996b8",
+      "38ac140d"
+    ],
+    "head": "38ac140d",
+    "base": "290d5007b9b9b398f407f3abe4529b8567e31b1e",
+    "mergedOnto": "4c89db561e48e633ef67e0b4acda7ec25e256897",
+    "mergeCommit": "eca106af528556253b4dcb92cb241c19dd923597",
+    "mergeCodeEqualsReviewedHead": true
+  },
+  "files": {
+    "h9Zone": [
+      "backend/app/Services/Marketing/Ultron/CriticContract.php",
+      "backend/app/Services/Marketing/Ultron/UltronCommitService.php"
+    ],
+    "newTests": [
+      "backend/tests/Feature/Marketing/CriticStyleOnlyOverrideTest.php"
+    ],
+    "existingTestsChanged": 0
+  },
+  "cause": [
+    "Todo rechazo del revisor de n8n, salvo el aviso del turno de lista del PT-17, iba al respaldo aunque la comprobación del servidor del mismo borrador estuviera en verde.",
+    "El respaldo de general_info era siempre la ficha del gimnasio (respaldoSemantico() → respuestaConHechos())."
+  ],
+  "testsBeforeAfter": {
+    "newClass": 20,
+    "onProduction290d5007": "11 en rojo · 9 en verde (los controles que deben pasar antes y después)",
+    "onFix38ac140d": "20/20",
+    "lastControlsO1O2": "4g y 4h fallan sobre e33996b8 y pasan sobre 38ac140d"
+  },
+  "battery": {
+    "commitTested": "eca106af528556253b4dcb92cb241c19dd923597",
+    "unit": 10043,
+    "marketing": 3910,
+    "ultronStudio": "1860, con el único rojo esperado de la puerta de diff del H9 antes de subir",
+    "restoFeature": 6965,
+    "postgresql": "145 (plazas 2, outbox y alcance 87, commit 2, Operaciones 54) + 24 de IM-OC-1 (la clase nueva y el veto del turno de lista)",
+    "staticGuards": "150 sobre el código integrado: 149 en verde y la puerta de diff del H9 en rojo por construcción antes de subir; AssistedQueueLadderParityTest (lee el H9) 4/4"
+  },
+  "reviews": [
+    "Revisión independiente: NO APTO (B1: el respaldo de un plan sacaría restos del JSON roto de O-U7-1) y hallazgos I2, I3, M5, M6.",
+    "Verificación de cierre: APTO CON OBSERVACIONES; O1 (plan rechazado) y O2 («¿Cómo hago para cancelar?») corregidos en 38ac140d y verificados por el lead."
+  ],
+  "unchanged": "Los controles comerciales de seguridad, precios, hechos, herramientas y promesas; el turno de lista del PT-17; Legacy; n8n, los prompts, c9.8, el compilador, la versión publicada, el Centro de Operaciones y Sofía Voice.",
+  "residualRisk": {
+    "text": "Si el revisor de n8n etiqueta solo como estilo un borrador con un dato inventado que el servidor no comprueba (horarios, instalaciones, promociones), ese borrador sale; hoy saldría la ficha.",
+    "mitigation": "Lista cerrada de 5 motivos de estilo, comprobación del servidor en verde y todas las guardas del camino normal.",
+    "acceptance": "Documentado por condición del propietario; su aceptación expresa va con la autorización del despliegue."
+  },
+  "labParityGap": "StudioLabEngineCheck::predict() sigue prediciendo el respaldo ante un rechazo solo de estilo: el laboratorio del Studio mostraría la ficha donde producción envía el borrador. No rompe StudioLabEngine*ParityTest; se corrige aparte.",
+  "observations": [
+    "M7: el informe de origen del canario no cuenta las anulaciones por separado (cada fila sí las registra).",
+    "O-U7-1: los planes 2 y 4 salen sin «Incluye…» hasta que se corrija su JSON de beneficios."
+  ],
+  "deployKit": {
+    "path": "_checkpoints/im-oc-1-20261201/kit-despliegue/",
+    "via": "E.1 hotfix-backend.sh (cc00d2df…)",
+    "rollbackTo": "290d5007b9b9b398f407f3abe4529b8567e31b1e",
+    "files": [
+      "imoc1-desplegar.sh",
+      "imoc1-vuelta-atras.sh",
+      "imoc1-vigilancia.sh",
+      "imoc1-turnos.php",
+      "LEEME.md"
+    ]
+  },
+  "notDispensed": [
+    "Desplegar IM-OC-1 (exige autorización expresa y la aceptación escrita del riesgo residual).",
+    "Ampliar canarios o habilitar el modo General.",
+    "Cambios en n8n, c9.8, el Centro de Operaciones o Sofía Voice."
+  ]
+}
