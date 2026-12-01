@@ -292,8 +292,11 @@ class UltronStudioPermissionsTest extends TestCase
         // + las 4 del Hito 6, las 3 del Hito 8 (D8-22: voice_manage, voice_publish y voice_lab_run)
         // y las 4 del Hito 9 (strategies_edit, strategies_publish, strategies_rollback y person_bindings_manage; L9-59), al final.
         // Plantillas de Meta desde el CRM (L9-96, D9-13 crece; PLANTILLAS_META_PLAN §5.10): + meta_templates_submit, la última.
-        $this->assertCount(20, $filas);
+        // Centro de Operaciones de ULTRON (contrato 01-12-2026, §5.4): + sus cinco llaves, detrás, en este orden.
+        $this->assertCount(25, $filas);
         $this->assertSame('ultron.meta_templates_submit', $filas[19]['key']);
+        $this->assertSame(['ultron.operations_view', 'ultron.operations_manage', 'ultron.brake_engage', 'ultron.brake_release', 'ultron.mode_general'],
+            array_slice(array_column($filas, 'key'), 20, 5));
         $this->assertSame('ULTRON Studio', $filas[0]['domain_label']);
         $this->assertSame('account_tree', $filas[0]['domain_icon']);
         $porLlave = array_column($filas, null, 'key');

@@ -131,8 +131,9 @@ class OutreachPersonalDataGuardTest extends TestCase
     {
         $this->assertSame(['type', 'id', 'state', 'at', 'hash', 'ref'], StreamEvent::KEYS, 'La forma del evento es parte del contrato SSE9.');
         $this->assertSame(128, StreamEvent::MAX_VALUE_LENGTH);
+        // Los once del H9 y el duodécimo, `ultron.operations` (Centro de Operaciones de ULTRON, contrato 01-12-2026, §6).
         $this->assertSame(['ledger', 'voice.calls', 'voice.brake', 'voice.reconcile', 'voice.publications', 'voice.lab', 'monitor.incidents',
-            'outreach.runs', 'outreach.jobs', 'outreach.outcomes', 'outreach.brakes'], StreamTopics::NAMES);
+            'outreach.runs', 'outreach.jobs', 'outreach.outcomes', 'outreach.brakes', 'ultron.operations'], StreamTopics::NAMES);
 
         $temas = 0;
         foreach ($this->phpFiles(['app/Services/UltronStudio/Stream']) as $relativa) {

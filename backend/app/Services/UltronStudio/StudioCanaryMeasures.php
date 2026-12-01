@@ -268,12 +268,22 @@ final class StudioCanaryMeasures
         return is_string($valor) && preg_match('/\A[A-Za-z0-9_.:-]{1,64}\z/', $valor) === 1 ? $valor : null;
     }
 
-    /** El id de la conversación canaria del motor, o null sin canario. No sale de aquí. */
+    /**
+     * El id de la conversación canaria del motor (la de la única plaza canaria activa y no suspendida;
+     * {@see StudioCanaryCoherence::engineCanaryConversation()}), o null sin canario, con varias plazas o sin poder
+     * leerlas: estas medidas son de UNA conversación y la evidencia falla cerrada en vez de inventar cuál. No sale de
+     * aquí.
+     */
     private function canaryConversation(): ?int
     {
-        $id = config('marketing.ultron.canary_conversation_id');
+        try {
+            return StudioCanaryCoherence::engineCanaryConversation();
+        } catch (Throwable $e) {
+            // Tragado a propósito y sin el mensaje: sin canario legible no hay turnos que medir ni acta que levantar.
+            Log::warning('ultron_studio.canary_measures_unreadable', ['error_class' => class_basename($e)]);
 
-        return is_int($id) || (is_string($id) && ctype_digit($id)) ? (int) $id : null;
+            return null;
+        }
     }
 
     /**

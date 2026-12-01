@@ -7,6 +7,7 @@ use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\MarketingMessageAttachment;
 use App\Services\Marketing\Ultron\UltronCommercialDeliveryReceipt;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Meta\MetaMediaService;
 use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
@@ -78,6 +79,45 @@ class WhatsappOutboxService
             'message' => 'Este mensaje automático esperaba un reintento y se canceló: otro registro con el mismo número está marcado como «no contactar».',
         ],
     ];
+
+    /**
+     * Por qué un saliente de la máquina ya no sale cuando ULTRON no lo autoriza
+     * ({@see UltronScope::authorizes()}) y cómo lo lee quien atiende el Inbox.
+     *
+     * @var array<string, array{title: string, message: string}>
+     */
+    public const SCOPE_REFUSALS = [
+        'ultron_disabled' => [
+            'title' => 'No se envió: ULTRON está apagado',
+            'message' => 'Esta respuesta automática se canceló porque ULTRON está apagado. Si hace falta, contesta a mano.',
+        ],
+        'ultron_aborted' => [
+            'title' => 'No se envió: el freno de ULTRON está echado',
+            'message' => 'Esta respuesta automática se canceló porque el freno de emergencia de ULTRON está echado. Si hace falta, contesta a mano.',
+        ],
+        UltronScope::REASON_NOT_IN_SCOPE => [
+            'title' => 'No se envió: ULTRON ya no atiende esta conversación',
+            'message' => 'Esta respuesta automática se canceló porque la conversación salió del alcance de ULTRON (por ejemplo, se liberó su plaza). Si hace falta, contesta a mano.',
+        ],
+        UltronScope::REASON_SLOT_SUSPENDED => [
+            'title' => 'No se envió: la plaza de esta conversación está suspendida',
+            'message' => 'Esta respuesta automática se canceló porque la plaza canaria de la conversación está suspendida. Si hace falta, contesta a mano.',
+        ],
+        UltronScope::REASON_UNAVAILABLE => [
+            'title' => 'No se envió: no se pudo comprobar el estado de ULTRON',
+            'message' => 'Esta respuesta automática se canceló porque no se pudo leer el estado de ULTRON. Si hace falta, contesta a mano.',
+        ],
+    ];
+
+    /**
+     * Los salientes con remitente `ai` que NO son respuestas de ULTRON y que la
+     * revalidación de alcance no toca: los avisos transaccionales de pago
+     * ({@see MarketingAgentSwitch::TRANSACTIONAL_KINDS}), las plantillas de la
+     * automatización comercial y los mensajes de cobro. El enlace de cobro de
+     * ULTRON queda fuera del alcance pero no del techo ni del freno
+     * ({@see self::ultronPaymentLink()}).
+     */
+    public const SCOPE_EXEMPT_KINDS = [...MarketingAgentSwitch::TRANSACTIONAL_KINDS, 'outreach_template', 'payment_link', 'payment_pending'];
 
     public function __construct(
         private readonly MetaMessagingService $messaging,
@@ -209,6 +249,51 @@ class WhatsappOutboxService
                 'sent' => false,
                 'provider_message_id' => null,
                 'reason' => MarketingAgentSwitch::REASON,
+                'retryable' => false,
+            ];
+        }
+
+        /*
+         * EL TECHO, EL FRENO Y EL ALCANCE DE ULTRON, JUSTO ANTES DE LA RED (A.2).
+         *
+         * Todo saliente de la máquina (`ai`) vuelve a preguntar a
+         * {@see UltronScope::authorizes()} con el estado de AHORA: el envío
+         * directo y el diferido, el primer intento y cada reintento, porque este
+         * es el único punto por el que sale un mensaje. Antes, el envío directo
+         * —el de todo turno Legacy— y sus reintentos salían sin mirar el freno
+         * ni el alcance (H1), y un freno echado entre las puertas del commit y
+         * la red no se veía (H2). Si se deniega, queda muerto y visible en el
+         * Inbox con su motivo, sin reintento, como en la pausa.
+         *
+         * No cambia nada más: lo que escribe una persona o el sistema, las
+         * plantillas, los pagos y los avisos transaccionales salen igual
+         * ({@see self::scopeGoverned()}), salvo el enlace de cobro de ULTRON,
+         * que pasa el techo y el freno (R4). Queda un residuo inevitable: una
+         * petición ya entregada a Meta no se puede retirar.
+         */
+        $alcance = $this->scopeRefusal($message);
+        if ($alcance !== null) {
+            $message->forceFill([
+                'status' => self::STATUS_DEAD,
+                // Como en la pausa: no lo paró Meta, y el Inbox enseñaría un fallo anterior de Meta como el motivo.
+                'last_error_code' => null,
+                'last_error_message' => $alcance,
+                'next_attempt_at' => null,
+                'metadata' => array_merge((array) $message->metadata, [
+                    'failure' => ['code' => $alcance] + (self::SCOPE_REFUSALS[$alcance] ?? self::SCOPE_REFUSALS[UltronScope::REASON_UNAVAILABLE]),
+                ]),
+            ])->save();
+
+            ChannelLog::info('outbox.cancelled', [
+                'reason' => $alcance,
+                'message_id' => $message->id,
+                'conversation_id' => $message->conversation_id,
+            ]);
+
+            return [
+                'sent' => false,
+                'provider_message_id' => null,
+                'reason' => $alcance,
                 'retryable' => false,
             ];
         }
@@ -457,6 +542,57 @@ class WhatsappOutboxService
         return $conversation !== null
             && (bool) $conversation->human_takeover
             && $conversation->human_takeover_source === 'manual';
+    }
+
+    /**
+     * ¿Lo gobierna el alcance de ULTRON? Solo lo que escribe la máquina (`ai`)
+     * y no es un aviso de pago, una plantilla ni un cobro.
+     */
+    public static function scopeGoverned(MarketingMessage $message): bool
+    {
+        if ($message->sender_type !== MarketingMessage::SENDER_AI) {
+            return false;
+        }
+
+        return ! in_array(data_get($message->metadata, 'kind'), self::SCOPE_EXEMPT_KINDS, true);
+    }
+
+    /**
+     * ¿Es el enlace de cobro que manda ULTRON desde su commit (`kind=payment_link`,
+     * `origin=ultron`)? No lo gobierna el alcance (es un cobro), pero sí el techo
+     * y el freno (R4): antes salía en sus reintentos con ULTRON apagado o frenado.
+     */
+    public static function ultronPaymentLink(MarketingMessage $message): bool
+    {
+        return $message->sender_type === MarketingMessage::SENDER_AI
+            && data_get($message->metadata, 'kind') === 'payment_link'
+            && data_get($message->metadata, 'origin') === 'ultron';
+    }
+
+    /**
+     * El «no» de {@see UltronScope::authorizes()} para un saliente de la máquina,
+     * o null si sale. La pausa ya la juzgó `holdsOutbound()` arriba (desde que
+     * nació el mensaje, que abarca el «pausado ahora»); si llega aquí por una
+     * carrera, `authorizes()` la devuelve igual y tampoco sale. El enlace de
+     * cobro de ULTRON pregunta solo por el techo y el freno, no por el alcance.
+     */
+    private function scopeRefusal(MarketingMessage $message): ?string
+    {
+        if (self::ultronPaymentLink($message)) {
+            $scope = app(UltronScope::class);
+
+            return match (true) {
+                ! $scope->ceilingEnabled() => 'ultron_disabled',
+                $scope->brakeEngaged() => 'ultron_aborted',
+                default => null,
+            };
+        }
+        if (! self::scopeGoverned($message)) {
+            return null;
+        }
+        $alcance = app(UltronScope::class)->authorizes((int) $message->conversation_id);
+
+        return $alcance->allowed ? null : $alcance->reason;
     }
 
     /**

@@ -44,7 +44,7 @@ class UltronPublishedConfigV2Test extends TestCase
     {
         parent::setUp();
         config()->set('marketing.ultron.studio_config', Lector::CANARY);
-        config()->set('marketing.ultron.canary_conversation_id', $this->canario);
+        $this->ultronSoloCanaria($this->conversacionConId($this->canario));
     }
 
     public function test_el_sello_de_una_cabeza_v2_tiene_la_forma_de_siempre(): void
@@ -87,7 +87,7 @@ class UltronPublishedConfigV2Test extends TestCase
         $parte = (new Lector)->partFor($this->canario);
         $this->assertSame([Lector::LEGACY, $legacy['uuid'], null], [$parte['state'], $parte['entry'], $parte['governed']]);
 
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance(); // Canarios sin plazas: el antiguo «sin canario», nadie recibe la parte del Studio
         $this->assertSame(Lector::OUT_OF_SCOPE, (new Lector)->partFor($this->canario)['state']);
     }
 

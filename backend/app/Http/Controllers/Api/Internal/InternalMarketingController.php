@@ -9,6 +9,7 @@ use App\Models\MarketingFollowup;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\Plan;
+use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\MarketingAiDoctorService;
 use App\Services\Marketing\MarketingKnowledgeBaseService;
 use App\Services\Marketing\MarketingMessageDispatcher;
@@ -17,6 +18,7 @@ use App\Services\Marketing\SalesAgentOrchestratorService;
 use App\Services\Marketing\SalesGuardrailException;
 use App\Services\Marketing\SalesPaymentGuardrailService;
 use App\Services\Marketing\Ultron\ComposerStyleGuard;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\WompiPaymentLinkService;
 use App\Services\Meta\MetaDoctorService;
 use Illuminate\Http\JsonResponse;
@@ -206,6 +208,35 @@ class InternalMarketingController extends Controller
          * pasa por el guard antes de existir como mensaje.
          */
         $senderType = MarketingMessage::SENDER_AI;
+        $channel = $data['channel'] ?? 'whatsapp';
+
+        /*
+         * EL TECHO, EL FRENO Y EL ALCANCE, TAMBIÉN AQUÍ (H5). El autor es `ai`,
+         * así que esta puerta responde a las mismas tres preguntas que el commit
+         * ({@see UltronScope::authorizes()}), sobre la conversación por la que
+         * saldría el mensaje: la nombrada o, si no, la que elegiría el
+         * despachador, que se le pasa ya resuelta para que se compruebe y se use
+         * la misma. En General sin plaza, además, solo donde ULTRON tiene un
+         * turno admitido y reciente y no atiende una persona (M2,
+         * {@see UltronScope::authorizesMachineSend()}). 423 si es pasajero
+         * (freno, estado ilegible); 403 si ULTRON no toca esa conversación. La
+         * pausa sigue siendo del despachador, como siempre (`agent_paused`, sin
+         * mensaje).
+         */
+        $conversationPedida ??= $this->liveConversation($lead, $channel);
+        $refusal = $this->sendRefusal($conversationPedida);
+        if ($refusal !== null) {
+            return response()->json([
+                'ok' => false,
+                'code' => $refusal,
+                'reason' => $refusal,
+                'sent' => false,
+                'safe_to_send' => false,
+                'dry_run' => false,
+                'message_id' => null,
+                'provider_message_id' => null,
+            ], in_array($refusal, ['ultron_aborted', UltronScope::REASON_UNAVAILABLE], true) ? 423 : 403);
+        }
 
         try {
             $guard->assertSafe($data['body'], $senderType, [
@@ -236,9 +267,9 @@ class InternalMarketingController extends Controller
             ], $e->httpStatus);
         }
 
-        $channel = $data['channel'] ?? 'whatsapp';
-        // Si quien llama nombró la conversación, es esa. Sólo cuando no la
-        // nombra decide el despachador, y entonces elige la viva.
+        // Si quien llama nombró la conversación, es esa. Si no la nombró, la
+        // viva por la regla del despachador (resuelta arriba); sin ninguna, la
+        // crea el despachador.
         $result = $this->dispatcher->dispatchWhatsapp($lead, $channel, $data['body'], array_filter([
             'kind' => isset($data['payment_url']) ? 'payment_link' : 'text',
             'payment_transaction_id' => $data['payment_transaction_id'] ?? null,
@@ -386,6 +417,46 @@ class InternalMarketingController extends Controller
             'currency' => $link['currency'] ?? null,
             'prepared_body' => $body,
         ]));
+    }
+
+    /**
+     * La conversación viva del lead en el canal, por la MISMA regla del dominio que
+     * {@see MarketingMessageDispatcher::dispatchWhatsapp()} (abierta primero, luego la del último mensaje, luego la de
+     * id mayor), sin crear ninguna. Null si no tiene: entonces la crea el despachador.
+     */
+    private function liveConversation(MarketingLead $lead, string $channel): ?MarketingConversation
+    {
+        return MarketingConversation::query()
+            ->where('lead_id', $lead->id)
+            ->where('channel', $channel)
+            ->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN last_message_at IS NULL THEN 1 ELSE 0 END')
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * El «no» de {@see UltronScope::authorizesMachineSend()} para un envío de máquina, o null. Con plaza es el de
+     * `authorizes()`; en General sin plaza, además, exige un turno de ULTRON admitido y reciente en esa conversación y
+     * que no la atienda una persona (M2): `authorizes()` solo admitía cualquier conversación del resto. La pausa no se
+     * devuelve aquí: la aplica el despachador como siempre (`agent_paused`, sin mensaje); con la pausa puesta
+     * `authorizes()` no llega a mirar la pertenencia, así que se pregunta aparte. Sin conversación todavía (la crearía
+     * el despachador): nadie en Canarios, `no_conversation` en General.
+     */
+    private function sendRefusal(?MarketingConversation $conversation): ?string
+    {
+        $scope = app(UltronScope::class);
+        $objetivo = $conversation ?? 0;
+        $alcance = $scope->authorizesMachineSend($conversation);
+        if ($alcance->allowed) {
+            return null;
+        }
+        if ($alcance->reason !== MarketingAgentSwitch::REASON) {
+            return $alcance->reason;
+        }
+
+        return $scope->membership($objetivo) === null ? UltronScope::REASON_NOT_IN_SCOPE : null;
     }
 
     /**

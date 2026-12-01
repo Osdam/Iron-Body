@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\MarketingAutomationEvent;
 use App\Services\Marketing\MarketingAgentSwitch;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -99,6 +100,29 @@ class SendUltronEventToN8n implements ShouldBeUnique, ShouldQueue
 
             ChannelLog::info('ultron.event.skipped', [
                 'reason' => MarketingAgentSwitch::REASON,
+                'event_id' => (int) $event->id,
+            ]);
+
+            return;
+        }
+
+        /*
+         * EL FRENO Y EL ALCANCE, también justo antes de salir hacia n8n (H3):
+         * {@see UltronScope::authorizes()} con el estado de AHORA. Un evento que
+         * nació antes de echar el freno —o de liberar la plaza de su
+         * conversación— no llega a n8n, y con él no se gasta modelo en un turno
+         * que el commit iba a rechazar. Como la pausa: `skipped` con su motivo,
+         * sin POST, y el vigía no lo cuenta como silencio.
+         */
+        $alcance = app(UltronScope::class)->authorizes((int) $event->conversation_id);
+        if (! $alcance->allowed) {
+            $event->update([
+                'status' => MarketingAutomationEvent::STATUS_SKIPPED,
+                'last_error' => $alcance->reason,
+            ]);
+
+            ChannelLog::info('ultron.event.skipped', [
+                'reason' => $alcance->reason,
                 'event_id' => (int) $event->id,
             ]);
 

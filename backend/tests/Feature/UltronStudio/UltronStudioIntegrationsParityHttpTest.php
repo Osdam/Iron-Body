@@ -496,18 +496,15 @@ class UltronStudioIntegrationsParityHttpTest extends TestCase
         config(['app.key' => $caso['appKey']]);
 
         if ($motor['canaryConversationId'] === null) {
-            config(['marketing.ultron.canary_conversation_id' => null]);
-        } elseif ($motor['conversation'] === null) {
-            config(['marketing.ultron.canary_conversation_id' => 987654]);
+            $this->ultronSinAlcance();
+            $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         } else {
-            // `lead_id` es NOT NULL con FK en el esquema: «sin lead» y «el lead no existe» llegan igual (un lead que ya no está).
+            // Con plazas, la conversación canaria siempre existe y tiene prospecto (claves ajenas de la plaza y de
+            // `lead_id`): «la conversación no existe», «sin lead» y «el lead no existe» ya no son estados posibles, y
+            // llegan como lo que esos casos comprueban, un canario cuyo prospecto no tiene un teléfono utilizable.
             $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => $motor['lead']['phone'] ?? null, 'name' => 'Lead canario']);
             $conversacion = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
-            if ($motor['lead'] === null) {
-                // Borrar el lead se lleva su conversación (FK en cascada): llega como «no existe», con el mismo resultado.
-                DB::table('marketing_leads')->where('id', $lead->id)->delete();
-            }
-            config(['marketing.ultron.canary_conversation_id' => $conversacion->id]);
+            $this->ultronSoloCanaria($conversacion->id);
         }
         $fallar = $caso['failure'] === 'read_failed';
         DB::connection()->beforeExecuting(function () use (&$fallar): void {
@@ -518,6 +515,12 @@ class UltronStudioIntegrationsParityHttpTest extends TestCase
 
         $c = app(StudioCanaryCoherence::class)->read();
         $fallar = false;
+
+        // «Sin canario del motor» era la configuración y se sabía sin la base; ahora son las plazas, que viven en
+        // ella: con la base caída no se puede saber si hay canario, y el veredicto es `unreadable`, nunca uno inventado.
+        if ($motor['canaryConversationId'] === null && $caso['failure'] === 'read_failed') {
+            $e = ['verdict' => StudioCanaryCoherence::UNREADABLE, 'engineCanaryConfigured' => true, 'engineHash' => null, 'activeWhatsapp' => null] + $e;
+        }
 
         $this->assertSame([$e['verdict'], $e['engineCanaryConfigured'], $e['engineHash']], [$c['verdict'], $c['engineCanaryConfigured'], $c['engineHash']]);
         if (! ($caso['failure'] !== null && $e['activeWhatsapp'] === null)) {

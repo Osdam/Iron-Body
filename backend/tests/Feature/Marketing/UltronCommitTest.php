@@ -174,7 +174,7 @@ class UltronCommitTest extends TestCase
         $payload = $this->payload($m);   // el token se pide con ULTRON encendido
 
         config()->set('marketing.ultron.enabled', false);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->commit($payload)
             ->assertStatus(403)
@@ -200,18 +200,19 @@ class UltronCommitTest extends TestCase
         $m1 = $this->inbound('hola', 'wamid.L1');
         $p1 = $this->payload($m1);
         config()->set('marketing.ultron.enabled', false);
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         $this->commit($p1)->assertStatus(403)->assertJsonPath('code', 'ultron_disabled');
 
         // 2. ULTRON encendido y conversación distinta del canario → bloquea.
         config()->set('marketing.ultron.enabled', true);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 500);
+        $this->ultronSoloCanaria($this->conversation->id + 500);
         $this->commit($p1)->assertStatus(403)->assertJsonPath('code', 'not_canary_conversation');
 
         $this->assertSame(0, MarketingMessage::where('direction', 'outbound')->count());
 
         // 3. Las dos alineadas → se ejecuta.
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->commit($p1)->assertOk()->assertJsonPath('ok', true);
 
         $this->assertSame(1, MarketingMessage::where('direction', 'outbound')->count());
@@ -230,10 +231,13 @@ class UltronCommitTest extends TestCase
     {
         Http::fake();
         $m = $this->inbound();
+        // El token se pide con la conversación en alcance: con el canario en otra, `decide` ya no lo da (H4). Es el
+        // caso real de esta puerta: un turno en vuelo cuya conversación sale del alcance antes del commit.
+        $payload = $this->payload($m);
 
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 1000);
+        $this->ultronSoloCanaria($this->conversation->id + 1000);
 
-        $this->commit($this->payload($m))
+        $this->commit($payload)
             ->assertStatus(403)
             ->assertJsonPath('code', 'not_canary_conversation');
 
@@ -248,7 +252,7 @@ class UltronCommitTest extends TestCase
         Http::fake();
         $m = $this->inbound();
 
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->commit($this->payload($m))->assertOk()->assertJsonPath('ok', true);
 

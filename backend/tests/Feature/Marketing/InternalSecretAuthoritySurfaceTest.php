@@ -55,6 +55,8 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ULTRON encendido: `decide` y `send-message` (remitente `ai`) miran el techo, el freno y el alcance (H4/H5).
+        config()->set('marketing.ultron.enabled', true);
 
         config()->set('automation.internal_secret', self::SECRET);
         config()->set('meta.enabled', false);
@@ -87,6 +89,17 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
     private function h(): array
     {
         return ['Authorization' => 'Bearer '.self::SECRET];
+    }
+
+    /**
+     * Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido. Estas pruebas
+     * miran el filtro de salida, no el alcance: la conversación del prospecto con plaza, como siempre.
+     */
+    private function ultronAtiendeAlLead(): void
+    {
+        $this->ultronSoloCanaria(MarketingConversation::create([
+            'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false,
+        ]));
     }
 
     // ── Lo que la bandera SÍ gobierna ────────────────────────────────────────
@@ -184,7 +197,7 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
-        config()->set('marketing.ultron.canary_conversation_id', $conversation->id);
+        $this->ultronSoloCanaria($conversation->id);
         $message = MarketingMessage::create([
             'conversation_id' => $conversation->id, 'direction' => MarketingMessage::DIRECTION_INBOUND,
             'sender_type' => MarketingMessage::SENDER_LEAD, 'body' => 'cuanto vale el mes?',
@@ -218,6 +231,7 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
      */
     public function test_machine_text_sent_through_the_other_door_still_meets_the_outbound_guard(): void
     {
+        $this->ultronAtiendeAlLead();
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'marketing_lead_id' => $this->lead->id,
             'body' => 'Te paso con un asesor para que te explique.',
@@ -243,6 +257,7 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
     #[DataProvider('textosDeMaquinaQueNoPuedenSalir')]
     public function test_both_doors_share_the_same_filter(string $body, string $code): void
     {
+        $this->ultronAtiendeAlLead();
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'marketing_lead_id' => $this->lead->id,
             'body' => $body,
@@ -273,6 +288,7 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
      */
     public function test_that_door_always_writes_as_a_machine_whatever_the_caller_claims(): void
     {
+        $this->ultronAtiendeAlLead();
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'marketing_lead_id' => $this->lead->id,
             'body' => 'Mira esto: https://ejemplo.co/promo',

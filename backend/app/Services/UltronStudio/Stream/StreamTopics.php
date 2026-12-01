@@ -24,12 +24,17 @@ use InvalidArgumentException;
  */
 final class StreamTopics
 {
-    /** Los nombres del contrato, en su orden. */
+    /**
+     * Los nombres del contrato, en su orden. El duodécimo, `ultron.operations`,
+     * es del Centro de Operaciones de ULTRON (contrato 01-12-2026, §6): avisa
+     * de que el estado de operación cambió para que el panel lo relea.
+     */
     public const NAMES = [
         'ledger',
         'voice.calls', 'voice.brake', 'voice.reconcile', 'voice.publications', 'voice.lab',
         'monitor.incidents',
         'outreach.runs', 'outreach.jobs', 'outreach.outcomes', 'outreach.brakes',
+        'ultron.operations',
     ];
 
     /** @var array<string, StreamTopic> */
@@ -71,6 +76,7 @@ final class StreamTopics
             new OutreachJobsTopic,
             new OutreachOutcomesTopic,
             new OutreachBrakesTopic,
+            new OperationsTopic,
         ];
     }
 

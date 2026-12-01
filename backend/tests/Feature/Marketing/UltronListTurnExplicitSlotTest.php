@@ -53,7 +53,7 @@ class UltronListTurnExplicitSlotTest extends TestCase
         }
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150539555', 'meta_user_id' => '573150539555', 'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $this->conversation = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2('c0000000-0000-4000-8000-0000000000c9', ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
     }
 

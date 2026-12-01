@@ -22,6 +22,7 @@ use App\Services\UltronStudio\StudioPublicationDeclaration as D;
 use App\Services\UltronStudio\StudioVersions;
 use App\Support\Access\RolePermissionPolicy;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -68,7 +69,6 @@ trait PublicationFixtures
         config($extra + [
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => self::CANARY_ID,
             'marketing.ultron.studio_config' => 'canary',
             'ultron_studio.publishing_enabled' => true,
             'ultron_studio.publishing.lab_gate' => 'waived',
@@ -76,6 +76,7 @@ trait PublicationFixtures
             'ultron_studio.publishing.canary_min_hours' => 24,
             'ultron_studio.publishing.canary_min_turns' => 3,
         ]);
+        $this->ultronSoloCanaria(self::CANARY_ID);
     }
 
     /**
@@ -368,6 +369,21 @@ trait PublicationFixtures
         ['canary' => $c, 'rest' => $r] = $this->headVersions();
         $this->assertSame($c !== $r ? $c : null, $canarias[0] ?? null, 'la versión en CANARY no es la parte canaria de la cabeza');
         $this->assertSame($r, $publicadas[0] ?? null, 'la versión PUBLISHED no es la parte resto de la cabeza');
+    }
+
+    /**
+     * El sello que el motor aplica al RESTO (una conversación sin plaza): en modo General, que es lo que antes daba la
+     * llave del motor en `all`. Declara el modo solo para esta lectura y vuelve a Canarios con la plaza del canario,
+     * que es el estado de las puertas de publicación (`governance.canaryOnly`).
+     */
+    protected function restStamp(int $conversationId): ?array
+    {
+        $this->prepararOperacionesUltronPorDefecto();
+        try {
+            return $this->engineStamp($conversationId);
+        } finally {
+            DB::table('marketing_agent_settings')->where('id', 1)->update(['scope' => 'canary', 'general_activated_at' => null]);
+        }
     }
 
     /**

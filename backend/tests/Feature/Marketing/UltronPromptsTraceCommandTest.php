@@ -42,7 +42,7 @@ class UltronPromptsTraceCommandTest extends TestCase
         config()->set('marketing.ultron.studio_prompts', 'canary');
         $this->canaria = $this->conversacion('3150536011');
         $this->otra = $this->conversacion('3150536012');
-        config()->set('marketing.ultron.canary_conversation_id', $this->canaria->id);
+        $this->ultronSoloCanaria($this->canaria->id);
     }
 
     public function test_la_traza_en_json(): void
@@ -107,7 +107,7 @@ class UltronPromptsTraceCommandTest extends TestCase
 
     public function test_sin_canario_nadie_recibe_prompts_y_no_hay_turnos(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance(); // Canarios sin plazas: el antiguo «sin canario», nadie recibe la parte del Studio
         $this->accion($this->canaria, 1, '2026-11-15 13:00:00', null);
 
         [$traza, , $escrituras] = $this->traza(['--json' => true]);

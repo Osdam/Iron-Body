@@ -224,6 +224,21 @@ class UltronEngineIsolationTest extends TestCase
     private const OUTREACH_ZONES = ['app/Services/Outreach', 'app/Console/Commands/Outreach', 'app/Jobs/Outreach'];
 
     /**
+     * Centro de Operaciones de ULTRON (contrato 01-12-2026, §6.1 y §6.6): el plano de CONTROL lee del Studio qué
+     * versión está en canario y cuál publicada, la cabeza de la cadena y si la parte `rest` verifica con el
+     * compilador desplegado. Lo hace UN puente, fuera de las zonas del motor, con exactamente estas referencias y
+     * sin escribir ni bloquear (prueba propia). Nada del turno lo llama.
+     */
+    private const OPERATIONS_BRIDGE = 'app/Services/UltronOperations/StudioReadingsBridge.php';
+
+    private const OPERATIONS_BRIDGE_REFERENCES = [
+        'T_NAME_QUALIFIED App\\Models\\UltronStudio\\StudioVersion',
+        'T_NAME_QUALIFIED App\\Services\\UltronStudio\\StudioEngineReadings',
+        'T_NAME_QUALIFIED App\\Services\\UltronStudio\\StudioVersionStatus',
+        "T_CONSTANT_ENCAPSED_STRING 'ultron_studio_publications'",
+    ];
+
+    /**
      * Hito 8 (Enmienda 8, E8-1; Enmienda 9, E9-1): el arranque de la aplicación
      * registra el oyente del evento `voice.lab.post_call` de la telefonía hacia
      * el laboratorio hablado del Studio. Es la única clase del Studio que puede
@@ -404,6 +419,10 @@ class UltronEngineIsolationTest extends TestCase
                 continue;
             }
             if (str_starts_with($relativa, self::OUTREACH_STREAM_DIR) && array_diff($this->sinLinea($hallazgos), self::OUTREACH_STREAM_REFERENCES) === []) {
+                continue;
+            }
+            // Centro de Operaciones (01-12-2026): su puente de solo lectura, exactamente esas referencias, una vez cada una.
+            if ($relativa === self::OPERATIONS_BRIDGE && $this->ordenadas($this->sinLinea($hallazgos)) === $this->ordenadas(self::OPERATIONS_BRIDGE_REFERENCES)) {
                 continue;
             }
             $fuera[$relativa] = $hallazgos;
@@ -612,6 +631,32 @@ class UltronEngineIsolationTest extends TestCase
             }
         }
         $this->assertSame([], $otros, "Más ficheros de la automatización comercial nombran el Studio:\n".json_encode($otros, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Centro de Operaciones (contrato 01-12-2026): el puente del plano de control hacia el Studio nombra exactamente
+     * sus cuatro referencias, no escribe ni bloquea, no invoca al lector del motor y no lo nombra nada del motor de
+     * turnos (emisor, decide, commit, despachador ni outbox): solo el Centro de Operaciones.
+     */
+    public function test_el_puente_del_centro_de_operaciones_solo_lee_el_studio(): void
+    {
+        $puente = base_path(self::OPERATIONS_BRIDGE);
+        $this->assertFileExists($puente);
+        $this->assertSame($this->ordenadas(self::OPERATIONS_BRIDGE_REFERENCES), $this->ordenadas($this->sinLinea($this->references($puente))), 'El puente del Centro de Operaciones nombra del Studio algo más que sus cuatro referencias.');
+        $this->assertSame([], array_values(array_intersect($this->calledMethods($puente), self::WRITE_CALLS)), 'El puente del Centro de Operaciones escribe o bloquea.');
+        $this->assertStringNotContainsString('UltronPublishedConfig', $this->codeOnly($puente), 'El puente invoca al lector del motor: la verificación de la cabeza es la del Studio.');
+
+        $quienes = [];
+        foreach ($this->phpFiles(['app', 'routes']) as $relativa) {
+            if ($relativa !== self::OPERATIONS_BRIDGE && str_contains($this->codeOnly(base_path($relativa)), 'StudioReadingsBridge')) {
+                $quienes[] = $relativa;
+            }
+        }
+        sort($quienes);
+        $this->assertSame([
+            'app/Services/Marketing/Ultron/Operations/GeneralReadiness.php',
+            'app/Services/Marketing/Ultron/Operations/OperationsReadModel.php',
+        ], $quienes, 'Solo la lista previa y la lectura del Centro de Operaciones usan el puente: nada del turno.');
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\UltronAbort;
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\CommercialPhaseMachine as P;
 use App\Services\Marketing\MarketingInboxService;
 use App\Services\Marketing\MarketingMessageDispatcher;
@@ -73,6 +74,11 @@ class MarketingAgentPauseTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
+
+        // Centro de Operaciones (01-12-2026): estado declarado. La pausa se prueba en modo Canarios con la
+        // conversación en su plaza (el antiguo canario de la variable): reactivar desde Mercadeo con el modo
+        // General es 409 (`general_requires_operations`), y el vigía suspende la plaza de un turno mudo.
+        $this->ultronSoloCanaria($this->conversation);
 
         $this->admin = $this->actingAsAdmin();
     }
@@ -177,7 +183,18 @@ class MarketingAgentPauseTest extends TestCase
         $this->artisan('ultron:turn-watchdog')->run();
 
         $this->assertSame(0, UltronAbort::open()->count(), 'se acusó un turno que cortó la pausa');
+        $this->assertSame(0, $this->plazaSuspendidaPorSilencio(), 'se suspendió la plaza por un turno que cortó la pausa');
         $this->assertSame(0, Incident::count());
+    }
+
+    /**
+     * El vigía acusó a esta conversación: su plaza quedó suspendida por un turno mudo (regla D4 del Centro de
+     * Operaciones: un fallo aislado suspende SU plaza; dos independientes en 30 minutos frenan todo ULTRON).
+     */
+    private function plazaSuspendidaPorSilencio(): int
+    {
+        return UltronCanarySlot::query()->active()->where('conversation_id', $this->conversation->id)
+            ->where('suspend_reason', 'silent_turn')->count();
     }
 
     /** @return list<int> los entrantes que el vigía acusó como huérfanos */
@@ -912,7 +929,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count(), 'la pausa del turno siguiente tapó un turno que murió en n8n');
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio(), 'la pausa del turno siguiente tapó un turno que murió en n8n');
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
         $this->assertSame([$m1->id], $this->acusados());
     }
 
@@ -962,7 +980,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count(), 'la pausa tapó un turno que murió en n8n');
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio(), 'la pausa tapó un turno que murió en n8n');
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
         $this->assertGreaterThan(0, Incident::count());
     }
 
@@ -984,7 +1003,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count(), 'la pausa en curso tapó una avería anterior');
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio(), 'la pausa en curso tapó una avería anterior');
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
         $this->assertGreaterThan(0, Incident::count());
     }
 
@@ -1009,7 +1029,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count(), 'la pausa tapó una avería anterior');
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio(), 'la pausa tapó una avería anterior');
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
         $this->assertGreaterThan(0, Incident::count());
     }
 
@@ -1030,7 +1051,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count());
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio());
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
     }
 
     /**
@@ -1099,7 +1121,8 @@ class MarketingAgentPauseTest extends TestCase
 
         $this->artisan('ultron:turn-watchdog')->run();
 
-        $this->assertSame(1, UltronAbort::open()->count());
+        $this->assertSame(1, $this->plazaSuspendidaPorSilencio());
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado suspende su plaza; no frena todo ULTRON');
         $this->assertGreaterThan(0, Incident::count());
     }
 }

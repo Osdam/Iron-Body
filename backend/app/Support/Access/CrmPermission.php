@@ -174,6 +174,37 @@ final class CrmPermission
     /** Contactos, consentimientos, exclusiones y consultas al RNE. Solo Super Admin por defecto. */
     public const TELEPHONY_CONTACTS_MANAGE = 'telephony.contacts_manage';
 
+    // ── Centro de Operaciones de ULTRON (contrato 01-12-2026, §5.4) ─────────
+    //
+    // Modo, plazas canarias, freno y modo General. Por defecto, SOLO Super
+    // Admin (el propietario); el Administrador no las recibe y se reparten a
+    // mano desde Roles. El token compartido no recibe ninguna (dominio
+    // `ultron`, SHARED_TOKEN_EXCLUDED_DOMAINS).
+
+    /** Ver la página «Operación» del Studio: modo, plazas, salud, aprobaciones e historial. */
+    public const ULTRON_OPERATIONS_VIEW = 'ultron.operations_view';
+
+    /** Plazas, capacidad, admisión automática y los modos Canarios y Desactivado. */
+    public const ULTRON_OPERATIONS_MANAGE = 'ultron.operations_manage';
+
+    /** Echar el freno de ULTRON: inmediato. */
+    public const ULTRON_BRAKE_ENGAGE = 'ultron.brake_engage';
+
+    /** Pedir o aprobar soltar el freno, siempre con dos personas distintas. */
+    public const ULTRON_BRAKE_RELEASE = 'ultron.brake_release';
+
+    /** Pedir o aprobar el modo General, siempre con dos personas distintas; sus declaraciones. */
+    public const ULTRON_MODE_GENERAL = 'ultron.mode_general';
+
+    /** Las cinco llaves del Centro de Operaciones, que no llegan por defecto al Administrador. */
+    public const ULTRON_OPERATIONS_KEYS = [
+        self::ULTRON_OPERATIONS_VIEW,
+        self::ULTRON_OPERATIONS_MANAGE,
+        self::ULTRON_BRAKE_ENGAGE,
+        self::ULTRON_BRAKE_RELEASE,
+        self::ULTRON_MODE_GENERAL,
+    ];
+
     /**
      * Equivalencias legado ↔ nuevo. Conceder cualquiera de los dos lados
      * concede el otro: es lo que permite renombrar el vocabulario sin una
@@ -368,6 +399,10 @@ final class CrmPermission
             // ponerlo a la venta. Solo Super Admin por defecto; el propietario la
             // asigna en Usuarios y roles.
             self::PLANS_COMMERCIAL_TEXT,
+            // Centro de Operaciones de ULTRON (contrato 01-12-2026, §5.4): decide
+            // a quién atiende ULTRON, su freno y el modo General. Solo Super Admin
+            // (el propietario) por defecto; se reparten a mano desde Roles.
+            ...self::ULTRON_OPERATIONS_KEYS,
         ]));
 
         /*

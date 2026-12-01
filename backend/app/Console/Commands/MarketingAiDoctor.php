@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\MarketingAiDoctorService;
+use App\Services\Marketing\Ultron\UltronScope;
 use Illuminate\Console\Command;
 
 /**
@@ -74,33 +76,49 @@ class MarketingAiDoctor extends Command
      */
     private function revisarLosDosCanarios(): int
     {
-        $cerebro = config('marketing.ultron.canary_conversation_id');
+        // El de ULTRON sale del criterio único (`UltronScope`): modo General o las plazas canarias. La variable de la
+        // canaria ya no se lee.
+        $alcance = app(UltronScope::class);
+        $ajustes = $alcance->settings();
+        $general = $ajustes !== null && $alcance->generalActive($ajustes);
+        $plazas = $ajustes === null || $general ? [] : UltronCanarySlot::query()->active()->whereNull('suspended_at')
+            ->orderBy('slot_no')->pluck('conversation_id')->map(fn ($id): int => (int) $id)->all();
         $cobro = (int) config('marketing.ultron.payment_canary_conversation_id', 0);
 
         $this->newLine();
         $this->info('── Canarios ──');
-        $this->line('ULTRON (atiende)    : '.($cerebro === null ? 'SIN ACOTAR (todo el tráfico)' : (int) $cerebro));
+        $this->line('ULTRON (atiende)    : '.match (true) {
+            $ajustes === null => 'NO SE PUDO LEER EL ALCANCE',
+            $general => 'MODO GENERAL (todo el tráfico elegible)',
+            $plazas === [] => 'CANARIOS SIN PLAZAS (nadie)',
+            default => implode(', ', $plazas),
+        });
         $this->line('Cobro (puede acuñar): '.($cobro === 0 ? 'APAGADO' : $cobro));
 
-        // Ninguno acotado, o sólo el del cobro con el cerebro abierto: son
-        // estados válidos y no hay nada que contrastar.
-        if ($cerebro === null || $cobro === 0) {
+        if ($ajustes === null) {
+            $this->error('No se pudo leer el alcance de ULTRON: no se puede contrastar con el canario del cobro.');
+
+            return self::FAILURE;
+        }
+
+        // El cerebro abierto a todo el tráfico, o sin canario del cobro: son estados válidos y no hay nada que contrastar.
+        if ($general || $cobro === 0) {
             return self::SUCCESS;
         }
 
-        if ((int) $cerebro !== $cobro) {
+        if (! in_array($cobro, $plazas, true)) {
             $this->newLine();
             $this->error(sprintf(
-                'CANARIOS DIVERGENTES: ULTRON atiende la %d y el cobro está permitido en la %d. '
+                'CANARIOS DIVERGENTES: ULTRON atiende %s y el cobro está permitido en la %d. '
                 .'La conversación que puede cobrar no recibe respuesta, y la que responde no puede cobrar.',
-                (int) $cerebro,
+                $plazas === [] ? 'a nadie' : 'la '.implode(', la ', $plazas),
                 $cobro,
             ));
 
             return self::FAILURE;
         }
 
-        $this->line('<info>Los dos apuntan a la misma conversación.</info>');
+        $this->line('<info>El canario del cobro tiene plaza: ULTRON atiende la conversación que puede cobrar.</info>');
 
         return self::SUCCESS;
     }

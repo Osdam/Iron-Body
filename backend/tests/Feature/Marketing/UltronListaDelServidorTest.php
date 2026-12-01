@@ -824,7 +824,7 @@ class UltronListaDelServidorTest extends TestCase
             'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         config()->set('marketing.ultron.studio_prompts', 'canary');
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2(self::VERSION, ['persona.tone' => 'profesional', 'persona.maxChars' => $tope]), null);
     }

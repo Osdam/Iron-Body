@@ -337,6 +337,40 @@ final class AuthorizationMap
          */
         'PUT api/admin/marketing/agent' => 'marketing.agent.manage',
 
+        /*
+         * EL CENTRO DE OPERACIONES DE ULTRON (contrato 01-12-2026, §5.4 y §6):
+         * modo, plazas canarias, freno, aprobaciones a cuatro ojos y lista previa
+         * del General. Cinco llaves propias, solo Super Admin por defecto
+         * (CrmPermission) y ninguna para el token compartido (dominio `ultron`).
+         * El controlador exige además una persona y `ultron.operations_view`.
+         *
+         * `mode` la abre también `marketing.agent.manage`, solo para `off` (la
+         * pausa de Mercadeo); el resto de modos lo exige el controlador. Pedir,
+         * decidir y cancelar aprobaciones: cualquiera de las dos llaves de cuatro
+         * ojos; el controlador exige la de la CLASE de la petición, y decidir,
+         * que sea otra persona.
+         */
+        'GET api/admin/ultron/operations' => 'ultron.operations_view',
+        'GET api/admin/ultron/operations/slots' => 'ultron.operations_view',
+        'GET api/admin/ultron/operations/candidates' => 'ultron.operations_view',
+        'GET api/admin/ultron/operations/approvals' => 'ultron.operations_view',
+        'GET api/admin/ultron/operations/general/readiness' => 'ultron.operations_view',
+        'GET api/admin/ultron/operations/events' => 'ultron.operations_view',
+        'POST api/admin/ultron/operations/slots' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/release' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/pin' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/unpin' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/suspend' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/resume' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/slots/{uuid}/handoff' => 'ultron.operations_manage',
+        'PUT api/admin/ultron/operations/settings' => 'ultron.operations_manage',
+        'POST api/admin/ultron/operations/mode' => ['ultron.operations_manage', 'marketing.agent.manage'],
+        'POST api/admin/ultron/operations/brake/engage' => 'ultron.brake_engage',
+        'POST api/admin/ultron/operations/approvals' => ['ultron.brake_release', 'ultron.mode_general'],
+        'POST api/admin/ultron/operations/approvals/{uuid}/decide' => ['ultron.brake_release', 'ultron.mode_general'],
+        'POST api/admin/ultron/operations/approvals/{uuid}/cancel' => ['ultron.brake_release', 'ultron.mode_general'],
+        'POST api/admin/ultron/operations/general/declarations' => 'ultron.mode_general',
+
         // Registrar un abono es COBRAR, no crear deuda: el verbo POST no
         // distingue las dos cosas y aquí sí importa. Quien está en el mostrador
         // recibiendo dinero no tiene por qué poder fiar.

@@ -138,6 +138,8 @@ class OutboxTemplateRetryRecheckTest extends TestCase
 
     public function test_sc10_el_texto_libre_de_hoy_no_pasa_por_la_rama_nueva(): void
     {
+        // El texto libre es de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2). ULTRON encendido.
+        config()->set('marketing.ultron.enabled', true);
         Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.LEGACY']]], 200)]);
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3001112233', 'status' => MarketingLead::STATUS_NEW, 'consent_status' => 'granted']);
         $conversacion = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);

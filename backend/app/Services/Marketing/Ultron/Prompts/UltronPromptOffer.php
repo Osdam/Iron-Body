@@ -4,6 +4,7 @@ namespace App\Services\Marketing\Ultron\Prompts;
 
 use App\Services\Marketing\Ultron\UltronListTurnContract;
 use App\Services\Marketing\Ultron\UltronPublishedConfig;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Observability\ChannelLog;
 use Throwable;
 
@@ -21,7 +22,7 @@ use Throwable;
  *
  *   1. llave `marketing.ultron.studio_prompts` ≠ `canary`        → prompts_off
  *   2. llave `marketing.ultron.studio_config` = `off`             → studio_config_off
- *   3. canario del motor nulo o distinto de esta conversación     → out_of_scope
+ *   3. sin pertenencia (`UltronScope::membership()` nulo)         → out_of_scope
  *   4. la parte publicada (`UltronPublishedConfig::partFor()`):
  *        sin cabeza → no_publication; parte nula → part_legacy;
  *        `/1` → declaration_v1; fallo de verificación → publication_<motivo>
@@ -30,10 +31,11 @@ use Throwable;
  *   7. huella calculada ≠ la firmada                              → bundle_mismatch
  *   8. todo cuadra                                                → studio
  *
- * Los pasos 1 a 3 no consultan nada: con cualquiera de las dos llaves apagada,
- * o fuera de la canaria, `decide` no lee ni una fila del Studio. El paso 4 es
- * UNA sentencia (la cabeza de la cadena). Con el canario quitado del motor,
- * nadie recibe prompts: falla cerrado.
+ * Los pasos 1 y 2 no consultan nada y el 3 solo lee el alcance (la fila de
+ * ajustes y la plaza): con cualquiera de las dos llaves apagada, o fuera de
+ * alcance, `decide` no lee ni una fila del Studio. El paso 4 es UNA sentencia
+ * (la cabeza de la cadena). Sin plaza y sin modo General, nadie recibe
+ * prompts: falla cerrado.
  *
  * LO QUE APROBARON CUATRO OJOS ES LO QUE SE ENVÍA: el motor recompila desde la
  * base del repositorio con los valores firmados y solo entrega si su huella es
@@ -139,8 +141,8 @@ final class UltronPromptOffer
         if (UltronPublishedConfig::scope() === UltronPublishedConfig::OFF) {
             return self::legacy(self::STUDIO_CONFIG_OFF);
         }
-        $canario = config('marketing.ultron.canary_conversation_id');
-        if ($canario === null || (int) $canario !== $conversationId) {
+        // El alcance, del criterio único (`canary` con plaza, `rest` en General): fuera de él, Legacy.
+        if (app(UltronScope::class)->membership($conversationId) === null) {
             return self::legacy(self::OUT_OF_SCOPE);
         }
 

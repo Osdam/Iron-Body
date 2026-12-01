@@ -47,6 +47,8 @@ class OutboundContentGuardTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ULTRON encendido: `decide` y `send-message` (remitente `ai`) miran el techo, el freno y el alcance (H4/H5).
+        config()->set('marketing.ultron.enabled', true);
 
         config()->set('automation.internal_secret', self::INTERNAL_SECRET);
         config()->set('meta.enabled', false);
@@ -61,6 +63,8 @@ class OutboundContentGuardTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
+        // Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido; con plaza, como siempre.
+        $this->ultronSoloCanaria($this->conversation);
 
         $this->admin = Admin::create([
             'name' => 'Asesora', 'email' => 'asesora-guard@ironbody.test',

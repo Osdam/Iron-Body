@@ -68,7 +68,7 @@ final class UltronCommercialAtomicCommitTest extends TestCase
                 'features' => ['classes' => $id === 4]])->save();
         }
         $this->conversation = $this->newConversation('01');
-        config(['marketing.ultron.canary_conversation_id' => $this->conversation->id]);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2('b0000000-0000-4000-8000-0000000000c9',
             ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
     }
@@ -382,7 +382,7 @@ final class UltronCommercialAtomicCommitTest extends TestCase
     private function memoryAfterAFixedList(string $suffix, string $raw, array $critic, ?array $recovery): array
     {
         $this->conversation = $this->newConversation($suffix);
-        config(['marketing.ultron.canary_conversation_id' => $this->conversation->id]);
+        $this->ultronSoloCanaria($this->conversation->id);
         [$m, $decide] = $this->turn('¿Qué planes tienen y cuánto cuesta la mensualidad?');
         $response = $this->postJson('/api/internal/marketing/ai/commit', $this->body($m, $decide, self::draft($raw), $critic)
             + ($recovery === null ? [] : ['recovery' => $recovery]), self::HEADERS)->assertSuccessful();
@@ -501,7 +501,7 @@ final class UltronCommercialAtomicCommitTest extends TestCase
     private function nextTurnFacts(string $suffix, ?array $recovery, string $reply, string $raw = 'Estos son nuestros planes: {{LISTA_DE_PLANES}}'): array
     {
         $this->conversation = $this->newConversation($suffix);
-        config(['marketing.ultron.canary_conversation_id' => $this->conversation->id]);
+        $this->ultronSoloCanaria($this->conversation->id);
         [$m, $decide] = $this->turn('¿Qué planes tienen y cuánto cuesta la mensualidad?');
         $this->postJson('/api/internal/marketing/ai/commit', $this->body($m, $decide, self::draft($raw), self::critic())
             + ($recovery === null ? [] : ['recovery' => $recovery]), self::HEADERS)->assertSuccessful();

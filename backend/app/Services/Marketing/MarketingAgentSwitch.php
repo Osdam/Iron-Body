@@ -4,8 +4,12 @@ namespace App\Services\Marketing;
 
 use App\Models\MarketingAgentSetting;
 use App\Models\MarketingMessage;
+use App\Models\UltronCanarySlot;
 use App\Services\Audit\AuditTrail;
+use App\Services\Marketing\Ultron\Operations\OperationsException;
+use App\Services\Marketing\Ultron\ScopeDecision;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Observability\ChannelLog;
 use App\Support\Access\AdminActor;
 use App\Support\Access\CrmPermission;
@@ -13,6 +17,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * El interruptor global del agente IA: ACTIVO o PAUSADO.
@@ -152,13 +157,29 @@ class MarketingAgentSwitch
      * La traza va en la MISMA transacción: si no se puede escribir, el cambio
      * no se confirma.
      *
+     * REACTIVAR EN MODO GENERAL NO ES COSA DE MERCADEO (Centro de Operaciones,
+     * contrato §5.4): con `scope=general`, pedir `paused:false` responde 409
+     * `general_requires_operations`, comprobado con la fila ya bloqueada.
+     * Reanudar el General exige `ultron.mode_general` y la lista previa en
+     * verde, y eso lo hace el Centro de Operaciones (`$fromOperations`).
+     * Pausar sigue igual: es la dirección segura y nunca se bloquea.
+     *
      * @return array{changed:bool, setting:MarketingAgentSetting}
+     *
+     * @throws OperationsException 409 `general_requires_operations`
      */
-    public function set(bool $paused, Request $request): array
+    public function set(bool $paused, Request $request, bool $fromOperations = false): array
     {
-        return DB::transaction(function () use ($paused, $request): array {
+        return DB::transaction(function () use ($paused, $request, $fromOperations): array {
             $fila = MarketingAgentSetting::query()->lockForUpdate()->find(self::ROW_ID)
                 ?? MarketingAgentSetting::query()->create(['id' => self::ROW_ID, 'paused' => false, 'version' => 0]);
+
+            if (! $paused && ! $fromOperations && $fila->scope === MarketingAgentSetting::SCOPE_GENERAL) {
+                throw OperationsException::conflict(
+                    'general_requires_operations',
+                    'ULTRON está en modo General: reactivarlo se hace desde ULTRON Studio → Operación, con la lista previa en verde.',
+                );
+            }
 
             $antes = (bool) $fila->paused;
             if ($antes === $paused) {
@@ -226,10 +247,38 @@ class MarketingAgentSwitch
                 && in_array('marketing.agent.manage', CrmPermission::forAdmin($actor), true),
             'ultron' => [
                 'enabled' => (bool) config('marketing.ultron.enabled', false),
-                'scope' => config('marketing.ultron.canary_conversation_id') !== null ? 'canary' : 'all',
+                // El alcance sale de la base (Centro de Operaciones), no de la
+                // variable de la canaria: `all` solo con el General activo.
+                'scope' => $fila !== null && $fila->scope === MarketingAgentSetting::SCOPE_GENERAL && $fila->general_activated_at !== null ? 'all' : 'canary',
                 'brake_engaged' => app(UltronAbortLatch::class)->engaged(),
             ],
+            'operations' => $this->operations($fila),
         ];
+    }
+
+    /**
+     * El resumen del Centro de Operaciones para la cabecera de Mercadeo
+     * (contrato §5.4). Solo lectura; si algo no se puede leer, el modo
+     * efectivo es `unavailable` y el resto queda en null: nunca se inventa.
+     *
+     * @return array{effective_mode:string, scope:?string, capacity:?int, occupied:?int, brake_engaged:?bool, general_active:bool}
+     */
+    private function operations(?MarketingAgentSetting $fila): array
+    {
+        try {
+            return [
+                'effective_mode' => app(UltronScope::class)->effectiveMode(),
+                'scope' => $fila?->scope ?? MarketingAgentSetting::SCOPE_CANARY,
+                'capacity' => (int) ($fila?->canary_capacity ?? 1),
+                'occupied' => UltronCanarySlot::query()->active()->count(),
+                'brake_engaged' => app(UltronAbortLatch::class)->engaged(),
+                'general_active' => $fila !== null && $fila->scope === MarketingAgentSetting::SCOPE_GENERAL && $fila->general_activated_at !== null,
+            ];
+        } catch (Throwable $e) {
+            ChannelLog::warning('marketing.agent.operations_unavailable', ['error_class' => class_basename($e)]);
+
+            return ['effective_mode' => ScopeDecision::MODE_UNAVAILABLE, 'scope' => null, 'capacity' => null, 'occupied' => null, 'brake_engaged' => null, 'general_active' => false];
+        }
     }
 
     /**

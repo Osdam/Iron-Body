@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Marketing;
 
+use App\Models\MarketingConversation;
+use App\Models\MarketingLead;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -20,9 +23,19 @@ use Tests\TestCase;
  */
 class CanariosNoDivergenTest extends TestCase
 {
+    // El alcance de ULTRON vive en la base (plazas canarias): la prueba necesita una, y una conversación con ese id.
+    use RefreshDatabase;
+
+    private function conversacion(int $id): MarketingConversation
+    {
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '30000'.$id, 'name' => 'Prospecto']);
+
+        return MarketingConversation::query()->forceCreate(['id' => $id, 'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
+    }
+
     public function test_el_doctor_falla_cuando_los_canarios_divergen(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', 225);
+        $this->ultronSoloCanaria($this->conversacion(225));
         config()->set('marketing.ultron.payment_canary_conversation_id', 223);
 
         $this->artisan('marketing:ai-doctor')
@@ -32,7 +45,7 @@ class CanariosNoDivergenTest extends TestCase
 
     public function test_el_doctor_pasa_cuando_apuntan_a_la_misma(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', 225);
+        $this->ultronSoloCanaria($this->conversacion(225));
         config()->set('marketing.ultron.payment_canary_conversation_id', 225);
 
         $this->artisan('marketing:ai-doctor')->assertExitCode(0);
@@ -47,7 +60,7 @@ class CanariosNoDivergenTest extends TestCase
      */
     public function test_sin_canario_de_cobro_no_hay_divergencia(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', 225);
+        $this->ultronSoloCanaria($this->conversacion(225));
         config()->set('marketing.ultron.payment_canary_conversation_id', 0);
 
         $this->artisan('marketing:ai-doctor')->assertExitCode(0);
@@ -56,7 +69,8 @@ class CanariosNoDivergenTest extends TestCase
     /** Y con ULTRON sin acotar tampoco: el cobro puede estar acotado solo. */
     public function test_con_ultron_sin_acotar_no_hay_divergencia(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         config()->set('marketing.ultron.payment_canary_conversation_id', 225);
 
         $this->artisan('marketing:ai-doctor')->assertExitCode(0);

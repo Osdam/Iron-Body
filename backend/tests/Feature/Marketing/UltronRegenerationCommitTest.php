@@ -441,7 +441,7 @@ class UltronRegenerationCommitTest extends TestCase
             'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         return MarketingMessage::create([
             'conversation_id' => $this->conversation->id,

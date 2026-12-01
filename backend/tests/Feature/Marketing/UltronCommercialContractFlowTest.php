@@ -60,7 +60,7 @@ final class UltronCommercialContractFlowTest extends TestCase
                 'features' => ['classes' => $id === 4]])->save();
         }
         $this->conversation = $this->newConversation('01');
-        config(['marketing.ultron.canary_conversation_id' => $this->conversation->id]);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2('b0000000-0000-4000-8000-0000000000c9',
             ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
     }
@@ -412,7 +412,7 @@ final class UltronCommercialContractFlowTest extends TestCase
         $draft = self::draft('Nuestros planes: {{LISTA_DE_PLANES}}');
         $this->postJson('/api/internal/marketing/ai/check', ['conversation_id' => $other->id, 'message_id' => $m->id,
             'decide_token' => $decide['decide_token'], 'attempt' => 1, 'draft' => $draft], self::HEADERS)->assertStatus(422)->assertJsonPath('code', 'invalid_token');
-        config(['marketing.ultron.canary_conversation_id' => $other->id]);
+        $this->ultronSoloCanaria($other->id);
         $response = $this->postJson('/api/internal/marketing/ai/commit', $this->body($m, $decide, $draft, self::critic()), self::HEADERS)
             ->assertStatus(422)->assertJsonPath('code', 'stale_decision');
         $this->assertStringNotContainsString('Prospecto sintético 01', $response->getContent());

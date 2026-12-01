@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\MarketingInboxController;
 use App\Http\Controllers\Api\Admin\MarketingPaymentClaimController;
 use App\Http\Controllers\Api\Admin\MetaDashboardController;
 use App\Http\Controllers\Api\Admin\SupervisionController;
+use App\Http\Controllers\Api\Admin\UltronOperationsController;
 use App\Http\Controllers\Api\Admin\WhatsappIntegrationController;
 use App\Http\Controllers\Api\Internal\InternalMarketingController;
 use App\Http\Controllers\Api\Internal\InternalMarketingKnowledgeController;
@@ -344,6 +345,36 @@ Route::get('admin/marketing/agent', [MarketingAgentController::class, 'show'])
 Route::put('admin/marketing/agent', [MarketingAgentController::class, 'update'])
     ->middleware('throttle:marketing-agent-write');
 Route::get('admin/marketing/agent/stream', [MarketingAgentController::class, 'stream']);
+
+// ── ULTRON: el Centro de Operaciones (contrato 01-12-2026, §6) ───────────────
+// Modo, plazas canarias, freno, aprobaciones a cuatro ojos, lista previa del
+// General e historial. Cada ruta tiene su llave `ultron.*` en AuthorizationMap
+// (solo Super Admin por defecto; el token compartido, ninguna) y el controlador
+// exige además una PERSONA. Limitadores con nombre por credencial, registrados
+// por el propio controlador (UltronOperationsController::middleware()).
+Route::prefix('admin/ultron/operations')
+    ->group(function (): void {
+        Route::get('/', [UltronOperationsController::class, 'show']);
+        Route::get('slots', [UltronOperationsController::class, 'slots']);
+        Route::get('candidates', [UltronOperationsController::class, 'candidates']);
+        Route::post('slots', [UltronOperationsController::class, 'assign']);
+        Route::post('slots/{uuid}/release', [UltronOperationsController::class, 'release']);
+        Route::post('slots/{uuid}/pin', [UltronOperationsController::class, 'pin']);
+        Route::post('slots/{uuid}/unpin', [UltronOperationsController::class, 'unpin']);
+        Route::post('slots/{uuid}/suspend', [UltronOperationsController::class, 'suspend']);
+        Route::post('slots/{uuid}/resume', [UltronOperationsController::class, 'resume']);
+        Route::post('slots/{uuid}/handoff', [UltronOperationsController::class, 'handoff']);
+        Route::put('settings', [UltronOperationsController::class, 'updateSettings']);
+        Route::post('mode', [UltronOperationsController::class, 'mode']);
+        Route::post('brake/engage', [UltronOperationsController::class, 'engageBrake']);
+        Route::get('approvals', [UltronOperationsController::class, 'approvals']);
+        Route::post('approvals', [UltronOperationsController::class, 'requestApproval']);
+        Route::post('approvals/{uuid}/decide', [UltronOperationsController::class, 'decide']);
+        Route::post('approvals/{uuid}/cancel', [UltronOperationsController::class, 'cancel']);
+        Route::get('general/readiness', [UltronOperationsController::class, 'readiness']);
+        Route::post('general/declarations', [UltronOperationsController::class, 'declare']);
+        Route::get('events', [UltronOperationsController::class, 'events']);
+    });
 
 // ── IRON GUARD — panel de incidentes del canal ────────────────────────────────
 // Protegido por el blindaje global de /api/admin/* y, además, restringido a

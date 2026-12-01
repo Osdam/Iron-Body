@@ -292,7 +292,8 @@ class UltronEventBridgeTest extends TestCase
      */
     public function test_without_a_canary_id_nothing_changes(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
 
         $this->incoming($this->text('hola', 'wamid.SINCANARIO'))->assertOk();
 
@@ -302,7 +303,7 @@ class UltronEventBridgeTest extends TestCase
     /** La conversación señalada sí llega a ULTRON. */
     public function test_the_canary_conversation_is_the_one_that_gets_through(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->incoming($this->text('hola', 'wamid.CANARIO'))->assertOk();
 
@@ -318,7 +319,7 @@ class UltronEventBridgeTest extends TestCase
      */
     public function test_any_other_conversation_is_left_out(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 999);
+        $this->ultronSoloCanaria($this->conversation->id + 999);
 
         $this->incoming($this->text('hola', 'wamid.AJENA'))->assertOk();
 
@@ -331,7 +332,7 @@ class UltronEventBridgeTest extends TestCase
     public function test_the_master_switch_still_wins_over_the_canary(): void
     {
         config()->set('marketing.ultron.enabled', false);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->incoming($this->text('hola', 'wamid.APAGADO'))->assertOk();
 
@@ -346,7 +347,7 @@ class UltronEventBridgeTest extends TestCase
      */
     public function test_being_the_canary_does_not_override_the_opt_out(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->lead->update(['do_not_contact' => true]);
 
         $this->incoming($this->text('hola', 'wamid.DNC'))->assertOk();
@@ -356,7 +357,7 @@ class UltronEventBridgeTest extends TestCase
 
     public function test_being_the_canary_does_not_override_a_manual_takeover(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->conversation->update(['human_takeover' => true, 'human_takeover_source' => 'manual']);
 
         $this->incoming($this->text('hola', 'wamid.TAKEOVER'))->assertOk();
@@ -366,7 +367,7 @@ class UltronEventBridgeTest extends TestCase
 
     public function test_being_the_canary_does_not_override_ai_disabled(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->conversation->update(['ai_enabled' => false]);
 
         $this->incoming($this->text('hola', 'wamid.IAOFF'))->assertOk();
@@ -377,7 +378,7 @@ class UltronEventBridgeTest extends TestCase
     /** Y el duplicado se sigue deduplicando dentro del canario. */
     public function test_a_duplicate_inside_the_canary_is_still_one_event(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->incoming($this->text('hola', 'wamid.DUPCANARIO'))->assertOk();
         $this->incoming($this->text('hola', 'wamid.DUPCANARIO'))->assertOk();

@@ -96,6 +96,8 @@ class UltronComposerStyleTest extends TestCase
     /** La segunda puerta de texto de máquina comparte el criterio. */
     public function test_the_send_message_door_rejects_pressure_too(): void
     {
+        // Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido; con plaza, como siempre.
+        $this->ultronSoloCanaria($this->conversation);
         $lead = $this->conversation->lead;
         $r = $this->postJson('/api/internal/marketing/send-message', [
             'marketing_lead_id' => $lead->id, 'conversation_id' => $this->conversation->id,

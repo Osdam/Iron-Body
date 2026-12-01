@@ -387,6 +387,22 @@ Schedule::command('ultron:turn-watchdog')
     ->withoutOverlapping(10)
     ->onOneServer();
 
+// ── ULTRON: el Centro de Operaciones (contrato 01-12-2026, §5.2) ─────────────
+// Liberar las plazas canarias inactivas: nunca las fijadas ni con un turno en
+// vuelo, bajo el cerrojo de la conversación; avisa una vez de las ocupaciones
+// prolongadas. Diez minutos de cerrojo por la misma razón que el vigía.
+Schedule::command('ultron:release-idle-slots')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10)
+    ->onOneServer();
+
+// La guarda del modo General: baja sola a Canarios si se supera un umbral y
+// caduca las aprobaciones de más de 24 horas. Solo baja; nunca enciende nada.
+Schedule::command('ultron:operations-guard')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10)
+    ->onOneServer();
+
 // ── Meta Ads: el gasto real de la pauta ──────────────────────────────────────
 // INERTE por defecto: solo se agenda si META_ADS_SYNC_ENABLED=true. Cada hora,
 // en el minuto 15, repasa los últimos META_ADS_SYNC_DAYS días de

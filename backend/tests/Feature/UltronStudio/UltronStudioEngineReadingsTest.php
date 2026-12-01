@@ -4,7 +4,9 @@ namespace Tests\Feature\UltronStudio;
 
 use App\Models\Admin;
 use App\Models\MarketingAgentSetting;
+use App\Models\MarketingConversation;
 use App\Models\MarketingKnowledgeItem;
+use App\Models\MarketingLead;
 use App\Models\Plan;
 use App\Models\UltronAbort;
 use App\Models\UltronStudio\StudioAuditEvent;
@@ -49,13 +51,24 @@ class UltronStudioEngineReadingsTest extends TestCase
         $this->ana = $this->person(Admin::ROLE_ADMINISTRADOR, 'Ana Pérez');
     }
 
-    /** El motor como en producción: encendido, solo la canaria y el cobro apagado. */
-    private function engineConfig(array $extra = []): void
+    /**
+     * El motor como en producción: encendido, solo la canaria y el cobro apagado. Sin canario (`$canario = false`), el
+     * modo General sin plazas: el antiguo «sin canario», sin restricción.
+     */
+    private function engineConfig(array $extra = [], bool $canario = true): void
     {
+        if ($canario) {
+            // La plaza apunta a una conversación real: la del canario, con ese id (el id no sale en ninguna lectura).
+            $lead = MarketingLead::query()->create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3001112233', 'name' => 'Prospecto']);
+            MarketingConversation::query()->forceCreate(['id' => self::CANARIO, 'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
+            $this->ultronSoloCanaria(self::CANARIO);
+        } else {
+            $this->ultronSinAlcance();
+            $this->prepararOperacionesUltronPorDefecto();
+        }
         config($extra + [
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => self::CANARIO,
             'marketing.ultron.payment_canary_conversation_id' => 0,
             'marketing.ultron.webhook_url' => self::WEBHOOK,
             'marketing.ai.driver' => 'openai',
@@ -146,10 +159,9 @@ class UltronStudioEngineReadingsTest extends TestCase
         $this->engineConfig([
             'marketing.ultron.enabled' => false,
             'marketing.ultron.payment_links_enabled' => true,
-            'marketing.ultron.canary_conversation_id' => null,
             'marketing.ultron.payment_canary_conversation_id' => self::CANARIO_COBRO,
             'marketing.ai.driver' => 'fake',
-        ]);
+        ], canario: false);
 
         $data = $this->studio('GET', 'engine/readings', $this->ana)->assertOk()->json('data');
 
@@ -217,12 +229,15 @@ class UltronStudioEngineReadingsTest extends TestCase
         foreach (['governance.paused', 'governance.brake', 'knowledge.base'] as $caida) {
             $this->assertSame(['available' => false], $data['extras'][$caida], $caida);
         }
+        // El alcance (`governance.canaryOnly`) vive ahora en la misma fila que la pausa (`UltronScope`): cae con ella.
+        $this->assertSame(['available' => false], $data['params']['governance.canaryOnly']);
         $this->assertSame(['available' => true, 'value' => false], $data['extras']['rules.paymentCanary']);
         $this->assertTrue($data['extras']['strategy.plans']['available']);
-        foreach (StudioEngineReadings::PARAMS as $id) {
+        foreach (array_diff(StudioEngineReadings::PARAMS, ['governance.canaryOnly']) as $id) {
             $this->assertTrue($data['params'][$id]['available'], $id);
         }
         // Sin mensaje técnico en la respuesta, y una línea sin datos en el log.
+        Log::shouldHaveReceived('warning')->with('ultron_studio.engine_reading_unavailable', ['reading' => 'governance.canaryOnly', 'error_class' => 'RuntimeException'])->once();
         foreach (['SQLSTATE', 'db.interno', 'contraseña', 'no such table', 'fallo de la base'] as $prohibido) {
             $this->assertStringNotContainsString($prohibido, $r->getContent());
         }

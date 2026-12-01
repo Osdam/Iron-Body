@@ -38,7 +38,7 @@ class UltronPromptOfferEngineTest extends TestCase
         parent::setUp();
         config()->set('marketing.ultron.studio_config', Lector::CANARY);
         config()->set('marketing.ultron.studio_prompts', UltronPromptOffer::KEY_CANARY);
-        config()->set('marketing.ultron.canary_conversation_id', $this->canario);
+        $this->ultronSoloCanaria($this->conversacionConId($this->canario));
     }
 
     /** @return array{response:array<string,mixed>,sp:array<string,mixed>} */
@@ -93,7 +93,7 @@ class UltronPromptOfferEngineTest extends TestCase
         $this->assertArrayNotHasKey('k', $this->oferta()['sp']);
 
         config()->set('marketing.ultron.studio_prompts', UltronPromptOffer::KEY_CANARY);
-        config()->set('marketing.ultron.canary_conversation_id', $this->canario + 1);
+        $this->ultronSoloCanaria($this->canario + 1);
         $this->assertSame('out_of_scope', $this->oferta()['sp']['r']);
         $this->assertArrayNotHasKey('o', $this->oferta()['sp']);
     }
