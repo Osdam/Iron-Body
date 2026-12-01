@@ -1,0 +1,93 @@
+PT-12 · Recorrido de GOBIERNO (Studio) · evidencia de las ejecuciones del 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6
+Lo real (aprobar, veredicto, publicar, aplicar y revertir en producción) lo hizo el propietario en los gates 3-A a 4-M
+(MATRIZ_CIERRE_V2.md §2); aquí solo hay pruebas de integración y simuladas en local.
+
+## 1. De extremo a extremo, simulado (las cadenas que recorren varios pasos en una sola ejecución)
+a) Versión de WhatsApp: el laboratorio frente al motor (01-whatsapp.txt §2): versión aprobada → ejecución del motor con el
+   worker real → veredicto de OTRA persona → puerta de publicar en sus dos estados → publicada con la entrada firmada.
+   OK (1 test, 55 assertions), PostgreSQL 14.
+b) Agente de voz: h8-e2e.sh todas (02-voz.txt): perfil → compilación → laboratorio → veredicto de otra persona → publicar
+   en canario a cuatro ojos → entrantes selladas con la entrada → evidencia del canario y promover (too_soon) → revertir
+   (entrada 3: rollback al agente 1) y apagar el número. 661/661 OK.
+c) Estrategias del H9 con navegador (03-automatizacion.txt §1a): Ana crea, guarda, valida, simula y congela; Ana (autora)
+   no puede aprobar (ni el botón ni el servidor); Beto aprueba y publica en canario; la cadena tiene la entrada publish
+   VERIFICADA con la huella del diálogo; pausa (entrada pause verificada). Pasos e1, e2, e3 y pausa:
+   e1      34 OK 0 FALLO
+   e2      33 OK 0 FALLO
+   e3      33 OK 0 FALLO
+   pausa    4 OK 0 FALLO
+
+## 2. Las pruebas existentes por paso (INTEGRACIÓN por HTTP contra el servidor real, salvo las Unit de paridad; SQLite)
+  Time: 00:31.552, Memory: 161.78 MB
+  OK, but some tests were skipped!
+  Tests: 510, Assertions: 7359, Skipped: 2.
+  Las 2 omitidas son solo PostgreSQL (UltronStudioAuditTest::…read_committed… y UltronStudioImmutabilityTest::…truncate_y_los_check);
+  corren en 06-postgresql.txt.
+### Crear (borrador, reglas, formato, comparar)
+  UltronStudioDraftTest: 14 pruebas, 152 aserciones, 0 fallos, 0 omitidas
+  UltronStudioRulesTest: 11 pruebas, 164 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVersionFormatTest: 6 pruebas, 120 aserciones, 0 fallos, 0 omitidas
+  UltronStudioCompareTest: 9 pruebas, 121 aserciones, 0 fallos, 0 omitidas
+### Enviar a revisión y aprobar (máquina de estados, cuatro ojos por identidad, permisos)
+  UltronStudioVersionLifecycleTest: 22 pruebas, 338 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPermissionsTest: 13 pruebas, 1665 aserciones, 0 fallos, 0 omitidas
+### Veredicto del laboratorio (y su puerta)
+  UltronStudioLabRunsTest: 19 pruebas, 365 aserciones, 0 fallos, 0 omitidas
+  UltronStudioLabVerdictTest: 7 pruebas, 150 aserciones, 0 fallos, 0 omitidas
+  UltronStudioLabGateEngineBundleTest: 3 pruebas, 41 aserciones, 0 fallos, 0 omitidas
+  UltronStudioLabEngineRunnerTest: 5 pruebas, 107 aserciones, 0 fallos, 0 omitidas
+### Publicar (canario, /2, verificada, las 58 puertas por HTTP)
+  UltronStudioPublicationLifecycleTest: 77 pruebas, 758 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationCanaryTest: 12 pruebas, 227 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationV2Test: 5 pruebas, 95 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationVerifiedTest: 6 pruebas, 78 aserciones, 0 fallos, 0 omitidas
+  StudioPublicationGatesParityTest: 75 pruebas, 199 aserciones, 0 fallos, 0 omitidas
+  StudioPublicationV2ParityTest: 94 pruebas, 457 aserciones, 0 fallos, 0 omitidas
+### Aplicar (escritor → lector real del motor y oferta real de decide)
+  UltronStudioPublicationConfigTest: 18 pruebas, 93 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationPromptsTest: 11 pruebas, 339 aserciones, 0 fallos, 0 omitidas
+  UltronStudioPublicationRulePhrasesTest: 12 pruebas, 299 aserciones, 0 fallos, 0 omitidas
+### Supervisar (monitor, deriva y fallos, publication-check, catálogo de estados)
+  UltronStudioMonitorTest: 12 pruebas, 136 aserciones, 0 fallos, 0 omitidas
+  UltronStudioMonitorPromptsTest: 10 pruebas, 132 aserciones, 0 fallos, 0 omitidas
+  UltronStudioMonitorDriftAndFailuresH7Test: 4 pruebas, 80 aserciones, 0 fallos, 0 omitidas
+  UltronStudioStatusCatalogTest: 4 pruebas, 101 aserciones, 0 fallos, 0 omitidas
+### Revertir (y volver a Legacy; las 13 puertas)
+  UltronStudioPublicationRollbackTest: 23 pruebas, 369 aserciones, 0 fallos, 0 omitidas
+### Auditoría e inmutabilidad (libro, cadena de solo inserción)
+  UltronStudioAuditTest: 9 pruebas, 81 aserciones, 0 fallos, 1 omitidas
+  UltronStudioImmutabilityTest: 9 pruebas, 93 aserciones, 0 fallos, 1 omitidas
+### Voz: publicar y cadena (gobierno del agente de voz)
+  UltronStudioVoicePublishingTest: 16 pruebas, 513 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceChainTest: 4 pruebas, 86 aserciones, 0 fallos, 0 omitidas
+
+## 3. Lista de ficheros ejecutados
+  tests/Feature/UltronStudio/UltronStudioDraftTest.php
+  tests/Feature/UltronStudio/UltronStudioRulesTest.php
+  tests/Feature/UltronStudio/UltronStudioVersionLifecycleTest.php
+  tests/Feature/UltronStudio/UltronStudioVersionFormatTest.php
+  tests/Feature/UltronStudio/UltronStudioCompareTest.php
+  tests/Feature/UltronStudio/UltronStudioPermissionsTest.php
+  tests/Feature/UltronStudio/UltronStudioLabRunsTest.php
+  tests/Feature/UltronStudio/UltronStudioLabVerdictTest.php
+  tests/Feature/UltronStudio/UltronStudioLabGateEngineBundleTest.php
+  tests/Feature/UltronStudio/UltronStudioLabEngineRunnerTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationLifecycleTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationCanaryTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationV2Test.php
+  tests/Feature/UltronStudio/UltronStudioPublicationVerifiedTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationConfigTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationPromptsTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationRulePhrasesTest.php
+  tests/Feature/UltronStudio/UltronStudioMonitorTest.php
+  tests/Feature/UltronStudio/UltronStudioMonitorPromptsTest.php
+  tests/Feature/UltronStudio/UltronStudioMonitorDriftAndFailuresH7Test.php
+  tests/Feature/UltronStudio/UltronStudioStatusCatalogTest.php
+  tests/Feature/UltronStudio/UltronStudioPublicationRollbackTest.php
+  tests/Feature/UltronStudio/UltronStudioAuditTest.php
+  tests/Feature/UltronStudio/UltronStudioImmutabilityTest.php
+  tests/Feature/UltronStudio/UltronStudioVoicePublishingTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceChainTest.php
+  tests/Unit/UltronStudio/StudioPublicationGatesParityTest.php
+  tests/Unit/UltronStudio/StudioPublicationV2ParityTest.php

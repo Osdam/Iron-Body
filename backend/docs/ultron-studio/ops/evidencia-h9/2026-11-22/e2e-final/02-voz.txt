@@ -1,0 +1,234 @@
+PT-12 · Recorrido de VOZ · evidencia de la ejecución del 22-11-2026
+Árbol: _worktrees/ultron-suite/Iron-Body · rama integracion/final · commit 445c30e6
+TIPO: SIMULADA DE EXTREMO A EXTREMO (pila real: artisan serve con 4 workers, worker real de la cola voice, PostgreSQL 14
+desechable con los roles de producción; ElevenLabs y Twilio son los simuladores de ops/banco-h8 en 127.0.0.1, con los
+adaptadores REALES apuntados a ellos; la valla bloquea y anota cualquier host que no sea 127.0.0.1).
+NO es una llamada real: no hay audio, no hay red telefónica, no hay modelo de voz. Las canarias reales quedan pendientes.
+
+Orden (desde la raíz del árbol):
+  H8_E2E_VENTANA= H8_E2E_DB=ultron_studio_h8_e2e_final H8_E2E_EVIDENCIA=0 H8_E2E_DIR=~/.cache/ironbody-h8-e2e-final \
+  H8_E2E_PUERTO_API=8461 H8_E2E_PUERTO_EL=8462 H8_E2E_PUERTO_TW=8463 H8_E2E_PUERTO_VALLA=8464 H8_E2E_PUERTO_API2=8465 \
+  bash backend/docs/ultron-studio/ops/h8-e2e.sh todas
+
+La constante CALLS_ENABLED_IN_CODE NO se abrió en el árbol: el arnés la gira en una COPIA fuera del repositorio
+(~/.cache/ironbody-h8-e2e-final/run-20261122T190238Z-445c30e6/{abierta,salientes}); el único cambio entre la copia cerrada y
+las abiertas (giro-constante.diff del arnés):
+  23c23
+  <     public const CALLS_ENABLED_IN_CODE = false;
+  ---
+  >     public const CALLS_ENABLED_IN_CODE = true;
+
+## Resumen del arnés (resumen.txt, literal)
+  E2E H8 · backend 445c30e6 (445c30e6dfa717f9a835a91146991e0c6e147929) · 2026-11-22T19:05:08Z · 150 s
+  pruebas del E2E (sha256 de tests/Feature/Voice/E2E/*.php): 5c1939e5fb77c6ee
+  simuladores y valla de ops/banco-h8 (sha256 de los 4 .cjs, DEL COMMIT 445c30e6; los del árbol de trabajo: ff12286823cfd19c): ff12286823cfd19c
+  copias: la fuente trae la constante CERRADA · cerrada: el commit tal cual · abierta y salientes: lo mismo + el giro de UNA línea (false → true)
+  cerrada: pruebas 6 (6 OK, 0 FALLO, 0 OMITIDAS) · comprobaciones 113 (113 OK, 0 FALLO) · 13 s
+  abierta: pruebas 9 (9 OK, 0 FALLO, 0 OMITIDAS) · comprobaciones 301 (301 OK, 0 FALLO) · 72 s
+  salientes: pruebas 11 (11 OK, 0 FALLO, 0 OMITIDAS) · comprobaciones 247 (247 OK, 0 FALLO) · 52 s
+  comprobaciones que fallaron: 0
+  hash de resultados (sha256 de las comprobaciones ordenadas: fase, paso, nombre, ok): ca4e62109f2421f6913a8587040e9c286b680aed6ad23671e73056a9d34ad792
+
+Hash: distinto de la línea base SOLO por dos nombres de comprobación que llevan el puerto de la segunda API (:8465 en vez de
+:8405) y la fecha del «próximo domingo 10:00» (2026-11-29 hoy; 2026-11-22 en la base). Normalizando esas dos cadenas, el
+hash recalculado con la fórmula del arnés es 832085b4ae85cf34c6423f6d8bd70ce3dfba4a47b99e397651994d37af1f887b, IDÉNTICO al
+de la línea base (evidencia-h8/2026-11-22/20261122T082242Z-36300b48): las mismas 661 comprobaciones con el mismo resultado.
+
+## Cierre de cada fase (cierre-<fase>.txt: simuladores, valla, lsof, laravel.log, failed_jobs, colas y barrido)
+### cerrada
+  OK      simulador elevenlabs: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 24 peticiones]
+  OK      simulador twilio: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 0 peticiones]
+  OK      valla: ningún host fuera de 127.0.0.1 salvo las 2 sondas del arranque  [ninguno · bloqueadas 2]
+  OK      valla: ningún tráfico local por la valla (no_proxy respetado)
+  OK      lsof: ninguna conexión de la pila fuera de 127.0.0.1  [5 muestras · 0 líneas fuera]
+  OK      laravel.log y el canal voice sin ERROR  [0]
+  OK      failed_jobs vacío  [0]
+  OK      ningún trabajo pendiente en ninguna cola  [0]
+  OK      barrido: ningún secreto, token, centinela ni teléfono completo en registros, base, respuestas ni evidencia  [barrido: 37 valores buscados en 21 ficheros]
+  OK      PHPUnit de la fase salió con 0  [código 0]
+### abierta
+  OK      simulador elevenlabs: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 127 peticiones]
+  OK      simulador twilio: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 11 peticiones]
+  OK      valla: ningún host fuera de 127.0.0.1 salvo las 2 sondas del arranque  [ninguno · bloqueadas 2]
+  OK      valla: ningún tráfico local por la valla (no_proxy respetado)
+  OK      lsof: ninguna conexión de la pila fuera de 127.0.0.1  [51 muestras · 0 líneas fuera]
+  OK      laravel.log y el canal voice sin ERROR  [0]
+  OK      failed_jobs vacío  [0]
+  OK      ningún trabajo pendiente en ninguna cola  [0]
+  OK      barrido: ningún secreto, token, centinela ni teléfono completo en registros, base, respuestas ni evidencia  [barrido: 37 valores buscados en 22 ficheros]
+  OK      PHPUnit de la fase salió con 0  [código 0]
+### salientes
+  OK      simulador elevenlabs: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 97 peticiones]
+  OK      simulador twilio: 0 violaciones del contrato (solo se restan los falsos positivos de F-6 verificados por el paso h)  [propias {} · restados {} · 10 peticiones]
+  OK      valla: ningún host fuera de 127.0.0.1 salvo las 2 sondas del arranque  [ninguno · bloqueadas 2]
+  OK      valla: ningún tráfico local por la valla (no_proxy respetado)
+  OK      lsof: ninguna conexión de la pila fuera de 127.0.0.1  [36 muestras · 0 líneas fuera]
+  OK      laravel.log y el canal voice sin ERROR  [0]
+  OK      failed_jobs vacío  [0]
+  OK      ningún trabajo pendiente en ninguna cola  [0]
+  OK      barrido: ningún secreto, token, centinela ni teléfono completo en registros, base, respuestas ni evidencia  [barrido: 37 valores buscados en 22 ficheros]
+  OK      PHPUnit de la fase salió con 0  [código 0]
+
+## Comprobaciones por fase y paso (las del arnés, tal cual)
+abierta   test_0_la_copia_del_banco_tiene_la_constante_abierta_y_los_canarios_de_voz_activos                    15 OK 0 FALLO
+abierta   test_a_perfil_compilacion_laboratorio_y_veredicto                                                     42 OK 0 FALLO
+abierta   test_b_publicar_en_canario_con_la_huella_que_se_vio                                                   20 OK 0 FALLO
+abierta   test_c_tres_entrantes_del_canario_selladas_y_una_de_un_numero_que_no_es_canario                       43 OK 0 FALLO
+abierta   test_d_la_evidencia_del_canario_cuenta_bien_y_promover_se_niega_por_too_soon                          11 OK 0 FALLO
+abierta   test_e_el_freno_se_abre_solo_y_solo_lo_suelta_una_persona                                             45 OK 0 FALLO
+abierta   test_g_salientes_la_puerta_y_el_job_real_contra_los_simuladores                                       51 OK 0 FALLO
+abierta   test_f_revertir_y_apagar_el_numero_sigue_a_la_cadena_que_solo_crece                                   57 OK 0 FALLO
+abierta   test_h_cero_red_fuera_de_127_y_0_violaciones_del_contrato                                              7 OK 0 FALLO
+abierta   cierre                                                                                                10 OK 0 FALLO
+cerrada   test_0_la_copia_es_el_commit_y_los_canarios_de_voz_se_registran_a_cuatro_ojos                         16 OK 0 FALLO
+cerrada   test_a_perfil_compilacion_laboratorio_y_veredicto_funcionan_sin_la_constante                          42 OK 0 FALLO
+cerrada   test_b_publicar_despliega_un_agente_inerte_y_se_detiene_antes_del_numero                              13 OK 0 FALLO
+cerrada   test_c_una_entrante_de_canario_oye_no_disponible_con_la_constante_cerrada                              9 OK 0 FALLO
+cerrada   test_g_una_saliente_es_409_en_la_puerta_y_el_job_la_cancela_sin_peticion                              17 OK 0 FALLO
+cerrada   test_h_los_simuladores_sin_violaciones_y_la_valla_sin_hosts                                            6 OK 0 FALLO
+cerrada   cierre                                                                                                10 OK 0 FALLO
+salientes test_0_la_fase_es_la_4a_sin_entrantes_y_los_canarios_de_voz_se_registran                              22 OK 0 FALLO
+salientes test_a_perfil_laboratorio_y_veredicto                                                                 42 OK 0 FALLO
+salientes test_b_publicar_en_canario_a_cuatro_ojos                                                               4 OK 0 FALLO
+salientes test_c_con_la_fase_3_apagada_una_entrante_del_canario_oye_no                                           4 OK 0 FALLO
+salientes test_d_tres_salientes_al_canario_por_el_job_real_sin_entrantes                                        47 OK 0 FALLO
+salientes test_e_la_evidencia_cuenta_las_salientes_y_se_promueve_sin_entrantes                                  21 OK 0 FALLO
+salientes test_f_contactos_4b_consentimiento_sin_confirmar_cuatro_ojos_rne_exclusion_y_revocacion_tras_encolar  32 OK 0 FALLO
+salientes test_g_en_una_saliente_viva_el_freno_cierra_las_herramientas_la_exclusion_oral_y_el_tope_de_herramie  36 OK 0 FALLO
+salientes test_g2_la_identidad_del_numero_que_llama_falla_cerrado_con_number_mismatch                           11 OK 0 FALLO
+salientes test_h_las_cuatro_rutas_publicas_credencial_mala_cubo_de_fallos_y_cupos                               13 OK 0 FALLO
+salientes test_z_cero_red_fuera_de_127_y_0_violaciones_del_contrato                                              5 OK 0 FALLO
+salientes cierre                                                                                                10 OK 0 FALLO
+
+## Muestra de comprobaciones por paso de la directiva (fase · paso · comprobación · resultado)
+### Inicio de llamada
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: la iniciación autoriza (200, caller_authorized = si) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: la iniciación autoriza (200, caller_authorized = si) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 3: la iniciación autoriza (200, caller_authorized = si) · OK
+  abie · test_g_salientes_la_puerta_y_el_job_real · la saliente marcó: dialing con la conversación y el SID de Twilio · OK
+  sali · test_d_tres_salientes_al_canario_por_el_ · saliente 1: fila requested sellada como la puerta (entrada 1, parte canaria) · OK
+  sali · test_d_tres_salientes_al_canario_por_el_ · saliente 1: el job real marcó (dialing, conversación y SID de Twilio) · OK
+### Conexión con Sofía (el agente publicado desde el Studio)
+  abie · test_b_publicar_en_canario_con_la_huella · el agente: deployed, sirve al canario, con la huella que se vio; el id del proveedor enmascarado · OK
+  abie · test_b_publicar_en_canario_con_la_huella · ElevenLabs: el número importado apunta al agente nuevo · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: SQL completed, seal_verified, el agente observado = el sellado, 95 s, 2 herramientas · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: SQL completed, seal_verified, el agente observado = el sellado, 95 s, 1 herramientas · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 3: SQL completed, seal_verified, el agente observado = el sellado, 95 s, 2 herramientas · OK
+  sali · test_b_publicar_en_canario_a_cuatro_ojos · ElevenLabs: el número importado apunta al agente publicado (es el origen de las salientes) · OK
+### Datos del CRM (herramientas)
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: consultar_planes responde lo del catálogo (sin teléfonos) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: consultar_horarios responde lo del catálogo (sin teléfonos) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: consultar_horarios responde lo del catálogo (sin teléfonos) · OK
+### Instrucciones de Studio (perfil compilado y sellado)
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: 200 · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: specHash de 64 hex · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: desplegable con esta configuración (no falta nada) · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: todavía sin veredicto del laboratorio sobre esta huella · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: la respuesta no lleva teléfonos ni secretos (ni el número de voz) · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · compile-preview: ninguna petición a ElevenLabs (sin red) · OK
+### Control de duración
+  abie · test_a_perfil_compilacion_laboratorio_y_ · SQL: la sesión lleva la duración del informe (64 s) y el coste prorrateado (> 0 y ≤ la reserva) · OK
+  abie · test_b_publicar_en_canario_con_la_huella · SQL: deployed, sirve al canario, misma huella, la proyección observada = la compilada y destinos [] · OK
+  abie · test_f_revertir_y_apagar_el_numero_sigue · SQL: la sesión lleva la duración del informe (64 s) y el coste prorrateado (> 0 y ≤ la reserva) · OK
+  cerr · test_a_perfil_compilacion_laboratorio_y_ · SQL: la sesión lleva la duración del informe (64 s) y el coste prorrateado (> 0 y ≤ la reserva) · OK
+  sali · test_a_perfil_laboratorio_y_veredicto · SQL: la sesión lleva la duración del informe (64 s) y el coste prorrateado (> 0 y ≤ la reserva) · OK
+### Desconexión
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: la post-llamada firmada → 200 · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: la post-llamada firmada → 200 · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 3: la post-llamada firmada → 200 · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · la llamada 5 termina limpia (seal_verified) · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · Twilio: exactamente UN calls_update (Status=completed, con la key de Laravel) y 0 violaciones; la llamada, completed · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · SQL: hung_up por emergency_hangup y su hangup_requested · OK
+### Registro
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: consultar_planes responde lo del catálogo (sin teléfonos) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: consultar_horarios responde lo del catálogo (sin teléfonos) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 1: eventos initiation_received (authorized), tool_call, post_call_transcription y guard_verdict (clean) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: consultar_horarios responde lo del catálogo (sin teléfonos) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 2: eventos initiation_received (authorized), tool_call, post_call_transcription y guard_verdict (clean) · OK
+  abie · test_c_tres_entrantes_del_canario_sellad · entrante 3: solicitar_humano responde lo del catálogo (sin teléfonos) · OK
+### Error y recuperación
+  abie · test_a_perfil_compilacion_laboratorio_y_ · SQL: el informe del laboratorio no escribe en voice_* ni abre el freno · OK
+  abie · test_a_perfil_compilacion_laboratorio_y_ · el MISMO informe otra vez (la misma conversación): 200, la sesión no cambia, sin eventos ni freno · OK
+  abie · test_d_la_evidencia_del_canario_cuenta_b · solo falla too_soon (E6-11): 0 h < 24 h; cadena verificada, freno suelto, veredicto approved · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · SQL: seal_mismatch y el freno abierto por él · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · con el freno echado, las herramientas de la llamada viva responden cerrado (voice_braked, mensaje neutro) · OK
+  abie · test_e_el_freno_se_abre_solo_y_solo_lo_s · con el freno echado, una entrante nueva oye «no» (denied por voice_braked) · OK
+
+## Las pruebas PHPUnit de voz por paso (INTEGRACIÓN y UNITARIAS; SQLite) — complemento del arnés
+  Time: 00:11.953, Memory: 137.00 MB
+  OK (519 tests, 67586 assertions)
+### Inicio de llamada (iniciación firmada, saliente por el job)
+  VoiceInitiationWebhookTest: 11 pruebas, 342 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallTest: 6 pruebas, 44 aserciones, 0 fallos, 0 omitidas
+  ElevenLabsCallStarterTest: 22 pruebas, 47 aserciones, 0 fallos, 0 omitidas
+  TwilioVoiceCarrierTest: 7 pruebas, 50 aserciones, 0 fallos, 0 omitidas
+  VoiceCallPolicyTest: 6 pruebas, 107 aserciones, 0 fallos, 0 omitidas
+### Instrucciones de Studio y conexión con Sofía (compilador, perfiles, despliegue del agente, traza)
+  StudioVoiceCompilerTest: 165 pruebas, 1266 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceCompilerTest: 4 pruebas, 58 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceProfilesTest: 6 pruebas, 125 aserciones, 0 fallos, 0 omitidas
+  ElevenLabsAgentDeployerTest: 8 pruebas, 99 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceTraceTest: 1 pruebas, 46 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceOutboundOnlyTest: 7 pruebas, 126 aserciones, 0 fallos, 0 omitidas
+### Control de duración (60–600 s en la especificación; max_duration_seconds en el agente y su deriva)
+  VoiceAgentSpecTest: 59 pruebas, 95 aserciones, 0 fallos, 0 omitidas
+  ElevenLabsAgentMapperTest: 43 pruebas, 173 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallDeadlineTest: 6 pruebas, 60 aserciones, 0 fallos, 0 omitidas
+### Datos del CRM (herramientas y su presupuesto)
+  VoiceToolsTest: 36 pruebas, 207 aserciones, 0 fallos, 0 omitidas
+  VoiceToolsBenefitsTest: 11 pruebas, 199 aserciones, 0 fallos, 0 omitidas
+  VoiceCrmQueryBudgetTest: 4 pruebas, 348 aserciones, 0 fallos, 0 omitidas
+### Desconexión y registro (post-llamada, eventos, colgado, evidencia)
+  VoicePostCallWebhookTest: 26 pruebas, 233 aserciones, 0 fallos, 0 omitidas
+  ElevenLabsWebhookSignatureTest: 5 pruebas, 57 aserciones, 0 fallos, 0 omitidas
+  VoiceCallDetailEventsTest: 4 pruebas, 297 aserciones, 0 fallos, 0 omitidas
+  VoiceHangupCanceledTest: 5 pruebas, 51 aserciones, 0 fallos, 0 omitidas
+  PlaceOutboundVoiceCallHangupFailClosedTest: 12 pruebas, 163 aserciones, 0 fallos, 0 omitidas
+  VoiceEvidenceTest: 5 pruebas, 33 aserciones, 0 fallos, 0 omitidas
+### Error y recuperación (conciliación, ambiguas, deriva del número)
+  VoiceReconcilerTest: 4 pruebas, 47 aserciones, 0 fallos, 0 omitidas
+  VoiceAmbiguousResolutionTest: 10 pruebas, 141 aserciones, 0 fallos, 0 omitidas
+  VoiceNumberDriftTest: 8 pruebas, 35 aserciones, 0 fallos, 0 omitidas
+### Laboratorio hablado
+  UltronStudioVoiceLabSessionsTest: 21 pruebas, 497 aserciones, 0 fallos, 0 omitidas
+  UltronStudioVoiceLabVerdictTest: 5 pruebas, 83 aserciones, 0 fallos, 0 omitidas
+### Lo que no se puede romper (OTP de Twilio, frontera)
+  OtpUntouchedByVoiceTest: 4 pruebas, 62453 aserciones, 0 fallos, 0 omitidas
+  VoiceBoundaryTest: 8 pruebas, 104 aserciones, 0 fallos, 0 omitidas
+Lista de ficheros:
+  tests/Unit/Voice/VoiceAgentSpecTest.php
+  tests/Unit/Voice/ElevenLabsAgentMapperTest.php
+  tests/Unit/Voice/ElevenLabsAgentDeployerTest.php
+  tests/Unit/Voice/ElevenLabsCallStarterTest.php
+  tests/Unit/Voice/ElevenLabsWebhookSignatureTest.php
+  tests/Unit/Voice/VoiceCallPolicyTest.php
+  tests/Unit/Twilio/TwilioVoiceCarrierTest.php
+  tests/Unit/UltronStudio/StudioVoiceCompilerTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceCompilerTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceProfilesTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceTraceTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceLabSessionsTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceLabVerdictTest.php
+  tests/Feature/UltronStudio/UltronStudioVoiceOutboundOnlyTest.php
+  tests/Feature/Telephony/VoiceInitiationWebhookTest.php
+  tests/Feature/Telephony/VoiceToolsTest.php
+  tests/Feature/Telephony/VoiceToolsBenefitsTest.php
+  tests/Feature/Telephony/VoiceCrmQueryBudgetTest.php
+  tests/Feature/Telephony/VoicePostCallWebhookTest.php
+  tests/Feature/Telephony/VoiceCallDetailEventsTest.php
+  tests/Feature/Telephony/VoiceHangupCanceledTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallDeadlineTest.php
+  tests/Feature/Telephony/PlaceOutboundVoiceCallHangupFailClosedTest.php
+  tests/Feature/Telephony/VoiceReconcilerTest.php
+  tests/Feature/Telephony/VoiceAmbiguousResolutionTest.php
+  tests/Feature/Telephony/VoiceNumberDriftTest.php
+  tests/Feature/Telephony/VoiceEvidenceTest.php
+  tests/Feature/Telephony/OtpUntouchedByVoiceTest.php
+  tests/Feature/Voice/VoiceBoundaryTest.php
+
+## Lo que esta evidencia NO demuestra (pendiente (real))
+- Audio bidireccional: los simuladores no llevan audio; solo eventos firmados. Lo demuestra la primera llamada canaria.
+- Que ElevenLabs corte la llamada al llegar a max_duration_seconds: aquí solo se prueba que el tope del perfil llega al
+  agente del proveedor (proyección observada = compilada) y la validación 60–600 s. El corte lo hace el proveedor.
+- La voz de Sofía, la latencia y la calidad de la conversación. Las llamadas siguen cerradas por la constante en el código.
