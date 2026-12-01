@@ -216,9 +216,12 @@ class InternalMarketingController extends Controller
          * ({@see UltronScope::authorizes()}), sobre la conversación por la que
          * saldría el mensaje: la nombrada o, si no, la que elegiría el
          * despachador, que se le pasa ya resuelta para que se compruebe y se use
-         * la misma. 423 si es pasajero (freno, estado ilegible); 403 si ULTRON
-         * no toca esa conversación. La pausa sigue siendo del despachador, como
-         * siempre (`agent_paused`, sin mensaje).
+         * la misma. En General sin plaza, además, solo donde ULTRON tiene un
+         * turno admitido y reciente y no atiende una persona (M2,
+         * {@see UltronScope::authorizesMachineSend()}). 423 si es pasajero
+         * (freno, estado ilegible); 403 si ULTRON no toca esa conversación. La
+         * pausa sigue siendo del despachador, como siempre (`agent_paused`, sin
+         * mensaje).
          */
         $conversationPedida ??= $this->liveConversation($lead, $channel);
         $refusal = $this->sendRefusal($conversationPedida);
@@ -434,16 +437,18 @@ class InternalMarketingController extends Controller
     }
 
     /**
-     * El «no» de {@see UltronScope::authorizes()} para un envío de máquina, o null. La pausa no se devuelve aquí: la
-     * aplica el despachador como siempre (`agent_paused`, sin mensaje); con la pausa puesta `authorizes()` no llega a
-     * mirar la pertenencia, así que se pregunta aparte. Sin conversación todavía (la crearía el despachador), el
-     * alcance es el de una conversación sin plaza: nadie en Canarios, el resto en General.
+     * El «no» de {@see UltronScope::authorizesMachineSend()} para un envío de máquina, o null. Con plaza es el de
+     * `authorizes()`; en General sin plaza, además, exige un turno de ULTRON admitido y reciente en esa conversación y
+     * que no la atienda una persona (M2): `authorizes()` solo admitía cualquier conversación del resto. La pausa no se
+     * devuelve aquí: la aplica el despachador como siempre (`agent_paused`, sin mensaje); con la pausa puesta
+     * `authorizes()` no llega a mirar la pertenencia, así que se pregunta aparte. Sin conversación todavía (la crearía
+     * el despachador): nadie en Canarios, `no_conversation` en General.
      */
     private function sendRefusal(?MarketingConversation $conversation): ?string
     {
         $scope = app(UltronScope::class);
         $objetivo = $conversation ?? 0;
-        $alcance = $scope->authorizes($objetivo);
+        $alcance = $scope->authorizesMachineSend($conversation);
         if ($alcance->allowed) {
             return null;
         }

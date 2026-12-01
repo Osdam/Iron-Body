@@ -136,7 +136,8 @@ class OutboxScopeRevalidationTest extends TestCase
         return [
             'una persona desde el Inbox' => [MarketingMessage::SENDER_HUMAN, []],
             'el sistema' => [MarketingMessage::SENDER_SYSTEM, []],
-            'el enlace de cobro' => [MarketingMessage::SENDER_AI, ['kind' => 'payment_link', 'origin' => 'ultron']],
+            // El de ULTRON (`origin=ultron`) ya no: pasa el techo y el freno (R4, ver sus pruebas).
+            'el enlace de cobro de otro origen' => [MarketingMessage::SENDER_AI, ['kind' => 'payment_link']],
             'el cobro aplazado a una persona' => [MarketingMessage::SENDER_AI, ['kind' => 'payment_pending']],
             'la confirmación de un pago' => [MarketingMessage::SENDER_AI, ['kind' => 'onboarding', 'origin' => 'ultron']],
             'el aviso de reclamo de pago' => [MarketingMessage::SENDER_AI, ['kind' => 'claim_notice', 'origin' => 'system']],
@@ -157,6 +158,50 @@ class OutboxScopeRevalidationTest extends TestCase
 
         $this->assertSame([true, 'wamid.ACEPTADO'], [$r['sent'], $r['provider_message_id']]);
         $this->assertSame(WhatsappOutboxService::STATUS_SENT, $m->fresh()->status);
+        Http::assertSentCount(1);
+    }
+
+    // ── R4 · el enlace de cobro de ULTRON pasa el techo y el freno ──────────
+
+    /** Antes salía en su reintento con el freno echado: el cobro estaba exento de todo. */
+    public function test_el_enlace_de_cobro_de_ultron_no_sale_en_el_reintento_con_el_freno_echado(): void
+    {
+        Http::fakeSequence('graph.facebook.com/*')
+            ->push(['error' => ['message' => 'too many', 'type' => 'OAuthException', 'code' => 130429]], 429)
+            ->push(['messages' => [['id' => 'wamid.NO-DEBE-SALIR']]], 200);
+        $envio = app(MarketingMessageDispatcher::class)->dispatchWhatsapp($this->canaria->lead, 'whatsapp', 'Aquí tienes tu enlace de pago.',
+            ['kind' => 'payment_link', 'origin' => 'ultron'], conversation: $this->canaria);
+        $this->assertTrue($envio['will_retry'], 'el 429 deja un reintento programado');
+        $m = MarketingMessage::query()->findOrFail($envio['message_id']);
+        $this->frena();
+
+        $this->travel(2)->hours();
+        $this->artisan('marketing:retry-outbox')->run();
+
+        $this->assertBloqueado($m, 'ultron_aborted');
+        Http::assertSentCount(1);
+    }
+
+    /** El techo y el freno, también en el primer intento; el alcance no: es un cobro. */
+    public function test_el_enlace_de_cobro_de_ultron_pasa_el_techo_y_el_freno_pero_no_el_alcance(): void
+    {
+        $this->aceptaMeta();
+        $enlace = ['kind' => 'payment_link', 'origin' => 'ultron'];
+
+        $fuera = $this->encolado($this->otra, MarketingMessage::SENDER_AI, $enlace);
+        $this->assertTrue($this->outbox()->deliver($fuera, $this->destino($fuera->conversation))['sent'], 'sin plaza sale: no lo gobierna el alcance');
+
+        config()->set('marketing.ultron.enabled', false);
+        $apagado = $this->encolado($this->canaria, MarketingMessage::SENDER_AI, $enlace);
+        $this->assertSame('ultron_disabled', $this->outbox()->deliver($apagado, $this->destino($apagado->conversation))['reason']);
+        $this->assertBloqueado($apagado, 'ultron_disabled');
+
+        config()->set('marketing.ultron.enabled', true);
+        $this->frena();
+        $frenado = $this->encolado($this->canaria, MarketingMessage::SENDER_AI, $enlace);
+        $this->assertSame('ultron_aborted', $this->outbox()->deliver($frenado, $this->destino($frenado->conversation))['reason']);
+        $this->assertBloqueado($frenado, 'ultron_aborted');
+
         Http::assertSentCount(1);
     }
 

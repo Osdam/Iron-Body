@@ -63,6 +63,8 @@ class OutboundContentGuardTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
+        // Estado declarado (M2): en General, `send-message` solo sale donde ULTRON tiene un turno admitido; con plaza, como siempre.
+        $this->ultronSoloCanaria($this->conversation);
 
         $this->admin = Admin::create([
             'name' => 'Asesora', 'email' => 'asesora-guard@ironbody.test',

@@ -108,6 +108,19 @@ class UltronTurnWatchdogTest extends TestCase
         ]);
     }
 
+    /** Otra conversación de WhatsApp, de otro prospecto: la que tiene la plaza cuando esta no la tiene. */
+    private function otraConversacion(): MarketingConversation
+    {
+        $lead = MarketingLead::create([
+            'channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150536027',
+            'meta_user_id' => '573150536027', 'name' => 'Otro prospecto', 'status' => MarketingLead::STATUS_NEW,
+        ]);
+
+        return MarketingConversation::create([
+            'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false,
+        ]);
+    }
+
     private function vigia(array $opciones = []): int
     {
         return $this->artisan('ultron:turn-watchdog', $opciones)->run();
@@ -235,26 +248,57 @@ class UltronTurnWatchdogTest extends TestCase
         $this->assertEqualsCanonicalizing([$m->id, $m2->id], $freno->evidence['message_ids']);
     }
 
+    /**
+     * Estado declarado: Canarios con la plaza en OTRA conversación. Aquí hay dos fallos independientes en 30 minutos
+     * —los que frenarían (D4)—, pero en una conversación que ULTRON no atiende.
+     */
     public function test_an_orphan_outside_the_canary_does_not_touch_the_brake(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 500);
-
+        $ajena = $this->ultronSoloCanaria($this->otraConversacion());
         $this->evento($this->entrante());
+        $this->evento($this->entrante('¿hola?'), MarketingAutomationEvent::STATUS_SENT, 45);
+
         $this->vigia();
 
         $this->assertSame(1, Incident::count(), 'el incidente sí se abre');
         $this->assertSame(0, UltronAbort::open()->count(), 'pero no se para un canario que no es');
+        $this->assertNull($ajena->fresh()->suspended_at, 'ni se suspende la plaza ajena');
+
+        // Control: los MISMOS dos fallos, con la plaza en esta conversación, sí frenan.
+        $this->ultronSoloCanaria($this->conversation);
+        $this->vigia();
+        $this->assertSame(1, UltronAbort::open()->count());
     }
 
+    /** Estado declarado: la conversación con plaza y un fallo aislado, que sin la opción suspendería SU plaza. */
     public function test_the_brake_can_be_held_back_explicitly(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $plaza = $this->ultronSoloCanaria($this->conversation);
         $this->evento($this->entrante());
 
         $this->vigia(['--no-abort' => true]);
 
         $this->assertSame(1, Incident::count());
         $this->assertSame(0, UltronAbort::open()->count());
+        $this->assertNull($plaza->fresh()->suspended_at, '--no-abort: tampoco suspende la plaza');
+
+        $this->vigia();
+        $this->assertSame('silent_turn', $plaza->fresh()->suspend_reason, 'sin la opción, el mismo fallo la suspende');
+    }
+
+    /** `--no-abort` con dos fallos independientes en 30 minutos (D4): con la opción no frena; sin ella, sí. */
+    public function test_no_abort_holds_back_two_independent_failures(): void
+    {
+        $plaza = $this->ultronSoloCanaria($this->conversation);
+        $this->evento($this->entrante());
+        $this->evento($this->entrante('¿hola?'), MarketingAutomationEvent::STATUS_SENT, 45);
+
+        $this->vigia(['--no-abort' => true]);
+        $this->assertSame(0, UltronAbort::open()->count(), 'con --no-abort, dos fallos independientes no frenan');
+        $this->assertNull($plaza->fresh()->suspended_at);
+
+        $this->vigia();
+        $this->assertSame(1, UltronAbort::open()->count(), 'sin la opción, los mismos dos frenan');
     }
 
     public function test_two_runs_engage_a_single_brake(): void
@@ -499,18 +543,25 @@ class UltronTurnWatchdogTest extends TestCase
      */
     public function test_an_event_stuck_in_the_queue_opens_an_incident_but_does_not_stop_the_canary(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
-
-        $m = $this->entrante('me interesa');
-        $this->evento($m, MarketingAutomationEvent::STATUS_PENDING);
+        // Estado declarado: la conversación con plaza y DOS atascados independientes en 30 minutos; si contaran, frenarían (D4).
+        $plaza = $this->ultronSoloCanaria($this->conversation);
+        $primero = $this->evento($this->entrante('me interesa'), MarketingAutomationEvent::STATUS_PENDING);
+        $segundo = $this->evento($this->entrante('¿hola?'), MarketingAutomationEvent::STATUS_PENDING, 45);
 
         $this->assertSame(1, $this->vigia(), 'se ve');
 
         $incidente = Incident::first();
         $this->assertNotNull($incidente);
-        $this->assertSame(1, $incidente->evidence['pending'], 'y se distingue lo atascado de lo mudo');
+        $this->assertSame(2, $incidente->evidence['pending'], 'y se distingue lo atascado de lo mudo');
 
         $this->assertSame(0, UltronAbort::open()->count(), 'pero no para el canario por un atasco de cola');
+        $this->assertNull($plaza->fresh()->suspended_at, 'ni suspende su plaza');
+
+        // Control: los mismos dos, ya entregados a n8n y sin desenlace, sí frenan.
+        $primero->forceFill(['status' => MarketingAutomationEvent::STATUS_SENT])->save();
+        $segundo->forceFill(['status' => MarketingAutomationEvent::STATUS_SENT])->save();
+        $this->vigia();
+        $this->assertSame(1, UltronAbort::open()->count());
     }
 
     /** El que SÍ llegó a n8n y se quedó mudo sigue parando el canario. */

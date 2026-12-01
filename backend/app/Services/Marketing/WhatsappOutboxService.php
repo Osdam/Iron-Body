@@ -113,7 +113,9 @@ class WhatsappOutboxService
      * Los salientes con remitente `ai` que NO son respuestas de ULTRON y que la
      * revalidación de alcance no toca: los avisos transaccionales de pago
      * ({@see MarketingAgentSwitch::TRANSACTIONAL_KINDS}), las plantillas de la
-     * automatización comercial y los mensajes de cobro.
+     * automatización comercial y los mensajes de cobro. El enlace de cobro de
+     * ULTRON queda fuera del alcance pero no del techo ni del freno
+     * ({@see self::ultronPaymentLink()}).
      */
     public const SCOPE_EXEMPT_KINDS = [...MarketingAgentSwitch::TRANSACTIONAL_KINDS, 'outreach_template', 'payment_link', 'payment_pending'];
 
@@ -265,7 +267,8 @@ class WhatsappOutboxService
          *
          * No cambia nada más: lo que escribe una persona o el sistema, las
          * plantillas, los pagos y los avisos transaccionales salen igual
-         * ({@see self::scopeGoverned()}). Queda un residuo inevitable: una
+         * ({@see self::scopeGoverned()}), salvo el enlace de cobro de ULTRON,
+         * que pasa el techo y el freno (R4). Queda un residuo inevitable: una
          * petición ya entregada a Meta no se puede retirar.
          */
         $alcance = $this->scopeRefusal($message);
@@ -555,13 +558,35 @@ class WhatsappOutboxService
     }
 
     /**
+     * ¿Es el enlace de cobro que manda ULTRON desde su commit (`kind=payment_link`,
+     * `origin=ultron`)? No lo gobierna el alcance (es un cobro), pero sí el techo
+     * y el freno (R4): antes salía en sus reintentos con ULTRON apagado o frenado.
+     */
+    public static function ultronPaymentLink(MarketingMessage $message): bool
+    {
+        return $message->sender_type === MarketingMessage::SENDER_AI
+            && data_get($message->metadata, 'kind') === 'payment_link'
+            && data_get($message->metadata, 'origin') === 'ultron';
+    }
+
+    /**
      * El «no» de {@see UltronScope::authorizes()} para un saliente de la máquina,
      * o null si sale. La pausa ya la juzgó `holdsOutbound()` arriba (desde que
      * nació el mensaje, que abarca el «pausado ahora»); si llega aquí por una
-     * carrera, `authorizes()` la devuelve igual y tampoco sale.
+     * carrera, `authorizes()` la devuelve igual y tampoco sale. El enlace de
+     * cobro de ULTRON pregunta solo por el techo y el freno, no por el alcance.
      */
     private function scopeRefusal(MarketingMessage $message): ?string
     {
+        if (self::ultronPaymentLink($message)) {
+            $scope = app(UltronScope::class);
+
+            return match (true) {
+                ! $scope->ceilingEnabled() => 'ultron_disabled',
+                $scope->brakeEngaged() => 'ultron_aborted',
+                default => null,
+            };
+        }
         if (! self::scopeGoverned($message)) {
             return null;
         }

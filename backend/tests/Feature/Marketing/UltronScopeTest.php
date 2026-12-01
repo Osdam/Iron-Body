@@ -3,17 +3,24 @@
 namespace Tests\Feature\Marketing;
 
 use App\Models\Admin;
+use App\Models\Incident;
 use App\Models\MarketingAutomationEvent;
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\UltronCanarySlot;
+use App\Models\UltronOperationEvent;
 use App\Services\Marketing\Ultron\ScopeDecision;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronScope;
 use Carbon\CarbonInterface;
+use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use PDOException;
+use ReflectionProperty;
 use Tests\TestCase;
 
 /**
@@ -51,12 +58,13 @@ class UltronScopeTest extends TestCase
         ], $extra));
     }
 
-    private function entrante(MarketingConversation $c, ?CarbonInterface $creado = null): MarketingMessage
+    private function entrante(MarketingConversation $c, ?CarbonInterface $creado = null, ?array $metadata = null): MarketingMessage
     {
-        $m = MarketingMessage::create([
+        $m = MarketingMessage::create(array_filter([
             'conversation_id' => $c->id, 'direction' => MarketingMessage::DIRECTION_INBOUND,
             'sender_type' => MarketingMessage::SENDER_LEAD, 'body' => 'hola', 'meta_message_id' => 'wamid.'.uniqid(), 'status' => 'received',
-        ]);
+            'metadata' => $metadata,
+        ], fn ($v) => $v !== null));
         if ($creado !== null) {
             $m->forceFill(['created_at' => $creado])->save();
         }
@@ -261,5 +269,138 @@ class UltronScopeTest extends TestCase
         $this->assertSame(UltronCanarySlot::ORIGIN_MIGRATED, $plaza->origin);
         $this->assertSame(ScopeDecision::MODE_CANARY, $this->scope()->effectiveMode());
         $this->assertFalse($this->scope()->authorizes($this->conversacion())->allowed, 'no amplía el alcance');
+    }
+
+    // ── R1 · la antigüedad es la de la persona, no la del job ───────────────
+
+    /** Con la cola atascada, `created_at` es de ahora aunque la persona escribiera hace horas: manda la marca de Meta. */
+    public function test_la_antiguedad_del_entrante_es_cuando_escribio_la_persona(): void
+    {
+        $c = $this->conversacion();
+        $this->ajustes(['general_activated_at' => now()->subHours(3), 'general_recency_minutes' => 15]);
+        $hace = fn (int $minutos): array => ['timestamp' => (string) now()->subMinutes($minutos)->getTimestamp()];
+
+        $atascado = $this->entrante($c, null, $hace(120));
+        $this->assertTrue($atascado->created_at->gt(now()->subMinute()), 'el job lo guardó ahora');
+        $this->assertSame('stale_inbound', $this->scope()->admitsTurn($c, $atascado)->reason);
+
+        $this->assertSame('before_general_activation', $this->scope()->admitsTurn($c, $this->entrante($c, null, $hace(240)))->reason);
+
+        // Sin marca, no numérica, no positiva o en el futuro: se ignora y manda `created_at`.
+        foreach ([null, ['timestamp' => 'ayer'], ['timestamp' => '0'], ['timestamp' => (string) now()->addHour()->getTimestamp()]] as $meta) {
+            $this->assertTrue($this->scope()->admitsTurn($c, $this->entrante($c, null, $meta))->allowed, (string) json_encode($meta));
+        }
+        $this->assertTrue($this->scope()->admitsTurn($c, $this->entrante($c, null, $hace(1)))->allowed, 'una marca reciente');
+    }
+
+    public function test_la_admision_automatica_no_abre_plaza_con_un_entrante_viejo_guardado_tarde(): void
+    {
+        $c = $this->conversacion(['last_inbound_at' => now()]);
+        $this->ultronSinAlcance();
+        $this->ajustes(['canary_auto_assign' => true, 'canary_capacity' => 5]);
+
+        $atascado = $this->entrante($c, null, ['timestamp' => (string) now()->subHours(2)->getTimestamp()]);
+        $this->assertSame('not_canary_conversation', $this->scope()->admitsTurn($c->fresh(['lead']), $atascado)->reason);
+        $this->assertSame(0, UltronCanarySlot::query()->active()->count());
+        $this->assertSame('stale_inbound', UltronOperationEvent::query()->where('event', 'slot.auto_rejected')->where('conversation_id', $c->id)->value('reason'));
+
+        // El mismo caso con un entrante recién escrito sí abre plaza: el rechazo era por la marca.
+        $this->assertTrue($this->scope()->admitsTurn($c->fresh(['lead']), $this->entrante($c))->allowed);
+        $this->assertSame(1, UltronCanarySlot::query()->active()->where('conversation_id', $c->id)->count());
+    }
+
+    // ── R2 · la atención humana manda también con plaza (D5/C.3) ────────────
+
+    public function test_con_plaza_la_atencion_humana_deniega_el_turno_pero_no_el_envio(): void
+    {
+        $this->ajustes(['human_cooldown_minutes' => 60]);
+        $admin = Admin::create(['name' => 'Asesor', 'email' => 'asesor-'.uniqid().'@ironbody.test', 'password' => 'secret-password', 'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
+
+        $casos = [
+            'human_takeover' => ['human_takeover' => true, 'human_takeover_source' => 'system'],
+            'assigned_to_human' => ['assigned_to_admin_id' => $admin->id],
+            'recent_human_intervention' => [],
+        ];
+        foreach ($casos as $motivo => $extra) {
+            $c = $this->conversacion($extra);
+            $this->ultronSoloCanaria($c);
+            if ($motivo === 'recent_human_intervention') {
+                MarketingMessage::create([
+                    'conversation_id' => $c->id, 'direction' => MarketingMessage::DIRECTION_OUTBOUND,
+                    'sender_type' => MarketingMessage::SENDER_HUMAN, 'body' => 'le atiende una persona', 'status' => 'sent',
+                ]);
+            }
+
+            $d = $this->scope()->admitsTurn($c, $this->entrante($c));
+            $this->assertSame([false, $motivo, ScopeDecision::MODE_CANARY], [$d->allowed, $d->reason, $d->mode], $motivo);
+            $this->assertTrue($this->scope()->authorizes($c)->allowed, $motivo.': authorizes() no cambia (el aviso de derivación sale)');
+        }
+    }
+
+    public function test_con_plaza_la_revision_pendiente_solo_deniega_en_las_plazas_automaticas(): void
+    {
+        foreach ([UltronCanarySlot::ORIGIN_MANUAL => true, UltronCanarySlot::ORIGIN_MIGRATED => true, UltronCanarySlot::ORIGIN_AUTO => false] as $origen => $atiende) {
+            $c = $this->conversacion(['staff_review_pending' => true]);
+            $this->ultronSoloCanaria($c)->forceFill(['origin' => $origen])->save();
+
+            $d = $this->scope()->admitsTurn($c, $this->entrante($c));
+            $this->assertSame($atiende ? [true, UltronScope::REASON_ADMITTED_SLOT] : [false, 'staff_review_pending'], [$d->allowed, $d->reason], $origen);
+        }
+    }
+
+    /** Paridad: la canaria de hoy (#991), plaza `migrated` fijada y sin actividad humana, sigue admitida. */
+    public function test_paridad_una_plaza_migrada_fijada_sin_actividad_humana_sigue_admitida(): void
+    {
+        $this->ajustes(['human_cooldown_minutes' => 1440]);
+        $c = $this->conversacion();
+        $plaza = $this->ultronSoloCanaria($c, pinned: true);
+        $plaza->forceFill(['origin' => UltronCanarySlot::ORIGIN_MIGRATED])->save();
+        MarketingMessage::create([
+            'conversation_id' => $c->id, 'direction' => MarketingMessage::DIRECTION_OUTBOUND,
+            'sender_type' => MarketingMessage::SENDER_AI, 'body' => 'respuesta de ULTRON', 'status' => 'sent',
+        ]);
+
+        $d = $this->scope()->admitsTurn($c, $this->entrante($c));
+        $this->assertSame([true, UltronScope::REASON_ADMITTED_SLOT, (int) $plaza->id, ScopeDecision::PART_CANARY], [$d->allowed, $d->reason, $d->slotId, $d->part]);
+    }
+
+    // ── R5 · un alcance ilegible no es silencioso ───────────────────────────
+
+    public function test_un_alcance_ilegible_deja_un_error_por_minuto_y_sitio_y_un_incidente_y_sigue_cerrado(): void
+    {
+        Log::spy();
+        $c = $this->conversacion();
+        $m = $this->entrante($c);
+        $caida = true;
+        DB::connection()->beforeExecuting(static function (string $sql, array $bindings, $conexion) use (&$caida): void {
+            if ($caida && str_contains($sql, 'ultron_canary_slots')) {
+                $pdo = new PDOException('SQLSTATE[08006]: could not connect to server');
+                (new ReflectionProperty(Exception::class, 'code'))->setValue($pdo, '08006');
+
+                throw new QueryException($conexion->getName(), $sql, $bindings, $pdo);
+            }
+        });
+        $errores = fn (string $sitio) => fn (string $evento, array $contexto = []): bool => $evento === 'ultron.scope.unavailable'
+            && ($contexto['site'] ?? null) === $sitio && ($contexto['error_class'] ?? null) === 'QueryException';
+
+        foreach ([1, 2, 3] as $vez) {
+            $this->assertSame(UltronScope::REASON_UNAVAILABLE, $this->scope()->authorizes($c)->reason, 'falla cerrado');
+        }
+        $this->assertSame(UltronScope::REASON_UNAVAILABLE, $this->scope()->admitsTurn($c, $m)->reason);
+        $this->assertNull($this->scope()->membership($c));
+
+        Log::shouldHaveReceived('error')->withArgs($errores('authorizes'))->once();
+        Log::shouldHaveReceived('error')->withArgs($errores('admits_turn'))->once();
+        Log::shouldHaveReceived('error')->withArgs($errores('membership'))->once();
+        $incidente = Incident::query()->sole();
+        $this->assertSame(['ultron', UltronScope::INCIDENT_KIND, Incident::SEVERITY_HIGH, 3], [$incidente->source, $incidente->kind, $incidente->severity, (int) $incidente->occurrences], 'deduplicado: un incidente');
+        $this->assertSame('QueryException', $incidente->evidence['error_class'] ?? null, 'sin el mensaje del error');
+
+        $this->travel(61)->seconds();
+        $this->scope()->authorizes($c);
+        Log::shouldHaveReceived('error')->withArgs($errores('authorizes'))->twice();
+
+        $caida = false;
+        $this->assertTrue($this->scope()->authorizes($c)->allowed, 'con la base de vuelta, se lee lo que hay');
     }
 }
