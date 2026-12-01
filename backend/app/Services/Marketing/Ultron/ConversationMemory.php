@@ -76,7 +76,7 @@ final class ConversationMemory
             'courtesy_request' => null,     // {status, appointment_id, scheduled_at, date, time, at}
             'last_user_question' => null,   // {text, at, message_id}
             'unresolved_question' => null,  // {text, at, message_id}
-            'pending_reference' => null,    // {type, kind|plan_id, at}
+            'pending_reference' => null,    // {type, kind|plan_id, at}; tras una lista de varios planes: {type: list, plan_ids, at}
             'pending_confirmation' => null, // {question, kind, at}
             'commercial_commitment' => null, // {plan_id, at}
             'last_recommendation' => null,  // {plan_ids, at}
@@ -172,9 +172,12 @@ final class ConversationMemory
         return array_values(array_map('intval', $this->d['plans_discussed']));
     }
 
-    /** El plan del que se viene hablando: la última recomendación, o el último discutido. */
+    /** El plan del que se viene hablando: la última recomendación, o el último discutido. Tras una lista de varios, ninguno ({@see self::severalPlansListed()}). */
     public function pendingPlanId(): ?int
     {
+        if ($this->listInFocus() !== null) {
+            return null;
+        }
         $rec = $this->d['last_recommendation']['plan_ids'] ?? null;
         if (is_array($rec) && $rec !== []) {
             return (int) $rec[0];
@@ -341,6 +344,14 @@ final class ConversationMemory
 
     public function agentAsked(?string $question, ?string $offerKind, ?int $planId, string $at, int $messageId): self
     {
+        // Con una lista en pie, este turno solo cambia el foco si es de UN plan: el plan del turno ($planId, que quien
+        // llama pide a pendingPlanId() y con la lista es null). Si no, la lista sigue y lo que pregunte u ofrezca este
+        // turno no queda atado a ningún plan ({@see self::severalPlansListed()}).
+        $list = $this->listInFocus();
+        if ($planId !== null) {
+            $this->singleOut($planId);
+            $list = null;
+        }
         $this->d['last_agent_question'] = $question === null ? null
             : ['text' => $question, 'at' => $at, 'message_id' => $messageId];
 
@@ -356,6 +367,9 @@ final class ConversationMemory
             $plan = $this->pendingPlanId();
             $this->d['pending_reference'] = $plan === null ? null : ['type' => 'plan', 'plan_id' => $plan, 'at' => $at];
         }
+        if ($list !== null) {
+            $this->d['pending_reference'] = $list;
+        }
 
         return $this;
     }
@@ -367,6 +381,54 @@ final class ConversationMemory
         $this->d['pending_confirmation'] = null;
 
         return $this;
+    }
+
+    /**
+     * UN PLAN SOLO SE ELIGE, SE CONFIRMA O SE IMPONE CON UNA INTENCIÓN INEQUÍVOCA: la persona lo nombra o pregunta por
+     * él, el agente habla de uno solo o lo recomienda, o el agente ofrece algo sobre UN plan.
+     *
+     * Una respuesta que presenta VARIOS planes (la lista del modelo o la lista fija) no deja ninguno en foco: la
+     * regla general ({@see self::agentAsked()}) dejaría el último tratado, que tras una lista es solo el último que se
+     * nombró, y un «sí», un «ese» o un «no gracias» sueltos lo elegían o lo rechazaban. Queda la lista como lo
+     * pendiente, {@see self::pendingPlanId()} da null y la oferta viva, la de este turno o la que el último recurso
+     * conservó, sigue viva sin plan. La pone una lista o un texto que nombra varios planes
+     * ({@see ConversationMemoryService::recordSentTurn()}). Dura hasta que alguien singulariza uno: el agente en su
+     * turno ({@see self::agentAsked()}, {@see self::singleOut()}) o la persona al nombrarlo
+     * ({@see self::referenceResolved()}); los turnos que no nombran ninguno no la terminan.
+     *
+     * @param  int[]  $planIds  los planes que nombró la lista
+     */
+    public function severalPlansListed(array $planIds, string $at): self
+    {
+        if (is_array($this->d['last_agent_offer'] ?? null)) {
+            $this->d['last_agent_offer']['plan_id'] = null;
+        }
+        $this->d['pending_reference'] = ['type' => 'list', 'plan_ids' => array_values(array_map('intval', $planIds)), 'at' => $at];
+
+        return $this;
+    }
+
+    /** ¿Sigue en pie una lista de varios planes ({@see self::severalPlansListed()})? */
+    public function hasListInFocus(): bool
+    {
+        return $this->listInFocus() !== null;
+    }
+
+    /** Alguien singularizó un plan entre varios: la lista, si la había, termina y ese plan pasa a ser el último tratado. */
+    public function singleOut(int $planId): self
+    {
+        $this->d['pending_reference'] = null;
+        $this->d['plans_discussed'] = array_slice([...array_values(array_diff($this->plansDiscussed(), [$planId])), $planId], -self::MAX_ITEMS);
+
+        return $this;
+    }
+
+    /** @return array<string,mixed>|null la lista de varios planes que sigue en pie, si la hay */
+    private function listInFocus(): ?array
+    {
+        $ref = $this->d['pending_reference'] ?? null;
+
+        return is_array($ref) && ($ref['type'] ?? null) === 'list' ? $ref : null;
     }
 
     public function userAsked(?string $question, string $at, int $messageId): self
@@ -381,6 +443,12 @@ final class ConversationMemory
     public function referenceResolved(?array $resolution): self
     {
         $this->d['last_reference_resolution'] = $resolution;
+        // Con la lista en pie el resolutor solo da un plan que la persona señaló (por su nombre o por su orden): si no
+        // lo rechaza, lo singulariza.
+        $planId = $resolution['plan_id'] ?? null;
+        if ($this->listInFocus() !== null && is_int($planId) && ($resolution['type'] ?? null) !== ReferenceResolver::DECLINE_OFFER) {
+            $this->singleOut($planId);
+        }
 
         return $this;
     }

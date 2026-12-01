@@ -1,0 +1,117 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "U7-MEMORIA-RESPALDO-1",
+  "status": "AUTHORIZED_INTEGRATION_NO_DEPLOY",
+  "recordedAtUtc": "2026-12-01T01:35:37Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 30-11-2026 (Bogotá), tras el veredicto APTO de la unidad 7",
+    "ownerApproved": true,
+    "verbatim": "Claude, recibo y acepto el veredicto APTO de Unidad 7 para integración. Autorizo crear los commits 1, 2 y 3 de Unidad 7, con sus enmiendas A4-16 y A4-17, en la rama cierre/u7-sobre-c9, partiendo de la base verificada. Autorizo su integración en main sin force push y la subida de la rama y de main. Antes de integrar, verifica que la base y el remoto no hayan cambiado inesperadamente. Después, ejecuta las puertas de diferencias y las verificaciones correspondientes sobre los commits reales. No incluyas el commit 4, no despliegues producción y no alteres la configuración de llamadas. Entrégame los hashes definitivos, los resultados de las verificaciones y el estado exacto de main. Si todo queda correcto, prepararemos la autorización independiente del paso 1 de despliegue.",
+    "scope": "Commits 1, 2 y 3 de la unidad 7 con sus enmiendas A4-16 y A4-17 en cierre/u7-sobre-c9 desde aac0871a; integración en main sin force push; subida de la rama y de main. Fuera: commit 4, despliegue y configuración de llamadas."
+  },
+  "origin": "Quinta prueba real, primera tanda (conversación canaria #980, 29-11-2026 22:01 UTC, acción 9071): tras la lista fija de respaldo la memoria comercial quedó vacía (H-U7-1); y la continuidad: tras una respuesta con varios planes, «Sí», «No gracias» o «Quiero ese» fijaban un plan sin intención inequívoca (H-U7-4, rechazado por el propietario el 30-11-2026).",
+  "baseCommit": "aac0871a785797c2694060115f653d9b0050816c",
+  "bindings": [
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "339dd4cc99be649bd2eb9b818335246497ae3c0f73bd7a1465aec850e1c9b011",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "de9e81fe2e98b38aca7c6c20b9c6a220d7bb1ff79535ff01fb80b6687bedc704",
+      "afterBytes": 353862
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "fb417584cd2d512539d532c8da517dc06934f43e2ecae364d73bbaa5d029df93",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "7f95944a84647b992682877c6d6707b5b0eaf587436bf1088c92401483f28e35",
+      "afterBytes": 12948
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemory.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "09f236bfd7e1abdef52b6c971d3ae892b476b61b74e3914615c056bfa636889e",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "4743e51b6ed765cad77ce399ddd90e5876c5f33ddcef0df748bb7d06a10d5d01",
+      "afterBytes": 18470
+    },
+    {
+      "path": "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php",
+      "class": "producto",
+      "new": false,
+      "beforeSha256": "c76fa0b939d2fbaa6ed7d0365ca525c9b117bc8b8a4c118775f8bc65bdc3d931",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "4cada94e1c6a93c5d8ef0e8113ef22b64f48f8b303bcc60b338b1f96db0af77c",
+      "afterBytes": 33067
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialAtomicCommitTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "ddd0831f14c6cf68af82bfa21ac513263f70d536ed9564a6f46cb58a2d5c7479",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "19e86a8229c5be5b2e9549f0c44db915071ffddc15cdefba5042dddc89eba544",
+      "afterBytes": 47897
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCommercialDeliveryReceiptTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "fb1a292a6e62685c9d9aa8ea5b2831804e2b0e634f6090e2735be0160da67154",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "100dfbed3d8079a7293e21e1ab7f059b05b76141436ebd30c08707484841a9ee",
+      "afterBytes": 37442
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronRecorridoWhatsappSimuladoTest.php",
+      "class": "prueba",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "30c8343907892f2b573b2d223d18c30b390d0e309a147c1551f373b415673746",
+      "afterBytes": 31473
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronCheckCommitParityTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "1de25c9d2407f094cd07ba47793733cc532ff50f70b20757b7024f67c41c43cb",
+      "beforeSource": "git:aac0871a785797c2694060115f653d9b0050816c",
+      "afterSha256": "aadd196e9ff5697f5fd9d09ff7e0327ace54e81bd2b1e7cb760aa53e80e720c6",
+      "afterBytes": 46851
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/UltronContinuidadTrasVariosPlanesTest.php",
+      "class": "prueba",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "3fae92d48e3994b35d6a84733cbfc28ed8432723e4c6bb5cd886123dfeedd3bc",
+      "afterBytes": 103981
+    }
+  ],
+  "allBindingsCanonicalSha256": "da030169f613f8c3c6580633d7831e3d10a9d47b1392e59e176a286f4bee71f1",
+  "h9ProtectedZone": [
+    "backend/app/Services/Marketing/Ultron/UltronCommitService.php",
+    "backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php",
+    "backend/app/Services/Marketing/Ultron/ConversationMemory.php",
+    "backend/app/Services/Marketing/Ultron/ConversationMemoryService.php"
+  ],
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio)"
+  },
+  "verdict": "Unidad 7: APTO para integración, paso 1 y paso 2 (01-12-2026, 00:55 UTC), tras la revisión única final y la reproducción exacta de su medición de B-U1.",
+  "notDispensed": [
+    "No concede el despliegue: cada paso tiene autorización propia.",
+    "La puerta de diff del H9 queda en FAIL en la rama y pasa sobre main."
+  ]
+}

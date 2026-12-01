@@ -897,5 +897,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('internal-marketing-ai', fn () => Limit::perMinute(
             (int) config('automation.rate_limits.marketing_ai', 120),
         )->by('internal-marketing-ai'));
+
+        // La comprobación del borrador no gasta el cupo del asesor (R-2 de
+        // seguridad): hasta dos `ai/check` por turno del Studio agotaban el
+        // cubo común y el `commit` del mismo turno recibía un 429. Su 429 no
+        // deja mudo a nadie: n8n lo trata como «no reescribir».
+        RateLimiter::for('internal-marketing-ai-check', fn () => Limit::perMinute(
+            (int) config('automation.rate_limits.marketing_ai_check', 60),
+        )->by('internal-marketing-ai-check'));
     }
 }

@@ -185,6 +185,97 @@ final class CommercialTurnPolicy
         .'|\b(lesion\w*|lesione|lastim\w*|duele|dolor\w*|rodilla|espalda|hernia|cirugia|operaron|operacion|fractur\w*|embaraz\w*|medic[oa]s?|enfermedad\w*)\b/u';
 
     /**
+     * Dar las gracias POR la lista (H8 de C-1, condición 1 de PT-15), SOLO en
+     * la rama del compilador 9 ({@see self::soloAgradeceLaLista()}): la
+     * fórmula de agradecer. Sus variantes corrientes (O-3b, 30-11-2026; N-1
+     * de la revisión final 2), lista cerrada: «grasias», «grax», «Dios
+     * le/les/te pague»; «de nuevo», «otra vez», «nuevamente» o «a
+     * usted/ustedes/ti» antes del «por»; «x» por «por»; «todos/todas los»;
+     * dos sustantivos con «y» o «de» («los planes y los precios», «los precios
+     * de los planes»); la información, la info, la lista o el listado de,
+     * sobre o con los planes o los precios; y «por enviarme, reenviarme,
+     * mandarme, pasarme, compartir, darme, regalarme, mostrarme, explicarme,
+     * brindarme o facilitarme» los precios. «De antemano» o «por adelantado»
+     * no están: anticipan una petición. La fórmula SOLA no quita nada: la
+     * lista deja de repetirse solo si todo lo demás del mensaje es cortesía
+     * pura ({@see self::CORTESIA_PURA}).
+     */
+    private const GRACIAS_POR_EL_PANORAMA = '/\b(gracias|grasias|grax|dios\s+(le|les|te)\s+pague)\s+((de\s+nuevo|otra\s+vez|nuevamente|a\s+usted|a\s+ustedes|a\s+ti)\s+)?(por|x)\s+'
+        .'(((re)?enviar|mandar|pasar|compartir|dar|regalar|mostrar|explicar|brindar|facilitar)(me|nos)?\s+)?'
+        .'(((todos|todas)\s+)?(los|las|sus)\s+|((la|el|su|esa|esta|toda\s+la)\s+)?(info|informacion|lista|listado)\s+(de|sobre|con)\s+((los|las|sus)\s+)?)'
+        .'(planes|membresias|precios|tarifas|valores)(\s+(y|de)\s+((los|las|sus)\s+)?(planes|membresias|precios|tarifas|valores))?\b/u';
+
+    /**
+     * CORTESÍA PURA (B-2 de la revisión definitiva, 30-11-2026: la regla
+     * invertida que decidió el propietario). Lo ÚNICO que puede acompañar a
+     * la fórmula de agradecer ({@see self::GRACIAS_POR_EL_PANORAMA}) para que
+     * la lista no se repita. Lista CERRADA y ANCLADA de principio a fin, sobre
+     * lo que queda del mensaje normalizado sin la fórmula y sin signos ni
+     * emojis ({@see self::SIGNOS_Y_EMOJIS}): nada, o una secuencia de
+     *  - volver a agradecer: gracias, grasias, grax, muchas, muchísimas, mil;
+     *  - amabilidad: muy, qué, súper o tan amable(s) (de su parte);
+     *  - acuse de recibo: ok, okey, okay, oki, listo, perfecto, vale, bueno,
+     *    excelente, genial, entendido; bien, muy bien, todo bien; (todo) muy
+     *    claro o muy completo (todo); todo claro, todo completo;
+     *  - saludo: hola, buenas, buenos días, buenas tardes, buenas noches;
+     *  - buenos deseos: (que tenga/tengas/tengan o pase/pases/pasen (un/una))
+     *    buen, buena, feliz, lindo, linda o excelente día, tarde, noche o
+     *    semana;
+     *  - despedida: saludos, un saludo, bendiciones, (que) Dios
+     *    le/la/lo/les/los/las/te pague o bendiga, hasta luego, hasta pronto,
+     *    chao, adiós;
+     *  - atención: (quedo, quedamos, estoy, estamos, estaré o estaremos)
+     *    atento, atenta, atentos, atentas, pendiente o pendientes;
+     *  - pensarlo, en primera persona: (ya) lo/la/los/las pienso, reviso,
+     *    miro, analizo, consulto, hablo, comento o estudio; lo/la/los/las
+     *    voy/vamos a pensar, revisar…; voy/vamos a pensarlo, revisarlos…;
+     *    lo/la/los/las pensaré, revisaré…; voy/vamos a revisar mi/el/nuestro
+     *    presupuesto; cada una, si acaso, con calma o con mi esposo, esposa,
+     *    pareja, familia, mamá, papá, novio, novia, hermano o hermana;
+     *  - escribir después, en primera persona: (cualquier cosa, luego,
+     *    después, más tarde, ahorita, en un rato) le/te/les escribo, aviso,
+     *    confirmo, cuento o respondo (luego, después, más tarde, ahorita, en
+     *    un rato);
+     *  - por la/su/tu atención, ayuda, amabilidad, paciencia, colaboración o
+     *    tiempo;
+     *  - y, pues.
+     * Cualquier otra palabra (una pregunta, un verbo de pedir, «otra vez»,
+     * «por favor», «sí», «dale», «quiero», «necesito», un sustantivo, una
+     * cifra) deja la decisión de PT-17, sin enumerar cómo se pide. Cada
+     * entrada tiene su fila (`CommercialTurnPolicyC1C9Test`); añadir una es
+     * otra decisión, con su fila y su huella.
+     */
+    private const CORTESIA_PURA = '/^(\s*(gracias|grasias|grax|muchas|muchisimas|mil'
+        .'|(muy|que|super|tan)\s+amables?(\s+de\s+su\s+parte)?'
+        .'|ok|okey|okay|oki|listo|perfecto|vale|bueno|excelente|genial|entendido'
+        .'|((muy|todo)\s+)?bien|(todo\s+)?muy\s+(claro|completo)(\s+todo)?|todo\s+(claro|completo)'
+        .'|hola|buenas|buenos\s+dias|buenas\s+(tardes|noches)'
+        .'|(que\s+(tenga|tengas|tengan|pase|pases|pasen)\s+((un|una)\s+)?)?(buen|buena|feliz|lindo|linda|excelente)\s+(dia|tarde|noche|semana)'
+        .'|saludos|un\s+saludo|bendiciones|(que\s+)?dios\s+(le|la|lo|les|los|las|te)\s+(pague|bendiga)|hasta\s+luego|hasta\s+pronto|chao|adios'
+        .'|((quedo|quedamos|estoy|estamos|estare|estaremos)\s+)?(atento|atenta|atentos|atentas|pendiente|pendientes)'
+        .'|((ya\s+)?(lo|la|los|las)\s+(pienso|reviso|miro|analizo|consulto|hablo|comento|estudio)'
+        .'|(lo|la|los|las)\s+(voy|vamos)\s+a\s+(pensar|revisar|mirar|analizar|consultar|hablar|comentar|estudiar)'
+        .'|(voy|vamos)\s+a\s+(pensar|revisar|mirar|analizar|consultar|hablar|comentar|estudiar)(lo|la|los|las)'
+        .'|(lo|la|los|las)\s+(pensare|revisare|mirare|analizare|consultare|hablare|comentare|estudiare)'
+        .'|(voy|vamos)\s+a\s+revisar\s+(mi|el|nuestro)\s+presupuesto)'
+        .'(\s+(con\s+calma|con\s+mi\s+(esposo|esposa|pareja|familia|mama|papa|novio|novia|hermano|hermana)))?'
+        .'|((cualquier\s+cosa|luego|despues|mas\s+tarde|ahorita|en\s+un\s+rato)\s+)?(le|te|les)\s+(escribo|aviso|confirmo|cuento|respondo)'
+        .'(\s+(luego|despues|mas\s+tarde|ahorita|en\s+un\s+rato))?'
+        .'|por\s+(la|su|tu)\s+(atencion|ayuda|amabilidad|paciencia|colaboracion|tiempo)'
+        .'|y|pues)\b)*\s*$/u';
+
+    /**
+     * Lo que NO es palabra en lo que queda del mensaje sin la fórmula de
+     * agradecer: todo salvo letras (\p{L}), cifras (\p{N}), espacios y signos
+     * de pregunta. Se cambia por un espacio antes de mirar
+     * {@see self::CORTESIA_PURA}: así los signos y los emojis no cuentan, y
+     * sin propiedades emoji, que el PCRE del servidor (10.39) no conoce. Los
+     * signos de pregunta (¿ ? y sus formas ？ ❓ ❔ ⁇ ⁈ ⁉ ‽) se quedan a
+     * propósito: una pregunta no es cortesía y deja la decisión de PT-17.
+     */
+    private const SIGNOS_Y_EMOJIS = '/[^\p{L}\p{N}\s?¿\x{FF1F}\x{2753}\x{2754}\x{2047}\x{2048}\x{2049}\x{203D}]+/u';
+
+    /**
      * Un FILTRO sobre los planes: para quién, de qué duración, con qué. La
      * lista de los de un mes no contesta «¿qué planes tienen para
      * estudiantes?», y pisaría una respuesta del modelo que sí puede hacerlo.
@@ -1333,6 +1424,12 @@ final class CommercialTurnPolicy
      * Un plan nombrado a secas («¿Cuánto cuesta el Mensual?») no es panorama
      * porque no pide los planes.
      *
+     * Bajo el compilador 9, además, un mensaje que SOLO agradece la lista no
+     * la pide otra vez ({@see self::soloAgradeceLaLista()}: la condición 1 de
+     * PT-15, H8, con la regla invertida de B-2): solo QUITA la lista que la
+     * rama del c9 de PT-17 ({@see self::allowsMixedOverview()}) daba, nunca
+     * la da, y la rama histórica no la mira.
+     *
      * PURA. No cambia {@see self::decide()} ni {@see self::violations()}.
      *
      * @param  array<string,mixed>  $policy  la del turno ({@see self::decide()}), con su `intent`
@@ -1350,7 +1447,7 @@ final class CommercialTurnPolicy
         return preg_match(self::PIDE_PANORAMA, $t) === 1
             && preg_match(self::FILTRO_DE_PLANES, $t) !== 1
             && (self::isCurrentCommercialPolicy($policy)
-                ? self::allowsMixedOverview($inbound, $t)
+                ? self::allowsMixedOverview($inbound, $t) && ! self::soloAgradeceLaLista($t)
                 : preg_match(self::NO_PIDE_EL_PANORAMA, $t) !== 1 && ! self::preguntaOtraCosa($inbound, $t));
     }
 
@@ -1371,6 +1468,25 @@ final class CommercialTurnPolicy
             && preg_match('/\b(lesion\w*|lesione|lastim\w*|duele|dolor\w*|rodilla|espalda|hernia|cirugia|operaron|operacion|fractur\w*|embaraz\w*|medic[oa]s?|enfermedad\w*)\b/u', $normalizado) !== 1
             && preg_match(self::HABLA_DE_VISITA, $normalizado) !== 1
             && (new HumanHandoffAuthority)->peticionDeHumanoEn($inbound) === null;
+    }
+
+    /**
+     * Condición 1 de PT-15 bajo el compilador 9 (H8), REGLA INVERTIDA (B-2 de
+     * la revisión definitiva, 30-11-2026, por decisión del propietario): ¿el
+     * mensaje SOLO agradece la lista? La fórmula de agradecer
+     * ({@see self::GRACIAS_POR_EL_PANORAMA}) y, en todo lo demás, cortesía
+     * pura ({@see self::CORTESIA_PURA}), sin signos ni emojis
+     * ({@see self::SIGNOS_Y_EMOJIS}). Entonces la lista no se repite.
+     * Cualquier otra cosa (pedirla otra vez, sin importar cómo, o preguntar)
+     * deja la decisión de PT-17, y si una expresión fallara, también.
+     */
+    private static function soloAgradeceLaLista(string $normalizado): bool
+    {
+        $resto = preg_replace([self::GRACIAS_POR_EL_PANORAMA, self::SIGNOS_Y_EMOJIS], ' ', $normalizado);
+
+        return preg_match(self::GRACIAS_POR_EL_PANORAMA, $normalizado) === 1
+            && $resto !== null
+            && preg_match(self::CORTESIA_PURA, $resto) === 1;
     }
 
     /**
