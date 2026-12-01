@@ -189,20 +189,25 @@ class UltronCommitStudioStampTest extends TestCase
         }
     }
 
-    public function test_fuera_del_alcance_del_canario_el_sello_lo_dice(): void
+    /**
+     * Antes («sin canario del motor») el commit atendía cualquier conversación y,
+     * con la llave en `canary`, el sello decía `out_of_scope`: dos criterios que no
+     * coincidían. Ahora el commit y el sello leen el mismo (`UltronScope`): una
+     * conversación que el commit atiende está en alcance, y en modo General sin
+     * plaza le corresponde la parte `rest`, aunque la llave sea `canary` (la llave
+     * solo enciende la lectura). Fuera de alcance el commit da 403 y no hay fila
+     * que sellar ({@see UltronCommitTest}).
+     */
+    public function test_en_modo_general_sin_plaza_el_sello_lleva_la_parte_rest(): void
     {
-        // Sin canario del motor el commit atiende cualquier conversación; con la
-        // llave en `canary`, ninguna es «la canaria».
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         config()->set('marketing.ultron.studio_config', Lector::CANARY);
         $cabeza = $this->publica($this->parte(self::VERSION_B), $this->parte(self::VERSION_A));
 
         $this->recorre('ejecutada')->assertOk();
 
-        $this->assertSello(
-            ['v' => 1, 'env' => 'canary', 'state' => Lector::OUT_OF_SCOPE, 'entry' => $cabeza['uuid'], 'seq' => $cabeza['seq'], 'part' => null, 'version' => null, 'contentHash' => null, 'reason' => null],
-            $this->ultimaAccion()->metadata['studio'],
-        );
+        $this->assertSello($this->aplicada($cabeza, Lector::CANARY, 'rest', self::VERSION_A), $this->ultimaAccion()->metadata['studio']);
     }
 
     // ── 2 · Dos commits seguidos no comparten sello ───────────────────────────
@@ -367,7 +372,7 @@ class UltronCommitStudioStampTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
     }
 
     /** Un commit de cada camino que crea fila. */

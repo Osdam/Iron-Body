@@ -29,6 +29,8 @@ class SendMessageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ULTRON encendido: `decide` y `send-message` (remitente `ai`) miran el techo, el freno y el alcance (H4/H5).
+        config()->set('marketing.ultron.enabled', true);
 
         /*
          * El entorno en el que un enlace ES un enlace: pasarela en producción y

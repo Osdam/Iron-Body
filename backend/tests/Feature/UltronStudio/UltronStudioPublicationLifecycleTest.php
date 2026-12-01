@@ -142,7 +142,7 @@ class UltronStudioPublicationLifecycleTest extends TestCase
         $this->assertSame(['v' => 1, 'env' => 'canary', 'state' => 'applied', 'entry' => $fila->uuid, 'seq' => 1, 'part' => 'canary', 'version' => $v->uuid, 'contentHash' => $v->content_hash, 'reason' => null], $sello);
         $this->assertSame('out_of_scope', $this->engineStamp(12345)['state']);
         config(['marketing.ultron.studio_config' => 'all']);
-        $this->assertSame('legacy', $this->engineStamp(12345)['state']);
+        $this->assertSame('legacy', $this->restStamp(12345)['state']);
         config(['marketing.ultron.studio_config' => 'off']);
         $this->assertNull($this->engineStamp(self::CANARY_ID));
 
@@ -226,13 +226,13 @@ class UltronStudioPublicationLifecycleTest extends TestCase
 
         // El motor: el canario y el resto aplican V1.
         $this->assertSame(['applied', 'canary', $v1->uuid], [$this->engineStamp(self::CANARY_ID)['state'], $this->engineStamp(self::CANARY_ID)['part'], $this->engineStamp(self::CANARY_ID)['version']]);
-        $this->assertSame(['applied', 'rest', $v1->uuid], [$this->engineStamp(4242)['state'], $this->engineStamp(4242)['part'], $this->engineStamp(4242)['version']]);
+        $this->assertSame(['applied', 'rest', $v1->uuid], [$this->restStamp(4242)['state'], $this->restStamp(4242)['part'], $this->restStamp(4242)['version']]);
 
         // V2 en canario {V2, V1} y promovida: V1 → RETIRED («Sustituida»).
         $v2 = $this->approvedVersion($ana, $root, 'Segunda');
         $this->publishAs($pub, $v2->uuid)->assertCreated();
         $this->assertSame(['canary' => $v2->uuid, 'rest' => $v1->uuid], $this->headVersions());
-        $this->assertSame($v1->uuid, $this->engineStamp(4242)['version'], 'el resto sigue con V1 mientras V2 está en canario');
+        $this->assertSame($v1->uuid, $this->restStamp(4242)['version'], 'el resto sigue con V1 mientras V2 está en canario');
         $this->stampTurns(3, $v2->uuid, now()->addHour());
         self::at('2026-11-05T17:00:00Z');
         $this->freshSessions();
@@ -569,7 +569,8 @@ class UltronStudioPublicationLifecycleTest extends TestCase
         // Las llaves por defecto, el freno echado y la autora mirando su versión.
         UltronAbort::query()->create(['reason' => UltronAbort::REASON_MANUAL, 'engaged_by' => 'Consola', 'engaged_at' => now()]);
         $this->canary();
-        config(['marketing.ultron.enabled' => true, 'marketing.ultron.canary_conversation_id' => self::CANARY_ID]);
+        config(['marketing.ultron.enabled' => true]);
+        $this->ultronSoloCanaria(self::CANARY_ID);
 
         $vista = $this->previewOf($ana, $v->uuid);
         $this->assertFalse($vista['publishable']);
@@ -742,13 +743,19 @@ class UltronStudioPublicationLifecycleTest extends TestCase
         $mismatch = array_column($f['classification']['mismatches'], 'param');
         config([
             'marketing.ultron.enabled' => $mismatch === [],
-            'marketing.ultron.canary_conversation_id' => $f['engineCanaryConfigured'] ? self::CANARY_ID : null,
             'marketing.ai.driver' => in_array('intent.driver', $f['classification']['engineReadingUnavailable'], true) ? ['lectura rota'] : 'fake',
             'marketing.ultron.studio_config' => $f['engineScope'],
             'ultron_studio.publishing_enabled' => $f['studioPublishingEnabled'],
             'ultron_studio.publishing.lab_gate' => $f['labGate']['mode'],
             'ultron_studio.publishing.window' => $f['window'],
         ]);
+        // El canario del motor: con él, Canarios con su plaza; sin él, el modo General sin plazas (el antiguo «sin canario»).
+        if ($f['engineCanaryConfigured']) {
+            $this->ultronSoloCanaria(self::CANARY_ID);
+        } else {
+            $this->ultronSinAlcance();
+            $this->prepararOperacionesUltronPorDefecto();
+        }
 
         $huella = self::STALE;
         if ($previo !== null) {

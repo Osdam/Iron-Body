@@ -4,6 +4,7 @@ namespace App\Services\UltronStudio;
 
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
+use App\Models\UltronCanarySlot;
 use App\Models\UltronStudio\StudioCanaryNumber;
 use App\Support\Privacy\PhoneFingerprint;
 use Illuminate\Support\Facades\Log;
@@ -11,9 +12,10 @@ use Throwable;
 
 /**
  * ¿Coincide el registro de números canarios con el canario del MOTOR?
- * (contrato H6 §I4.5). SOLO LECTURA: el motor sigue atendiendo solo la
- * conversación canaria configurada en el servidor
- * (`marketing.ultron.canary_conversation_id`), y esto solo lo compara.
+ * (contrato H6 §I4.5). SOLO LECTURA: el motor atiende en Canarios solo las
+ * conversaciones con plaza canaria (`UltronScope`; la canaria de la
+ * configuración ya no se lee), y esto solo lo compara. Con varias plazas, el
+ * veredicto es `unreadable`: compara un solo canario.
  *
  * EL TELÉFONO DEL LEAD CANARIO SOLO EXISTE EN MEMORIA, el tiempo justo para
  * calcular su huella: se lee con dos consultas puntuales (la conversación y su
@@ -64,10 +66,15 @@ final class StudioCanaryCoherence
      */
     public function read(): array
     {
-        $id = self::engineCanaryConversation();
-
         $activos = null;
         $fallo = null;
+        try {
+            $plazas = self::engineCanaryConversations();
+        } catch (Throwable $e) {
+            return self::unreadable($e);
+        }
+        $id = count($plazas) === 1 ? $plazas[0] : null;
+
         try {
             $activos = StudioCanaryNumber::query()
                 ->where('channel', StudioCanaryPhone::CHANNEL_WHATSAPP)
@@ -77,8 +84,14 @@ final class StudioCanaryCoherence
             $fallo = $e;
         }
 
-        if ($id === null) {
+        if ($plazas === []) {
             return self::result(self::NO_ENGINE_CANARY, false, null, $activos);
+        }
+        if ($id === null) {
+            // Varias plazas: esta coherencia compara UN canario con el registro. No se inventa cuál ni se da por buena.
+            Log::warning('ultron_studio.canary_coherence_several_slots', ['slots' => count($plazas)]);
+
+            return self::result(self::UNREADABLE, true, null, $activos);
         }
         if ($fallo !== null) {
             return self::unreadable($fallo);
@@ -165,12 +178,29 @@ final class StudioCanaryCoherence
         return preg_match(PhoneFingerprint::E164_PATTERN, $e164) === 1 ? $e164 : null;
     }
 
-    /** La misma lectura que `StudioCanaryMeasures`: un entero o una cadena de dígitos; si no, sin canario. */
+    /**
+     * Las conversaciones canarias del motor: las de las plazas canarias activas y no suspendidas (la parte `canary` de
+     * `UltronScope`), por número de plaza. Sustituye a la canaria de la configuración, que ya no se lee. Lanza si la
+     * base no responde: quien llama lo traduce a «no se pudo leer».
+     *
+     * @return list<int>
+     */
+    public static function engineCanaryConversations(): array
+    {
+        return UltronCanarySlot::query()->active()->whereNull('suspended_at')->orderBy('slot_no')
+            ->pluck('conversation_id')->map(fn ($id): int => (int) $id)->values()->all();
+    }
+
+    /**
+     * La conversación canaria del motor para los lectores de UNA conversación (esta coherencia y
+     * `StudioCanaryMeasures`): la de la única plaza activa y no suspendida. Null sin plazas o con varias: esas lecturas
+     * comparan o miden un solo canario, y con varios no se inventa cuál.
+     */
     public static function engineCanaryConversation(): ?int
     {
-        $id = config('marketing.ultron.canary_conversation_id');
+        $ids = self::engineCanaryConversations();
 
-        return is_int($id) || (is_string($id) && ctype_digit($id)) ? (int) $id : null;
+        return count($ids) === 1 ? $ids[0] : null;
     }
 
     /** @return array{verdict:string,engineCanaryConfigured:bool,engineHash:?string,activeWhatsapp:?int} */

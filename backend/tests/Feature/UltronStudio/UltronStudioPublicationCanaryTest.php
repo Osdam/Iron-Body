@@ -212,7 +212,8 @@ class UltronStudioPublicationCanaryTest extends TestCase
     {
         $v = $this->inCanary();
         $this->later(25);
-        config(['marketing.ultron.canary_conversation_id' => null]);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
 
         $e = $this->evidenceOf($this->root, $v->uuid);
         $this->assertSame([0, 0], [$e['turns'], $e['stamped']]);

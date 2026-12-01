@@ -55,6 +55,8 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ULTRON encendido: `decide` y `send-message` (remitente `ai`) miran el techo, el freno y el alcance (H4/H5).
+        config()->set('marketing.ultron.enabled', true);
 
         config()->set('automation.internal_secret', self::SECRET);
         config()->set('meta.enabled', false);
@@ -184,7 +186,7 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
             'lead_id' => $this->lead->id, 'channel' => 'whatsapp', 'status' => 'open',
             'ai_enabled' => true, 'human_takeover' => false,
         ]);
-        config()->set('marketing.ultron.canary_conversation_id', $conversation->id);
+        $this->ultronSoloCanaria($conversation->id);
         $message = MarketingMessage::create([
             'conversation_id' => $conversation->id, 'direction' => MarketingMessage::DIRECTION_INBOUND,
             'sender_type' => MarketingMessage::SENDER_LEAD, 'body' => 'cuanto vale el mes?',

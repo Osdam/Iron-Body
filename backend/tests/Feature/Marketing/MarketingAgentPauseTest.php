@@ -516,6 +516,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_ni_frena_por_un_turno_que_corto_la_pausa(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -545,6 +547,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_la_absolucion_de_un_turno_cortado_por_la_pausa_no_cambia_con_otra_pausa(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -576,6 +580,8 @@ class MarketingAgentPauseTest extends TestCase
      */
     public function test_la_marca_del_decide_sobrevive_al_job_que_marca_el_evento_enviado(): void
     {
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
         $m = $this->entrante();
         $evento = $this->abreTurno($m, MarketingAutomationEvent::STATUS_PENDING);
@@ -611,6 +617,8 @@ class MarketingAgentPauseTest extends TestCase
      */
     public function test_la_constancia_sobrevive_al_reintento_que_limpia_el_error_anterior(): void
     {
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
         $m = $this->entrante();
         $evento = $this->abreTurno($m, MarketingAutomationEvent::STATUS_FAILED);
@@ -628,6 +636,8 @@ class MarketingAgentPauseTest extends TestCase
 
     public function test_la_constancia_sobrevive_a_un_error_de_n8n_despues_del_decide(): void
     {
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
         $m = $this->entrante();
         $evento = $this->abreTurno($m, MarketingAutomationEvent::STATUS_PENDING);
@@ -644,6 +654,8 @@ class MarketingAgentPauseTest extends TestCase
 
     public function test_la_constancia_sobrevive_al_fallo_definitivo_del_job(): void
     {
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
         $m = $this->entrante();
         $evento = $this->abreTurno($m, MarketingAutomationEvent::STATUS_PENDING);
@@ -720,6 +732,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_relevado_si_la_pausa_corto_el_que_lo_relevo(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -747,6 +761,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_que_relevo_el_commit_si_la_pausa_corto_el_que_lo_relevo(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -773,6 +789,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_relevado_si_la_pausa_corto_en_el_decide_el_que_lo_relevo(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -797,6 +815,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_relevado_si_la_pausa_retuvo_en_el_job_el_que_lo_relevo(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -822,6 +842,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_relevado_si_la_pausa_retuvo_el_envio_del_que_lo_relevo(): void
     {
         $this->metaEncendido();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -855,6 +877,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_un_corte_de_otra_conversacion_no_absuelve_un_turno_relevado(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -897,6 +921,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_un_turno_que_murio_en_n8n_se_acusa_aunque_la_pausa_cortara_el_siguiente(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -923,6 +949,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_un_turno_relevado_se_acusa_si_el_que_lo_relevo_murio_sin_que_lo_cortara_la_pausa(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m1 = $this->entrante('hola');
@@ -950,6 +978,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_la_pausa_no_absuelve_un_turno_que_murio_en_n8n(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -974,6 +1004,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_un_turno_que_fallo_antes_de_la_pausa_se_acusa_aunque_siga_pausado(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -997,6 +1029,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_la_pausa_no_absuelve_un_turno_que_ya_habia_fallado_antes(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -1017,6 +1051,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_una_pausa_muy_posterior_no_absuelve_un_turno_mudo(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -1041,6 +1077,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_el_vigia_no_acusa_un_turno_lento_cuyo_commit_bloqueo_la_pausa(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -1069,6 +1107,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_con_otro_motivo_ademas_de_la_pausa_manda_el_otro(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();
@@ -1090,6 +1130,8 @@ class MarketingAgentPauseTest extends TestCase
     public function test_sin_pausa_el_mismo_turno_mudo_si_es_un_huerfano(): void
     {
         Http::fake();
+        $this->ultronSoloCanaria($this->conversation->id);
+        // El vigía (UltronTurnWatchdog, bloque B) aún lee la canaria de la configuración: la plaza es la de UltronScope.
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
 
         $m = $this->entrante();

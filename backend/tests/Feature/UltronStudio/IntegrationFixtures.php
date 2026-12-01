@@ -104,7 +104,7 @@ trait IntegrationFixtures
     {
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => $phone, 'name' => 'Prospecto canario']);
         $conversacion = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
-        config(['marketing.ultron.canary_conversation_id' => $conversacion->id]);
+        $this->ultronSoloCanaria($conversacion->id);
 
         return (int) $conversacion->id;
     }

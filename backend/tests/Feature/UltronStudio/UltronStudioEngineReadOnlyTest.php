@@ -539,7 +539,6 @@ class UltronStudioEngineReadOnlyTest extends TestCase
         config([
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => $canario->id,
             'marketing.ultron.studio_config' => 'all',
             'ultron_studio.publishing_enabled' => true,
             'ultron_studio.publishing.lab_gate' => 'waived',
@@ -547,6 +546,7 @@ class UltronStudioEngineReadOnlyTest extends TestCase
             'ultron_studio.publishing.canary_min_hours' => 1,
             'ultron_studio.publishing.canary_min_turns' => 1,
         ]);
+        $this->ultronSoloCanaria($canario);
 
         // Tres versiones aprobadas, de Ana, con la línea base (dice lo que lee el motor).
         $aprobada = function (string $etiqueta) use ($ana, $root): string {
@@ -646,12 +646,12 @@ class UltronStudioEngineReadOnlyTest extends TestCase
         config([
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => $canario->id,
             'marketing.ultron.studio_config' => 'canary',
             'ultron_studio.publishing_enabled' => true,
             'ultron_studio.publishing.lab_gate' => 'waived',
             'ultron_studio.publishing.window' => '',
         ]);
+        $this->ultronSoloCanaria($canario);
         $uuid = (string) $this->createVersion($ana)->assertCreated()->json('data.uuid');
         $avisos = $this->studio('POST', "versions/{$uuid}/submit", $ana)->assertOk()->json('data.warnings');
         $this->studio('POST', "versions/{$uuid}/approve", $root, ['acknowledgedWarnings' => $avisos])->assertOk();
@@ -906,10 +906,10 @@ class UltronStudioEngineReadOnlyTest extends TestCase
         config([
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => 987654321,
             'marketing.ultron.payment_canary_conversation_id' => 555444333,
             'marketing.ultron.webhook_url' => 'https://n8n.ejemplo.test/webhook/ultron',
         ]);
+        $this->ultronSoloCanaria(987654321); // Canarios con la plaza en una conversación que no existe: nadie
         MarketingAgentSetting::query()->whereKey(MarketingAgentSwitch::ROW_ID)->update(['paused' => true, 'paused_at' => now(), 'version' => 3]);
         UltronAbort::query()->create(['reason' => UltronAbort::REASON_MANUAL, 'engaged_by' => 'Consola de prueba', 'engaged_at' => now()]);
         MarketingKnowledgeItem::create(['category' => 'tone', 'key' => 'tone.cercano', 'title' => 'Tono', 'content' => 'Cercano y claro.', 'is_active' => true, 'origin' => MarketingKnowledgeItem::ORIGIN_SERVER]);
@@ -922,7 +922,7 @@ class UltronStudioEngineReadOnlyTest extends TestCase
         // lead (la coherencia lee su teléfono), el espejo de Meta con sus
         // pasadas, retos del OTP, llamadas y la configuración de Twilio y de la
         // sonda; las escrituras del hito encendidas.
-        config(['marketing.ultron.canary_conversation_id' => $conversacion->id]);
+        $this->ultronSoloCanaria($conversacion->id);
         $this->metaConfigured();
         $this->metaCampaign(self::ACCOUNTS[0], '120000000000000387', 'Pauta del recorrido');
         DB::table('trainer_auth_challenges')->insert(['uuid' => (string) Str::uuid(), 'purpose' => 'trainer_login', 'code_hash' => 'x', 'channel' => 'sms',

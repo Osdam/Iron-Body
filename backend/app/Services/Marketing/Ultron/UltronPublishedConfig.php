@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketing\Ultron;
 
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Database\QueryException;
@@ -29,7 +30,8 @@ use Throwable;
  * `describe()`, que llama el Studio y no el commit, la lee con cualquier llave.
  * Desde la Enmienda M-1 (M1-6) la invoca además `decide`, por
  * `Prompts\UltronPromptOffer` y `partFor()`: la misma sentencia, solo con las
- * dos llaves encendidas y solo para la conversación canaria.
+ * dos llaves encendidas y solo para una conversación en alcance
+ * ({@see UltronScope::membership()}).
  *
  * NUNCA LANZA (§A4.3, paso 7). Un turno de ULTRON no puede morir por esto: un
  * 500 del commit no deja fila ni saliente, el vigía lo cuenta como turno mudo y
@@ -285,8 +287,18 @@ final class UltronPublishedConfig
             'env' => self::scope(),
             'head' => $head,
             'parts' => $parts,
-            'canaryConfigured' => config('marketing.ultron.canary_conversation_id') !== null,
+            'canaryConfigured' => $this->canaryRecipients(),
         ];
+    }
+
+    /**
+     * ¿Alguna conversación recibiría hoy la parte `canary`? Una plaza canaria
+     * activa y no suspendida (antes, la canaria de la configuración, que ya no
+     * se lee). Como el resto de `describe()`, un fallo de lectura se propaga.
+     */
+    private function canaryRecipients(): bool
+    {
+        return UltronCanarySlot::query()->active()->whereNull('suspended_at')->exists();
     }
 
     /**
@@ -333,7 +345,7 @@ final class UltronPublishedConfig
                 return [$this->fallback($env, $motivo, $fila, via: $via), null, null];
             }
 
-            return self::resolve($env, $fila, $entrada, $conversationId);
+            return self::resolve($env, $fila, $entrada, $this->membership($conversationId));
         } catch (Throwable $e) {
             return [$this->fallback(
                 $env,
@@ -494,20 +506,22 @@ final class UltronPublishedConfig
     }
 
     /**
-     * La parte que rige para esta conversación (contrato §A4.3, pasos 5 y 6):
-     * la canaria recibe `canary` y, si es null, `rest`; las demás, `rest` solo
-     * con la llave en `all`. «Es la canaria» es el mismo criterio que la puerta
-     * del canario del commit.
+     * La parte que rige para esta conversación (contrato §A4.3, pasos 5 y 6),
+     * según su PERTENENCIA ({@see UltronScope::membership()}), que es el mismo
+     * criterio que la puerta de alcance del commit:
+     *  - con plaza canaria activa, `canary` y, si es null, `rest` (como antes
+     *    la canaria de la configuración);
+     *  - en modo General sin plaza, `rest` (lo que antes daba la llave en
+     *    `all`: la llave ya solo enciende o apaga la lectura);
+     *  - fuera de alcance, `out_of_scope`.
      *
      * @return array{0:array<string,mixed>,1:?stdClass,2:string} [sello, parte aplicada o null, contrato de la entrada]
      */
-    private static function resolve(string $env, stdClass $fila, stdClass $entrada, int $conversationId): array
+    private static function resolve(string $env, stdClass $fila, stdClass $entrada, ?string $pertenencia): array
     {
-        $canario = config('marketing.ultron.canary_conversation_id');
-
-        if ($canario !== null && (int) $canario === $conversationId) {
+        if ($pertenencia === ScopeDecision::PART_CANARY) {
             $parte = $entrada->canary !== null ? self::PART_CANARY : self::PART_REST;
-        } elseif ($env === self::ALL) {
+        } elseif ($pertenencia === ScopeDecision::PART_REST) {
             $parte = self::PART_REST;
         } else {
             return [self::stamp($env, self::OUT_OF_SCOPE, $fila), null, $entrada->contract];
@@ -516,6 +530,16 @@ final class UltronPublishedConfig
         return $entrada->{$parte} === null
             ? [self::stamp($env, self::LEGACY, $fila), null, $entrada->contract]
             : [self::stamp($env, self::APPLIED, $fila, $entrada, $parte), $entrada->{$parte}, $entrada->contract];
+    }
+
+    /**
+     * La pertenencia de la conversación (`canary`, `rest` o null). Del criterio
+     * único, sin caché; nunca lanza (sin estado legible es null: fuera de
+     * alcance, que es el lado cerrado).
+     */
+    private function membership(int $conversationId): ?string
+    {
+        return app(UltronScope::class)->membership($conversationId);
     }
 
     // ── Sello ───────────────────────────────────────────────────────────────

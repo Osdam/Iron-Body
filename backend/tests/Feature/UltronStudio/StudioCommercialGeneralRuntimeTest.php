@@ -218,7 +218,7 @@ final class StudioCommercialGeneralRuntimeTest extends TestCase
             'marketing.ultron.studio_config' => 'canary', 'marketing.ultron.studio_prompts' => 'canary']);
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3000000001', 'status' => MarketingLead::STATUS_NEW]);
         $conversation = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true]);
-        config(['marketing.ultron.canary_conversation_id' => $conversation->id]);
+        $this->ultronSoloCanaria($conversation->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2('c0000000-0000-4000-8000-000000000099',
             ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
         $message = MarketingMessage::create(['conversation_id' => $conversation->id, 'direction' => 'inbound', 'sender_type' => 'lead',

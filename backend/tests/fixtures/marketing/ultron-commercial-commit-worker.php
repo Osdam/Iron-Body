@@ -37,7 +37,8 @@ try {
         'meta.whatsapp_phone_number_id' => '123456', 'marketing.ai.enabled' => true, 'marketing.ai.driver' => 'fake',
         'marketing.inbound.auto_analyze' => false, 'marketing.ultron.payment_links_enabled' => false,
         'marketing.ultron.studio_config' => 'canary', 'marketing.ultron.studio_prompts' => 'canary',
-        'marketing.ultron.canary_conversation_id' => $conversationId, 'automation.rate_limits.marketing_ai' => 100000]);
+        'automation.rate_limits.marketing_ai' => 100000]);
+    // El alcance lo da la plaza canaria que la prueba deja en la base compartida (la variable ya no se lee).
     Http::preventStrayRequests();
     Http::fake(['graph.facebook.com/*' => function ($request) use ($folder, $mode, $conversationId) {
         file_put_contents($folder.'/provider-posts.ndjson', json_encode([

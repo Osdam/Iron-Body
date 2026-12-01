@@ -23,6 +23,7 @@ use App\Services\Marketing\Ultron\UltronDecideService;
 use App\Services\Marketing\Ultron\UltronDraftCheck;
 use App\Services\Marketing\Ultron\UltronDraftDefects;
 use App\Services\Marketing\Ultron\UltronRegenerationNotes;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -142,6 +143,32 @@ class UltronController extends Controller
         }
 
         /*
+         * EL TECHO, EL FRENO Y EL ALCANCE, ANTES DE OFRECER NADA (H4).
+         *
+         * {@see UltronScope::authorizes()} con el estado de AHORA, después de las
+         * puertas de siempre —que dejan la constancia del vigía— y antes de
+         * ofrecer los prompts y de que n8n llame al modelo: con el freno echado,
+         * ULTRON apagado o la conversación fuera de alcance, este turno no
+         * cuesta ni un token. 423 para lo pasajero de la operación (freno,
+         * pausa, estado ilegible) y 403 para lo que no toca (techo, alcance),
+         * con el código. `ineligibleReason()` no cambia: el vigía depende de él.
+         */
+        $alcance = app(UltronScope::class)->authorizes($conversation);
+        if (! $alcance->allowed) {
+            if ($alcance->reason === MarketingAgentSwitch::REASON) {
+                // La pausa llegó entre las dos lecturas: misma constancia que arriba.
+                $this->decide->recordOutcome($message, MarketingAutomationEvent::OUTCOME_AGENT_PAUSED);
+            }
+
+            return response()->json([
+                'ok' => false,
+                'code' => $alcance->reason,
+                'reason' => $alcance->reason,
+                'conversation_id' => (int) $conversation->id,
+            ], self::refusalStatus($alcance->reason));
+        }
+
+        /*
          * NEGOCIACIÓN DE LOS PROMPTS (Enmienda M-1, plan de motores §B.5). El
          * campo es opcional, se lee sin validar y NUNCA produce un 422: un
          * valor desconocido (o de otro tipo) es «no negociado» y la respuesta y
@@ -155,6 +182,15 @@ class UltronController extends Controller
                 is_string($request->input('generation_contract')) ? $request->input('generation_contract') : null),
             ['superseded' => false],
         ));
+    }
+
+    /**
+     * El estado HTTP de un «no» de {@see UltronScope::authorizes()}: 423 si es pasajero y de la operación (el freno,
+     * la pausa o un estado que no se pudo leer); 403 si ULTRON no toca esta conversación (el techo o el alcance).
+     */
+    private static function refusalStatus(string $reason): int
+    {
+        return in_array($reason, ['ultron_aborted', MarketingAgentSwitch::REASON, UltronScope::REASON_UNAVAILABLE], true) ? 423 : 403;
     }
 
     /**

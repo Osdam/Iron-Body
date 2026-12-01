@@ -392,13 +392,15 @@ class UltronStudioMonitorPromptsTest extends TestCase
             ->assertSuccessful();
 
         // Con la llave en `canary` pero sin conversación canaria: ningún turno que mirar, y lo dice.
-        config(['marketing.ultron.studio_prompts' => 'canary', 'marketing.ultron.canary_conversation_id' => null]);
+        config(['marketing.ultron.studio_prompts' => 'canary']);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         [$codigo, $r] = $this->monitor();
         $this->assertSame([0, 'not_watched', 'no_canary', 'canary'], [$codigo, $r['checks']['prompts']['status'], $r['checks']['prompts']['reason'], $r['checks']['prompts']['key']]);
         $this->assertSame(0, Incident::query()->count());
 
         // Y con las dos, alerta: lo de arriba no era que no hubiera nada.
-        config(['marketing.ultron.canary_conversation_id' => self::CANARY_ID]);
+        $this->ultronSoloCanaria(self::CANARY_ID);
         [$codigo, $r] = $this->monitor();
         $this->assertSame([1, ['legacy_drift', 'mismatch']], [$codigo, $r['checks']['prompts']['problems']]);
     }

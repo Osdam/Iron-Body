@@ -72,7 +72,7 @@ class UltronCommercialCommitPostgresConcurrencyTest extends TestCase
             'sender_type' => 'lead', 'body' => '¿Qué planes tienen?', 'meta_message_id' => 'wamid.root.synthetic.'.$number]);
         // Each isolated fixture process has its own explicit approved canary.
         // This is not an assertion that production permits multiple canaries.
-        config(['marketing.ultron.canary_conversation_id' => $conversation->id]);
+        $this->ultronSoloCanaria($conversation->id);
         $decide = $this->postJson('/api/internal/marketing/ai/decide', ['conversation_id' => $conversation->id,
             'message_id' => $message->id, 'prompt_contract' => 'ultron-prompts/1', 'generation_contract' => 'ultron-list-turn/1'],
             ['Authorization' => 'Bearer synthetic-commit-worker-secret'])->assertOk()->json();

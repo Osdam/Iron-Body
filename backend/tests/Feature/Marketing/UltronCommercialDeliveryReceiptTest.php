@@ -28,7 +28,8 @@ class UltronCommercialDeliveryReceiptTest extends TestCase
 
     private function fixture(?string $body = null, array $overrides = []): array
     {
-        config(['marketing.ultron.enabled' => true, 'marketing.ultron.canary_conversation_id' => null,
+        // El antiguo «sin canario» (sin restricción) es el modo General, el estado por defecto de la batería.
+        config(['marketing.ultron.enabled' => true,
             'meta.enabled' => true, 'meta.access_token' => 'synthetic-token', 'meta.app_secret' => 'synthetic-secret',
             'meta.whatsapp_phone_number_id' => '123456']);
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3000000001',
