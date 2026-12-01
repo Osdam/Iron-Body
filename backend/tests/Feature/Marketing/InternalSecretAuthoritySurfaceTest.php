@@ -167,8 +167,9 @@ class InternalSecretAuthoritySurfaceTest extends TestCase
 
     /**
      * LA TERCERA PUERTA DE ULTRON, DE SOLO LECTURA («regenerar antes de
-     * sustituir», ola 4; plan §3 P-8). `ai/check` vive en el mismo grupo, con
-     * el mismo secreto y el mismo limitador: sin secreto, 401. Con secreto pero
+     * sustituir», ola 4; plan §3 P-8). `ai/check` vive bajo el mismo prefijo y
+     * con el mismo secreto, en un grupo con su propio limitador desde la
+     * Enmienda A4-6 del contrato H5: sin secreto, 401. Con secreto pero
      * sin un token de `decide` para ESE par conversación/mensaje, 422
      * `invalid_token` sin detalle. Y con todo en regla no escribe nada: ni una
      * fila, ni un mensaje, ni un cobro. Su seguridad completa la fija

@@ -773,3 +773,19 @@ Siguiendo M1-15 y A49-9, las protecciones 5–8 del H9 ceden documentalmente **s
 | A417-8 | **Riesgo no dispensado:** un agradecimiento con signo que pregunta otra cosa («…, ¿y abren los domingos?») recibe la lista, como en PT-17; unas pocas frases la reciben sin pedirla («mi hermano me los pasa»), como en PT-17. El veto no llega al respaldo. Qué contesta el modelo a quien agradece, ya sin lista: sin medir. El veto de salud está preparado aparte y no se aplica: decisión del propietario. |
 
 **Sello:** [sumas de los documentos](plans/informes-h9/u7-regla-agradecer-1-enmienda.sha256).
+
+## Enmienda A4-18 · Unidad 7: ai/check con su propio cupo, en dos pasos, y el guion de lotes con las llamadas abiertas (30-11-2026)
+
+**Identificador:** `U7-CUPO-AI-CHECK-1`. **Autoridad:** autorización expresa del propietario «Autoriza la preparación y ensayo local del procedimiento alternativo de despliegue, conservando todas las guardas y sin alterar el estado de las llamadas» (29-11-2026, 23:34 UTC), sobre la condición 2 de PT-15 (A4-6 de PT-15, 22 y 23-11-2026); integración y despliegue: «Autorizo continuar con la preparación del PASO 2: 1. Crear el commit 4 con los archivos y la enmienda A4-18 previamente revisados. […] 3. Si todo está en verde, integrar en main sin forzar y subir los commits correspondientes» (01-12-2026, ≈03:00 UTC; sin despliegue: el paso 2 tendrá autorización propia)
+
+| Registro | Alcance y condición |
+|---|---|
+| A418-1 | **Qué pasó:** la condición 2 de PT-15 (revisada el 22 y el 23-11) no se podía desplegar: el único guion que reconstruye rutas y configuración exigía las llamadas cerradas en el código, y están abiertas desde A1 (24-11). |
+| A418-2 | **Alcance cerrado:** la condición 2, en dos pasos. El limitador (`AppServiceProvider.php`, byte a byte el de `a994b050`) entró en el commit 3 y se desplegó con el paso 1 (01-12-2026, `fb7d5a8d`, vía E.1). Este commit trae la clave y la ruta (`config/automation.php` y `routes/marketing.php`, byte a byte las de `a994b050`), sus dos pruebas, el guion de lotes con `--llamadas=abiertas` (huella `7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0`: exige el mismo estado de las llamadas en los dos lados, los ficheros de las constantes fuera del diff, ningún commit de apertura, los envíos cerrados y 0 llamadas vivas, mirado dos veces) y la declaración de llamadas vivas. Seis vinculaciones contra `fb7d5a8d`: `246a6ab552343736d802257369b4e5d2663cdf0ae91e72f5b9ee3b534927e188`. |
+| A418-3 | **Lo que NO cambia:** el estado de las llamadas y de los envíos, el secreto interno y su orden antes del limitador, el limitador común de 120, la URL y el controlador de `ai/check`; sin la opción, el guion se comporta como el revisado. |
+| A418-4 | **Zona de H9:** `config/automation.php` y `routes/marketing.php` (las que ya anunciaban A46-6 y A48-9); `routes/marketing.php` también está en la lista vigilada del WhatsApp de hoy. |
+| A418-5 | **Pruebas:** batería de la candidata con los dos pasos (22 597 pruebas, 0 errores, solo las dos puertas de diff) y batería del commit real antes de integrarlo; ensayo del paso 2 en el banco sobre el paso 1: comprobar, desplegar, volver atrás y desplegar otra vez, los cuatro con 0, sin ningún 5xx en el muestreo continuo de `ai/check`; con los dos pasos juntos, un 500 transitorio en 1 de 4 despliegues, que el orden en dos pasos evita. |
+| A418-6 | **Revisiones:** seguridad del guion y del kit en dos pasos: apto con condiciones (ocho), sin bloqueantes; revisión única final de la unidad 7 (01-12-2026): el paso 2 es correcto en su contenido. |
+| A418-7 | **Riesgo no dispensado:** el guion no protege las demás puertas de voz con la constante abierta (lo cierra la ficha de este lote); un fallo de la comprobación en el servidor dejaría `main` por delante de producción. |
+
+**Sello:** [sumas de los documentos](plans/informes-h9/u7-cupo-ai-check-1-enmienda.sha256).

@@ -1,0 +1,88 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "U7-CUPO-AI-CHECK-1",
+  "status": "AUTHORIZED_INTEGRATION_NO_DEPLOY",
+  "recordedAtUtc": "2026-12-01T03:04:10Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario en la conversación del 30-11-2026 (Bogotá), tras aceptar la regresión real del paso 1 (conversación #991)",
+    "ownerApproved": true,
+    "verbatim": "Claude, confirmo y acepto la regresión real del PASO 1 de Unidad 7. Los tres turnos de la conversación #991 quedan aprobados. Autorizo continuar con la preparación del PASO 2: 1. Crear el commit 4 con los archivos y la enmienda A4-18 previamente revisados. 2. Ejecutar la batería completa sobre el commit real. 3. Si todo está en verde, integrar en main sin forzar y subir los commits correspondientes. 4. Confirmar las guardas después de integrar. 5. Crear y subir el commit de documentación del kit final, incluyendo la corrección de la carpeta temporal y la reversión encadenada. 6. Verificar las huellas, los archivos y las ocho condiciones de seguridad. Sobre Sofía Voice: todavía no hay llamada programada con una hora concreta. No hay autorización para iniciar ninguna llamada. Su prueba se coordinará por separado. No ejecutes todavía el despliegue del PASO 2 ni modifiques producción. Cuando todo esté preparado y verificado, entrégame el reporte de APTO y el procedimiento exacto para autorizar el último despliegue de Unidad 7.",
+    "scope": "Commit 4 de la unidad 7 con su enmienda A4-18 en cierre/u7-sobre-c9; batería sobre el commit real; integración en main sin forzar y subida; commit del kit final en la rama de documentación. Fuera: el despliegue del paso 2 (autorización propia), producción y cualquier llamada."
+  },
+  "origin": "La condición 2 de PT-15 (revisada el 22 y el 23-11-2026) no se podía desplegar: el único guion que reconstruye rutas y configuración exigía las llamadas cerradas en el código, abiertas desde el 24-11 (A1 de la voz). El limitador se registró en el paso 1 (commit 3, desplegado el 01-12-2026).",
+  "baseCommit": "fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+  "bindings": [
+    {
+      "path": "backend/config/automation.php",
+      "class": "configuración",
+      "new": false,
+      "beforeSha256": "d4416a8fba4feff611f1e2fb961f13cab2a9eed3e69cab92689859cfbae8de7e",
+      "beforeSource": "git:fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "afterSha256": "9c8078beed5229befab7dbacd5ddf668a58659df74adc83dfcdbaff906626c0e",
+      "afterBytes": 3949
+    },
+    {
+      "path": "backend/routes/marketing.php",
+      "class": "rutas",
+      "new": false,
+      "beforeSha256": "64f6df3fd0690ba457cf2d504453a1effffc0713a7fa16be93fc162849580362",
+      "beforeSource": "git:fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "afterSha256": "ce0f048be87fb5423fcba293fca1368843c2626fe6880769ce2976830144c3a7",
+      "afterBytes": 23239
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/LimitadoresInternosTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "7487e889d6acc0925f80b2625ec08553357072295d99c9f100a51470492abe87",
+      "beforeSource": "git:fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "afterSha256": "e35ef574b0cbaff2b25f31037ec7fa9a145513cfd02ab358cb9511f3a9bbcfd7",
+      "afterBytes": 8069
+    },
+    {
+      "path": "backend/tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php",
+      "class": "prueba",
+      "new": false,
+      "beforeSha256": "52c5c2d39b608e9fae7b146192d82d079075769f34f4aa11ae9ef61e36732705",
+      "beforeSource": "git:fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "afterSha256": "9fa12d9c7d6e0c9f9fbb0e6f788b411e5ebaca8d371489844fd3d32720282b69",
+      "afterBytes": 14616
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/deploy-cierre-lote.sh",
+      "class": "operación",
+      "new": false,
+      "beforeSha256": "db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a",
+      "beforeSource": "git:fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad",
+      "afterSha256": "7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0",
+      "afterBytes": 111201
+    },
+    {
+      "path": "backend/docs/ultron-studio/ops/cierre-lotes/pt-15/sin-filas.txt",
+      "class": "operación",
+      "new": true,
+      "beforeSha256": null,
+      "beforeSource": null,
+      "afterSha256": "5effdfc469b4f06c5b241002fe315d124bfa412818fe600b0fc14f3a7f78d9c0",
+      "afterBytes": 504
+    }
+  ],
+  "allBindingsCanonicalSha256": "246a6ab552343736d802257369b4e5d2663cdf0ae91e72f5b9ee3b534927e188",
+  "h9ProtectedZone": [
+    "backend/config/automation.php",
+    "backend/routes/marketing.php"
+  ],
+  "identitiesUnchanged": {
+    "compiledBundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505",
+    "compiler": 9,
+    "model": "gpt-4.1-mini",
+    "promptVersion": "motor-S3-c9-2026-11-25.8",
+    "publishedCanaryVersion": "d11d7485-29aa-464a-a639-c91347653446",
+    "n8nPublishedWorkflow": "PT17C9S3C1e01463 (sin cambio)"
+  },
+  "verdict": "Unidad 7: APTO para integración, paso 1 y paso 2 (01-12-2026, 00:55 UTC), tras la revisión única final y la reproducción exacta de su medición de B-U1. Paso 1 desplegado (fb7d5a8d, 01-12-2026 02:32 UTC) y regresión real aceptada por el propietario (conversación #991).",
+  "notDispensed": [
+    "No concede el despliegue del paso 2: tiene autorización propia, con las ocho condiciones de seguridad.",
+    "La puerta de diff del H9 queda en FAIL en la rama y pasa sobre main."
+  ]
+}
