@@ -128,7 +128,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_an_eligible_canary_inbound_is_marked_read_and_shows_typing(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $m = $this->entrante('me interesa, cómo empiezo?');
         $this->assertNotNull($this->emitir($m), 'el turno nace');
@@ -145,7 +145,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_the_signal_uses_the_real_inbound_wamid(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $m = $this->entrante();
         $this->emitir($m);
@@ -162,7 +162,7 @@ class UltronPresenceTest extends TestCase
     /** Un entrante sin wamid (la simulación, la suite) no es un fallo: no hay nada que marcar. */
     public function test_an_inbound_without_a_wamid_signals_nothing_and_still_opens_its_turn(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $m = $this->entrante('hola', null);
 
@@ -187,10 +187,10 @@ class UltronPresenceTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('puertasQueNoDejanPasar')]
     public function test_nobody_sees_typing_for_a_turn_that_will_not_be_answered(string $puerta): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         match ($puerta) {
-            'not_canary_conversation' => config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 77),
+            'not_canary_conversation' => $this->ultronSoloCanaria($this->conversation->id + 77),
             'do_not_contact' => $this->lead->forceFill(['do_not_contact' => true])->save(),
             'human_takeover' => $this->conversation->forceFill(['human_takeover' => true, 'human_takeover_source' => 'manual'])->save(),
             'ai_disabled' => $this->conversation->forceFill(['ai_enabled' => false])->save(),
@@ -204,7 +204,7 @@ class UltronPresenceTest extends TestCase
     /** Con el freno puesto tampoco: parar significa parar, también lo visible. */
     public function test_with_the_brake_on_there_is_no_typing(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         app(\App\Services\Marketing\Ultron\UltronAbortLatch::class)
             ->engage(\App\Models\UltronAbort::REASON_MANUAL, 'prueba');
 
@@ -216,7 +216,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_a_redelivered_inbound_does_not_signal_twice(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $m = $this->entrante();
         $this->emitir($m);
@@ -230,7 +230,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_each_inbound_signals_once_and_only_for_itself(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $primero = $this->entrante('hola', 'wamid.UNO');
         $segundo = $this->entrante('mejor dime precios', 'wamid.DOS');
@@ -247,7 +247,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_a_failing_meta_never_silences_the_turn(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->metaResponde(500, ['error' => ['code' => 131000, 'message' => 'internal']]);
 
         $m = $this->entrante();
@@ -266,7 +266,7 @@ class UltronPresenceTest extends TestCase
     /** Ni una excepción de transporte: ni siquiera eso puede tumbar el turno. */
     public function test_a_transport_failure_never_silences_the_turn(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->metaRevienta();
 
         $this->assertNotNull($this->emitir($this->entrante()));
@@ -276,7 +276,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_the_signal_creates_no_outbound_no_action_and_no_payment(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $this->emitir($this->entrante());
 
@@ -294,7 +294,7 @@ class UltronPresenceTest extends TestCase
      */
     public function test_there_is_no_artificial_delay(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $desde = microtime(true);
         $this->emitir($this->entrante());
@@ -318,7 +318,7 @@ class UltronPresenceTest extends TestCase
 
     public function test_the_turn_records_what_was_attempted_and_when(): void
     {
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
 
         $m = $this->entrante();
         $this->emitir($m);

@@ -11,9 +11,11 @@ use App\Services\Marketing\MarketingKnowledgeBaseService;
 use App\Services\Marketing\SalesAiConfig;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronPublishedConfig;
+use App\Services\Marketing\Ultron\UltronScope;
 use Closure;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -192,8 +194,14 @@ final class StudioEngineReadings
             },
             'rules.paymentLinksEnabled' => static fn (): bool => (bool) config('marketing.ultron.payment_links_enabled', false),
             'governance.enabled' => static fn (): bool => (bool) config('marketing.ultron.enabled', false),
-            // Si hay canario, nunca cuál: el mismo criterio que el emisor y Mercadeo.
-            'governance.canaryOnly' => static fn (): bool => config('marketing.ultron.canary_conversation_id') !== null,
+            // ¿El alcance es Canarios? Del criterio único del motor (`UltronScope`), nunca qué conversaciones: fuera
+            // del modo General activo, solo las plazas. Sin la fila de ajustes legible, la lectura no está disponible.
+            'governance.canaryOnly' => static function (): bool {
+                $alcance = app(UltronScope::class);
+                $ajustes = $alcance->settings() ?? throw new RuntimeException(UltronScope::REASON_UNAVAILABLE);
+
+                return ! $alcance->generalActive($ajustes);
+            },
             // El orden con el que el motor ofrece: la insignia primero y luego `sort_order`.
             'strategy.offerPriority' => static fn (): array => Plan::sellable()
                 ->orderByDesc('is_recommended')

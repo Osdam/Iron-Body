@@ -125,7 +125,7 @@ class StudioLabEngineCheckParityTest extends TestCase
         ]);
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150539001', 'meta_user_id' => '573150539001', 'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $this->conversation = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2(self::VERSION, ['persona.tone' => 'profesional', 'persona.maxChars' => 200]), null);
     }
 
@@ -310,7 +310,7 @@ class StudioLabEngineCheckParityTest extends TestCase
     {
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150539777', 'meta_user_id' => '573150539777', 'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $this->conversation = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
         $m = $this->entrante($entrante);
         $token = $this->historicalToken($m);
         $critic = ['verdict' => $veredicto === 'pass' ? 'pass' : 'fail', 'attempt' => $veredicto === 'pass' ? 1 : 3, 'score' => $veredicto === 'pass' ? 0.9 : 0.2, 'notes' => '', 'issues' => $veredicto === 'veto' ? ['naturalness', 'factuality'] : [], 'hard_fail' => $veredicto === 'grave' ? 'customer_misfit' : null];

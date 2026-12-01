@@ -171,7 +171,7 @@ class StrategyHintsListTurnTest extends TestCase
         $n = str_pad((string) (++$this->conversationId), 3, '0', STR_PAD_LEFT);
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150542'.$n, 'meta_user_id' => '573150542'.$n, 'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $c = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
-        config()->set('marketing.ultron.canary_conversation_id', $c->id);
+        $this->ultronSoloCanaria($c->id);
         if ($this->conversationId === 1) {
             $this->publicaEntrada('ultron-engine-config/2', self::parteV2(self::VERSION, self::GOBERNADO), null);
         }

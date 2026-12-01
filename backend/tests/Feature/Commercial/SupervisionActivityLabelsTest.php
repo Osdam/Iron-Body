@@ -183,7 +183,7 @@ class SupervisionActivityLabelsTest extends TestCase
         config()->set('marketing.ultron.enabled', true);
         config()->set('marketing.ultron.webhook_url', 'https://n8n.prueba.test/webhook/ultron');
         config()->set('automation.webhook_secret', 'secreto-de-prueba-no-real');
-        config()->set('marketing.ultron.canary_conversation_id', (int) $this->conversation->id);
+        $this->ultronSoloCanaria((int) $this->conversation->id);
         $this->assertSame([$ultron, $equipo], [$fila($this->conversation->id)['reason'], $fila($otra->id)['reason']], 'en canario: una la lleva ULTRON y la otra, el equipo');
 
         // I-1b: al alcance de ULTRON no es «la lleva ULTRON». El canario tomado A MANO por el equipo no lo atiende.
@@ -192,7 +192,8 @@ class SupervisionActivityLabelsTest extends TestCase
         $this->assertSame([$noAtiende, $equipo], [$fila($this->conversation->id)['reason'], $fila($otra->id)['reason']], 'el canario tomado a mano');
         $this->conversation->forceFill(['human_takeover' => false, 'human_takeover_source' => null])->save();
 
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         $this->assertSame([$ultron, $ultron], [$fila($this->conversation->id)['reason'], $fila($otra->id)['reason']], 'ULTRON en todas');
 
         // Y con ULTRON en todas, una de Instagram deja la misma fila y ULTRON no la atiende.

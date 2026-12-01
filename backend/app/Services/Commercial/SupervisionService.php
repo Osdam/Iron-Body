@@ -4,8 +4,10 @@ namespace App\Services\Commercial;
 
 use App\Models\CommercialApproval;
 use App\Models\MarketingConversation;
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Meta\MetaAuthService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -92,17 +94,26 @@ class SupervisionService
             if (trim((string) config('marketing.ultron.webhook_url')) === '' || (string) config('automation.webhook_secret') === '') {
                 return ['status' => 'ultron_unconfigured', 'responds' => false, 'label' => 'ULTRON está encendido, pero le falta la conexión con n8n: no responde', 'short' => 'ULTRON sin conexión'];
             }
-            $canario = config('marketing.ultron.canary_conversation_id');
-            if ($canario === null) {
+            // El alcance, del criterio único (`UltronScope`): modo General, o Canarios con sus plazas. Sin estado
+            // legible no se afirma nada.
+            $alcance = app(UltronScope::class);
+            $ajustes = $alcance->settings();
+            if ($ajustes === null) {
+                return self::WHO_UNKNOWN;
+            }
+            if ($alcance->generalActive($ajustes)) {
                 return ['status' => 'ultron_all', 'responds' => true, 'label' => 'ULTRON responde en todas las conversaciones', 'short' => 'ULTRON activo'];
             }
-            // Un canario que no es una conversación (0, un texto, una que no existe) no deja pasar a nadie: el emisor
-            // compara el id de cada conversación con ese valor. Decir «responde» sería falso.
-            if ((int) $canario <= 0 || ! DB::table('marketing_conversations')->where('id', (int) $canario)->exists()) {
-                return ['status' => 'ultron_canary_missing', 'responds' => false, 'label' => 'ULTRON está en canario, pero su conversación de prueba no existe: no responde a nadie', 'short' => 'Canario mal configurado'];
+            // En Canarios solo responde donde hay plaza activa y no suspendida. Sin ninguna, no responde a nadie:
+            // decir «responde» sería falso.
+            $plazas = count($this->canarySlotConversations());
+            if ($plazas === 0) {
+                return ['status' => 'ultron_canary_missing', 'responds' => false, 'label' => 'ULTRON está en canario, pero no tiene ninguna conversación con plaza: no responde a nadie', 'short' => 'Canario mal configurado'];
             }
 
-            return ['status' => 'ultron_canary', 'responds' => true, 'label' => 'ULTRON responde solo en la conversación de prueba (canario)', 'short' => 'ULTRON · solo canario'];
+            return $plazas === 1
+                ? ['status' => 'ultron_canary', 'responds' => true, 'label' => 'ULTRON responde solo en la conversación de prueba (canario)', 'short' => 'ULTRON · solo canario']
+                : ['status' => 'ultron_canary', 'responds' => true, 'label' => 'ULTRON responde solo en las '.$plazas.' conversaciones con plaza canaria', 'short' => 'ULTRON · solo canarios'];
         }
 
         return $ejecuta
@@ -127,11 +138,28 @@ class SupervisionService
             && ! ($c->human_takeover && $c->human_takeover_source === 'manual');
     }
 
-    private function canaryIsAttended(): bool
+    /** Cuántas conversaciones con plaza canaria atiende ULTRON ahora mismo, con las barreras de {@see ultronAttends()}. */
+    private function canaryAttendedCount(): int
     {
-        return $this->ultronAttends(
-            MarketingConversation::query()->with('lead')->find((int) config('marketing.ultron.canary_conversation_id')),
-        );
+        $ids = $this->canarySlotConversations();
+        if ($ids === []) {
+            return 0;
+        }
+
+        return MarketingConversation::query()->with('lead')->whereIn('id', $ids)->get()
+            ->filter(fn (MarketingConversation $c): bool => $this->ultronAttends($c))->count();
+    }
+
+    /**
+     * Las conversaciones con plaza canaria activa y no suspendida (la parte `canary` de `UltronScope`), por número de
+     * plaza. Sustituye a la canaria de la configuración, que ya no se lee.
+     *
+     * @return list<int>
+     */
+    private function canarySlotConversations(): array
+    {
+        return UltronCanarySlot::query()->active()->whereNull('suspended_at')->orderBy('slot_no')
+            ->pluck('conversation_id')->map(fn ($id): int => (int) $id)->values()->all();
     }
 
     /**
@@ -188,7 +216,11 @@ class SupervisionService
 
         return match ($quien['status']) {
             'ultron_all' => ['mode' => 'all', 'conversation' => null],
-            'ultron_canary' => ['mode' => 'one', 'conversation' => (int) config('marketing.ultron.canary_conversation_id')],
+            // Con una plaza, esa conversación. Con varias, la línea de tiempo todavía no sabe leer una lista: `unknown`
+            // (no dice nada falso) hasta que el controlador lo aprenda.
+            'ultron_canary' => count($plazas = $this->safe(fn () => $this->canarySlotConversations(), [])) === 1
+                ? ['mode' => 'one', 'conversation' => $plazas[0]]
+                : ['mode' => 'unknown', 'conversation' => null],
             'off', 'paused', 'brake', 'ultron_unconfigured', 'ultron_canary_missing' => ['mode' => 'none', 'conversation' => null],
             default => ['mode' => 'unknown', 'conversation' => null],
         };
@@ -369,7 +401,7 @@ class SupervisionService
 
             $atiende = match ($quien['status']) {
                 'ultron_all' => $this->countAttendedByUltron(),
-                'ultron_canary' => $this->canaryIsAttended() ? 1 : 0,
+                'ultron_canary' => $this->canaryAttendedCount(),
                 // El agente anterior no está en uso: se deja su aproximación de siempre (las que nadie ha tomado).
                 'legacy_auto' => (int) ($row->by_ai ?? 0),
                 default => 0,

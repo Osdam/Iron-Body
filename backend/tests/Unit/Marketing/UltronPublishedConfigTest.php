@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Marketing;
 
+use App\Models\MarketingConversation;
+use App\Models\MarketingLead;
 use App\Services\Marketing\Ultron\UltronPublishedConfig as Lector;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
@@ -113,8 +115,23 @@ class UltronPublishedConfigTest extends TestCase
     {
         parent::setUp();
         config()->set('app.key', self::K1);
-        config()->set('marketing.ultron.canary_conversation_id', self::CANARIO);
+        $this->ultronSoloCanaria($this->conversacionConId(self::CANARIO));
         config()->set('marketing.ultron.studio_config', Lector::ALL);
+    }
+
+    /**
+     * Una conversación con ESE id (y su prospecto), para darle plaza canaria: el alcance vive en la base y la plaza
+     * apunta a una conversación real. Si ya existe, la devuelve.
+     */
+    private function conversacionConId(int $id): MarketingConversation
+    {
+        $existente = MarketingConversation::query()->find($id);
+        if ($existente !== null) {
+            return $existente;
+        }
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3'.str_pad((string) ($id % 1000000000), 9, '0', STR_PAD_LEFT), 'name' => 'Prospecto '.$id]);
+
+        return MarketingConversation::query()->forceCreate(['id' => $id, 'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
     }
 
     // ── 0 · El fixture del contrato ───────────────────────────────────────────
@@ -152,7 +169,16 @@ class UltronPublishedConfigTest extends TestCase
     {
         config()->set('app.key', $caso['appKey']);
         config()->set('marketing.ultron.studio_config', $caso['env']);
-        config()->set('marketing.ultron.canary_conversation_id', $caso['canaryConversationId']);
+        // El estado equivalente al del fixture (la canaria de la configuración y la llave): la canaria es su plaza; sin
+        // canaria, ninguna plaza; y la llave `all` (el resto recibía `rest`) es el modo General, que conserva la plaza.
+        if ($caso['canaryConversationId'] !== null) {
+            $this->ultronSoloCanaria($this->conversacionConId($caso['canaryConversationId']));
+        } else {
+            $this->ultronSinAlcance();
+        }
+        if ($caso['env'] === Lector::ALL) {
+            $this->prepararOperacionesUltronPorDefecto();
+        }
 
         if (($h = $caso['head']) !== null) {
             if ($h['engineContract'] !== Lector::CONTRACT) {
@@ -316,8 +342,13 @@ class UltronPublishedConfigTest extends TestCase
         $fila = $this->publica(...$partes);
 
         config()->set('marketing.ultron.studio_config', $env);
+        // El estado equivalente al de antes (la canaria de la configuración y la llave): «sin canario» es sin plazas, y
+        // la llave `all` (el resto recibe `rest`) es el modo General, que conserva la plaza de la canaria.
         if ($conversacion === 'sin canario') {
-            config()->set('marketing.ultron.canary_conversation_id', null);
+            $this->ultronSinAlcance();
+        }
+        if ($env === Lector::ALL) {
+            $this->prepararOperacionesUltronPorDefecto();
         }
         $id = $conversacion === 'la canaria' ? self::CANARIO : self::OTRA;
 
@@ -718,6 +749,23 @@ class UltronPublishedConfigTest extends TestCase
             });
             $this->assertSame(Lector::LEGACY, (new Lector)->forConversation(self::CANARIO)['state']);
 
+            // El alcance también vive en la base (`UltronScope`): en esta conexión vacía, el mismo estado que el de la
+            // batería, Canarios con la plaza de la canaria (solo las columnas que lee el criterio).
+            Schema::create('marketing_agent_settings', function (Blueprint $t): void {
+                $t->id();
+                $t->boolean('paused')->default(false);
+                $t->string('scope', 16)->default('canary');
+                $t->timestamp('general_activated_at')->nullable();
+            });
+            Schema::create('ultron_canary_slots', function (Blueprint $t): void {
+                $t->id();
+                $t->unsignedBigInteger('conversation_id');
+                $t->timestamp('suspended_at')->nullable();
+                $t->timestamp('released_at')->nullable();
+            });
+            DB::table('marketing_agent_settings')->insert(['id' => 1, 'paused' => false, 'scope' => 'canary']);
+            DB::table('ultron_canary_slots')->insert(['conversation_id' => self::CANARIO]);
+
             $uuid = (string) Str::uuid();
             $json = self::canonico($this->documento($uuid, 1, $this->parte(self::VERSION_B), null));
             DB::table(self::TABLA)->insert(['uuid' => $uuid, 'seq' => 1, 'engine_contract' => Lector::CONTRACT, 'effective_json' => $json, 'effective_hash' => hash('sha256', $json), 'signature' => Lector::signatureFor($json)]);
@@ -761,7 +809,8 @@ class UltronPublishedConfigTest extends TestCase
         ], $descripcion);
         $this->assertStringNotContainsString((string) self::CANARIO, json_encode($descripcion), 'el id del canario no sale');
 
-        config()->set('marketing.ultron.canary_conversation_id', null);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         $this->assertFalse((new Lector)->describe()['canaryConfigured']);
     }
 

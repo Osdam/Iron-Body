@@ -719,8 +719,15 @@ final class StudioPublications
         $canario = false;
         $cabeza = ['state' => 'none', 'reason' => null, 'contract' => null, 'part' => null];
         if ($llave === StudioEngineReadings::PROMPTS_CANARY && $alcance !== StudioPublishing::SCOPE_OFF) {
-            $lectura = $this->engine->only(['governance.canaryOnly'])['params']['governance.canaryOnly'];
-            $canario = ($lectura['available'] ?? false) === true && ($lectura['value'] ?? null) === true;
+            // ¿Hay a quién ofrecerle la parte del canario? Una plaza canaria activa y no suspendida, como la que pide
+            // `UltronPromptOffer` (Centro de Operaciones). Antes era `governance.canaryOnly`, que valía lo mismo que
+            // «hay canario configurado»; ahora ese dato es el modo (Canarios), no si alguien tiene plaza. Sin poder
+            // leer las plazas, nadie.
+            try {
+                $canario = StudioCanaryCoherence::engineCanaryConversations() !== [];
+            } catch (Throwable) {
+                $canario = false;
+            }
             if ($canario) {
                 $cabeza = self::offerHead($this->head());
             }

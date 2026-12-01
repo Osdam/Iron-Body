@@ -632,9 +632,9 @@ class UltronStudioLabNoEngineEffectsTest extends TestCase
         config([
             'marketing.ultron.enabled' => true,
             'marketing.ultron.payment_links_enabled' => false,
-            'marketing.ultron.canary_conversation_id' => 987654321,
             'marketing.ultron.webhook_url' => 'https://n8n.ejemplo.test/webhook/ultron',
         ]);
+        $this->ultronSoloCanaria(987654321); // Canarios con la plaza en una conversación que no existe: nadie
         MarketingAgentSetting::query()->whereKey(MarketingAgentSwitch::ROW_ID)->update(['paused' => true, 'paused_at' => now(), 'version' => 3]);
         UltronAbort::query()->create(['reason' => UltronAbort::REASON_MANUAL, 'engaged_by' => 'Consola de prueba', 'engaged_at' => now()]);
         MarketingKnowledgeItem::create(['category' => 'tone', 'key' => 'tone.cercano', 'title' => 'Tono', 'content' => 'Cercano y claro.', 'is_active' => true, 'origin' => MarketingKnowledgeItem::ORIGIN_SERVER]);

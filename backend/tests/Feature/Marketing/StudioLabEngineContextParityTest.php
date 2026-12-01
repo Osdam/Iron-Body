@@ -383,7 +383,7 @@ class StudioLabEngineContextParityTest extends TestCase
         $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150539555', 'meta_user_id' => '573150539555', 'name' => 'Prospecto', 'status' => MarketingLead::STATUS_NEW]);
         $c = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true, 'human_takeover' => false]);
         $this->conversationId = (int) $c->id;
-        config()->set('marketing.ultron.canary_conversation_id', $c->id);
+        $this->ultronSoloCanaria($c->id);
         $this->publicaEntrada('ultron-engine-config/2', self::parteV2(self::VERSION, self::GOBERNADO), null);
         $ultimo = null;
         foreach ($turnos as $i => $t) {

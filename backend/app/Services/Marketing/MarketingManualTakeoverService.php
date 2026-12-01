@@ -5,6 +5,9 @@ namespace App\Services\Marketing;
 use App\Models\MarketingAiAction;
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
+use App\Services\Observability\ChannelLog;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,6 +53,17 @@ class MarketingManualTakeoverService
      *                     demás mientras dure.
      *   RELEASED_TO_AI  — ni lo uno ni lo otro: la atiende el agente.
      */
+    /**
+     * El cerrojo de la conversación (el de la ingesta y el commit). El relevo es una escritura corta: lo tiene unos
+     * milisegundos; la espera cubre un commit en curso, que lo retiene unos segundos.
+     */
+    public const LOCK_TTL_SECONDS = 30;
+
+    public const LOCK_WAIT_SECONDS = 15;
+
+    /** @param  int  $lockWaitSeconds  la espera del cerrojo; solo las pruebas la acortan */
+    public function __construct(private readonly int $lockWaitSeconds = self::LOCK_WAIT_SECONDS) {}
+
     public const HUMAN_REQUIRED = 'HUMAN_REQUIRED';
 
     public const HUMAN_ACTIVE = 'HUMAN_ACTIVE';
@@ -76,9 +90,41 @@ class MarketingManualTakeoverService
         return self::RELEASED_TO_AI;
     }
 
-    /** Pausa la IA por acción manual de un asesor/administrador. */
+    /**
+     * Pausa la IA por acción manual de un asesor/administrador.
+     *
+     * Bajo el cerrojo `marketing:conversation:{id}`, el mismo de la ingesta y del
+     * commit de ULTRON (H7): el relevo se escribe entre dos turnos, nunca en mitad
+     * de uno. Un commit que ya tiene el cerrojo termina antes y el siguiente ve el
+     * relevo; sin el cerrojo, el relevo podía quedar entre las puertas del commit
+     * y su envío. El cerrojo NO es reentrante: quien ya lo tenga llama a
+     * {@see takeoverHoldingLock()}.
+     *
+     * Si no llega en la espera, no se escribe nada y lanza
+     * {@see ConversationBusyException} (409 `conversation_busy`, nunca un 500).
+     *
+     * @throws ConversationBusyException
+     */
     public function takeover(MarketingConversation $conversation, ?int $adminId, ?string $reason = null): MarketingConversation
     {
+        try {
+            return Cache::lock(self::conversationLock((int) $conversation->id), self::LOCK_TTL_SECONDS)
+                ->block($this->lockWaitSeconds, fn () => $this->takeoverHoldingLock($conversation, $adminId, $reason));
+        } catch (LockTimeoutException $e) {
+            // Un turno en curso tiene la conversación: no se ha escrito nada. Un 409 claro, nunca un 500.
+            ChannelLog::warning('marketing.takeover.conversation_busy', ['conversation_id' => (int) $conversation->id]);
+
+            throw new ConversationBusyException((int) $conversation->id, $e);
+        }
+    }
+
+    /**
+     * El relevo, para quien YA tiene el cerrojo de la conversación. Relee la fila: el relevo se escribe sobre el
+     * estado de ahora, no sobre el que traía quien llama.
+     */
+    public function takeoverHoldingLock(MarketingConversation $conversation, ?int $adminId, ?string $reason = null): MarketingConversation
+    {
+        $conversation->refresh();
         $conversation->forceFill([
             'human_takeover' => true,
             'human_takeover_source' => 'manual',
@@ -97,6 +143,12 @@ class MarketingManualTakeoverService
         ]);
 
         return $conversation;
+    }
+
+    /** El nombre del cerrojo de la conversación: el mismo que la ingesta (`ProcessMetaWebhookEvent`) y el commit. */
+    public static function conversationLock(int $conversationId): string
+    {
+        return 'marketing:conversation:'.$conversationId;
     }
 
     /**

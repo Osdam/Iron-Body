@@ -333,10 +333,11 @@ class UltronStudioPublicationPromptsTest extends TestCase
         config(['marketing.ultron.studio_config' => 'off']);
         $comparar('sello apagado');
         $this->assertSame('studio_config_off', $this->decideOffer()['reason']);
-        config(['marketing.ultron.studio_config' => 'canary', 'marketing.ultron.canary_conversation_id' => null]);
+        config(['marketing.ultron.studio_config' => 'canary']);
+        $this->ultronSinAlcance(); // Canarios sin plazas: el antiguo «sin canario», nadie recibe la parte del Studio
         $comparar('sin canario');
         $this->assertSame('out_of_scope', $this->decideOffer()['reason']);
-        config(['marketing.ultron.canary_conversation_id' => self::CANARY_ID]);
+        $this->ultronSoloCanaria(self::CANARY_ID);
 
         // Una cabeza firmada con otra clave (la cadena es de solo inserción: se
         // siembra encima): el mismo motivo por los dos lados.
@@ -383,7 +384,8 @@ class UltronStudioPublicationPromptsTest extends TestCase
         }
 
         // Sin canario configurado, ningún turno.
-        config(['marketing.ultron.canary_conversation_id' => null]);
+        $this->ultronSinAlcance();
+        $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
         $this->assertSame([], $this->statusPrompts()['lastTurns']);
     }
 

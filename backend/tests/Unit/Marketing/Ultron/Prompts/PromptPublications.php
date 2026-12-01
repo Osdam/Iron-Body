@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Marketing\Ultron\Prompts;
 
+use App\Models\MarketingConversation;
+use App\Models\MarketingLead;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler;
 use App\Services\Marketing\Ultron\UltronDecideToken;
 use App\Services\Marketing\Ultron\UltronPublishedConfig as Lector;
@@ -21,6 +23,21 @@ use Illuminate\Support\Str;
  */
 trait PromptPublications
 {
+    /**
+     * Una conversación con ESE id (y su prospecto), para darle plaza canaria: el alcance vive en la base y la plaza
+     * apunta a una conversación real. Si ya existe, la devuelve.
+     */
+    protected function conversacionConId(int $id): MarketingConversation
+    {
+        $existente = MarketingConversation::query()->find($id);
+        if ($existente !== null) {
+            return $existente;
+        }
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3'.str_pad((string) ($id % 1000000000), 9, '0', STR_PAD_LEFT), 'name' => 'Prospecto '.$id]);
+
+        return MarketingConversation::query()->forceCreate(['id' => $id, 'lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open']);
+    }
+
     private int $seqDeLaCadena = 0;
 
     /** @return array<string,mixed> una parte `/1` */

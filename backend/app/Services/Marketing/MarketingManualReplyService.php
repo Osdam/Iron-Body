@@ -31,6 +31,8 @@ class MarketingManualReplyService
     /**
      * @param  array<int,int>  $attachmentIds  Borradores ya subidos, en el orden en que deben llegar.
      * @return array{ok:bool,dispatch:array,dispatches:array<int,array>,ai_paused:bool,attachments_sent:int}
+     *
+     * @throws ConversationBusyException con `pause_ai`, si un turno en curso tiene la conversación (antes de registrar nada)
      */
     public function send(
         MarketingConversation $conversation,
@@ -40,6 +42,25 @@ class MarketingManualReplyService
         array $attachmentIds = [],
         ?string $replyToMetaMessageId = null,
     ): array {
+        /*
+         * LA PAUSA, ANTES DE REGISTRAR NADA. Solo si el asesor la pidió explícitamente.
+         *
+         * Tomar el relevo exige el cerrojo de la conversación, el mismo de la ingesta y del commit de ULTRON. Si un
+         * turno en curso lo tiene y no llega a tiempo, `takeover()` lanza ConversationBusyException (409
+         * `conversation_busy`) y la respuesta de la persona NO se ha registrado ni enviado: no queda nada a medias, y
+         * el Inbox le dice que lo intente de nuevo. Al revés —el mensaje primero y la pausa después—, el mensaje
+         * salía y la pausa fallaba con un 500, sin que nadie supiera si la IA quedó en pausa.
+         *
+         * Pausar primero cierra además una carrera: con el relevo ya escrito, ni el commit de ULTRON ni el outbox
+         * dejan salir una respuesta de la IA DESPUÉS de la de la persona. Si el envío de la persona falla, la IA
+         * queda en pausa igual que antes (también se pausaba con el envío fallido).
+         */
+        $aiPaused = false;
+        if ($pauseAi) {
+            $this->takeover->takeover($conversation->fresh() ?? $conversation, $adminId, 'manual_reply_pause');
+            $aiPaused = true;
+        }
+
         $lead = $conversation->lead;
         $files = $this->attachments->claim($attachmentIds, $adminId);
 
@@ -83,13 +104,6 @@ class MarketingManualReplyService
                     $index === 0,
                 );
             }
-        }
-
-        // Solo si el asesor lo pidió explícitamente: pausa manual de la IA.
-        $aiPaused = false;
-        if ($pauseAi) {
-            $this->takeover->takeover($conversation->fresh() ?? $conversation, $adminId, 'manual_reply_pause');
-            $aiPaused = true;
         }
 
         // `ok` es de todo el envío: si una de tres fotos no salió, el asesor

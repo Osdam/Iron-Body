@@ -179,6 +179,18 @@ class UltronCommitService
     /** Un turno sin versión del Studio aplicada: ninguna rama del apartado 4 se ejecuta. */
     private const TURNO_LEGACY = ['studio' => false, 'tope' => null, 'tono' => null];
 
+    /**
+     * Los «no» de las puertas de operación ({@see UltronScope::authorizes()}): el código es el motivo y el texto, el
+     * de siempre para los tres que ya existían. Todos son 403 y ninguno deja fila.
+     */
+    private const OPERATIONAL_REFUSALS = [
+        'ultron_disabled' => 'ULTRON está apagado: aquí no se ejecuta nada.',
+        'ultron_aborted' => 'ULTRON está parado por el freno de emergencia: aquí no se ejecuta nada.',
+        UltronScope::REASON_NOT_IN_SCOPE => 'El canario está acotado a otra conversación: aquí no se ejecuta nada.',
+        UltronScope::REASON_SLOT_SUSPENDED => 'La plaza canaria de esta conversación está suspendida: aquí no se ejecuta nada.',
+        UltronScope::REASON_UNAVAILABLE => 'No se pudo leer el alcance de ULTRON: aquí no se ejecuta nada.',
+    ];
+
     public function __construct(
         private readonly UltronDecideService $decide,
         private readonly UltronDecideToken $tokens,
@@ -202,7 +214,7 @@ class UltronCommitService
         private readonly MembershipFactGuard $membershipGuard,
         private readonly PaymentFactGuard $paymentGuard,
         private readonly UltronDraftCheck $draftCheck,
-        private readonly UltronAbortLatch $abortLatch = new UltronAbortLatch,
+        private readonly ?UltronScope $scope = null,
         private readonly StaffReviewAuthority $staffReview = new StaffReviewAuthority,
         private readonly PromiseAuthority $promises = new PromiseAuthority,
         private readonly CourtesyRequestService $courtesy = new CourtesyRequestService,
@@ -349,6 +361,30 @@ class UltronCommitService
         $action->forceFill(['metadata' => $meta])->save();
     }
 
+    /**
+     * El «no» de las puertas de operación para esta conversación, o null si puede seguir.
+     *
+     * Es {@see UltronScope::authorizes()} con una sola salvedad: la pausa no se devuelve aquí. La juzga
+     * `UltronDecideService::ineligibleReason()` (desde el entrante, que abarca el «pausado ahora» de `authorizes()`),
+     * que deja la fila `blocked` de la que depende el vigía. Con la pausa puesta `authorizes()` no llega a mirar la
+     * pertenencia, así que se pregunta aparte: fuera de alcance sigue siendo un 403, como antes con la canaria.
+     */
+    private function operationalRefusal(MarketingConversation $conversation): ?ScopeDecision
+    {
+        $scope = $this->scope ?? app(UltronScope::class);
+        $alcance = $scope->authorizes($conversation);
+        if ($alcance->allowed) {
+            return null;
+        }
+        if ($alcance->reason !== MarketingAgentSwitch::REASON) {
+            return $alcance;
+        }
+
+        return $scope->membership($conversation) === null
+            ? ScopeDecision::deny(UltronScope::REASON_NOT_IN_SCOPE, $alcance->mode)
+            : null;
+    }
+
     /** @return array<string,mixed> */
     private function execute(array $payload): array
     {
@@ -381,82 +417,46 @@ class UltronCommitService
         Context::add('conversation_id', $conversation->id);
 
         /*
-         * EL INTERRUPTOR MAESTRO, AQUÍ TAMBIÉN.
+         * LAS TRES PUERTAS DE OPERACIÓN —TECHO, FRENO Y ALCANCE—, AQUÍ TAMBIÉN.
          *
-         * El emisor ya no crea eventos con ULTRON apagado, y el job que los
-         * envía a n8n lo vuelve a comprobar. Pero esta puerta no lo miraba, así
-         * que «apagar ULTRON» dependía de que nadie llamara al commit: un
-         * commit rezagado, un reintento de n8n o una ejecución a mano seguían
-         * mandando un WhatsApp de verdad después de haber apagado.
+         * Una sola pregunta, {@see UltronScope::authorizes()}, DENTRO del cerrojo
+         * de la conversación y con el estado de AHORA (sin caché), con los
+         * mismos 403 y los mismos códigos de siempre:
+         *  - El techo (`ultron_disabled`). El emisor ya no crea eventos con
+         *    ULTRON apagado y el job que los envía a n8n lo vuelve a comprobar,
+         *    pero sin esta puerta «apagar ULTRON» dependía de que nadie llamara
+         *    al commit: un commit rezagado, un reintento de n8n o una ejecución a
+         *    mano seguían mandando un WhatsApp de verdad. Se comprobó en el
+         *    canario físico.
+         *  - El freno de emergencia (`ultron_aborted`). Los eventos que ya
+         *    estaban en vuelo sí llegan aquí: n8n tarda veinte segundos en pensar,
+         *    y en esos veinte segundos el vigía puede haber parado ULTRON.
+         *  - El alcance (`not_canary_conversation`; `canary_slot_suspended` con
+         *    la plaza suspendida; `scope_unavailable` si no se puede leer). El
+         *    emisor ya impide que nazca un evento fuera de alcance, pero quien
+         *    tenga el secreto —o una ejecución manual del workflow, o un pin de
+         *    datos— puede llamar aquí con cualquier `conversation_id`. El mismo
+         *    hecho se comprueba en los dos extremos.
          *
-         * Se comprobó en el canario físico: al abortar hubo que neutralizar
-         * ADEMÁS el id del canario para estar seguro de que no saliera nada.
-         * Un interruptor que necesita un segundo interruptor no es un
-         * interruptor. Ahora sí lo es, y las dos barreras son independientes.
+         * Se LANZA en vez de registrar un turno bloqueado: una llamada con el
+         * sistema parado o a una conversación ajena no merece una fila en su
+         * historial, merece un no.
+         *
+         * LA PAUSA NO ES UNA DE ESTAS PUERTAS, y es deliberado: la juzga
+         * `ineligibleReason()` más abajo, como siempre, con su fila `blocked`, que
+         * es la constancia con la que el vigía sabe que la cortó la pausa y no
+         * un fallo. Con la pausa puesta, la pertenencia sigue siendo un 403.
          */
-        if (! (bool) config('marketing.ultron.enabled', false)) {
-            ChannelLog::warning('ultron.commit.ultron_disabled', [
+        $alcance = $this->operationalRefusal($conversation);
+        if ($alcance !== null) {
+            ChannelLog::warning('ultron.commit.'.$alcance->reason, [
                 'conversation_id' => (int) $conversation->id,
+                'mode' => $alcance->mode,
             ]);
 
             throw UltronCommitException::make(
-                'ultron_disabled',
-                'ULTRON está apagado: aquí no se ejecuta nada.',
-                403,
-            );
-        }
-
-        /*
-         * EL FRENO DE EMERGENCIA, TAMBIÉN AQUÍ.
-         *
-         * El emisor ya no crea eventos con el freno puesto, pero los que ya
-         * estaban en vuelo sí llegan aquí: n8n tarda veinte segundos en pensar,
-         * y en esos veinte segundos el vigía puede haber parado el canario. Sin
-         * esta puerta, parar significaría «parar dentro de un rato».
-         *
-         * Se lanza en vez de registrar un turno bloqueado por la misma razón
-         * que el canario: una ejecución que llega con el sistema parado no
-         * merece una fila en el historial de nadie, merece un no.
-         */
-        if ($this->abortLatch->engaged()) {
-            ChannelLog::warning('ultron.commit.ultron_aborted', [
-                'conversation_id' => (int) $conversation->id,
-            ]);
-
-            throw UltronCommitException::make(
-                'ultron_aborted',
-                'ULTRON está parado por el freno de emergencia: aquí no se ejecuta nada.',
-                403,
-            );
-        }
-
-        /*
-         * EL CERROJO DEL CANARIO, TAMBIÉN EN LA PUERTA DE SALIDA.
-         *
-         * `UltronEventEmitter` ya impide que nazca un evento de una
-         * conversación que no es la del canario, y ese es el camino normal: sin
-         * evento, n8n no se entera. Pero el camino normal no es el único: quien
-         * tenga el secreto —o una ejecución manual del workflow, o un pin de
-         * datos— puede llamar aquí con cualquier `conversation_id`, y de aquí
-         * sale un WhatsApp de verdad.
-         *
-         * Así que el mismo hecho se comprueba en los dos extremos. Se LANZA en
-         * vez de registrar un turno bloqueado: una llamada a una conversación
-         * ajena no merece una fila en su historial, merece un no.
-         *
-         * `null` en la bandera significa SIN RESTRICCIÓN, igual que en el
-         * emisor: el canario se acota poniendo el id, no quitándolo.
-         */
-        $canario = config('marketing.ultron.canary_conversation_id');
-        if ($canario !== null && (int) $canario !== (int) $conversation->id) {
-            ChannelLog::warning('ultron.commit.not_canary_conversation', [
-                'conversation_id' => (int) $conversation->id,
-                'canary_conversation_id' => (int) $canario,
-            ]);
-
-            throw UltronCommitException::make(
-                'not_canary_conversation',
-                'El canario está acotado a otra conversación: aquí no se ejecuta nada.',
+                $alcance->reason,
+                self::OPERATIONAL_REFUSALS[$alcance->reason] ?? self::OPERATIONAL_REFUSALS[UltronScope::REASON_UNAVAILABLE],
                 403,
             );
         }

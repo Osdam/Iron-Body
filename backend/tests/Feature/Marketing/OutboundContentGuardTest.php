@@ -47,6 +47,8 @@ class OutboundContentGuardTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ULTRON encendido: `decide` y `send-message` (remitente `ai`) miran el techo, el freno y el alcance (H4/H5).
+        config()->set('marketing.ultron.enabled', true);
 
         config()->set('automation.internal_secret', self::INTERNAL_SECRET);
         config()->set('meta.enabled', false);

@@ -126,7 +126,7 @@ class UltronStudioPublicationRollbackTest extends TestCase
         $this->assertSame([$v1->uuid, 'RETIRED', 'PUBLISHED'], [$restaurada->subject_uuid, $restaurada->from_status, $restaurada->to_status]);
         $this->assertSame(['entry' => $this->chainHead()->uuid, 'seq' => $this->chainHead()->seq], $restaurada->diff);
         $this->assertSame('PUBLISHED', StudioAuditEvent::query()->where('event', 'version.rolled_back')->sole()->from_status);
-        $this->assertSame($v1->uuid, $this->engineStamp(4242)['version'], 'el resto vuelve a la primera');
+        $this->assertSame($v1->uuid, $this->restStamp(4242)['version'], 'el resto vuelve a la primera');
         $this->assertChainMatchesStates();
     }
 
@@ -138,7 +138,7 @@ class UltronStudioPublicationRollbackTest extends TestCase
         $this->assertSame('ROLLED_BACK', $v1->fresh()->status);
         $this->assertSame(['canary' => null, 'rest' => null], $this->headVersions());
         $this->assertSame('legacy', $this->engineStamp(self::CANARY_ID)['state']);
-        $this->assertSame('legacy', $this->engineStamp(4242)['state']);
+        $this->assertSame('legacy', $this->restStamp(4242)['state']);
         $this->assertChainMatchesStates();
         // Y ya no hay nada que dejar de declarar.
         $this->legacyAs($this->root)->assertStatus(409)->assertJsonPath('code', 'already_legacy');
@@ -156,7 +156,7 @@ class UltronStudioPublicationRollbackTest extends TestCase
         $this->assertSame(['ROLLED_BACK', 'CANARY'], [$v1->fresh()->status, $v2->fresh()->status]);
         $this->assertSame(['canary' => $v2->uuid, 'rest' => null], $this->headVersions());
         $this->assertSame($v2->uuid, $this->engineStamp(self::CANARY_ID)['version'], 'el canario sigue con su versión');
-        $this->assertSame('legacy', $this->engineStamp(4242)['state'], 'el resto, sin publicada, queda Legacy');
+        $this->assertSame('legacy', $this->restStamp(4242)['state'], 'el resto, sin publicada, queda Legacy');
         $this->assertChainMatchesStates();
     }
 

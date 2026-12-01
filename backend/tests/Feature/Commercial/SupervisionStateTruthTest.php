@@ -147,7 +147,7 @@ class SupervisionStateTruthTest extends TestCase
     public function test_un_canario_que_no_existe_o_sin_conexion_no_dice_que_responde(): void
     {
         foreach ([0, 999_999] as $id) {
-            config()->set('marketing.ultron.canary_conversation_id', $id);
+            $this->ultronSoloCanaria($id);
             $s = $this->state();
             $this->assertSame(['ultron_canary_missing', false, 'Canario mal configurado', 0], [$s['agent']['status'], $s['agent']['enabled'], $s['agent']['short_label'], $s['conversations']['attended_by_agent']], "canario {$id}");
         }
@@ -233,7 +233,12 @@ class SupervisionStateTruthTest extends TestCase
         config()->set('marketing.ultron.enabled', $ultron);
         config()->set('marketing.ultron.webhook_url', 'https://n8n.prueba.test/webhook/ultron');
         config()->set('automation.webhook_secret', 'secreto-de-prueba-no-real');
-        config()->set('marketing.ultron.canary_conversation_id', $canary ? (int) $this->canario->id : null);
+        if ($canary) {
+            $this->ultronSoloCanaria((int) $this->canario->id);
+        } else {
+            $this->ultronSinAlcance();
+            $this->prepararOperacionesUltronPorDefecto(); // modo General sin plazas: el antiguo «sin canario», sin restricción
+        }
         config()->set('marketing.agent_enabled', $agent);
         config()->set('marketing.inbound.auto_analyze', $analyze);
         config()->set('marketing.inbound.auto_execute', $execute);

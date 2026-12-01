@@ -6,7 +6,6 @@ use App\Jobs\SendUltronEventToN8n;
 use App\Models\MarketingAutomationEvent;
 use App\Models\MarketingConversation;
 use App\Models\MarketingMessage;
-use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Context;
@@ -27,9 +26,8 @@ use Illuminate\Support\Facades\Context;
 class UltronEventEmitter
 {
     public function __construct(
-        private readonly UltronAbortLatch $latch = new UltronAbortLatch,
         private readonly TurnPresence $presence = new TurnPresence,
-        private readonly MarketingAgentSwitch $agentSwitch = new MarketingAgentSwitch,
+        private readonly ?UltronScope $scope = null,
     ) {}
 
     /**
@@ -44,46 +42,33 @@ class UltronEventEmitter
         MarketingMessage $message,
         array $parsed = [],
     ): ?string {
-        if (! (bool) config('marketing.ultron.enabled', false)) {
-            return 'ultron_disabled';
-        }
-
         /*
-         * El freno de emergencia, pegado al interruptor porque es de su misma
-         * clase: una decisión de operación, tomada antes de mirar el mensaje.
+         * LAS PUERTAS DE OPERACIÓN, EN UNA SOLA PREGUNTA ({@see UltronScope::admitsTurn()}).
          *
-         * Se comprueba aquí y otra vez en el commit. Aquí evita que nazcan
-         * eventos mientras el canario está parado; allí evita que un commit
-         * rezagado —o una llamada con el secreto— mande un WhatsApp después.
-         */
-        if ($this->latch->engaged()) {
-            return 'ultron_aborted';
-        }
-
-        /*
-         * La pausa del agente desde el CRM, de la misma clase que el freno: una
-         * decisión de operación. Va ANTES de crear el evento: n8n no se entera
-         * y tampoco sale el «visto / escribiendo…». El mensaje ya está guardado
-         * y lo atiende una persona.
-         */
-        if ($this->agentSwitch->pausedSince($message->created_at)) {
-            return MarketingAgentSwitch::REASON;
-        }
-
-        /*
-         * Cerrojo del canario: una conversación, no «las que haya».
+         * Mismo orden y mismos códigos que antes, pegadas al principio porque son
+         * de la misma clase: decisiones de operación tomadas antes de mirar el
+         * mensaje.
+         *  - El techo (`ultron_disabled`).
+         *  - El freno de emergencia (`ultron_aborted`). Se comprueba aquí y otra
+         *    vez en el commit: aquí evita que nazcan eventos con ULTRON parado;
+         *    allí, que un commit rezagado —o una llamada con el secreto— mande un
+         *    WhatsApp después.
+         *  - La pausa del agente desde el CRM (`agent_paused`), desde la creación
+         *    del mensaje: n8n no se entera y tampoco sale el «visto /
+         *    escribiendo…». El mensaje ya está guardado y lo atiende una persona.
+         *  - El alcance (antes, la comparación con la canaria de la
+         *    configuración; ahora, las plazas y el modo de la base):
+         *    `not_canary_conversation` fuera de alcance, `canary_slot_suspended`
+         *    con la plaza suspendida y, en modo General, sus exclusiones. Va ANTES
+         *    de crear el evento para que una conversación ajena no deje ni rastro
+         *    en la cola. Falla cerrado (`scope_unavailable`).
          *
-         * Va aquí, pegado al interruptor, porque es de la misma clase: una
-         * decisión de operación que se toma antes de mirar nada del mensaje.
-         * Y va ANTES de crear el evento, no después, para que una conversación
-         * ajena no deje ni rastro en la cola.
-         *
-         * No sustituye a ninguna barrera: si la conversación ES la del
-         * canario, debajo siguen mandando el opt-out, el takeover y ai_enabled.
+         * No sustituye a ninguna barrera: si la conversación ESTÁ en alcance,
+         * debajo siguen mandando el opt-out, el takeover y ai_enabled.
          */
-        $canario = config('marketing.ultron.canary_conversation_id');
-        if ($canario !== null && (int) $canario !== (int) $conversation->id) {
-            return 'not_canary_conversation';
+        $alcance = $this->scope()->admitsTurn($conversation, $message);
+        if (! $alcance->allowed) {
+            return $alcance->reason;
         }
 
         $lead = $conversation->lead;
@@ -212,6 +197,12 @@ class UltronEventEmitter
         ]);
 
         return $event;
+    }
+
+    /** El criterio único de alcance; del contenedor, para que comparta el freno y la pausa del resto. */
+    private function scope(): UltronScope
+    {
+        return $this->scope ?? app(UltronScope::class);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Plan;
 use App\Services\Marketing\Ultron\Prompts\UltronListTurnPrompts;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptBase;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler;
+use App\Services\Marketing\Ultron\Prompts\UltronPromptOffer;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -87,7 +88,7 @@ class UltronDecidePromptsTest extends TestCase
         ]);
         $this->conversation = $this->nuevaConversacion('01');
         $this->otra = $this->nuevaConversacion('02');
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $this->ultronSoloCanaria($this->conversation->id);
     }
 
     // ── E5 · Sin negociar, la respuesta y el token son los de hoy ─────────────
@@ -168,7 +169,7 @@ class UltronDecidePromptsTest extends TestCase
         config()->set('marketing.ultron.studio_config', $config);
         config()->set('marketing.ultron.studio_prompts', $prompts);
         if ($conversacion === 'sin canario') {
-            config()->set('marketing.ultron.canary_conversation_id', null);
+            $this->ultronSinAlcance(); // Canarios sin plazas: el antiguo «sin canario», nadie recibe la parte del Studio
         }
         $gobernados = ['persona.tone' => 'profesional', 'persona.maxChars' => 200];
         match ($cabeza) {
@@ -186,6 +187,17 @@ class UltronDecidePromptsTest extends TestCase
         $conv = $conversacion === 'otra' ? $this->otra : $this->conversation;
         $m = $this->inbound($conv, 'hola', 'wamid.M.'.$conv->id);
         $consultas = $this->escuchaLaCadena();
+        if ($conversacion !== 'canaria') {
+            // H4: fuera de alcance, `decide` ya no llega a ofrecer: 403 con el código y sin leer la cadena del Studio.
+            // La oferta (el algoritmo de §B.5, sin cambios) sigue diciendo lo mismo para esa conversación.
+            $this->decide($m, ['prompt_contract' => 'ultron-prompts/1'])->assertStatus(403)->assertJsonPath('code', 'not_canary_conversation');
+            $this->assertSame([], $consultas(), 'fuera de alcance no se lee la cadena');
+            $oferta = (new UltronPromptOffer)->forConversation((int) $conv->id)['response'];
+            $this->assertSame(['legacy', $motivo], [$oferta['mode'], $oferta['reason']]);
+            $this->assertSame([], $consultas(), 'ni al calcular la oferta');
+
+            return;
+        }
         $res = $this->decide($m, ['prompt_contract' => 'ultron-prompts/1'])->assertOk();
 
         $oferta = $res->json('studio_prompts');

@@ -390,7 +390,7 @@ class UltronZeroSilentTurnsTest extends TestCase
         $m = $this->inbound('hola');
         $payload = $this->payload($m, ['recovery' => ['reason' => 'draft_rejected']]);
 
-        config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id + 999);
+        $this->ultronSoloCanaria($this->conversation->id + 999);
 
         $this->commit($payload)->assertStatus(403)->assertJsonPath('code', 'not_canary_conversation');
         $this->assertSame(0, $this->salientes()->count());

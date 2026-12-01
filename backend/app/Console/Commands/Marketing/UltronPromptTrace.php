@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Marketing;
 
 use App\Models\MarketingAiAction;
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptBase;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptCompiler;
 use App\Services\Marketing\Ultron\Prompts\UltronPromptOffer;
@@ -38,7 +39,9 @@ class UltronPromptTrace extends Command
     public function handle(UltronPromptOffer $offer): int
     {
         $n = max(1, min(100, (int) $this->option('last')));
-        $canario = config('marketing.ultron.canary_conversation_id');
+        // La canaria es la conversación de la plaza canaria activa de número más bajo (con una sola, la de siempre):
+        // del criterio único, no de la variable de la configuración, que ya no se lee.
+        $canario = UltronCanarySlot::query()->active()->whereNull('suspended_at')->orderBy('slot_no')->value('conversation_id');
 
         // La oferta de ahora, exactamente la de `decide` (sin los textos).
         $oferta = $offer->forConversation($canario === null ? 0 : (int) $canario)['response'];
