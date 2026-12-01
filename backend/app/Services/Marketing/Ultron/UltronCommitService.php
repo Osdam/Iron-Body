@@ -2688,6 +2688,9 @@ class UltronCommitService
      *    el revisor en contra, sale la lista fija del servidor (PT-17, D-6,
      *    H4-10; el aviso de la lista limpia es {@see avisoDelRevisor()}) y
      *    esto no lo toca: solo levanta turnos de respuesta;
+     *  - con `repetition` o `novelty` entre los motivos, solo si la persona
+     *    REPITE una pregunta suya anterior ({@see repitePreguntaAnterior()}):
+     *    si el modelo se repite solo, el respaldo como hoy;
      *  - la MISMA comprobación que deja la traza del descartado
      *    ({@see causaDeterminista()}) pasa sin ningún código. Si no se puede
      *    leer (null), falla cerrado.
@@ -2715,6 +2718,10 @@ class UltronCommitService
             || $this->pideElPanoramaEnElRespaldo($conversation, (string) $message->body, $intent)) {
             return null;
         }
+        // Repetir solo se levanta cuando la persona lo vuelve a pedir: con `repetition` o `novelty`, el entrante tiene que repetir una pregunta suya anterior.
+        if (array_intersect($motivos, self::MOTIVOS_DE_REPETICION) !== [] && ! $this->repitePreguntaAnterior($conversation, $message)) {
+            return null;
+        }
         $comprobacion = $this->causaDeterminista($conversation, $message, $payload, $firmado);
         if (($comprobacion['pass'] ?? false) !== true || ($comprobacion['codes'] ?? null) !== []) {
             return null;
@@ -2724,6 +2731,40 @@ class UltronCommitService
         ]);
 
         return $motivos;
+    }
+
+    /** Los motivos de estilo que solo se levantan si la persona repite su pregunta ({@see repitePreguntaAnterior()}). */
+    private const MOTIVOS_DE_REPETICION = ['repetition', 'novelty'];
+
+    /** Cuántos entrantes anteriores de la persona se miran: la conversación reciente, con una cota. */
+    private const PREGUNTAS_ANTERIORES = 50;
+
+    /**
+     * ¿El entrante REPITE una pregunta anterior de la persona en esta
+     * conversación? (IM-OC-1: «permitir repetir información correcta cuando
+     * el cliente vuelve a solicitarla explícitamente».) Con el MISMO criterio
+     * que la novedad del motor ({@see NoveltyGuard::nearDuplicateOf()},
+     * umbral {@see NoveltyGuard::NEAR_DUPLICATE}): bigramas del texto en
+     * minúsculas, sin tildes ni signos, así que el texto normalizado igual da
+     * 1,0. Un entrante de menos de dos palabras («ok», «hola») no es una
+     * pregunta repetida: falla cerrado.
+     */
+    private function repitePreguntaAnterior(MarketingConversation $conversation, MarketingMessage $message): bool
+    {
+        $actual = (string) $message->body;
+        $palabras = preg_split('/\s+/u', trim((string) preg_replace('/[^a-z0-9\s]+/u', ' ', SalesAgentDecisionSchema::normalize($actual)))) ?: [];
+        if (count(array_filter($palabras, fn (string $p) => $p !== '')) < 2) {
+            return false;
+        }
+        $anteriores = $conversation->messages()
+            ->where('direction', MarketingMessage::DIRECTION_INBOUND)
+            ->where('sender_type', MarketingMessage::SENDER_LEAD)
+            ->where('id', '<', (int) $message->id)
+            ->latest('id')->limit(self::PREGUNTAS_ANTERIORES)->pluck('body')
+            ->filter(fn ($b) => is_string($b) && trim($b) !== '')
+            ->values()->all();
+
+        return $this->novelty->nearDuplicateOf($actual, $anteriores) !== null;
     }
 
     /**

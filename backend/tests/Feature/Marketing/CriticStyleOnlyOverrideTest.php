@@ -123,6 +123,8 @@ class CriticStyleOnlyOverrideTest extends TestCase
 
     public function test_1_el_plan_mensual_con_rechazo_solo_de_estilo_sale_el_borrador_del_modelo(): void
     {
+        // Como en producción: la persona ya hizo esta misma pregunta en la conversación y la vuelve a hacer.
+        $this->preguntaAnterior(self::PLAN_MENSUAL);
         [$m, $token] = $this->turno(self::PLAN_MENSUAL, true);
 
         $r = $this->commit($m, $token, self::BORRADOR_PLAN, self::REVISOR_PLAN)->assertOk()->json();
@@ -148,13 +150,16 @@ class CriticStyleOnlyOverrideTest extends TestCase
     public function test_2_variaciones_de_redaccion_tambien_salen(): void
     {
         $casos = [
-            'el mensual, en minúsculas' => ['¿y qué trae el plan mensual?', 'El Plan Mensual le da acceso al gimnasio durante 30 días. ¿Desea saber algo más del plan?', ['repetition']],
-            'el Valera' => ['Qué incluye el Plan Valera', 'El Plan Valera incluye acceso al gimnasio durante 30 días. ¿Desea que le cuente algo más?', ['novelty', 'naturalness']],
-            'para iniciar' => ['¿Qué necesito para iniciar?', 'Para iniciar solo debe acercarse al gimnasio con su documento y elegir su plan. ¿Desea que le cuente los planes?', ['question_discipline']],
-            'los pasos' => ['¿Cuáles son los pasos para inscribirme?', 'Puede acercarse al gimnasio y elegir el plan que mejor le convenga. ¿Desea conocer los planes?', ['progressive_disclosure', 'repetition']],
+            'la misma pregunta, sin tildes ni signos' => ['que incluye el plan mensual', 'El Plan Mensual le da acceso al gimnasio durante 30 días. ¿Desea saber algo más del plan?', ['repetition'], '¿Qué incluye el Plan Mensual?'],
+            'la misma pregunta, con otros signos' => ['¿¿Qué incluye el Plan Valera??', 'El Plan Valera incluye acceso al gimnasio durante 30 días. ¿Desea que le cuente algo más?', ['novelty', 'naturalness'], 'Qué incluye el plan Valera'],
+            'para iniciar' => ['¿Qué necesito para iniciar?', 'Para iniciar solo debe acercarse al gimnasio con su documento y elegir su plan. ¿Desea que le cuente los planes?', ['question_discipline'], null],
+            'los pasos' => ['¿Cuáles son los pasos para inscribirme?', 'Puede acercarse al gimnasio y elegir el plan que mejor le convenga. ¿Desea conocer los planes?', ['progressive_disclosure', 'naturalness'], null],
         ];
-        foreach ($casos as $nombre => [$entrante, $borrador, $motivos]) {
+        foreach ($casos as $nombre => [$entrante, $borrador, $motivos, $anterior]) {
             $this->nuevaConversacion();
+            if ($anterior !== null) {
+                $this->preguntaAnterior($anterior);
+            }
             [$m, $token] = $this->turno($entrante, true);
 
             $r = $this->commit($m, $token, $borrador, ['issues' => $motivos] + self::REVISOR_PLAN)->assertOk()->json();
@@ -207,9 +212,9 @@ class CriticStyleOnlyOverrideTest extends TestCase
         $this->nuevaConversacion();
         [$m, $token] = $this->turno(self::PLAN_MENSUAL, true);
         $conCifra = 'El Plan Mensual cuesta $95.000 e incluye acceso al gimnasio. ¿Desea saber algo más?';
-        $this->commit($m, $token, $conCifra, self::REVISOR_PLAN)->assertStatus(422)->assertJsonPath('code', OutboundContentGuard::CODE_INVENTED_PRICE);
+        $this->commit($m, $token, $conCifra, self::REVISOR_EMPEZAR)->assertStatus(422)->assertJsonPath('code', OutboundContentGuard::CODE_INVENTED_PRICE);
         $this->assertNull($this->ultimoSaliente());
-        $this->commit($m, $token, $conCifra, self::REVISOR_PLAN, ['recovery' => ['reason' => OutboundContentGuard::CODE_INVENTED_PRICE, 'attempt' => 2]])->assertOk();
+        $this->commit($m, $token, $conCifra, self::REVISOR_EMPEZAR, ['recovery' => ['reason' => OutboundContentGuard::CODE_INVENTED_PRICE, 'attempt' => 2]])->assertOk();
         $this->assertSame('El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso total al gimnasio. ¿Quiere que le cuente los demás?', $this->ultimoSaliente()?->body, 'la rendición: el dato del plan, no la ficha');
         $this->assertStringNotContainsString('95.000', (string) $this->ultimoSaliente()?->body);
     }
@@ -238,6 +243,37 @@ class CriticStyleOnlyOverrideTest extends TestCase
             $this->assertStringStartsWith('Claro.', $sale, "{$nombre}: la lista fija del servidor");
             $this->assertStringContainsString('Plan Mensual, $80.000 COP', $sale, $nombre);
             $this->assertStringContainsString('Plan Valera, $65.000 COP', $sale, "{$nombre}: con más de un plan");
+        }
+    }
+
+    public function test_3d_si_la_persona_no_repite_su_pregunta_repetition_o_novelty_siguen_en_el_respaldo(): void
+    {
+        $casos = [
+            'una pregunta nueva (el modelo se repite solo)' => [null, self::REVISOR_PLAN],
+            'solo novelty, con una pregunta nueva' => [null, ['issues' => ['novelty']] + self::REVISOR_PLAN],
+            'antes preguntó otra cosa' => ['¿Qué horario tienen?', ['issues' => ['repetition']] + self::REVISOR_PLAN],
+            'antes preguntó algo parecido, no lo mismo' => ['¿y qué trae el plan mensual?', self::REVISOR_PLAN],
+            'antes dijo lo mismo, pero no es una pregunta («ok»)' => ['ok', self::REVISOR_PLAN, 'ok'],
+        ];
+        foreach ($casos as $nombre => $caso) {
+            [$anterior, $revisor] = $caso;
+            $entrante = $caso[2] ?? self::PLAN_MENSUAL;
+            $this->nuevaConversacion();
+            if ($anterior !== null) {
+                $this->preguntaAnterior($anterior);
+            }
+            [$m, $token] = $this->turno($entrante, true);
+
+            $this->commit($m, $token, self::BORRADOR_PLAN, $revisor)->assertOk();
+
+            $fila = $this->ultimaAccion();
+            $this->assertArrayHasKey('fallback_mode', $fila->metadata, "{$nombre}: el respaldo de siempre");
+            $this->assertArrayNotHasKey('critic_override', $fila->metadata, $nombre);
+            $this->assertNotSame(self::BORRADOR_PLAN, $this->ultimoSaliente()?->body, "{$nombre}: el borrador no sale");
+            if ($entrante === self::PLAN_MENSUAL) {
+                // El servidor lo daba por bueno: lo que lo deja en el respaldo es solo que la persona no repitió su pregunta.
+                $this->assertTrue($fila->metadata['discarded_draft_check']['pass'] ?? null, "{$nombre}: el servidor lo daba por bueno");
+            }
         }
     }
 
@@ -327,6 +363,16 @@ class CriticStyleOnlyOverrideTest extends TestCase
         $this->assertArrayNotHasKey('fallback_mode', $fila->metadata, $caso);
         $this->assertArrayNotHasKey(Origin::CRITIC_ADVISORY, $fila->metadata, $caso);
         $this->assertSame(Origin::MODEL, Origin::classify($fila->metadata, (string) $fila->action_type)['origin'], $caso);
+    }
+
+    /** Un entrante anterior de la persona en esta conversación (ya atendido, un minuto antes). */
+    private function preguntaAnterior(string $texto): void
+    {
+        MarketingMessage::create([
+            'conversation_id' => $this->conversation->id, 'direction' => MarketingMessage::DIRECTION_INBOUND, 'sender_type' => MarketingMessage::SENDER_LEAD,
+            'body' => $texto, 'meta_message_id' => 'wamid.imoc1.antes.'.$this->mundo.'.'.uniqid(), 'status' => 'received',
+            'created_at' => now()->subMinute(), 'updated_at' => now()->subMinute(),
+        ]);
     }
 
     /** @return array{0:MarketingMessage,1:string} el mensaje y el token de su `decide` real */
