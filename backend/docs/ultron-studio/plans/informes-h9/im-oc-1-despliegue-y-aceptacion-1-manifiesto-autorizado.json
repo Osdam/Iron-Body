@@ -1,0 +1,112 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "IM-OC-1-DESPLIEGUE-Y-ACEPTACION-1",
+  "status": "DEPLOYED_VERIFIED_ACCEPTED",
+  "recordedAtUtc": "2026-12-01T23:00:18Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario tras el veredicto de producción de IM-OC-1 (01-12-2026)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-01 22:58:38",
+    "verbatim": "Claude, revisé el veredicto definitivo de IM-OC-1 y las dos respuestas reales recibidas en WhatsApp.\n\nACEPTO formalmente A8. Ambas respuestas son claras, pertinentes, comerciales y mantienen correctamente el trato de usted.\n\nAutorizo el CIERRE FORMAL DE IM-OC-1 con las siguientes condiciones:\n\n1. Registrar la aceptación técnica A1–A7 y mi aprobación comercial A8.\n2. Crear la enmienda A4-23/L9-139 en main, documentando el despliegue y su aceptación.\n3. Finalizar el acta de cierre con las pruebas reales y las evidencias anonimizadas.\n4. Registrar expresamente que las pruebas reales aprobaron los borradores sin activar el nuevo mecanismo de recuperación; su validación diferencial proviene de las pruebas automatizadas.\n5. Mantener documentados los riesgos residuales, las observaciones menores y O-U7-1 como pendiente independiente.\n6. Actualizar y sincronizar la documentación de feat/ultron-studio-h9.\n7. Ejecutar las verificaciones documentales necesarias y subir los commits autorizados sin forzar.\n\nNo autorizo nuevas modificaciones funcionales ni despliegues.\n\nMantener General desactivado, asignación automática apagada, capacidad 1 y únicamente la #991 habilitada.\n\nCuando termines, entrégame el cierre definitivo de IM-OC-1 y los pendientes prioritarios para completar la entrega del 3 de diciembre."
+  },
+  "deployAuthorization": {
+    "atUtc": "2026-12-01 21:51:06",
+    "verbatim": "Claude, revisé el informe final de integración de IM-OC-1.\n\nAcepto el riesgo residual documentado de IM-OC-1: un dato inventado que n8n clasifique únicamente como un problema de estilo y que el servidor no detecte podría enviarse.\n\nAutorizo desplegar la versión 4be78386 mediante E.1 hoy, 1 de diciembre de 2026, en la ventana de las 22:32 a las 22:52 UTC (5:32 a 5:52 p. m. de Colombia).\n\nCondiciones obligatorias:\n\n1. Verificar nuevamente las precondiciones, la versión exacta de producción y la disponibilidad de una ventana sin oleadas.\n2. Desplegar únicamente el código autorizado, sin migraciones ni cambios de configuración.\n3. Conservar el modo Canarios, exclusivamente la conversación #991, capacidad 1 y asignación automática apagada.\n4. Mantener General desactivado.\n5. Ejecutar vigilancia de producción a los 5 y 15 minutos.\n6. Preparar y validar la reversión hacia 290d5007 ante fallos o regresiones.\n7. Una vez estable, solicitarme las dos pruebas reales de WhatsApp:\n   - «¿Qué incluye el Plan Mensual?»\n   - «¿Cómo hago para empezar?»\n8. Verificar A1–A8 con evidencia de respuestas y registros, sin divulgar información sensible.\n\nNo modifiques n8n, Sofía Voice, c9.8 ni el Centro de Operaciones.\n\nNo amplíes el alcance de producción ni actives General. Si aparece cualquier desviación crítica, detén el procedimiento y ejecuta la reversión conforme al protocolo E.1.\n\nAl terminar, entrega el veredicto de producción y confirma si IM-OC-1 puede cerrarse formalmente.",
+    "residualRiskAcceptedInWriting": true
+  },
+  "realTestReport": {
+    "atUtc": "2026-12-01 22:50:59",
+    "verbatim": "Claude, completé las dos pruebas reales de IM-OC-1 en la #991.\n\nPRUEBA 1:\nPregunta: ¿Qué incluye el Plan Mensual?\nRespuesta: «Le confirmo que el Plan Mensual incluye acceso ilimitado al gimnasio durante 30 días para que entrene cuando quiera. ¿Le gustaría que le cuente cómo iniciar su proceso con nosotros?»\n\nPRUEBA 2:\nPregunta: ¿Cómo hago para empezar?\nRespuesta: «Para empezar con el Plan Mensual, debe elegir su forma de pago y hacer el pago en el gimnasio o desde la app Iron Body Workout. ¿Le interesa que le explique cómo continuar?»\n\nVerifica A1–A8 y los registros de producción, en solo lectura.\n\nAtención especial: confirma mediante fuentes comerciales autorizadas si realmente está permitido pagar presencialmente en el gimnasio. La respuesta prevista originalmente indicaba registro y pago desde la aplicación. No des por válida una afirmación comercial sin comprobarla.\n\nSi ambas respuestas cumplen los criterios, entrega el veredicto definitivo y prepara el cierre formal de IM-OC-1.\n\nSi hay alguna desviación, identifícala exactamente y propón la corrección mínima sin afectar los componentes ya aceptados.\n\nNo actives General ni modifiques producción."
+  },
+  "integration": {
+    "amendment": "A4-22 (L9-138)",
+    "mergeCommit": "eca106af528556253b4dcb92cb241c19dd923597",
+    "mainCommit": "4be7838631c8382d08cbaef53f9413b29b803fe6"
+  },
+  "deployment": {
+    "commit": "4be7838631c8382d08cbaef53f9413b29b803fe6",
+    "previous": "290d5007b9b9b398f407f3abe4529b8567e31b1e",
+    "via": "E.1 hotfix-backend.sh",
+    "scriptSha256": "cc00d2df103f41d4560db692e1a55dc015fc8a752386886affdd82e99c3f3730",
+    "startUtc": "2026-12-01 22:32:18",
+    "endUtc": "2026-12-01 22:32:49",
+    "result": "CORRECCIÓN DESPLEGADA SIN DESVÍOS (código 0)",
+    "files": 9,
+    "productFiles": 2,
+    "gitBlobs": {
+      "backend/app/Services/Marketing/Ultron/CriticContract.php": {
+        "before": "4e1472401ab6df86d434e11cda9dc96dc4e89cbe",
+        "after": "d653be90b80133e883bd73709e7a387e65447721"
+      },
+      "backend/app/Services/Marketing/Ultron/UltronCommitService.php": {
+        "before": "832b9f2c150dc53b3a5c94a68511c717c1b99202",
+        "after": "b3e7e43400376b4f541b662cc4c5109961c13d88"
+      }
+    },
+    "routeCacheSha256Unchanged": "a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012",
+    "verified": "producción en 4be78386; caché de rutas igual; 14→14 workers; production.ERROR 3326→3326; oc-posterior.php en verde; vigilancia 22:37, 22:47 y 22:55 UTC en verde (0 errores, 0 5xx, 0 429, 0 fallidos)",
+    "rollbackValidated": "imoc1-vuelta-atras.sh con IMOC1_VUELTA_SOLO_COMPROBAR=si: 21:52 (aún no aplicaba) y 22:33 UTC (aplica; P y sus dos ficheros disponibles en el servidor); no ejecutada"
+  },
+  "realTests": [
+    {
+      "turn": 1,
+      "conversation": 991,
+      "inboundUtc": "2026-12-01 22:49:01",
+      "outboundUtc": "2026-12-01 22:49:14",
+      "inbound": "¿Qué incluye el Plan Mensual?",
+      "outbound": "Le confirmo que el Plan Mensual incluye acceso ilimitado al gimnasio durante 30 días para que entrene cuando quiera. ¿Le gustaría que le cuente cómo iniciar su proceso con nosotros?",
+      "A1": "applied · flujo S3 · 863bc1f6 ofrecido = observado",
+      "A2": "los siete contadores en 0",
+      "A3": "181 de 200, de usted",
+      "A4": "no aplica",
+      "A5": "1 borrador, coherente; crítico pass 0,95 en el intento 1",
+      "A6": "13 s, 1 intento",
+      "A7": "sin respaldo",
+      "A8": "aceptado por el propietario"
+    },
+    {
+      "turn": 2,
+      "conversation": 991,
+      "inboundUtc": "2026-12-01 22:50:01",
+      "outboundUtc": "2026-12-01 22:50:21",
+      "inbound": "¿Cómo hago para empezar?",
+      "outbound": "Para empezar con el Plan Mensual, debe elegir su forma de pago y hacer el pago en el gimnasio o desde la app Iron Body Workout. ¿Le interesa que le explique cómo continuar?",
+      "A1": "applied · flujo S3 · 863bc1f6 ofrecido = observado",
+      "A2": "los siete contadores en 0",
+      "A3": "172 de 200, de usted",
+      "A4": "no aplica",
+      "A5": "2 borradores (el primero lo devolvió el servidor por length_over_cap), coherentes; crítico pass 0,9 en el intento 2",
+      "A6": "20 s, 1 intento",
+      "A7": "sin respaldo",
+      "A8": "aceptado por el propietario"
+    }
+  ],
+  "mechanismNotActivatedInRealTests": "En las dos pruebas reales el revisor aprobó el borrador: ni el levantamiento por estilo ni el respaldo según la intención llegaron a actuar. La validación diferencial de IM-OC-1 proviene de las pruebas automatizadas (CriticStyleOnlyOverrideTest: 11 en rojo y 9 en verde sobre 290d5007; 20/20 sobre 38ac140d).",
+  "commercialClaimVerified": {
+    "claim": "pagar en el gimnasio o desde la app",
+    "source": "marketing_knowledge_items #22 «Cómo se paga» (payment_policy, origen seeder, revisión approved, activo)",
+    "deliveredToModelBy": "GymFactsProvider::businessInfo()",
+    "alsoIn": "SalesConversationReplyService::paymentPendingReply()"
+  },
+  "residualRisk": "Si el revisor de n8n etiqueta solo como estilo un borrador con un dato inventado que el servidor no comprueba, ese borrador sale (aceptado por escrito por el propietario a las 21:51 UTC).",
+  "observations": [
+    "Diferencia del laboratorio: StudioLabEngineCheck::predict() sigue prediciendo el respaldo ante un rechazo solo de estilo (A4-22).",
+    "M7: el informe de origen del canario no cuenta las anulaciones por separado.",
+    "Nota del revisor en el turno 2 («evitar mezclar tuteo y usted») sobre un texto entero de usted, con la comprobación de registro en verde: falso positivo del consejo, no del veredicto.",
+    "O-U7-1 (pendiente independiente): JSON de beneficios inválido en los planes 2 y 4; en el turno 1 la evidencia comercial anota claim_without_literal_catalogue_support para el plan 4, aunque el dato es cierto en el CRM.",
+    "O-U7-2: el 400 recurrente del servidor MCP de n8n, ajeno."
+  ],
+  "finalState": {
+    "slots": "1 (la #991)",
+    "canaryCapacity": 1,
+    "generalActive": false,
+    "canaryAutoAssign": false,
+    "openBrakes": 0
+  },
+  "verdict": "IM-OC-1 desplegado, verificado en producción y ACEPTADO por el propietario el 01-12-2026 a las 22:58 UTC (A1–A7 técnicos y A8 comercial).",
+  "notDispensed": [
+    "Nuevas modificaciones funcionales o despliegues.",
+    "Ampliar canarios, encender la asignación automática o activar el modo General.",
+    "Cambios en n8n, c9.8, Sofía Voice o el Centro de Operaciones."
+  ]
+}
