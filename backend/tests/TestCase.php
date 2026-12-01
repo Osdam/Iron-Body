@@ -9,9 +9,22 @@ use App\Models\User;
 use App\Services\Admin\AdminSessionService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\InteractsWithUltronOperations;
 
 abstract class TestCase extends BaseTestCase
 {
+    use InteractsWithUltronOperations;
+
+    /**
+     * Estado operativo de ULTRON explícito en cada prueba (Centro de Operaciones): ver
+     * {@see InteractsWithUltronOperations}. Corre después de las migraciones de RefreshDatabase.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->prepararOperacionesUltronPorDefecto();
+    }
+
     /**
      * Enlaza al miembro con un User y un plan VIGENTE que incluye clases.
      *
