@@ -6,6 +6,8 @@ use App\Models\MarketingAiAction;
 use App\Models\MarketingAutomationEvent;
 use App\Models\MarketingConversation;
 use App\Models\MarketingMessage;
+use App\Models\UltronAbort;
+use App\Models\UltronOperationEvent;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\Ultron\UltronDecideService;
 use App\Services\Marketing\Ultron\UltronSource;
@@ -53,7 +55,7 @@ class SilentTurns
      *
      * @return Collection<int,array{message_id:int,conversation_id:int,event_id:int,event_status:string,event_at:?string,waited_minutes:int}>
      */
-    public function orphans(DateTimeInterface $corte, DateTimeInterface $ventana, mixed $desde = null, int $limit = 200): Collection
+    public function orphans(DateTimeInterface $corte, DateTimeInterface $ventana, mixed $desde = null, int $limit = 200, int $graceMinutes = self::DEFAULT_GRACE_MINUTES): Collection
     {
         $eventos = MarketingAutomationEvent::query()
             ->where('event_type', MarketingAutomationEvent::TYPE_MESSAGE_RECEIVED)
@@ -71,7 +73,8 @@ class SilentTurns
         return $eventos
             ->filter(fn (MarketingAutomationEvent $e) => ! $this->tuvoDesenlace($e)
                 && ! $this->respondidaDespues($e)
-                && ! $this->yaNoEraAtendible($e))
+                && ! $this->yaNoEraAtendible($e)
+                && ! $this->loCortoElFrenoOElAlcance($e, $graceMinutes))
             ->map(fn (MarketingAutomationEvent $e) => [
                 'message_id' => (int) $e->message_id,
                 'conversation_id' => (int) $e->conversation_id,
@@ -146,6 +149,39 @@ class SilentTurns
         // La pausa es el ÚNICO motivo (va la última en ineligibleReason): solo
         // excusa el turno si consta que lo cortó ella.
         return $this->laPausaLoCorto($e);
+    }
+
+    /**
+     * ¿Lo cortó el FRENO o un cambio de ALCANCE mientras podía estar en vuelo? Desde el bloque A, `decide` y el commit
+     * responden 423/403 con el freno echado o fuera de alcance SIN dejar `decide_outcome` ni acción: la única
+     * constancia es el propio freno (`ultron_aborts.engaged_at`) o el evento de operaciones (plaza liberada,
+     * suspendida o derivada en esa conversación; bajada del General a Canarios), echado DENTRO de la vida posible del
+     * turno: entre su nacimiento y la gracia del vigía.
+     *
+     * Acotado así a propósito: un turno que ya estaba mudo cuando llegó el freno (más viejo que la gracia) NO se
+     * absuelve. Por eso los huérfanos que hicieron que el vigía echara el freno siguen contando, y siguen impidiendo
+     * soltarlo. La pausa conserva su regla propia, con constancia ({@see laPausaLoCorto()}).
+     */
+    private function loCortoElFrenoOElAlcance(MarketingAutomationEvent $e, int $graceMinutes): bool
+    {
+        $nacio = $e->created_at;
+        if ($nacio === null) {
+            return false;
+        }
+        $hasta = $nacio->copy()->addMinutes(max(1, $graceMinutes));
+
+        if (UltronAbort::query()->where('engaged_at', '>=', $nacio)->where('engaged_at', '<=', $hasta)->exists()) {
+            return true;
+        }
+
+        return UltronOperationEvent::query()
+            ->where('created_at', '>=', $nacio)
+            ->where('created_at', '<=', $hasta)
+            ->where(fn ($q) => $q
+                ->where(fn ($c) => $c->where('conversation_id', (int) $e->conversation_id)->whereIn('event', ['slot.released', 'slot.suspended', 'slot.handoff']))
+                ->orWhere('event', 'general.auto_descent')
+                ->orWhere(fn ($m) => $m->where('event', 'mode.changed')->where('data->from', 'general')->where('data->to', 'canary')))
+            ->exists();
     }
 
     /** ¿Consta que fue la pausa del agente la que dejó este turno sin respuesta? Solo con constancia, nunca por cercanía. */

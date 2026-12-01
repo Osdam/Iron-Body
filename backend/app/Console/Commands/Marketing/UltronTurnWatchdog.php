@@ -85,7 +85,7 @@ class UltronTurnWatchdog extends Command
          */
         $ventana = now()->subMinutes(max($gracia + 1, (int) $this->option('window')));
 
-        $huerfanos = $silentTurns->orphans($corte, $ventana, $this->option('since'), max(1, (int) $this->option('limit')));
+        $huerfanos = $silentTurns->orphans($corte, $ventana, $this->option('since'), max(1, (int) $this->option('limit')), $gracia);
 
         /*
          * Las rendiciones se miran en una ventana CORTA, no en la de seis

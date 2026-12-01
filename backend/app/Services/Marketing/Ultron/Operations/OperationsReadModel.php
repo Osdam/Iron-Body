@@ -71,7 +71,7 @@ class OperationsReadModel
                 'ceiling_enabled' => $this->scope->ceilingEnabled(),
                 'general_active' => $ajustes !== null && OperationsState::generalActive($ajustes),
             ],
-            'brake' => $this->safe(fn () => $this->brake(), ['engaged' => null, 'reason' => null, 'engaged_at' => null, 'engaged_by' => null, 'pending_release' => null], 'brake', $noDisponible),
+            'brake' => $this->safe(fn () => $this->brake($actor), ['engaged' => null, 'reason' => null, 'engaged_at' => null, 'engaged_by' => null, 'pending_release' => null], 'brake', $noDisponible),
             'versions' => $this->versions(),
             'settings' => $this->settings($ajustes),
             'slots' => $this->safe(fn () => $this->slotSummary($ajustes), null, 'slots', $noDisponible),
@@ -109,8 +109,13 @@ class OperationsReadModel
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function brake(): array
+    /**
+     * `pending_release` tiene EXACTAMENTE la forma de cada elemento de `GET approvals` ({@see presentApproval()}): el
+     * CRM la decide con los mismos datos (clase, estado, quién pidió, si esta persona puede decidir o cancelar).
+     *
+     * @return array<string, mixed>
+     */
+    private function brake(OperationsActor $actor): array
     {
         $parada = $this->latch->current();
         $pendiente = UltronOperationApproval::query()
@@ -119,19 +124,17 @@ class OperationsReadModel
             ->where('expires_at', '>', now())
             ->latest('id')
             ->first();
+        // Solo la petición que habla del freno ECHADO: una de otro freno anterior está obsoleta y no se puede aprobar.
+        if ($pendiente !== null && ($parada === null || (int) ($pendiente->evidence['abort_id'] ?? 0) !== (int) $parada->id)) {
+            $pendiente = null;
+        }
 
         return [
             'engaged' => $parada !== null,
             'reason' => $parada?->reason,
             'engaged_at' => $parada?->engaged_at?->toIso8601String(),
             'engaged_by' => $parada?->engaged_by,
-            'pending_release' => $pendiente === null ? null : [
-                'uuid' => (string) $pendiente->uuid,
-                'requested_by' => $pendiente->requested_by_name,
-                'requested_by_admin_id' => (int) $pendiente->requested_by_admin_id,
-                'requested_at' => $pendiente->requested_at?->toIso8601String(),
-                'expires_at' => $pendiente->expires_at?->toIso8601String(),
-            ],
+            'pending_release' => $pendiente === null ? null : self::presentApproval($pendiente, $actor),
         ];
     }
 

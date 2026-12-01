@@ -242,6 +242,32 @@ class UltronCanarySlotsSystemTest extends TestCase
         $this->assertSame(0, UltronCanarySlot::count());
     }
 
+    /**
+     * Ajuste del lead (01-12): `admitsTurn()` corre en el emisor ANTES de sus comprobaciones de forma. Una reacción, un
+     * tipo no soportado o un entrante sin texto no abren turno, así que tampoco gastan plaza ni dejan evento.
+     */
+    public function test_una_reaccion_o_un_entrante_sin_texto_no_gastan_plaza_ni_dejan_evento(): void
+    {
+        $this->ajustes(['canary_auto_assign' => true]);
+        $c = $this->conversacion('3000000135', ['last_inbound_at' => now()]);
+        $reaccion = MarketingMessage::create(['conversation_id' => $c->id, 'direction' => 'inbound', 'sender_type' => 'lead', 'body' => '👍',
+            'meta_message_id' => 'wamid.reaccion', 'status' => 'received', 'metadata' => ['message_type' => 'reaction', 'reaction' => ['emoji' => '👍']]]);
+        $vacio = MarketingMessage::create(['conversation_id' => $c->id, 'direction' => 'inbound', 'sender_type' => 'lead', 'body' => '   ',
+            'meta_message_id' => 'wamid.vacio', 'status' => 'received', 'metadata' => ['message_type' => 'image']]);
+        $raro = MarketingMessage::create(['conversation_id' => $c->id, 'direction' => 'inbound', 'sender_type' => 'lead', 'body' => 'algo',
+            'meta_message_id' => 'wamid.raro', 'status' => 'received', 'metadata' => ['message_type' => 'unknown', 'unsupported_message' => true]]);
+
+        foreach ([$reaccion, $vacio, $raro] as $m) {
+            $this->assertNull($this->considerar($c, $m));
+            $this->assertSame('not_canary_conversation', app(UltronScope::class)->admitsTurn($c->fresh(['lead']), $m->fresh())->reason);
+        }
+        $this->assertSame(0, UltronCanarySlot::count());
+        $this->assertSame(0, UltronOperationEvent::count(), 'no es un rechazo de admisión: no deja evento');
+
+        // El mismo prospecto con un texto sí entra.
+        $this->assertNotNull($this->considerar($c, $this->entrante($c, 'hola, ¿cuánto vale?')));
+    }
+
     public function test_la_admision_automatica_respeta_el_tope_por_hora_y_la_capacidad(): void
     {
         $this->ajustes(['canary_auto_assign' => true, 'canary_auto_max_per_hour' => 2, 'canary_capacity' => 3]);
@@ -305,6 +331,32 @@ class UltronCanarySlotsSystemTest extends TestCase
         $this->assertNotNull($freno, 'dos entrantes distintos a 15 minutos: freno global');
         $this->assertSame('ultron:turn-watchdog', $freno->engaged_by);
         $this->assertCount(2, $freno->evidence['message_ids']);
+    }
+
+    /**
+     * Ajuste del lead (01-12): con el bloque A, `decide` y el commit responden 423/403 con el freno echado SIN dejar
+     * `decide_outcome`. Un turno que el freno cortó mientras podía estar en vuelo no es un turno mudo: ni suspende su
+     * plaza ni cuenta para el freno global. Uno que ya estaba mudo cuando llegó el freno, sí.
+     */
+    public function test_un_turno_cortado_por_el_freno_no_es_un_turno_mudo(): void
+    {
+        $cortada = $this->conversacion('3000000193');
+        $muda = $this->conversacion('3000000194');
+        $pCortada = $this->plaza($cortada, 1);
+        $pMuda = $this->plaza($muda, 2);
+        // El turno cortado nace hace 30 minutos; el freno se echa 2 minutos después (dentro de la gracia del vigía).
+        $this->evento($cortada, $this->entrante($cortada, 'me interesa', 30), MarketingAutomationEvent::STATUS_SENT, 30);
+        // El otro ya estaba mudo: nació hace 60 minutos y ningún freno lo alcanzó en vuelo.
+        $this->evento($muda, $this->entrante($muda, 'hola', 60), MarketingAutomationEvent::STATUS_SENT, 60);
+        UltronAbort::create(['reason' => UltronAbort::REASON_MANUAL, 'engaged_by' => 'Propietario', 'engaged_at' => now()->subMinutes(28)]);
+
+        $this->artisan('ultron:turn-watchdog')->run();
+
+        $this->assertNull($pCortada->fresh()->suspended_at, 'lo cortó el freno: no es un turno mudo');
+        $this->assertSame('silent_turn', $pMuda->fresh()->suspend_reason, 'el que ya estaba mudo se sigue acusando');
+        $this->assertSame(1, UltronAbort::count(), 'un solo fallo independiente: no hay otro freno');
+        // Y no bloquea soltar el freno: en la ventana del vigía solo queda el mudo de verdad.
+        $this->assertSame([(int) $muda->id], app(\App\Services\Marketing\Ultron\Operations\SilentTurns::class)->inWatchdogWindow()->pluck('conversation_id')->all());
     }
 
     public function test_el_vigia_no_toca_conversaciones_fuera_de_alcance_ni_atascos_de_cola(): void

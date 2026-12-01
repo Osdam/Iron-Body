@@ -202,6 +202,18 @@ class OperationsState
                         throw OperationsException::conflict('general_requires_limits', 'Con el modo General activo, el presupuesto y los umbrales no se pueden vaciar. Baja antes a Canarios.');
                     }
                 }
+                // El General se aprobó a cuatro ojos con estos límites: AFLOJARLOS (más presupuesto, umbrales más
+                // altos, una ventana de antigüedad más larga o menos cortesía humana) exige la llave del General.
+                // Apretarlos es la dirección segura y basta con gestionar.
+                $aflojados = self::loosenedGeneralLimits($cambios);
+                if ($aflojados !== [] && ! $actor->can('ultron.mode_general')) {
+                    throw new OperationsException(
+                        'Con el modo General activo, aflojar sus límites exige la llave del modo General. Apretarlos sí se puede.',
+                        'forbidden',
+                        403,
+                        ['required_permission' => 'ultron.mode_general', 'loosened' => $aflojados],
+                    );
+                }
             }
 
             $fila->forceFill($nuevos)->save();
@@ -213,6 +225,48 @@ class OperationsState
 
             return ['changed' => true];
         });
+    }
+
+    /**
+     * Qué cambios AFLOJAN los límites del General: más presupuesto (o fijar uno que no había), algún umbral más alto
+     * (o fijarlos donde no había), una ventana de antigüedad más larga o una ventana de cortesía humana más corta.
+     *
+     * @param  list<array{field:string, from:mixed, to:mixed}>  $cambios
+     * @return list<string>
+     */
+    public static function loosenedGeneralLimits(array $cambios): array
+    {
+        $aflojados = [];
+        foreach ($cambios as $c) {
+            $de = $c['from'];
+            $a = $c['to'];
+            $afloja = match ($c['field']) {
+                'general_budget_turns_per_hour', 'general_budget_turns_per_day', 'general_recency_minutes' => $a !== null && ($de === null || (int) $a > (int) $de),
+                'human_cooldown_minutes' => $a !== null && $de !== null && (int) $a < (int) $de,
+                'general_descent_thresholds' => is_array($a) && (! is_array($de) || collect(self::THRESHOLD_KEYS)->contains(fn (string $k) => (int) ($a[$k] ?? 0) > (int) ($de[$k] ?? 0))),
+                default => false,
+            };
+            if ($afloja) {
+                $aflojados[] = $c['field'];
+            }
+        }
+
+        return $aflojados;
+    }
+
+    /**
+     * La huella de los parámetros con los que se pide el General (presupuesto, umbrales, antigüedad y cortesía): la
+     * aprobación vale para ESOS parámetros; si cambian antes de decidir, la petición queda obsoleta.
+     */
+    public static function generalParamsHash(?MarketingAgentSetting $ajustes): string
+    {
+        return hash('sha256', (string) json_encode([
+            'hour' => $ajustes?->general_budget_turns_per_hour,
+            'day' => $ajustes?->general_budget_turns_per_day,
+            'thresholds' => is_array($ajustes?->general_descent_thresholds) ? self::normalizeThresholds($ajustes->general_descent_thresholds) : null,
+            'recency' => $ajustes === null ? null : (int) $ajustes->general_recency_minutes,
+            'cooldown' => $ajustes === null ? null : (int) $ajustes->human_cooldown_minutes,
+        ]));
     }
 
     /** @return array<string, int> */
@@ -292,7 +346,7 @@ class OperationsState
             if (! $lista['ready']) {
                 throw OperationsException::conflict('general_not_ready', 'La lista previa del modo General no está en verde.', ['readiness' => $lista]);
             }
-            $evidencia = $lista;
+            $evidencia = $lista + ['params_hash' => self::generalParamsHash($ajustes)];
             $huella = $lista['hash'];
         } else {
             $parada = $this->latch->current();
@@ -348,11 +402,15 @@ class OperationsState
         if ((int) $aprobacion->requested_by_admin_id === $actor->adminId()) {
             throw new OperationsException('Nadie decide lo que pidió: tiene que decidirlo otra persona con la misma llave.', 'four_eyes_required', 403);
         }
+        // Caducan aquí también las OBSOLETAS: la de soltar un freno que ya no es el echado, o la del General con otros
+        // parámetros que los que se pidieron. No se deciden: hay que pedirlas otra vez (el motivo va en `details`).
         $this->expireStale();
         $aprobacion->refresh();
         if ($aprobacion->status !== UltronOperationApproval::STATUS_PENDING) {
-            throw OperationsException::conflict($aprobacion->status === UltronOperationApproval::STATUS_EXPIRED ? 'approval_expired' : 'approval_not_pending',
-                'Esta petición ya no está pendiente.', ['status' => (string) $aprobacion->status]);
+            $caducada = $aprobacion->status === UltronOperationApproval::STATUS_EXPIRED;
+            throw OperationsException::conflict($caducada ? 'approval_expired' : 'approval_not_pending',
+                $caducada ? 'Esta petición caducó o ya no corresponde al estado actual: hay que pedirla otra vez.' : 'Esta petición ya no está pendiente.',
+                ['status' => (string) $aprobacion->status, 'reason' => $caducada ? $aprobacion->decision_note : null]);
         }
         $esGeneral = $aprobacion->kind === UltronOperationApproval::KIND_MODE_GENERAL;
 
@@ -378,6 +436,10 @@ class OperationsState
             $viva = UltronOperationApproval::query()->whereKey($aprobacion->id)->lockForUpdate()->firstOrFail();
             if ($viva->status !== UltronOperationApproval::STATUS_PENDING) {
                 throw OperationsException::conflict('approval_not_pending', 'Esta petición ya no está pendiente.', ['status' => (string) $viva->status]);
+            }
+            // Con la fila de ajustes bloqueada: lo que se aprueba es exactamente lo que se pidió.
+            if ($decision === 'approve' && ($obsoleta = $this->staleReason($viva)) !== null) {
+                throw OperationsException::conflict('approval_stale', 'La petición ya no corresponde al estado actual (otro freno u otros parámetros). Hay que pedirla otra vez.', ['reason' => $obsoleta]);
             }
 
             $aprobar = $decision === 'approve';
@@ -446,28 +508,53 @@ class OperationsState
         });
     }
 
-    /** Caducan las pendientes de más de 24 horas, cada una con su evento. Devuelve cuántas. */
+    /**
+     * Caducan las pendientes de más de 24 horas y las OBSOLETAS (soltar un freno que ya no es el echado; el General
+     * con otros parámetros), cada una con su evento y su motivo. Devuelve cuántas.
+     */
     public function expireStale(): int
     {
-        $caducadas = UltronOperationApproval::query()
-            ->where('status', UltronOperationApproval::STATUS_PENDING)
-            ->where('expires_at', '<', now())
-            ->pluck('id');
         $n = 0;
-        foreach ($caducadas as $id) {
-            $n += DB::transaction(function () use ($id): int {
-                $viva = UltronOperationApproval::query()->whereKey($id)->lockForUpdate()->first();
-                if ($viva === null || $viva->status !== UltronOperationApproval::STATUS_PENDING || $viva->expires_at === null || $viva->expires_at->isFuture()) {
-                    return 0;
-                }
-                $viva->forceFill(['status' => UltronOperationApproval::STATUS_EXPIRED])->save();
-                $this->event('approval.expired', OperationsActor::system('ultron:operations'), null, ['approval_uuid' => (string) $viva->uuid, 'kind' => (string) $viva->kind]);
-
-                return 1;
-            });
+        foreach (UltronOperationApproval::query()->where('status', UltronOperationApproval::STATUS_PENDING)->get() as $pendiente) {
+            $motivo = ($pendiente->expires_at !== null && $pendiente->expires_at->isPast()) ? 'expired_ttl' : $this->staleReason($pendiente);
+            if ($motivo !== null) {
+                $n += $this->expire($pendiente->id, $motivo);
+            }
         }
 
         return $n;
+    }
+
+    /**
+     * ¿La petición pendiente sigue hablando del estado actual? `stale_brake`: el freno echado no es el que se pidió
+     * soltar (o ya no hay ninguno). `stale_params`: los parámetros del General no son los de la petición.
+     */
+    private function staleReason(UltronOperationApproval $aprobacion): ?string
+    {
+        if ($aprobacion->kind === UltronOperationApproval::KIND_BRAKE_RELEASE) {
+            $actual = $this->latch->current();
+            $pedida = (int) ($aprobacion->evidence['abort_id'] ?? 0);
+
+            return $actual === null || (int) $actual->id !== $pedida ? 'stale_brake' : null;
+        }
+        $pedidos = $aprobacion->evidence['params_hash'] ?? null;
+
+        return is_string($pedidos) && hash_equals($pedidos, self::generalParamsHash(CanarySlots::settings())) ? null : 'stale_params';
+    }
+
+    /** Caduca UNA pendiente, con su evento y su motivo. Devuelve 1 si la caducó. */
+    private function expire(int $id, string $motivo): int
+    {
+        return DB::transaction(function () use ($id, $motivo): int {
+            $viva = UltronOperationApproval::query()->whereKey($id)->lockForUpdate()->first();
+            if ($viva === null || $viva->status !== UltronOperationApproval::STATUS_PENDING) {
+                return 0;
+            }
+            $viva->forceFill(['status' => UltronOperationApproval::STATUS_EXPIRED, 'decision_note' => $motivo])->save();
+            $this->event('approval.expired', OperationsActor::system('ultron:operations'), $motivo, ['approval_uuid' => (string) $viva->uuid, 'kind' => (string) $viva->kind]);
+
+            return 1;
+        });
     }
 
     // ── Declaraciones del General ───────────────────────────────────────────

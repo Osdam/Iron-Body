@@ -17,16 +17,23 @@ use Carbon\CarbonInterface;
  * Qué cuenta cada una (sin inventar nada):
  *  - turnos: eventos de entrante (`marketing.message.received`) que no quedaron `skipped`;
  *  - admisiones, rechazos automáticos, liberaciones, derivaciones y suspensiones: el historial de operaciones;
- *  - envíos bloqueados: turnos que el commit bloqueó (`metadata.blocked_reason`) y salientes de la IA en estado
- *    `blocked` (el estado final del outbox del bloque A);
+ *  - envíos bloqueados: turnos que el commit bloqueó (`metadata.blocked_reason`) y salientes de la IA que el
+ *    alcance retuvo antes de la red (bloque A: el outbox y el envío diferido los dejan en `dead` con el código en
+ *    `last_error_message`, ver {@see BLOCKED_SEND_CODES});
  *  - errores de generación: eventos de entrante que no llegaron a n8n (`failed`);
- *  - errores de entrega: salientes de la IA en `failed` o `dead`;
+ *  - errores de entrega: salientes de la IA en `failed` o `dead` que NO son un bloqueo del alcance;
  *  - relevos humanos: acciones `human_takeover`.
  */
 class OperationsMetrics
 {
-    /** El estado final del outbox para un saliente de la IA denegado por el alcance (bloque A). */
-    public const OUTBOX_BLOCKED = 'blocked';
+    /**
+     * Los códigos con que el bloque A deja en `dead` un saliente de la IA retenido por el alcance justo antes de la
+     * red (`last_error_message` y `metadata.failure.code`): los del outbox y, `not_canary`, el del envío diferido.
+     */
+    public const BLOCKED_SEND_CODES = [
+        'ultron_disabled', 'ultron_aborted', 'agent_paused', 'not_canary_conversation', 'canary_slot_suspended',
+        'scope_unavailable', 'not_canary',
+    ];
 
     /** @return array{turns:int, admissions:int, auto_rejections:int, releases:int, handoffs:int, blocked_sends:int, generation_errors:int, delivery_errors:int, suspensions:int} */
     public function counters(CarbonInterface $since): array
@@ -72,7 +79,8 @@ class OperationsMetrics
         $salientes = MarketingMessage::query()
             ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
             ->where('sender_type', MarketingMessage::SENDER_AI)
-            ->where('status', self::OUTBOX_BLOCKED)
+            ->where('status', WhatsappOutboxService::STATUS_DEAD)
+            ->whereIn('last_error_message', self::BLOCKED_SEND_CODES)
             ->where('updated_at', '>=', $since)
             ->count();
 
@@ -94,6 +102,8 @@ class OperationsMetrics
             ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
             ->where('sender_type', MarketingMessage::SENDER_AI)
             ->whereIn('status', [WhatsappOutboxService::STATUS_FAILED, WhatsappOutboxService::STATUS_DEAD])
+            // Un bloqueo del alcance no es un error de entrega: se cuenta en los bloqueados, no aquí dos veces.
+            ->where(fn ($q) => $q->whereNull('last_error_message')->orWhereNotIn('last_error_message', self::BLOCKED_SEND_CODES))
             ->where('updated_at', '>=', $since)
             ->count();
     }
