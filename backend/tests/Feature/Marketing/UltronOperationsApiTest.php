@@ -11,9 +11,15 @@ use App\Models\MarketingMessage;
 use App\Models\UltronAbort;
 use App\Models\UltronCanarySlot;
 use App\Models\UltronOperationEvent;
+use App\Services\Marketing\Ultron\Operations\OperationsReadModel;
+use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use PDOException;
+use ReflectionProperty;
 use Tests\TestCase;
 
 /**
@@ -202,6 +208,98 @@ class UltronOperationsApiTest extends TestCase
         $this->getJson(self::BASE, $this->as($this->owner))->assertOk()
             ->assertJsonPath('data.counters_24h.blocked_sends', 7)
             ->assertJsonPath('data.counters_24h.delivery_errors', 2);
+    }
+
+    /**
+     * Ronda F1 (B5): `candidates` solo admite un id, EXACTAMENTE 4 cifras o un nombre de 3 letras o más (lo demás, 422
+     * con la forma del contrato); cada búsqueda deja un rastro con la persona, el TIPO y cuántas salieron (nunca el
+     * texto buscado), y tiene su propio limitador: 30 por minuto y credencial.
+     */
+    public function test_buscar_candidatas_valida_el_texto_deja_rastro_sin_el_y_tiene_su_limitador(): void
+    {
+        $log = Log::spy();
+        Log::shouldReceive('channel')->andReturn($log);
+        Log::shouldReceive('getFacadeRoot')->andReturn($log);
+        $cabeceras = $this->as($this->owner);   // UNA credencial: el limitador cuenta por credencial
+        $peticiones = 0;
+        $buscar = function (string $q) use ($cabeceras, &$peticiones): \Illuminate\Testing\TestResponse {
+            $peticiones++;
+
+            return $this->getJson(self::BASE.'/candidates?q='.rawurlencode($q), $cabeceras);
+        };
+
+        foreach (['Al', 'a1b2', '+573150536026', '315-053', '%%%', 'Ale%', 'Ana_', '123456789012345678901'] as $malo) {
+            $buscar($malo)->assertStatus(422)->assertJsonPath('code', 'validation_failed')
+                ->assertJsonStructure(['message', 'code', 'details' => ['errors' => ['q']]]);
+        }
+        $this->getJson(self::BASE.'/candidates', $cabeceras)->assertStatus(422)->assertJsonPath('code', 'validation_failed');
+        $peticiones++;
+
+        $buscar('Alejandro')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
+        $buscar('6026')->assertOk()->assertJsonPath('data.0.id', $this->conversation->id);
+        $buscar((string) $this->conversation->id)->assertOk()->assertJsonCount(1, 'data');
+        $buscar('Zoe')->assertOk()->assertJsonCount(0, 'data');
+
+        foreach ([['name', 1], ['last4', 1], ['id', 1], ['name', 0]] as [$tipo, $cuantas]) {
+            $log->shouldHaveReceived('info')->withArgs(fn (string $evento, array $c = []): bool => $evento === 'ultron.operations.candidates_searched'
+                && $c['admin_id'] === $this->owner->id && $c['search_type'] === $tipo && $c['results'] === $cuantas);
+        }
+        $log->shouldHaveReceived('info')->withArgs(fn (string $evento): bool => $evento === 'ultron.operations.candidates_searched')->times(4);
+        $sobre = array_flip(['event', 'service', 'environment', 'release', 'host', 'correlation_id', 'conversation_id', 'agent_run_id']);
+        $log->shouldNotHaveReceived('info', [\Mockery::any(), \Mockery::on(fn ($c): bool => is_array($c)
+            && preg_match('/Alejandro|Zoe|6026/', (string) json_encode(array_diff_key($c, $sobre))) === 1)]);
+
+        // El limitador propio: 30 por minuto y credencial (también cuentan las rechazadas); otra credencial sigue.
+        while ($peticiones < 30) {
+            $buscar('Alejandro')->assertOk();
+        }
+        $buscar('Alejandro')->assertStatus(429)->assertJsonPath('code', 'too_many_searches');
+        $this->getJson(self::BASE.'/candidates?q=Alejandro', $this->as($this->owner))->assertOk();
+        // Y el resto de lecturas no gasta ese cupo ni lo comparte.
+        $this->getJson(self::BASE, $cabeceras)->assertOk();
+    }
+
+    /**
+     * Ronda F1 (R6): si el freno no se puede leer, el panel no lo enseña «suelto»: `engaged: null` y `brake` en
+     * `health.unavailable` (las puertas, con el mismo fallo, lo dan por echado: H6).
+     */
+    public function test_si_el_freno_no_se_puede_leer_no_se_ensena_suelto(): void
+    {
+        $cabeceras = $this->as($this->owner);
+        DB::connection()->beforeExecuting(static function (string $sql, array $bindings, $conexion): void {
+            if (str_contains($sql, 'ultron_aborts')) {
+                $pdo = new PDOException('SQLSTATE[08006]: could not connect to server');
+                (new ReflectionProperty(Exception::class, 'code'))->setValue($pdo, '08006');
+
+                throw new QueryException($conexion->getName(), $sql, $bindings, $pdo);
+            }
+        });
+
+        $r = $this->getJson(self::BASE, $cabeceras)->assertOk();
+
+        $this->assertNull($r->json('data.brake.engaged'), 'ni echado ni suelto: no se sabe');
+        $this->assertNull($r->json('data.brake.pending_release'));
+        $this->assertContains('brake', $r->json('data.health.unavailable'));
+    }
+
+    /**
+     * Ronda F1 (R8): un nombre de perfil con 5 cifras o más (el teléfono, también escrito con espacios o guiones) no se
+     * enseña: `lead_name` null, y esas cifras no salen en la respuesta.
+     */
+    public function test_un_nombre_de_perfil_con_cifras_no_se_ensena(): void
+    {
+        foreach (['3150536026', 'Juan 3150536026', '+57 315 053 6026', '(315) 053-6026', 'Ana 12345', '57315.053.60'] as $nombre) {
+            $this->assertNull(OperationsReadModel::leadName($nombre), $nombre);
+        }
+        $this->assertSame('Alejandro C.', OperationsReadModel::leadName('Alejandro Casas Pinto'));
+        $this->assertSame('María', OperationsReadModel::leadName('María'));
+
+        $telefono = $this->conversacion('3157778899', '3157778899');
+        $this->asignar($telefono)->assertCreated()->assertJsonPath('data.conversation.lead_name', null);
+        $r = $this->getJson(self::BASE.'/candidates?q=8899', $this->as($this->owner))->assertOk()
+            ->assertJsonPath('data.0.id', $telefono->id)->assertJsonPath('data.0.lead_name', null)->assertJsonPath('data.0.phone_last4', '8899');
+        $this->assertStringNotContainsString('315777', (string) $r->getContent());
+        $this->assertStringNotContainsString('315777', (string) $this->getJson(self::BASE.'/slots', $this->as($this->owner))->assertOk()->getContent());
     }
 
     // ── §5.4: las llaves por ruta ───────────────────────────────────────────

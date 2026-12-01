@@ -18,10 +18,22 @@ final class OperationsRateLimit
 
     public const WRITE = 'ultron-operations-write';
 
+    /** La búsqueda de candidatas: devuelve personas (nombre de pila y 4 cifras), así que va con su propio tope. */
+    public const SEARCH = 'ultron-operations-search';
+
     public static function register(): void
     {
         if (RateLimiter::limiter(self::READ) === null) {
             RateLimiter::for(self::READ, fn (Request $request) => Limit::perMinute(120)->by('ultron-ops-read:'.self::credential($request)));
+        }
+        if (RateLimiter::limiter(self::SEARCH) === null) {
+            RateLimiter::for(self::SEARCH, fn (Request $request) => Limit::perMinute(30)
+                ->by('ultron-ops-search:'.self::credential($request))
+                ->response(fn ($request, array $headers) => response()->json([
+                    'ok' => false,
+                    'code' => 'too_many_searches',
+                    'message' => 'Demasiadas búsquedas seguidas en Operación. Espera un momento.',
+                ], 429, $headers)));
         }
         if (RateLimiter::limiter(self::WRITE) === null) {
             RateLimiter::for(self::WRITE, fn (Request $request) => Limit::perMinute(30)

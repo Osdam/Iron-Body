@@ -3,6 +3,7 @@
 namespace Tests\Feature\Marketing;
 
 use App\Models\Admin;
+use App\Models\AuditLog;
 use App\Models\Incident;
 use App\Models\MarketingAutomationEvent;
 use App\Models\MarketingConversation;
@@ -17,6 +18,7 @@ use App\Services\Marketing\Ultron\UltronAbortLatch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\Unit\Marketing\Ultron\Prompts\PromptPublications;
@@ -240,37 +242,158 @@ class UltronOperationsApprovalsTest extends TestCase
     }
 
     /**
-     * Revisión de seguridad (01-12): con el General activo, aflojar sus límites (más presupuesto, umbrales más altos,
-     * más antigüedad, menos cortesía humana) exige la llave del General; apretarlos basta con gestionar.
+     * Ronda F1 (M1, 01-12): con el General activo, AFLOJAR cualquiera de sus cinco límites (más presupuesto por hora o
+     * por día, más antigüedad, menos cortesía humana, umbrales más altos) se rechaza SIEMPRE, tenga la llave que tenga
+     * (Ana tiene la del General): el General se aprobó a cuatro ojos con esos límites. Nada cambia, ni la versión.
+     * Apretarlos basta con gestionar.
      */
-    public function test_con_el_general_activo_aflojar_sus_limites_exige_la_llave_del_general(): void
+    public function test_con_el_general_activo_sus_limites_solo_se_aprietan_tenga_la_llave_que_tenga(): void
     {
-        DB::table('marketing_agent_settings')->where('id', 1)->update(['scope' => 'general', 'general_activated_at' => now(),
-            'general_budget_turns_per_hour' => 50, 'general_budget_turns_per_day' => 400,
-            'general_descent_thresholds' => json_encode(['max_silent_turns_per_hour' => 1, 'max_blocked_sends_per_hour' => 5,
-                'max_delivery_errors_per_hour' => 3, 'max_generation_errors_per_hour' => 3, 'max_handoffs_per_hour' => 10])]);
-        $gestor = $this->adminWithPermissions(['ultron.operations_view', 'ultron.operations_manage']);
         $umbrales = ['max_silent_turns_per_hour' => 1, 'max_blocked_sends_per_hour' => 5, 'max_delivery_errors_per_hour' => 3,
             'max_generation_errors_per_hour' => 3, 'max_handoffs_per_hour' => 10];
+        DB::table('marketing_agent_settings')->where('id', 1)->update(['scope' => 'general', 'general_activated_at' => now(),
+            'general_budget_turns_per_hour' => 50, 'general_budget_turns_per_day' => 400, 'general_descent_thresholds' => json_encode($umbrales)]);
+        $gestor = $this->adminWithPermissions(['ultron.operations_view', 'ultron.operations_manage']);
+        $conLlaveDelGeneral = $this->actingAsAdmin($this->ana);
+        $fila = fn (): array => (array) DB::table('marketing_agent_settings')->where('id', 1)->first();
         $put = function (array $campos, array $cabeceras): \Illuminate\Testing\TestResponse {
             $version = (int) DB::table('marketing_agent_settings')->where('id', 1)->value('operations_version');
 
             return $this->putJson(self::BASE.'/settings', ['operations_version' => $version, 'reason' => 'Ajuste con el General activo'] + $campos, $cabeceras);
         };
+        $antes = $fila();
 
-        foreach ([['general_budget_turns_per_hour' => 51], ['human_cooldown_minutes' => 60], ['general_recency_minutes' => 30],
-            ['general_descent_thresholds' => ['max_handoffs_per_hour' => 11] + $umbrales]] as $aflojar) {
-            $put($aflojar, $gestor)->assertForbidden()->assertJsonPath('code', 'forbidden')
-                ->assertJsonPath('details.required_permission', 'ultron.mode_general')
-                ->assertJsonPath('details.loosened', array_keys($aflojar));
+        foreach ([['general_budget_turns_per_hour' => 51], ['general_budget_turns_per_day' => 401], ['general_recency_minutes' => 30],
+            ['human_cooldown_minutes' => 60], ['general_descent_thresholds' => ['max_handoffs_per_hour' => 11] + $umbrales]] as $aflojar) {
+            foreach (['gestor' => $gestor, 'llave del General' => $conLlaveDelGeneral] as $quien => $cabeceras) {
+                $put($aflojar, $cabeceras)->assertStatus(409)->assertJsonPath('code', 'general_limits_require_approval')
+                    ->assertJsonPath('message', 'Con el modo General activo, sus límites solo se pueden apretar. Para aflojarlos, baja a Canarios y pide de nuevo el General.')
+                    ->assertJsonPath('details.loosened', array_keys($aflojar));
+                $this->assertSame($antes, $fila(), key($aflojar).' ('.$quien.'): nada cambia, ni la versión');
+            }
         }
-        $this->assertSame(50, (int) DB::table('marketing_agent_settings')->where('id', 1)->value('general_budget_turns_per_hour'));
+        $this->assertSame(0, UltronOperationEvent::where('event', 'settings.changed')->count());
 
         // Apretar sí, con la llave de gestionar.
-        $put(['general_budget_turns_per_hour' => 40, 'human_cooldown_minutes' => 2880, 'general_recency_minutes' => 10,
-            'general_descent_thresholds' => ['max_handoffs_per_hour' => 5] + $umbrales], $gestor)->assertOk()->assertJsonPath('changed', true);
-        // Y quien tiene la llave del General puede aflojar.
-        $put(['general_budget_turns_per_hour' => 60], $this->actingAsAdmin($this->ana))->assertOk()->assertJsonPath('data.settings.general_budget_turns_per_hour', 60);
+        $put(['general_budget_turns_per_hour' => 40, 'general_budget_turns_per_day' => 300, 'human_cooldown_minutes' => 2880,
+            'general_recency_minutes' => 10, 'general_descent_thresholds' => ['max_handoffs_per_hour' => 5] + $umbrales], $gestor)
+            ->assertOk()->assertJsonPath('changed', true)
+            ->assertJsonPath('data.settings.general_budget_turns_per_day', 300)
+            ->assertJsonPath('data.settings.general_descent_thresholds.max_handoffs_per_hour', 5);
+        $this->assertSame((int) $antes['operations_version'] + 1, (int) $fila()['operations_version']);
+    }
+
+    /**
+     * Ronda F1 (B1): aprobar el General NUNCA quita una pausa. Queda activado y en pausa (modo efectivo `off`), con la
+     * pausa dicha en su evento y su auditoría; se reanuda con `mode=general` (su llave y la lista en verde).
+     */
+    public function test_aprobar_el_general_no_quita_la_pausa(): void
+    {
+        $this->listaEnVerde();
+        $uuid = $this->pedir($this->ana, 'mode_general', ['confirmation_text' => 'ACTIVAR MODO GENERAL'])->assertCreated()->json('data.uuid');
+        $this->postJson(self::BASE.'/mode', ['mode' => 'off', 'reason' => 'Pausa por una revisión', 'client_request_id' => (string) Str::uuid()],
+            $this->actingAsAdmin($this->ana))->assertOk()->assertJsonPath('data.mode.paused', true);
+
+        $this->decidir($this->beto, $uuid)->assertOk()->assertJsonPath('data.status', 'approved');
+
+        $fila = DB::table('marketing_agent_settings')->where('id', 1)->first();
+        $this->assertSame('general', $fila->scope);
+        $this->assertNotNull($fila->general_activated_at, 'el General queda activado');
+        $this->assertTrue((bool) $fila->paused, 'y sigue en pausa: aprobar no la quita');
+        $this->getJson(self::BASE, $this->actingAsAdmin($this->beto))->assertOk()
+            ->assertJsonPath('data.mode.effective', 'off')->assertJsonPath('data.mode.paused', true)
+            ->assertJsonPath('data.mode.scope', 'general')->assertJsonPath('data.mode.general_active', true);
+        $this->assertTrue(UltronOperationEvent::where('event', 'general.activated')->sole()->data['paused']);
+        $auditoria = AuditLog::query()->where('module', 'ULTRON Operación')->where('entity_id', $uuid)->latest('id')->firstOrFail();
+        $this->assertSame('Aprobó y activó el modo General de ULTRON (sigue en pausa)', $auditoria->summary);
+        $this->assertTrue($auditoria->metadata['paused']);
+
+        // Se reanuda con su llave y la lista en verde.
+        $this->postJson(self::BASE.'/mode', ['mode' => 'general', 'reason' => 'Revisado: reanudamos', 'client_request_id' => (string) Str::uuid()],
+            $this->actingAsAdmin($this->ana))->assertOk()->assertJsonPath('data.mode.effective', 'general')->assertJsonPath('data.mode.paused', false);
+    }
+
+    /**
+     * Ronda F1 (B2): los cuatro ojos son DOS personas con la llave también al decidir. Si quien pidió ya no está activa
+     * o perdió la llave de su clase, la petición caduca como `stale_requester` y no se puede aprobar.
+     */
+    public function test_la_peticion_caduca_si_quien_la_pidio_ya_no_esta_activo_o_perdio_la_llave(): void
+    {
+        $this->echarFreno();
+        foreach (['cuenta desactivada' => ['status' => 'disabled'], 'llave retirada' => ['role' => Admin::ROLE_ADMINISTRADOR]] as $caso => $cambio) {
+            $carla = $this->persona('Carla'.count(UltronOperationApproval::all()));
+            $uuid = $this->pedir($carla, 'brake_release')->assertCreated()->json('data.uuid');
+            $carla->forceFill($cambio)->save();
+
+            $this->decidir($this->beto, $uuid)->assertStatus(409)->assertJsonPath('code', 'approval_expired')
+                ->assertJsonPath('details.reason', 'stale_requester');
+            $this->assertSame('expired', UltronOperationApproval::where('uuid', $uuid)->value('status'), $caso);
+            $this->assertSame(1, UltronAbort::open()->count(), $caso.': el freno sigue echado');
+        }
+        $this->assertSame(['stale_requester', 'stale_requester'], UltronOperationEvent::where('event', 'approval.expired')->orderBy('id')->pluck('reason')->all());
+        $this->assertSame(0, UltronOperationEvent::where('event', 'brake.released')->count());
+    }
+
+    /**
+     * Ronda F1 (B3): la caducidad se mira otra vez con la petición BLOQUEADA. Entre la limpieza previa y el cerrojo pasa
+     * tiempo (aquí, la búsqueda de huérfanos, durante la que el reloj salta 25 horas): la petición queda `expired`, con
+     * su evento confirmado, la respuesta es 409 `approval_expired` y el freno NO se suelta.
+     */
+    public function test_la_caducidad_se_comprueba_con_la_peticion_bloqueada(): void
+    {
+        $this->echarFreno();
+        $uuid = $this->pedir($this->ana, 'brake_release')->assertCreated()->json('data.uuid');
+        $saltoElReloj = false;
+        DB::connection()->beforeExecuting(function (string $sql) use (&$saltoElReloj): void {
+            // La primera consulta de huérfanos de `decide` va DESPUÉS de `expireStale()` y ANTES del cerrojo.
+            if (! $saltoElReloj && str_contains($sql, 'marketing_automation_events')) {
+                $saltoElReloj = true;
+                $this->travel(25)->hours();
+            }
+        });
+
+        $this->decidir($this->beto, $uuid)->assertStatus(409)->assertJsonPath('code', 'approval_expired')
+            ->assertJsonPath('details.reason', 'expired_ttl');
+
+        $this->assertTrue($saltoElReloj, 'el reloj saltó entre la limpieza previa y el cerrojo');
+        $this->assertSame(1, UltronAbort::open()->count(), 'el freno sigue echado');
+        $peticion = UltronOperationApproval::query()->sole();
+        $this->assertSame('expired', $peticion->status);
+        $this->assertSame('expired_ttl', $peticion->decision_note);
+        $this->assertNull($peticion->decided_by_admin_id, 'nadie la decidió');
+        $this->assertSame(['brake.release_requested', 'approval.expired'], UltronOperationEvent::orderBy('id')->pluck('event')->all());
+    }
+
+    /**
+     * Ronda F1 (B4): las negativas del dominio dejan rastro (`ultron.operations.denied`) con la persona, el código y la
+     * acción, y NADA más: ni el motivo de la petición ni la nota de quien decide.
+     */
+    public function test_las_negativas_dejan_rastro_sin_motivos_ni_datos_personales(): void
+    {
+        $this->echarFreno();
+        $uuid = $this->pedir($this->ana, 'brake_release')->assertCreated()->json('data.uuid');
+        $soloFreno = $this->adminWithPermissions(['ultron.operations_view', 'ultron.brake_release']);
+        $idSoloFreno = (int) Admin::query()->latest('id')->value('id');
+        $log = Log::spy();
+        Log::shouldReceive('channel')->andReturn($log);
+        Log::shouldReceive('getFacadeRoot')->andReturn($log);
+
+        $this->decidir($this->ana, $uuid)->assertForbidden()->assertJsonPath('code', 'four_eyes_required');
+        $this->postJson(self::BASE."/approvals/{$uuid}/cancel", [], $this->actingAsAdmin($this->beto))->assertForbidden()->assertJsonPath('code', 'not_requester');
+        $this->postJson(self::BASE.'/approvals', ['kind' => 'mode_general', 'reason' => 'Lo revisamos y está bien', 'confirmation_text' => 'ACTIVAR MODO GENERAL',
+            'client_request_id' => (string) Str::uuid()], $soloFreno)->assertForbidden()->assertJsonPath('code', 'forbidden');
+
+        $sobre = ['event', 'service', 'environment', 'release', 'host', 'correlation_id', 'conversation_id', 'agent_run_id'];
+        foreach ([
+            ['four_eyes_required', 'decide', $this->ana->id, null],
+            ['not_requester', 'cancel', $this->beto->id, null],
+            ['forbidden', 'requestApproval', $idSoloFreno, 'ultron.mode_general'],
+        ] as [$codigo, $accion, $quien, $llave]) {
+            $log->shouldHaveReceived('warning')->withArgs(fn (string $evento, array $c = []): bool => $evento === 'ultron.operations.denied'
+                && array_values(array_diff(array_keys($c), $sobre)) === ['admin_id', 'code', 'action', 'required_permission']
+                && $c['admin_id'] === $quien && $c['code'] === $codigo && $c['action'] === $accion && $c['required_permission'] === $llave)->once();
+        }
+        $this->assertSame('pending', UltronOperationApproval::query()->sole()->status, 'las negativas no cambian nada');
     }
 
     // ── El modo General ─────────────────────────────────────────────────────

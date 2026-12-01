@@ -300,7 +300,14 @@ class CanarySlots
         }, 'Suspendió la plaza canaria');
     }
 
-    /** @return array{slot:UltronCanarySlot, changed:bool} */
+    /**
+     * Reanudar. Una plaza que suspendió el VIGÍA (`silent_turn`) no se reanuda mientras él siga viendo huérfanos de esa
+     * conversación en su ventana: en su pasada siguiente la volvería a suspender (la misma regla que soltar el freno).
+     *
+     * @return array{slot:UltronCanarySlot, changed:bool}
+     *
+     * @throws OperationsException 409 `orphans_in_window`
+     */
     public function resume(OperationsActor $actor, string $uuid, string $reason, string $clientRequestId): array
     {
         $plaza = $this->findByUuid($uuid);
@@ -309,6 +316,16 @@ class CanarySlots
             $this->requireActive($p);
             if ($p->suspended_at === null) {
                 return false;
+            }
+            if ($p->suspend_reason === self::SUSPEND_SILENT_TURN) {
+                // Resuelto al usarlo (no en el constructor): SilentTurns arrastra el motor de decisión.
+                $huerfanos = app(SilentTurns::class)->inWatchdogWindow()->where('conversation_id', (int) $p->conversation_id);
+                if ($huerfanos->isNotEmpty()) {
+                    throw OperationsException::conflict('orphans_in_window', 'El vigía todavía ve turnos sin desenlace de esta conversación en su ventana: si se reanuda ahora, el vigía la volvería a suspender.', [
+                        'orphans' => $huerfanos->count(),
+                        'message_ids' => $huerfanos->pluck('message_id')->take(20)->values()->all(),
+                    ]);
+                }
             }
             $p->forceFill(['suspended_at' => null, 'suspend_reason' => null, 'version' => (int) $p->version + 1])->save();
 

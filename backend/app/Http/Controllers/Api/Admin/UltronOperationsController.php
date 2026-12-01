@@ -11,6 +11,7 @@ use App\Services\Marketing\Ultron\Operations\OperationsException;
 use App\Services\Marketing\Ultron\Operations\OperationsRateLimit;
 use App\Services\Marketing\Ultron\Operations\OperationsReadModel;
 use App\Services\Marketing\Ultron\Operations\OperationsState;
+use App\Services\Observability\ChannelLog;
 use App\Support\Access\AuthorizationMap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,8 @@ class UltronOperationsController extends Controller implements HasMiddleware
         OperationsRateLimit::register();
 
         return [
-            new Middleware('throttle:'.OperationsRateLimit::READ, only: self::READS),
+            new Middleware('throttle:'.OperationsRateLimit::READ, only: array_values(array_diff(self::READS, ['candidates']))),
+            new Middleware('throttle:'.OperationsRateLimit::SEARCH, only: ['candidates']),
             new Middleware('throttle:'.OperationsRateLimit::WRITE, except: self::READS),
         ];
     }
@@ -75,13 +77,28 @@ class UltronOperationsController extends Controller implements HasMiddleware
         return response()->json(['ok' => true, 'data' => $pagina['data'], 'meta' => $pagina['meta']]);
     }
 
-    /** GET /api/admin/ultron/operations/candidates?q= (id, 4 últimas cifras o nombre) */
+    /**
+     * GET /api/admin/ultron/operations/candidates?q= (un id, EXACTAMENTE 4 cifras o un nombre de 3 letras o más; lo
+     * demás, 422). Con su propio limitador ({@see OperationsRateLimit::SEARCH}) y un rastro por búsqueda: quién, de qué
+     * tipo y cuántas salieron. Nunca el texto buscado.
+     */
     public function candidates(Request $request): JsonResponse
     {
-        $this->viewer($request);
-        $data = $this->validated($request->query(), ['q' => ['required', 'string', 'min:1', 'max:80']]);
+        $actor = $this->viewer($request);
+        $data = $this->validated($request->query(), ['q' => ['required', 'string', 'max:80', function (string $atributo, mixed $valor, \Closure $fail): void {
+            if (! is_string($valor) || OperationsReadModel::candidateSearchType($valor) === null) {
+                $fail('Busca por el número de la conversación, por las 4 últimas cifras del teléfono o por un nombre de al menos 3 letras.');
+            }
+        }]]);
+        $q = (string) $data['q'];
+        $candidatas = $this->read->candidates($q);
+        ChannelLog::info('ultron.operations.candidates_searched', [
+            'admin_id' => $actor->adminId(),
+            'search_type' => OperationsReadModel::candidateSearchType($q),
+            'results' => count($candidatas),
+        ]);
 
-        return response()->json(['ok' => true, 'data' => $this->read->candidates((string) $data['q'])]);
+        return response()->json(['ok' => true, 'data' => $candidatas]);
     }
 
     /** POST /api/admin/ultron/operations/slots   {conversation_id, pinned, reason, client_request_id} */
