@@ -92,16 +92,6 @@ final class ConversationMemoryService
     private const COMO_EMPEZAR_DE_USTED = '/\b(viene con su|llega y|se inscribe)\b/u';
 
     /**
-     * ¿El ENTRANTE pregunta cómo empezar? La misma regla {@see self::COMO_EMPEZAR}
-     * con la que la memoria reconoce que se contó, sobre el texto de la persona
-     * en minúsculas (IM-OC-1 (b): «¿Cómo hago para empezar?»).
-     */
-    public static function preguntaComoEmpezar(string $inbound): bool
-    {
-        return preg_match(self::COMO_EMPEZAR, mb_strtolower($inbound)) === 1;
-    }
-
-    /**
      * Con varios planes en juego, una pregunta de ELECCIÓN no deja en foco ni el plan del turno (B-1, corrección final de
      * la unidad 7, 30-11-2026: «ante varios planes o ambigüedad, ninguno»): «¿Prefiere el mensual o el Élite?» es ambigua
      * aunque los detectores solo vean el Élite. Es de elección, sobre el texto normalizado, si lleva la disyunción («o»,

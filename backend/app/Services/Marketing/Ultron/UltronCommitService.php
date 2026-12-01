@@ -998,7 +998,7 @@ class UltronCommitService
          */
         $pideRepetir = $this->novelty->isExplicitRepeatRequest((string) $message->body)
             || CommercialTurnPolicy::esTurnoDeMemoria((string) $sanitized['intent'], (string) $message->body, $this->knowledge->activePlans(), $resolution)
-            || ($turno['studio'] && $this->repitePreguntaAnterior($conversation, $message));
+            || ($turno['studio'] && $this->repitePreguntaAnterior($conversation, $message, (string) $sanitized['intent']));
         $duplicadoDe = $pideRepetir
             ? null // «me repites la dirección?»: repetir es exactamente lo que pidió.
             : $this->novelty->nearDuplicateOf($replyFinal, $previas);
@@ -2725,7 +2725,7 @@ class UltronCommitService
             return null;
         }
         // Repetir solo se levanta cuando la persona lo vuelve a pedir: con `repetition` o `novelty`, el entrante tiene que repetir una pregunta suya anterior.
-        if (array_intersect($motivos, self::MOTIVOS_DE_REPETICION) !== [] && ! $this->repitePreguntaAnterior($conversation, $message)) {
+        if (array_intersect($motivos, self::MOTIVOS_DE_REPETICION) !== [] && ! $this->repitePreguntaAnterior($conversation, $message, $intent)) {
             return null;
         }
         $comprobacion = $this->causaDeterminista($conversation, $message, $payload, $firmado);
@@ -2752,14 +2752,21 @@ class UltronCommitService
      * que la novedad del motor ({@see NoveltyGuard::nearDuplicateOf()},
      * umbral {@see NoveltyGuard::NEAR_DUPLICATE}): bigramas del texto en
      * minúsculas, sin tildes ni signos, así que el texto normalizado igual da
-     * 1,0. Un entrante de menos de dos palabras («ok», «hola») no es una
-     * pregunta repetida: falla cerrado.
+     * 1,0. Falla cerrado: el entrante tiene que ser una PREGUNTA (lleva
+     * «?» o empieza, tras un saludo si acaso, por un interrogativo: qué, cómo,
+     * cuánto, cuál, cuándo, dónde, por qué, quién), de dos palabras o más, y
+     * no un saludo, un agradecimiento ni una despedida (ni el saludo puro de
+     * {@see SalesIntents::isPureGreeting()} ni esas intenciones): «Buenas
+     * tardes» o «muchas gracias» repetidos no piden que se repita nada.
      */
-    private function repitePreguntaAnterior(MarketingConversation $conversation, MarketingMessage $message): bool
+    private function repitePreguntaAnterior(MarketingConversation $conversation, MarketingMessage $message, string $intent): bool
     {
         $actual = (string) $message->body;
-        $palabras = preg_split('/\s+/u', trim((string) preg_replace('/[^a-z0-9\s]+/u', ' ', SalesAgentDecisionSchema::normalize($actual)))) ?: [];
-        if (count(array_filter($palabras, fn (string $p) => $p !== '')) < 2) {
+        $t = trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^a-z0-9\s]+/u', ' ', SalesAgentDecisionSchema::normalize($actual))));
+        $esPregunta = str_contains($actual, '?')
+            || preg_match('/^((hola|buenas|buenos dias|buen dia|buenas tardes|buenas noches) )?(y )?(que|como|cuanto|cuanta|cuantos|cuantas|cual|cuales|cuando|donde|por que|quien|quienes)\b/u', $t) === 1;
+        if (! $esPregunta || count(explode(' ', $t)) < 2 || SalesIntents::isPureGreeting($actual)
+            || in_array($intent, [SalesIntents::GREETING, SalesIntents::THANKS, SalesIntents::GOODBYE], true)) {
             return false;
         }
         $anteriores = $conversation->messages()
@@ -2886,7 +2893,7 @@ class UltronCommitService
             : null;
         // IM-OC-1 (a): con la versión del Studio, a quien pregunta por UN plan vendible concreto, el dato de ese plan del catálogo; no la ficha.
         // Quien pregunta cómo empezar recibe el proceso (b), aunque la memoria tenga un plan en foco: no preguntó por él.
-        if ($precios === null && $turno['studio'] && $intent === SalesIntents::GENERAL_INFO && ! ConversationMemoryService::preguntaComoEmpezar((string) $message->body)) {
+        if ($precios === null && $turno['studio'] && $intent === SalesIntents::GENERAL_INFO && ! $this->preguntaComoEmpezar($conversation, (string) $message->body)) {
             $precios = $this->respaldoDeUnPlan($conversation, (string) $message->body, $turno['tope'], $turno['tono']);
         }
 
@@ -6011,12 +6018,12 @@ class UltronCommitService
         }
         /*
          * IM-OC-1 (b): con la versión del Studio, a quien pregunta cómo empezar
-         * (la regla `COMO_EMPEZAR` de la memoria), el proceso comercial que ya
+         * (la regla estricta del resolutor, `HOW_TO_START`), el proceso comercial que ya
          * está escrito y aprobado de usted ({@see SalesConversationReplyService::paymentPendingReply()}:
          * la app, el pago y el gimnasio); no la ficha. Pasa por la medida y el
          * guard de {@see safeFallback()} como cualquier otro.
          */
-        if ($studio && $intent === SalesIntents::GENERAL_INFO && ConversationMemoryService::preguntaComoEmpezar($inbound)) {
+        if ($studio && $intent === SalesIntents::GENERAL_INFO && ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START) {
             return UltronFormalReplies::segun($tono, $this->replies->paymentPendingReply());
         }
         if ($intent === SalesIntents::GENERAL_INFO) {
@@ -6030,10 +6037,11 @@ class UltronCommitService
      * EL DATO DE UN PLAN CONCRETO (IM-OC-1 (a)), con la forma del respaldo de
      * precios ({@see respaldoDePrecios()}) para que {@see safeFallback()} lo
      * trate igual: el guard sobre su ESQUELETO (con marcadores, sin cifras) y
-     * la memoria de lo entregado. Solo si el entrante nombra UN plan vendible
-     * o lo resuelve la referencia (`hard_required_plan` de la MISMA política
-     * del camino normal), y nunca en un turno de memoria ni con un fragmento
-     * de la visita a medias (esos tienen su respaldo). Las piezas son las que
+     * la memoria de lo entregado. Solo si el ENTRANTE nombra exactamente UN
+     * plan vendible ({@see CommercialTurnPolicy::plansNamedIn()}; nunca el
+     * plan en foco ni una referencia pendiente), y nunca en un turno de
+     * memoria ni con un fragmento de la visita a medias (esos tienen su
+     * respaldo). Los beneficios, con el lector estricto del c9. Las piezas son las que
      * ya escribe el motor: el precio con dueño de la realineación, la duración
      * de la lista fija, «Incluye…» y la cola de {@see CommercialTurnPolicy::planReply()}
      * (de usted con «profesional»). Con tope, se sueltan los beneficios y
@@ -6041,31 +6049,56 @@ class UltronCommitService
      *
      * @return array{texto:string,esqueleto:string,planes:array<int,string>,desde:int,soltadas:int,tope_de_lista:bool}|null
      */
+    /** ¿El entrante pregunta cómo empezar? La regla ESTRICTA del resolutor ({@see ReferenceResolver::HOW_TO_START}), con su negación. */
+    private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound): bool
+    {
+        $resolucion = $this->references->resolve($inbound, $this->memoryService->load($conversation), $this->memoryService->sellablePlansForMemory());
+
+        return ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START;
+    }
+
     private function respaldoDeUnPlan(MarketingConversation $conversation, string $inbound, ?int $tope, ?string $tono): ?array
     {
         $planes = $this->knowledge->activePlans();
         $memoria = $this->memoryService->load($conversation);
         $resolucion = $this->references->resolve($inbound, $memoria, $this->memoryService->sellablePlansForMemory());
-        if (CommercialTurnPolicy::esTurnoDeMemoria(SalesIntents::GENERAL_INFO, $inbound, $planes, $resolucion)
-            || count(array_unique(CommercialTurnPolicy::plansNamedIn($inbound, $planes))) > 1) {
+        // Solo el plan que el ENTRANTE nombra, exactamente uno: nunca el plan en foco ni una referencia pendiente.
+        $nombrados = array_values(array_unique(CommercialTurnPolicy::plansNamedIn($inbound, $planes)));
+        if (count($nombrados) !== 1 || CommercialTurnPolicy::esTurnoDeMemoria(SalesIntents::GENERAL_INFO, $inbound, $planes, $resolucion)) {
             return null;
         }
         $politica = CommercialTurnPolicy::decide(SalesIntents::GENERAL_INFO, (string) ($conversation->commercial_phase ?? ''), $memoria, $planes, $resolucion, $inbound);
-        if ((($politica['goal_takes_turn'] ?? false) === true && self::esFragmentoDeLaVisita($inbound))
-            || ! is_int($politica['hard_required_plan'] ?? null)) {
+        if (($politica['goal_takes_turn'] ?? false) === true && self::esFragmentoDeLaVisita($inbound)) {
             return null;
         }
-        $plan = Plan::query()->sellable()->find($politica['hard_required_plan']);
-        $ficha = array_values(array_filter($planes, fn (array $p) => (int) $p['id'] === (int) $politica['hard_required_plan']))[0] ?? null;
+        $plan = Plan::query()->sellable()->find((int) $nombrados[0]);
         $nombre = $plan === null ? '' : UltronPlansOverview::withoutControls(trim((string) $plan->name));
-        if ($plan === null || $ficha === null || $nombre === '') {
+        if ($plan === null || $nombre === '') {
+            return null;
+        }
+        /*
+         * Los beneficios, con el lector ESTRICTO del catálogo c9
+         * ({@see UltronCommercialCatalog::fromRows()}): un JSON roto (O-U7-1,
+         * planes 2 y 4 de producción) no se trocea por comas, se queda sin
+         * lectura y la frase «Incluye…» no sale.
+         */
+        try {
+            $ficha = UltronCommercialCatalog::fromRows([$plan])['plans'][0] ?? null;
+        } catch (Throwable $e) {
+            ChannelLog::warning('ultron.commit.plan_fallback_unreadable', ['plan_id' => (int) $plan->id, 'error_class' => class_basename($e)]);
+
+            return null;
+        }
+        if ((int) ($ficha['id'] ?? 0) !== (int) $plan->id) {
             return null;
         }
 
         $precio = $this->replies->formatCop((float) $plan->price);
         $duracion = (int) $plan->duration_days === 1 ? '1 día' : $this->placeholders->resolve('{{'.UltronDraftPlaceholders::DURATION.'}}', $plan);
         $articulo = preg_match('/^plan\b/iu', $nombre) === 1 ? 'El ' : '';
-        $beneficios = array_values(array_filter(array_map(static fn ($b) => trim((string) $b), (array) ($ficha['benefits'] ?? []))));
+        $beneficios = ($ficha['benefits_available'] ?? false) === true
+            ? array_values(array_filter(array_map(static fn ($b) => trim((string) $b), (array) ($ficha['benefits'] ?? []))))
+            : [];
         $incluye = $beneficios === [] ? null : 'Incluye '.mb_strtolower(implode(' y ', array_slice($beneficios, 0, 2))).'.';
         $cola = trim((string) UltronFormalReplies::colaSegun($tono, ' ¿Quieres que te cuente los demás?'));
         $item = $nombre.' ('.$duracion.') cuesta '.$precio;

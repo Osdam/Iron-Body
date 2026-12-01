@@ -17,6 +17,7 @@ use App\Services\Marketing\Ultron\UltronFormalReplies;
 use App\Services\Marketing\Ultron\UltronReplyOrigin as Origin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\HistoricalListTurn;
@@ -332,6 +333,9 @@ class CriticStyleOnlyOverrideTest extends TestCase
     /** La ficha que salió en #9270. */
     private const FICHA = 'Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?';
 
+    /** El proceso documentado (`paymentPendingReply()`), de usted y ajustado al tope de 200. */
+    private const PROCESO = 'El pago lo hace usted mismo desde la app Iron Body Workout: crea su cuenta con su documento y ahí paga con Nequi, PSE, tarjeta o Daviplata. ¿Quiere que le pase la app para descargarla?';
+
     /** El borrador real de #9272, con el marcador de la app. */
     private const BORRADOR_EMPEZAR_REAL = 'Para iniciar en Iron Body Neiva, solo debe acercarse al gimnasio y realizar el pago del Plan Mensual para activar su membresía. ¿Me cuenta cuál es su objetivo principal para entrenar? {{APP_LINKS}}';
 
@@ -379,10 +383,9 @@ class CriticStyleOnlyOverrideTest extends TestCase
         // Caso 1: sale ESE borrador; ni el último recurso ni la ficha.
         $this->assertSame(self::BORRADOR_PLAN, $sale1, "caso 1\n{$traza}");
         $this->assertSame(['issues' => ['repetition', 'novelty', 'progressive_disclosure'], 'reason' => 'style_only'], self::ordenado($fila1->metadata['critic_override'] ?? []), "caso 1\n{$traza}");
-        // Caso 2: el borrador enriquecido o, si el servidor lo tumba, el proceso documentado; nunca la ficha.
-        $this->assertStringNotContainsString('centro de acondicionamiento', $sale2, "caso 2\n{$traza}");
-        $this->assertTrue(str_starts_with($sale2, 'Para iniciar en Iron Body Neiva') || str_starts_with($sale2, 'El pago lo hace usted mismo'), "caso 2\n{$traza}");
-        $this->assertStringNotContainsString('{{', $sale2, "caso 2: ningún marcador sale\n{$traza}");
+        // Caso 2: el borrador real mide 212 expandido (> 200), el servidor lo tumba y sale el proceso documentado; nunca la ficha.
+        $this->assertSame([false, ['length_over_cap']], [$fila2->metadata['discarded_draft_check']['pass'] ?? null, $fila2->metadata['discarded_draft_check']['codes'] ?? null], "caso 2\n{$traza}");
+        $this->assertSame(self::PROCESO, $sale2, "caso 2\n{$traza}");
     }
 
     public function test_6b_la_misma_pregunta_con_un_borrador_casi_copia_de_la_respuesta_anterior_sale(): void
@@ -420,6 +423,29 @@ class CriticStyleOnlyOverrideTest extends TestCase
         }
     }
 
+    public function test_6d_un_saludo_o_un_agradecimiento_repetidos_no_piden_repetir_la_novedad_actua_como_hoy(): void
+    {
+        $casos = [
+            'Buenas tardes' => [SalesIntents::GREETING, 'Buenas tardes. Bienvenido a Iron Body Neiva, ¿en qué le puedo ayudar hoy?'],
+            'muchas gracias' => [SalesIntents::THANKS, 'Con gusto. Si después quiere empezar o comparar planes, me escribe y le ayudo sin problema.'],
+        ];
+        foreach ($casos as $entrante => [$intent, $respuesta]) {
+            $this->nuevaConversacion();
+            // La historia: lo mismo, hace una hora, y su respuesta.
+            $this->preguntaAnterior($entrante);
+            MarketingMessage::create([
+                'conversation_id' => $this->conversation->id, 'direction' => MarketingMessage::DIRECTION_OUTBOUND, 'sender_type' => MarketingMessage::SENDER_AI,
+                'body' => $respuesta, 'status' => 'dry_run', 'created_at' => now()->subMinute(), 'updated_at' => now()->subMinute(),
+            ]);
+            [$m, $token] = $this->turno($entrante, true);
+            $this->commit($m, $token, $respuesta, ['verdict' => 'pass', 'attempt' => 1, 'score' => 0.9, 'issues' => [], 'hard_fail' => null], [], $intent)->assertOk();
+
+            $fila = $this->ultimaAccion();
+            $this->assertContains('repeated_reply', (array) ($fila->metadata['risk_flags'] ?? []), "{$entrante}: la novedad lo tumba, como hoy");
+            $this->assertNotSame($respuesta, $this->ultimoSaliente()?->body, "{$entrante}: no se repite");
+        }
+    }
+
     /** 04:10 · la primera vez: el revisor aprueba y sale la respuesta de 172 (#9246). */
     private function historia0410(): void
     {
@@ -435,6 +461,44 @@ class CriticStyleOnlyOverrideTest extends TestCase
         ksort($a);
 
         return $a;
+    }
+
+    public function test_4d_con_los_beneficios_en_json_roto_no_sale_la_frase_incluye(): void
+    {
+        $rotos = [
+            'array truncado, sin cerrar' => '["Acceso ilimitado al gimnasio","Zona de pesas y maquinaria"',
+            'comillas y corchetes sueltos' => '"Acceso ilimitado al gimnasio"", "Zona de pesas y maquinaria"]',
+        ];
+        foreach ($rotos as $nombre => $crudo) {
+            DB::table('plans')->where('id', 4)->update(['benefits' => $crudo]);
+            $this->nuevaConversacion();
+            [$m, $token] = $this->turno(self::PLAN_MENSUAL, true);
+            $this->commit($m, $token, 'El Plan Mensual te da acceso al gimnasio. ¿Quieres que te cuente más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
+
+            $this->assertSame('El Plan Mensual (un mes) cuesta $80.000 COP. ¿Quiere que le cuente los demás?', $this->ultimoSaliente()?->body, "{$nombre}: el dato del plan, sin «Incluye…»");
+        }
+    }
+
+    public function test_4e_con_un_plan_en_foco_una_pregunta_que_no_lo_nombra_no_recibe_un_precio(): void
+    {
+        $this->historia0410();
+        Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:00', 'UTC'));
+        [$m, $token] = $this->turno('¿Qué ofrece el gimnasio?', true);
+        $this->commit($m, $token, 'Con gusto te cuento de todo. ¿Quieres saber algo más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
+
+        $sale = (string) $this->ultimoSaliente()?->body;
+        $this->assertStringNotContainsString('$', $sale, 'sin precio: no nombró ningún plan');
+        $this->assertSame(self::FICHA, $sale, 'la ficha, como hoy');
+    }
+
+    public function test_4f_empezar_dentro_de_otra_pregunta_no_es_como_empezar(): void
+    {
+        [$m, $token] = $this->turno('¿Qué rutina me recomiendan para empezar?', true);
+        $this->commit($m, $token, 'Con gusto te cuento de todo. ¿Quieres saber algo más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
+
+        $sale = (string) $this->ultimoSaliente()?->body;
+        $this->assertStringNotContainsString('El pago lo hace', $sale, 'no es el texto de pago');
+        $this->assertSame(self::FICHA, $sale, 'la ficha, como hoy');
     }
 
     // ── 5 · El contrato del revisor ───────────────────────────────────────────
