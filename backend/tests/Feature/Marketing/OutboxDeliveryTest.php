@@ -39,9 +39,6 @@ class OutboxDeliveryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Los salientes de estas pruebas son de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2), y
-        // con el techo apagado no sale ninguno. ULTRON encendido; el alcance es el modo General de la batería.
-        config()->set('marketing.ultron.enabled', true);
 
         config()->set('meta.enabled', true);
         config()->set('meta.access_token', 'token-de-prueba');

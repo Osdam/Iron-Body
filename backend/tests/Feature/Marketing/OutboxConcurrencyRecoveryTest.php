@@ -25,14 +25,6 @@ class OutboxConcurrencyRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        // Los salientes de estas pruebas son de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2), y
-        // con el techo apagado no sale ninguno. ULTRON encendido; el alcance es el modo General de la batería.
-        config()->set('marketing.ultron.enabled', true);
-    }
-
     private function queued(array $attributes = []): MarketingMessage
     {
         config(['meta.enabled' => true, 'meta.access_token' => 'synthetic-outbox-token',
@@ -53,8 +45,7 @@ class OutboxConcurrencyRecoveryTest extends TestCase
 
     private function preparedUltron(string $origin = 'ultron'): array
     {
-        // El antiguo «sin canario» (sin restricción) es el modo General, el estado por defecto de la batería.
-        config(['marketing.ultron.enabled' => true]);
+        config(['marketing.ultron.enabled' => true, 'marketing.ultron.canary_conversation_id' => null]);
         $seed = $this->queued();
         $conversation = $seed->conversation;
         $source = MarketingMessage::create(['conversation_id' => $conversation->id, 'direction' => 'inbound',

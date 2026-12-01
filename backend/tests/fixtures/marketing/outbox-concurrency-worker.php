@@ -15,10 +15,8 @@ if (config('database.default') !== 'pgsql' || ($db['host'] ?? '') !== '127.0.0.1
     || ! str_starts_with((string) ($db['database'] ?? ''), 'ultron_studio_')) {
     throw new RuntimeException('Disposable loopback database required.');
 }
-// El saliente es de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2). ULTRON encendido; el alcance es el
-// que la prueba dejó en la base compartida (modo General de la batería).
 config(['cache.default' => 'array', 'meta.enabled' => true, 'meta.access_token' => 'synthetic-worker-token',
-    'meta.app_secret' => 'synthetic-secret', 'meta.whatsapp_phone_number_id' => '123456', 'marketing.ultron.enabled' => true]);
+    'meta.app_secret' => 'synthetic-secret', 'meta.whatsapp_phone_number_id' => '123456']);
 $messageId = (int) ($argv[1] ?? 0);
 $mode = $argv[2] ?? '';
 $folder = $argv[3] ?? '';

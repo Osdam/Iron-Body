@@ -7,9 +7,9 @@ use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\MarketingMessageAttachment;
+use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Marketing\Ultron\UltronDecideService;
-use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Meta\MetaAuthService;
 use Closure;
@@ -260,8 +260,15 @@ class MarketingMessageDispatcher
             || (! str_starts_with((string) ($metadata['origin'] ?? ''), 'ultron') && ! array_key_exists('ai_action_id', $metadata))) {
             return null;
         }
-        if (($alcance = $this->ultronRefusal($conversation)) !== null) {
-            return $alcance;
+        if (! (bool) config('marketing.ultron.enabled', false)) {
+            return 'ultron_disabled';
+        }
+        if (app(UltronAbortLatch::class)->engaged()) {
+            return 'ultron_aborted';
+        }
+        $canary = config('marketing.ultron.canary_conversation_id');
+        if ($canary !== null && (int) $canary !== (int) $conversation->id) {
+            return 'not_canary';
         }
         $id = filter_var($metadata['ai_action_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $action = $id === false ? null : MarketingAiAction::find($id);
@@ -285,26 +292,6 @@ class MarketingMessageDispatcher
         }
 
         return $decide->supersededBy($conversation, $source) === null ? null : 'superseded';
-    }
-
-    /**
-     * El techo, el freno y el alcance de ULTRON para un envío diferido ({@see UltronScope::authorizes()}), con los
-     * códigos de siempre de esta puerta: `ultron_disabled`, `ultron_aborted` y `not_canary` (fuera de alcance); más
-     * `canary_slot_suspended` y `scope_unavailable`. La pausa no se devuelve aquí: la juzga `ineligibleReason()` más
-     * abajo, como siempre; con la pausa puesta `authorizes()` no mira la pertenencia, así que se pregunta aparte.
-     */
-    private function ultronRefusal(MarketingConversation $conversation): ?string
-    {
-        $scope = app(UltronScope::class);
-        $alcance = $scope->authorizes($conversation);
-        if ($alcance->allowed) {
-            return null;
-        }
-        if ($alcance->reason === MarketingAgentSwitch::REASON) {
-            return $scope->membership($conversation) === null ? 'not_canary' : null;
-        }
-
-        return $alcance->reason === UltronScope::REASON_NOT_IN_SCOPE ? 'not_canary' : $alcance->reason;
     }
 
     // ── Hito 9 · W9: plantillas de la automatización comercial ──────────────
