@@ -1,0 +1,4 @@
+[0] 2026-12-01 23:36:18 UTC · O-U7-1 · corrección de benefits de los planes #2 y #4
+  plan #2 · sha1 60d4c7bcf553a25fa4ef5dfe706acee24e0651f4 → b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4 · JSON válido · benefitsArray() lee 2 · updated_at 2026-11-03 17:22:50 → 2026-12-01 23:36:19 · las demás columnas, iguales
+  plan #4 · sha1 b59c520515862654d85074a8c765bd6133274d45 → da01170790fdd635ff9b6ac4518f8fd7444635dd · JSON válido · benefitsArray() lee 12 · updated_at 2026-11-03 17:21:44 → 2026-12-01 23:36:19 · las demás columnas, iguales
+O-U7-1: CORRECCIÓN APLICADA (planes #2 y #4; solo benefits y updated_at)

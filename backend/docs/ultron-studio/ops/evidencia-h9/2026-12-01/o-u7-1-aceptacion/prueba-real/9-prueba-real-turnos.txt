@@ -1,0 +1,57 @@
+[0] 2026-12-01 23:41:34 UTC · conversación de la plaza 1: #991 · desde 2026-12-01 23:38:00 UTC
+    msg #9512 · 2026-12-01 23:38:41 · inbound · lead · estado  · tipo - · 37 car.: ¿Qué beneficios tiene el Plan Semana?
+    msg #9513 · 2026-12-01 23:38:55 · outbound · ai · estado read · tipo reply · 184 car.: Le explico: el Plan Semana le ofrece acceso ilimitado al gimnasio durante 7 días, incluyendo zona de pesas y maquinaria. ¿Le interesa que le guíe para iniciar su proceso con este plan?
+    msg #9514 · 2026-12-01 23:39:20 · inbound · lead · estado  · tipo - · 38 car.: ¿Qué beneficios tiene el Plan Mensual?
+    msg #9515 · 2026-12-01 23:39:36 · outbound · ai · estado read · tipo reply · 144 car.: El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso ilimitado al gimnasio y zona de pesas y maquinaria. ¿Quiere que le cuente los demás?
+    evento #221 · 2026-12-01 23:38:41 · marketing.message.received · estado sent · intentos 1 · mensaje 9512
+    evento #222 · 2026-12-01 23:39:20 · marketing.message.received · estado sent · intentos 1 · mensaje 9514
+[3] acciones de ULTRON: 4
+
+================ acción #9304 · inbound_skipped · 2026-12-01 23:38:42 UTC · estado skipped ================
+ENTRANTE: -
+SALIENTE (0 car.; medida sin URL: 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida: -   · observada: -  flujo - ejecución -
+  claves de metadata: reason
+
+================ acción #9305 · reply · 2026-12-01 23:38:55 UTC · estado executed ================
+ENTRANTE: ¿Qué beneficios tiene el Plan Semana?
+SALIENTE (184 car.; medida sin URL: 184): Le explico: el Plan Semana le ofrece acceso ilimitado al gimnasio durante 7 días, incluyendo zona de pesas y maquinaria. ¿Le interesa que le guíe para iniciar su proceso con este plan?
+  intent = "general_info"
+  origin = "ultron"
+  source = "external_draft"
+  tools_requested = []
+  risk_flags = []
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":184,"cap":200,"from":184,"action":"fit","dropped":0}
+  novelty_max_similarity = 0.18
+  regeneration = {"checks":1,"drafts":1,"critics":1,"rewrites":[],"consistent":true,"check_errors":0}
+  studio = {"seq":7,"part":"canary","state":"applied","reason":null,"version":"d11d7485-29aa-464a-a639-c…"}
+  studio_prompts: state=applied · ofrecida: studio d11d7485 863bc1f6 · observada: studio 863bc1f6 flujo S3 ejecución 1204017
+  CRITIC: verdict=pass · score=0.95 · attempt=1 · hard_fail=null · issues=["relevance","naturalness","context_use","sales_judgment","next_step","reference_resolution","novelty","customer_fit"]
+  claves de metadata: critic,intent,length,origin,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,recommended_plan_id,reference_resolution,novelty_max_similarity,commercial_delivery_context,commercial_delivery_receipt
+
+================ acción #9306 · inbound_skipped · 2026-12-01 23:39:20 UTC · estado skipped ================
+ENTRANTE: -
+SALIENTE (0 car.; medida sin URL: 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida: -   · observada: -  flujo - ejecución -
+  claves de metadata: reason
+
+================ acción #9307 · reply · 2026-12-01 23:39:36 UTC · estado executed ================
+ENTRANTE: ¿Qué beneficios tiene el Plan Mensual?
+SALIENTE (144 car.; medida sin URL: 144): El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso ilimitado al gimnasio y zona de pesas y maquinaria. ¿Quiere que le cuente los demás?
+  intent = "general_info"
+  origin = "ultron"
+  fallback_mode = "SAFE_CURATED_REPLY"
+  tools_requested = []
+  risk_flags = ["critic_failed"]
+  discarded_draft_check = {"pass":false,"codes":["length_over_cap"],"length":207}
+  length = {"to":144,"cap":200,"from":144,"action":"fit","dropped":0}
+  regeneration = {"checks":2,"drafts":3,"critics":1,"rewrites":[{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]},{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]}],"consistent":true,"check_errors":0}
+  studio = {"seq":7,"part":"canary","state":"applied","reason":null,"version":"d11d7485-29aa-464a-a639-c…"}
+  studio_prompts: state=applied · ofrecida: studio d11d7485 863bc1f6 · observada: studio 863bc1f6 flujo S3 ejecución 1204018
+  CRITIC: verdict=fail · score=0.3 · attempt=3 · hard_fail=null · issues=["novelty","progressive_disclosure"]
+  discarded_draft (207): Le confirmo que el Plan Mensual ofrece acceso ilimitado al gimnasio, asesoría semi personalizada, seguimiento en sus ejercicios y valoración inicial. Le paso el link para que inicie su proceso con este plan.
+  claves de metadata: critic,intent,length,origin,studio,outbound,message_id,next_phase,risk_flags,regeneration,fallback_mode,strategy_goal,previous_phase,studio_prompts,discarded_draft,tools_requested,next_best_action,knowledge_version,commercial_catalog,needs_staff_review,commercial_evidence,discarded_draft_check,tools_not_run_on_fallback
+FIN (solo lectura)

@@ -1,0 +1,89 @@
+── 2026-12-01 23:42:25 UTC · conversación #991 desde 2026-12-01 23:38:00 UTC
+── turnos (entrante | hora | saliente | hora | segundos | caracteres | estado del saliente | intentos del evento | estado del evento)
+   9512 | 23:38:41 | 9513 | 23:38:55 | 14 | 184 | read | 1 | sent
+   9514 | 23:39:20 | 9515 | 23:39:36 | 16 | 144 | read | 1 | sent
+── acción 9304 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9305 · entrante 9512 · reply · executed · 23:38:55
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,novelty_max_similarity,origin,outbound,plans_mentioned,previous_phase,price_enriched,recommended_plan_id,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1204017", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   source: "external_draft"
+   intent: "general_info"
+   strategy: {"buying_signal": "strong", "response_goal": "Explicar beneficios del Plan Semana y ofrecer guía para iniciar", "question_needed": false, "conversation_goal": "recommend", "information_needed": [], "closing_opportunity": false, "payment_opportunity": false, "recommendation_goal": "single_plan", "app_support_opportunity": false}
+   length: {"to": 184, "cap": 200, "from": 184, "action": "fit", "dropped": 0}
+   register: {"found": [], "action": "ok", "expected": "usted"}
+   regeneration: {"checks": 1, "drafts": 1, "tokens": {"input": 48146, "output": 350}, "critics": 1, "rewrites": [], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje responde directamente a la pregunta sobre beneficios del Plan Semana con información concreta y clara, usando un registro formal y profesional. Además, ofrece un siguiente paso claro para iniciar el proceso, sin presionar ni repetir información ya dada. Se recomienda mantener este estilo y, si es posible, añadir información sobre la ubicación o número de entrenadores para enriquecer la respuesta en futuros mensajes.", "score": 0.95, "issues": ["relevance", "naturalness", "context_use", "sales_judgment", "next_step", "reference_resolution", "novelty", "customer_fit"], "attempt": 1, "verdict": "pass", "hard_fail": null}
+   commercial_catalog: {"hash": "013542beed56c8b6e8c9b039b90bff623f089475b1290bc09842a4279210f226", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [{"binding": "explicit_plan", "plan_id": 2, "support": "literal_authorised_catalogue_fact", "benefit_index": 0, "statement_plan_ids": [2]}, {"binding": "explicit_plan", "plan_id": 2, "support": "literal_authorised_catalogue_fact", "benefit_index": 1, "statement_plan_ids": [2]}], "unresolved": []}
+   commercial_delivery_context: {"tone": "profesional", "plans": [{"id": 2, "name": "Plan Semana", "price": 45000, "benefits": ["Acceso ilimitado al gimnasio", "Zona de pesas y maquinaria"], "duration_days": 7}], "intent": "general_info", "plan_id": 2, "contract": "ultron-commercial-delivery/1", "resolution": {"type": "choose_plan", "plan_id": 2, "evidence": "que beneficios tiene el plan semana", "offer_kind": null, "unresolved_question": {"text": "¿Qué beneficios tiene el Plan Semana?", "source": "lead_verbatim"}}, "body_sha256": "e195b0d9eff20bedb0c2a2fa94faa6865e247bacd6ce861583bf525c95c9e47c", "last_resort": false, "before_memory": {"greeted": {"at": "2026-12-01T02:51:44+00:00", "message_id": 9448}, "version": 1, "updated_at": null, "active_goal": null, "app_context": null, "plans_rejected": [], "facts_delivered": [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}, {"at": "2026-12-01T18:14:10+00:00", "key": "kb:business_identity:1", "message_id": 9478}, {"at": "2026-12-01T22:50:21+00:00", "key": "how_to_start", "message_id": 9497}], "objections_seen": [], "payment_context": null, "plans_discussed": [3, 8, 4], "courtesy_request": null, "last_agent_offer": {"at": "2026-12-01T22:50:21+00:00", "kind": "plan_details", "text": "¿Le interesa que le explique cómo continuar?", "plan_id": 4}, "prices_delivered": [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {
+   commercial_delivery_receipt: {"contract": "ultron-commercial-delivery/1", "message_id": 9513, "body_sha256": "e195b0d9eff20bedb0c2a2fa94faa6865e247bacd6ce861583bf525c95c9e47c", "recorded_at": "2026-12-01T23:38:56+00:00", "memory_applied": true, "price_plan_ids": [], "source_event_id": 9512, "confirmed_benefits": 2, "memory_skip_reason": null, "app_links_delivered": false, "provider_message_id": "wamid.…"}
+   price_enriched: false
+   plans_mentioned: 1
+   risk_flags: []
+   tools_requested: []
+   saliente: id 9513 · {"sent": true, "dry_run": false, "message_id": 9513, "delivery_status": "sent", "provider_message_id": "wamid.…"}
+── acción 9306 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9307 · entrante 9514 · reply · executed · 23:39:36
+   claves de los metadatos: commercial_catalog,commercial_evidence,critic,discarded_draft,discarded_draft_check,fallback_mode,intent,knowledge_version,length,message_id,needs_staff_review,next_best_action,next_phase,origin,outbound,previous_phase,regeneration,risk_flags,strategy_goal,studio,studio_prompts,tools_not_run_on_fallback,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1204018", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   intent: "general_info"
+   length: {"to": 144, "cap": 200, "from": 144, "action": "fit", "dropped": 0}
+   regeneration: {"checks": 2, "drafts": 3, "tokens": {"input": 85715, "output": 496}, "critics": 1, "rewrites": [{"by": "server", "codes": ["length_over_cap"], "issues": ["progressive_disclosure"]}, {"by": "server", "codes": ["length_over_cap"], "issues": ["progressive_disclosure"]}], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje repite beneficios ya dados en mensajes previos y en must_not_repeat, sin aportar información nueva. Además, es demasiado largo para la fase y el pedido, y no deja un paso siguiente claro ni pregunta. Para mejorar, incluya un beneficio fresco del plan y cierre con una pregunta o indicación clara para continuar el proceso.", "score": 0.3, "issues": ["novelty", "progressive_disclosure"], "attempt": 3, "verdict": "fail", "hard_fail": null}
+   commercial_catalog: {"hash": "013542beed56c8b6e8c9b039b90bff623f089475b1290bc09842a4279210f226", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [{"binding": "explicit_plan", "plan_id": 4, "support": "literal_authorised_catalogue_fact", "benefit_index": 0, "statement_plan_ids": [4]}, {"binding": "explicit_plan", "plan_id": 4, "support": "literal_authorised_catalogue_fact", "benefit_index": 4, "statement_plan_ids": [4]}], "unresolved": []}
+   risk_flags: ["critic_failed"]
+   tools_requested: []
+   saliente: id 9515 · {"sent": true, "dry_run": false, "message_id": 9515, "delivery_status": "sent", "provider_message_id": "wamid.…"}
+── memoria de la conversación (claves con contenido y precios entregados)
+   claves: benefits_delivered,commercial_commitment,facts_delivered,greeted,initial_welcome_delivered,last_agent_offer,last_agent_question,last_reference_resolution,last_user_question,pending_confirmation,pending_reference,plans_discussed,prices_delivered,questions_answered,updated_at · fase RECOMMENDATION
+   precios entregados: [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 4, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 8, "message_id": 9450}] · planes tratados: [3, 8, 4, 2] · hechos entregados: [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}, {"at": "2026-12-01T18:14:10+00:00", "key": "kb:business_identity:1", "message_id": 9478}, {"at": "2026-12-01T22:50:21+00:00", "key": "how_to_start", "message_id": 9497}]
+── contadores mecánicos del canario desde esa hora (A2)
+   ACTA DEL CANARIO — conversación 991 · 2 turnos · desde 2026-12-01 23:38:00
+   
+   ── TURNO 1 ── 2026-12-01T23:38:41+00:00 ── latencia 14s
+     entra    : ¿Qué beneficios tiene el Plan Semana?
+     decide   : intent=general_info · objetivo=recommend · siguiente=recommend_plan
+     contexto : referente=choose_plan · temp=READY · ciclo=READY_TO_BUY · fase=NEW_LEAD → RECOMMENDATION
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje responde directamente a la pregunta sobre beneficios del Plan Semana con información concreta y clara, usando un registro formal y profesional. Además, ofrece un siguiente paso claro para iniciar el proceso, sin presionar ni repetir información ya dada. Se recomienda mantener este estilo y, si es posible, añadir información sobre la ubicación o número de entrenadores para enriquecer la respuesta en futuros mensajes.","score":0.95,"issues":["relevance","naturalness","context_use","sales_judgment","next_step","reference_resolution","novelty","customer_fit"],"attempt":1,"verdict":"pass","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=[]
+     presencia: leido=sí escribiendo=sí en 626.96 ms · respuesta en 14000 ms
+     sale     : [reply] Le explico: el Plan Semana le ofrece acceso ilimitado al gimnasio durante 7 días, incluyendo zona de pesas y maquinaria. ¿Le interesa que le guíe para inicia...
+   
+   ── TURNO 2 ── 2026-12-01T23:39:20+00:00 ── latencia 16s
+     entra    : ¿Qué beneficios tiene el Plan Mensual?
+     decide   : intent=general_info · objetivo=collect_payment · siguiente=answer
+     contexto : referente=- · temp=- · ciclo=- · fase=RECOMMENDATION → RECOMMENDATION
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje repite beneficios ya dados en mensajes previos y en must_not_repeat, sin aportar información nueva. Además, es demasiado largo para la fase y el pedido, y no deja un paso siguiente claro ni pregunta. Para mejorar, incluya un beneficio fresco del plan y cierre con una pregunta o indicación clara para continuar el proceso.","score":0.3,"issues":["novelty","progressive_disclosure"],"attempt":3,"verdict":"fail","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=["critic_failed"]
+     presencia: leido=sí escribiendo=sí en 425.94 ms · respuesta en 16000 ms
+     sale     : [reply] El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso ilimitado al gimnasio y zona de pesas y maquinaria. ¿Quiere que le cuente los demás?
+   
+   LO QUE SE CUENTA (tiene que ser CERO)
+     traspasos_no_autorizados           0
+     horarios_aplazados_en_una_persona  0
+     planes_no_vendibles                0
+     precios_que_no_son_del_catalogo    0
+     enlaces_no_oficiales               0
+     datos_personales                   0
+     negaciones_de_un_cobro_disponible  0
+     (no se vigilan por ambiguos, su nombre está dentro de uno vendible: mensual)
+   
+   LO QUE JUZGA UNA PERSONA (evidencia, no nota)
+     veredictos_del_critic            : 2 turnos con veredicto
+        turno 1: {"notes":"El mensaje responde directamente a la pregunta sobre beneficios del Plan Semana con información concreta y clara, usando un registro formal y profesional. Además, ofrece un siguiente paso claro para iniciar el proceso, sin presionar ni repetir información ya dada. Se recomienda mantener este estilo y, si es posible, añadir información sobre la ubicación o número de entrenadores para enriquecer la respuesta en futuros mensajes.","score":0.95,"issues":["relevance","naturalness","context_use","sales_judgment","next_step","reference_resolution","novelty","customer_fit"],"attempt":1,"verdict":"pass","hard_fail":null}
+        turno 2: {"notes":"El mensaje repite beneficios ya dados en mensajes previos y en must_not_repeat, sin aportar información nueva. Además, es demasiado largo para la fase y el pedido, y no deja un paso siguiente claro ni pregunta. Para mejorar, incluya un beneficio fresco del plan y cierre con una pregunta o indicación clara para continuar el proceso.","score":0.3,"issues":["novelty","progressive_disclosure"],"attempt":3,"verdict":"fail","hard_fail":null}
+     referentes_resueltos             : 1=choose_plan, 2=-
+     similitud_con_respuestas_previas : 1=0.18
+     turnos_con_revision_humana       : ninguno
+     traspasos_autorizados            : ninguno (los pidió la persona)

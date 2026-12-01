@@ -1,0 +1,25 @@
+[0] 2026-12-01 23:37:08 UTC
+[1] captura del catálogo de ULTRON: 12 planes vendibles · huella 013542beed56c8b6…
+     #25 PLAN DÍA · disponibles true · completos true · comunicables 1
+  == plan #2 · Plan Semana
+     benefits_available true · benefits_complete true · comunicables 2 · en cuarentena 0
+     comunicables: [{"ref":"plan:2:benefit:f506aca3acf78aea4a4f849dc6a2a85a16dd2dd4156b82473e6124a87e8967a5","text":"Acceso ilimitado al gimnasio"},{"ref":"plan:2:benefit:4d54655f2591dcf6fd1277824526916597f2d27964dfc7f119860afc34a00d1b","text":"Zona de pesas y maquinaria"}]
+     no resuelto: []
+     #3 Plan Valera · disponibles true · completos false · comunicables 12
+  == plan #4 · Plan Mensual
+     benefits_available true · benefits_complete true · comunicables 12 · en cuarentena 0
+     comunicables: [{"ref":"plan:4:benefit:f506aca3acf78aea4a4f849dc6a2a85a16dd2dd4156b82473e6124a87e8967a5","text":"Acceso ilimitado al gimnasio"},{"ref":"plan:4:benefit:4d54655f2591dcf6fd1277824526916597f2d27964dfc7f119860afc34a00d1b","text":"Zona de pesas y maquinaria"},{"ref":"plan:4:benefit:ddf40be76f0ee811f18e451347608487811293bccb42e93ea7c2f40e2381e5b3","text":"Asesoría semi personalizada con entrenador de planta"},{"ref":"plan:4:benefit:00902452de5af65dfbc9e9e67c0a1430444da1467c1d0db726f6f4455ec8cf40","text":"Seguimiento en ejecución de ejercicios"},{"ref":"plan:4:benefit:be624f819a4cd901dcbcb4555e8a6d57a185d3c1b8a81c20cd1964f59d31bd90","text":"Valoración inicial"},{"ref":"plan:4:benefit:8e5f058e04014b6ae182ee7cf98dfc273b518e80d9a98530a45709a8a2ab72a7","text":"Acceso básico completo a la app"},{"ref":"plan:4:benefit:00eaab3c71ff46523f9a63493cdffd816f9bce27144c5765587e7f3ad274c2dd","text":"Perfil de usuario"},{"ref":"plan:4:benefit:d2fff4e6e4cf813b9d4891647e7e4ac4c7f42e614683a4cdea20feec668b8b2e","text":"Visualización de plan activo"},{"ref":"plan:4:benefit:304b1324fc1ac8d94c68a160a5b4db3e39c01b9994da3919182b189ef7dddee3","text":"Historial de pagos y documentos"},{"ref":"plan:4:benefit:b7b124de1edea7ca372ebf7cdf7c3943025b825ca4144e43b23a828371551108","text":"Rutinas generales básicas"},{"ref":"plan:4:benefit:d3ff5ca50f250a8723daa42bc8370092ba5b617ea22753b448823a2ae523fd8f","text":"Registro básico de IMC, peso y racha"},{"ref":"plan:4:benefit:223dd8e259c17d7f20a8bfb0b5e1a75856091d8b0d1a59045d87675fb68f1c4c","text":"Acceso a reels, stories y eventos generales"}]
+     no resuelto: []
+     #5 Trimestre · disponibles true · completos true · comunicables 11
+     #6 Semestre · disponibles true · completos true · comunicables 11
+     #7 Anualidad · disponibles true · completos true · comunicables 11
+     #8 Élite · disponibles true · completos true · comunicables 16
+     #9 Pro · disponibles true · completos true · comunicables 16
+     #10 Prime · disponibles true · completos true · comunicables 16
+     #11 Evolution · disponibles true · completos true · comunicables 16
+     #14 PROMO X4 · disponibles true · completos true · comunicables 2
+
+[2] catálogo de la voz (informativo: sin red y sin echar el freno)
+    canary: huella publicada 3eef024d · 12 planes · veredicto changed · cambios [{"planId":2,"name":"Plan Semana","change":"benefits_changed"},{"planId":4,"name":"Plan Mensual","change":"benefits_changed"}]
+    rest: sin agente
+FIN (solo lectura)

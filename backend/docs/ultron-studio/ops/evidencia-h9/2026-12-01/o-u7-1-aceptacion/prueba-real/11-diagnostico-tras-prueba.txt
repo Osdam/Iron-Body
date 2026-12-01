@@ -1,0 +1,92 @@
+[0] 2026-12-01 23:42:46 UTC
+[1] planes #2 y #4
+  == plan #2
+     columnas (sin benefits): {"id":2,"name":"Plan Semana","price":"45000.00","duration_days":7,"access_classes":true,"reservations_limit":null,"access_locations":null,"restrictions":null,"active":true,"created_at":"2026-06-11 16:32:48","updated_at":"2026-12-01 23:36:19","original_price":null,"is_recommended":false,"badge":null,"sort_order":1,"features":"{\"iron_ia\":false,\"workouts\":true,\"custom_routines\":false,\"ranking\":false,\"classes\":false,\"progress\":true,\"nutrition\":false}","tier":"lite","tax_rate_id":4,"price_includes_tax":true,"unspsc_code":null,"pricing_mode":"legacy_inclusive","billing_enabled":true,"sellable":true,"access_mode":"unlimited","entry_credits":null,"access_days":null,"access_windows":null,"visible_in_app":true,"archived_at":null,"archived_by":null,"archive_reason":null,"benefit_only":false,"counter_sellable":true,"commercial_text_by":null,"commercial_sale_by":null}
+     benefits crudo (escapado JSON, 61 bytes, 61 car.): "[\"Acceso ilimitado al gimnasio\",\"Zona de pesas y maquinaria\"]"
+     sha1: b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4 · json_decode: válido
+     benefitsArray() lee 2: ["Acceso ilimitado al gimnasio","Zona de pesas y maquinaria"]
+  == plan #4
+     columnas (sin benefits): {"id":4,"name":"Plan Mensual","price":"80000.00","duration_days":30,"access_classes":false,"reservations_limit":null,"access_locations":null,"restrictions":null,"active":true,"created_at":"2026-06-11 16:32:48","updated_at":"2026-12-01 23:36:19","original_price":null,"is_recommended":false,"badge":null,"sort_order":3,"features":"{\"iron_ia\":true,\"workouts\":true,\"custom_routines\":true,\"ranking\":true,\"classes\":false,\"progress\":true,\"nutrition\":true}","tier":"lite","tax_rate_id":4,"price_includes_tax":true,"unspsc_code":null,"pricing_mode":"legacy_inclusive","billing_enabled":true,"sellable":true,"access_mode":"unlimited","entry_credits":null,"access_days":null,"access_windows":null,"visible_in_app":true,"archived_at":null,"archived_by":null,"archive_reason":null,"benefit_only":false,"counter_sellable":true,"commercial_text_by":null,"commercial_sale_by":null}
+     benefits crudo (escapado JSON, 417 bytes, 410 car.): "[\"Acceso ilimitado al gimnasio\",\"Zona de pesas y maquinaria\",\"Asesoría semi personalizada con entrenador de planta\",\"Seguimiento en ejecución de ejercicios\",\"Valoración inicial\",\"Acceso básico completo a la app\",\"Perfil de usuario\",\"Visualización de plan activo\",\"Historial de pagos y documentos\",\"Rutinas generales básicas\",\"Registro básico de IMC, peso y racha\",\"Acceso a reels, stories y eventos generales\"]"
+     sha1: da01170790fdd635ff9b6ac4518f8fd7444635dd · json_decode: válido
+     benefitsArray() lee 12: ["Acceso ilimitado al gimnasio","Zona de pesas y maquinaria","Asesoría semi personalizada con entrenador de planta","Seguimiento en ejecución de ejercicios","Valoración inicial","Acceso básico completo a la app","Perfil de usuario","Visualización de plan activo","Historial de pagos y documentos","Rutinas generales básicas","Registro básico de IMC, peso y racha","Acceso a reels, stories y eventos generales"]
+
+[2] todos los planes (huella de benefits para comparar antes y después)
+    #1 · mensual · $80.000 · 30 días · activo no · vendible no · benefits JSON INVÁLIDO · 3 leídos · sha1 b190d9393dd17db0e4bf0101c5582088dfb43737 · actualizado 2026-10-31 17:43:31
+    #2 · Plan Semana · $45.000 · 7 días · activo sí · vendible sí · benefits JSON válido · 2 leídos · sha1 b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4 · actualizado 2026-12-01 23:36:19
+    #3 · Plan Valera · $65.000 · 30 días · activo sí · vendible sí · benefits JSON válido · 13 leídos · sha1 23e03e36ea0877baf49149450a8a353bec0450d0 · actualizado 2026-10-15 00:29:30
+    #4 · Plan Mensual · $80.000 · 30 días · activo sí · vendible sí · benefits JSON válido · 12 leídos · sha1 da01170790fdd635ff9b6ac4518f8fd7444635dd · actualizado 2026-12-01 23:36:19
+    #5 · Trimestre · $210.000 · 90 días · activo sí · vendible sí · benefits JSON válido · 11 leídos · sha1 f4f0698ef02fc5787ed56ee2773c9ba4c6c8f36d · actualizado 2026-11-11 20:29:23
+    #6 · Semestre · $390.000 · 180 días · activo sí · vendible sí · benefits JSON válido · 11 leídos · sha1 f4f0698ef02fc5787ed56ee2773c9ba4c6c8f36d · actualizado 2026-09-23 02:10:45
+    #7 · Anualidad · $624.000 · 365 días · activo sí · vendible sí · benefits JSON válido · 11 leídos · sha1 f4f0698ef02fc5787ed56ee2773c9ba4c6c8f36d · actualizado 2026-10-31 17:30:08
+    #8 · Élite · $180.000 · 30 días · activo sí · vendible sí · benefits JSON válido · 16 leídos · sha1 dbc00a549c2cf7b48105db97c697b0e0205911c3 · actualizado 2026-10-08 23:20:43
+    #9 · Pro · $499.000 · 90 días · activo sí · vendible sí · benefits JSON válido · 16 leídos · sha1 dbc00a549c2cf7b48105db97c697b0e0205911c3 · actualizado 2026-09-23 02:10:42
+    #10 · Prime · $950.000 · 180 días · activo sí · vendible sí · benefits JSON válido · 16 leídos · sha1 dbc00a549c2cf7b48105db97c697b0e0205911c3 · actualizado 2026-11-03 17:28:59
+    #11 · Evolution · $1.800.000 · 365 días · activo sí · vendible sí · benefits JSON válido · 16 leídos · sha1 dbc00a549c2cf7b48105db97c697b0e0205911c3 · actualizado 2026-11-03 17:26:06
+    #14 · PROMO X4 · $75.000 · 30 días · activo sí · vendible sí · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-10-07 14:16:32
+    #15 · TOTAL ACCESS ESPECIAL · $0 · 30 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-11-03 17:31:55
+    #16 · INGRESO EMPLEADOS · $1 · 360 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-11-18 14:52:10
+    #17 · MERRY CRHYSTMAS · $0 · 30 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-10-30 16:37:26
+    #19 · EVOLUCION IRONBODY X20 · $220.000 · 20 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-10-30 16:44:02
+    #20 · Comisión de personalizados · $50.000 · 30 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-11-17 18:27:22
+    #22 · TOTAL ACCESS - ELITE · $180.000 · 30 días · activo no · vendible no · benefits JSON válido · 2 leídos · sha1 f03ac49df4f51ee1d65199e449de162172500a4c · actualizado 2026-10-29 00:30:25
+    #24 · PLAN SEPTIEMBRE · $1 · 2 días · activo sí · vendible no · benefits JSON INVÁLIDO · 1 leídos · sha1 f43e4cd3f1a927fa4b556786e89ee45e2bfccd3d · actualizado 2026-11-11 20:32:38
+    #25 · PLAN DÍA · $10.000 · 1 días · activo sí · vendible sí · benefits JSON INVÁLIDO · 1 leídos · sha1 f43e4cd3f1a927fa4b556786e89ee45e2bfccd3d · actualizado 2026-11-07 19:38:28
+    #26 · PLAN 8 DE OCTUBRE · $1 · 32 días · activo no · vendible no · benefits JSON INVÁLIDO · 2 leídos · sha1 f8c5511451cab33a2fb62fb4311764153c83714c · actualizado 2026-10-30 16:32:23
+    #27 · PLAN 12 DÍAS · $1 · 12 días · activo no · vendible no · benefits JSON INVÁLIDO · 2 leídos · sha1 f8c5511451cab33a2fb62fb4311764153c83714c · actualizado 2026-10-30 16:21:54
+    #28 · PLAN 15 DIAS 22 DE SEPTIEMBRE · $1 · 15 días · activo no · vendible no · benefits JSON INVÁLIDO · 2 leídos · sha1 f8c5511451cab33a2fb62fb4311764153c83714c · actualizado 2026-10-30 16:33:34
+    #29 · PLAN 21 DIAS DIANA · $1 · 21 días · activo no · vendible no · benefits JSON INVÁLIDO · 2 leídos · sha1 f8c5511451cab33a2fb62fb4311764153c83714c · actualizado 2026-10-30 16:34:27
+    #31 · App Review Premium (pruebas) · $0 · 365 días · activo no · vendible no · benefits vacío · 0 leídos · sha1 da39a3ee5e6b4b0d3255bfef95601890afd80709 · actualizado 2026-10-29 00:27:20
+    #32 · PLAN TOTAL · $1 · 23 días · activo no · vendible no · benefits JSON INVÁLIDO · 6 leídos · sha1 d7c14f1234057dc9e53f39fd0224e930b54ccda2 · actualizado 2026-11-19 17:32:42
+
+[3] historial de `benefits` de los planes #2 y #4 en audit_logs (sin actor, IP ni agente)
+    filas de auditoría de esos planes: 38
+    #295 · 2026-06-23 18:24:29 · update · Planes/plan #2 · rol Super Admin · campos: name,tier,benefits,price,duration_days,active,access_classes,reservations_limit,features
+        benefits ANTES: null
+        benefits DESPUÉS: null
+    #296 · 2026-06-23 18:24:29 · update · Planes/plan #2 · rol Super Admin · campos: capabilities
+    #299 · 2026-06-23 18:24:58 · update · Planes/plan #4 · rol Super Admin · campos: name,tier,benefits,price,duration_days,active,access_classes,reservations_limit,features
+        benefits ANTES: null
+        benefits DESPUÉS: null
+    #300 · 2026-06-23 18:24:59 · update · Planes/plan #4 · rol Super Admin · campos: capabilities
+    #519 · 2026-09-04 20:46:44 · update · Planes/plan #2 · rol Recepción · campos: active
+    #524 · 2026-09-04 20:46:59 · update · Planes/plan #4 · rol Recepción · campos: active
+    #737 · 2026-09-14 14:13:47 · update · Planes/plan #2 · rol Recepción · campos: benefits,access_classes,features
+        benefits ANTES: null
+        benefits DESPUÉS: null
+    #738 · 2026-09-14 14:13:48 · update · Planes/plan #2 · rol Recepción · campos: monthly_messages_limit,daily_messages_limit,progress_analysis_enabled,smart_recommendations_enabled,weekly_summary_enabled,proactive_notifications_enabled,ai_voice_chat_enabled,ai_image_analysis_enabled,ai_realtime_voice_enabled
+    #2434 · 2026-10-07 20:07:37 · update · Planes/plan #2 · rol Super Admin · campos: active
+    #2436 · 2026-10-07 20:07:51 · update · Planes/plan #4 · rol Super Admin · campos: active
+    #2438 · 2026-10-07 21:18:24 · update · Planes/plan #4 · rol Recepción · campos: active
+    #2448 · 2026-10-07 23:05:10 · update · Planes/plan #2 · rol Recepción · campos: active
+    #4096 · 2026-10-30 16:43:13 · update · Planes/plan #2 · rol Administrativo · campos: 
+    #4097 · 2026-10-30 16:43:13 · update · Planes/plan #2 · rol Administrativo · campos: 
+    #4099 · 2026-10-30 16:45:22 · update · Planes/plan #4 · rol Administrativo · campos: access_classes
+    #4100 · 2026-10-30 16:45:26 · update · Planes/plan #4 · rol Administrativo · campos: monthly_messages_limit,daily_messages_limit,ai_voice_chat_enabled,ai_image_analysis_enabled,ai_audio_monthly_limit
+    #4101 · 2026-10-30 16:46:08 · update · Planes/plan #4 · rol Administrativo · campos: benefits,access_classes
+        benefits ANTES: null
+        benefits DESPUÉS: null
+    #4102 · 2026-10-30 16:46:12 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4296 · 2026-11-03 17:21:44 · update · Planes/plan #4 · rol Administrativo · campos: access_classes,features
+    #4297 · 2026-11-03 17:21:48 · update · Planes/plan #4 · rol Administrativo · campos: context_level,smart_recommendations_enabled
+    #4298 · 2026-11-03 17:22:50 · update · Planes/plan #2 · rol Administrativo · campos: access_classes
+    #4299 · 2026-11-03 17:22:51 · update · Planes/plan #2 · rol Administrativo · campos: monthly_messages_limit
+    #4302 · 2026-11-03 17:23:34 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4303 · 2026-11-03 17:23:37 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4835 · 2026-11-11 20:25:55 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4836 · 2026-11-11 20:26:00 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4837 · 2026-11-11 20:26:30 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4838 · 2026-11-11 20:26:35 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4839 · 2026-11-11 20:28:04 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4840 · 2026-11-11 20:28:09 · update · Planes/plan #4 · rol Administrativo · campos: 
+    #4841 · 2026-11-11 20:29:06 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4842 · 2026-11-11 20:29:11 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4845 · 2026-11-11 20:30:24 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4846 · 2026-11-11 20:30:30 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4847 · 2026-11-11 20:31:56 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4848 · 2026-11-11 20:32:03 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4851 · 2026-11-11 20:33:03 · update · Planes/plan #4 · rol Super Admin · campos: 
+    #4852 · 2026-11-11 20:33:10 · update · Planes/plan #4 · rol Super Admin · campos: 
+
+[4] base de conocimiento, categoría plans (activos)
+FIN (solo lectura)

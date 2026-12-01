@@ -1,0 +1,4 @@
+[0] 2026-12-01 23:36:36 UTC · O-U7-1 · vuelta atrás (SOLO COMPROBAR)
+  plan #2 · actual = la corrección (b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4) · se puede devolver a 60d4c7bcf553a25fa4ef5dfe706acee24e0651f4
+  plan #4 · actual = la corrección (da01170790fdd635ff9b6ac4518f8fd7444635dd) · se puede devolver a b59c520515862654d85074a8c765bd6133274d45
+VUELTA ATRÁS VALIDADA (no se ha escrito nada)

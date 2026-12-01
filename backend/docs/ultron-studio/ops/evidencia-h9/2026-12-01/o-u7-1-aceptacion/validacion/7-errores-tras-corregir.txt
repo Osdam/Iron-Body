@@ -1,0 +1,6 @@
+  sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6 · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+  production.ERROR desde 2026-12-01 23:36:00 UTC: 0 · 5xx: 0 · 429: 0
+  failed_jobs desde 2026-12-01 23:36:00 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+    decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None

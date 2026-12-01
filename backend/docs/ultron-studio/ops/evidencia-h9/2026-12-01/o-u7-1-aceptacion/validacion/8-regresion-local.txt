@@ -1,0 +1,14 @@
+ficheros:       17
+CriticListTurnVetoTest.php CriticStyleOnlyOverrideTest.php SalesAgentPersonaTest.php SalesAgentScenariosTest.php SalesAgentTest.php StudioLabEngineCheckParityTest.php StudioLabEngineContextParityTest.php UltronCommercialCatalogPgConsistencyTest.php UltronCommercialCatalogSnapshotTest.php PlanCommercialTextPermissionTest.php CommercialTurnPolicyC9Test.php StudioLabEnginePromptsParityTest.php UltronCommercialCatalogTest.php UltronPlanCommercialFactsTest.php UltronPlansOverviewComposeTest.php UltronPlansOverviewTest.php StudioLabEngineFlowParityTest.php 
+Time: 00:20.150, Memory: 121.00 MB
+
+OK, but some tests were skipped!
+Tests: 469, Assertions: 16064, Skipped: 10.
+
+FAILURES!
+Tests: 10, Assertions: 30, Failures: 10.
+
+NOTA DEL LEAD: las 10 «FAILURES» de arriba son de UltronCommercialCatalogPgConsistencyTest ejecutada contra una base local
+llamada ultron_studio_pt17_commit_imoc1: la prueba exige, por seguridad, una base desechable cuyo nombre empiece por
+«ultron_studio_pt17_catalog_» («Failed asserting that 'ultron_studio_pt17_commit_imoc1' starts with ultron_studio_pt17_catalog_»).
+Repetida con la base ultron_studio_pt17_catalog_au12: OK (10 tests, 146 assertions) — ver 8b-regresion-pg-catalogo.txt.

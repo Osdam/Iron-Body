@@ -1,0 +1,34 @@
+{
+ "2": {
+  "crudo_b64": "IkFjY2VzbyBpbGltaXRhZG8gYWwgZ2ltbmFzaW8iLCAiWm9uYSBkZSBwZXNhcyB5IG1hcXVpbmFyaWEi",
+  "sha1": "60d4c7bcf553a25fa4ef5dfe706acee24e0651f4",
+  "updated_at": "2026-11-03 17:22:50",
+  "lista": [
+   "Acceso ilimitado al gimnasio",
+   "Zona de pesas y maquinaria"
+  ],
+  "nuevo": "[\"Acceso ilimitado al gimnasio\",\"Zona de pesas y maquinaria\"]",
+  "nuevo_sha1": "b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4"
+ },
+ "4": {
+  "crudo_b64": "WyJBY2Nlc28gaWxpbWl0YWRvIGFsIGdpbW5hc2lvIiwiWm9uYSBkZSBwZXNhcyB5IG1hcXVpbmFyaWEiLCJBc2Vzb3LDrWEgc2VtaSBwZXJzb25hbGl6YWRhIGNvbiBlbnRyZW5hZG9yIGRlIHBsYW50YSIsIlNlZ3VpbWllbnRvIGVuIGVqZWN1Y2nDs24gZGUgZWplcmNpY2lvcyIsIlZhbG9yYWNpw7NuIGluaWNpYWwiLCJBY2Nlc28gYsOhc2ljbyBjb21wbGV0byBhIGxhIGFwcCIsIlBlcmZpbCBkZSB1c3VhcmlvIiwiVmlzdWFsaXphY2nDs24gZGUgcGxhbiBhY3Rpdm8iLCJIaXN0b3JpYWwgZGUgcGFnb3MgeSBkb2N1bWVudG9zIiwiUnV0aW5hcyBnZW5lcmFsZXMgYsOhc2ljYXMiLCJSZWdpc3RybyBiw6FzaWNvIGRlIElNQywgcGVzbyB5IHJhY2hhIiwiQWNjZXNvIGEgcmVlbHMsIHN0b3JpZXMgeSBldmVudG9zIGdlbmVyYWxlcyIs",
+  "sha1": "b59c520515862654d85074a8c765bd6133274d45",
+  "updated_at": "2026-11-03 17:21:44",
+  "lista": [
+   "Acceso ilimitado al gimnasio",
+   "Zona de pesas y maquinaria",
+   "Asesoría semi personalizada con entrenador de planta",
+   "Seguimiento en ejecución de ejercicios",
+   "Valoración inicial",
+   "Acceso básico completo a la app",
+   "Perfil de usuario",
+   "Visualización de plan activo",
+   "Historial de pagos y documentos",
+   "Rutinas generales básicas",
+   "Registro básico de IMC, peso y racha",
+   "Acceso a reels, stories y eventos generales"
+  ],
+  "nuevo": "[\"Acceso ilimitado al gimnasio\",\"Zona de pesas y maquinaria\",\"Asesoría semi personalizada con entrenador de planta\",\"Seguimiento en ejecución de ejercicios\",\"Valoración inicial\",\"Acceso básico completo a la app\",\"Perfil de usuario\",\"Visualización de plan activo\",\"Historial de pagos y documentos\",\"Rutinas generales básicas\",\"Registro básico de IMC, peso y racha\",\"Acceso a reels, stories y eventos generales\"]",
+  "nuevo_sha1": "da01170790fdd635ff9b6ac4518f8fd7444635dd"
+ }
+}
