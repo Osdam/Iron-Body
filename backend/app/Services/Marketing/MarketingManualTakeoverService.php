@@ -5,6 +5,8 @@ namespace App\Services\Marketing;
 use App\Models\MarketingAiAction;
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
+use App\Services\Observability\ChannelLog;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -59,6 +61,9 @@ class MarketingManualTakeoverService
 
     public const LOCK_WAIT_SECONDS = 15;
 
+    /** @param  int  $lockWaitSeconds  la espera del cerrojo; solo las pruebas la acortan */
+    public function __construct(private readonly int $lockWaitSeconds = self::LOCK_WAIT_SECONDS) {}
+
     public const HUMAN_REQUIRED = 'HUMAN_REQUIRED';
 
     public const HUMAN_ACTIVE = 'HUMAN_ACTIVE';
@@ -94,11 +99,23 @@ class MarketingManualTakeoverService
      * relevo; sin el cerrojo, el relevo podía quedar entre las puertas del commit
      * y su envío. El cerrojo NO es reentrante: quien ya lo tenga llama a
      * {@see takeoverHoldingLock()}.
+     *
+     * Si no llega en la espera, no se escribe nada y lanza
+     * {@see ConversationBusyException} (409 `conversation_busy`, nunca un 500).
+     *
+     * @throws ConversationBusyException
      */
     public function takeover(MarketingConversation $conversation, ?int $adminId, ?string $reason = null): MarketingConversation
     {
-        return Cache::lock(self::conversationLock((int) $conversation->id), self::LOCK_TTL_SECONDS)
-            ->block(self::LOCK_WAIT_SECONDS, fn () => $this->takeoverHoldingLock($conversation, $adminId, $reason));
+        try {
+            return Cache::lock(self::conversationLock((int) $conversation->id), self::LOCK_TTL_SECONDS)
+                ->block($this->lockWaitSeconds, fn () => $this->takeoverHoldingLock($conversation, $adminId, $reason));
+        } catch (LockTimeoutException $e) {
+            // Un turno en curso tiene la conversación: no se ha escrito nada. Un 409 claro, nunca un 500.
+            ChannelLog::warning('marketing.takeover.conversation_busy', ['conversation_id' => (int) $conversation->id]);
+
+            throw new ConversationBusyException((int) $conversation->id, $e);
+        }
     }
 
     /**

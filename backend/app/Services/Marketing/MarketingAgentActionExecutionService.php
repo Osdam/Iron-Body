@@ -28,6 +28,8 @@ class MarketingAgentActionExecutionService
 
     /**
      * Ejecuta la acción. Devuelve el modelo actualizado (executed o failed).
+     *
+     * @throws ConversationBusyException si un turno en curso tiene la conversación (la acción queda como estaba)
      */
     public function execute(MarketingAgentAction $action, ?int $executedByAdminId): MarketingAgentAction
     {
@@ -72,6 +74,10 @@ class MarketingAgentActionExecutionService
             ]);
 
             return $action;
+        } catch (ConversationBusyException $e) {
+            // Pasajero: un turno en curso tiene la conversación y no se hizo nada. La acción NO se marca fallida
+            // (sigue ejecutable) y quien la ejecutó recibe el 409 `conversation_busy` para reintentar.
+            throw $e;
         } catch (Throwable $e) {
             Log::warning('marketing.agent_action.failed', [
                 'id' => $action->id, 'type' => $action->action_type, 'error' => $e->getMessage(),
