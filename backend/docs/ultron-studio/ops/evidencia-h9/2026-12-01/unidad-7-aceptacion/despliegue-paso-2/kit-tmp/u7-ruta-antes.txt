@@ -1,0 +1,3 @@
+  POST       api/internal/marketing/ai/check generated::pf8t7usrQIPuDpsj › Api\Internal\UltronController@check
+             ⇂ automation.internal
+             ⇂ throttle:internal-marketing-ai

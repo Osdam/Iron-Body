@@ -1,0 +1,34 @@
+== deploy-cierre-lote.sh · 2026-12-01T04:04:00Z · modo despliegue · PREVIO=fb7d5a8d · NUEVO=eafe5ab1 · lista /root/cierre-pt-15/lista.txt
+   declaraciones: migraciones — · config /root/cierre-pt-15/config.txt · rutas /root/cierre-pt-15/rutas.txt · programador —
+0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+   producción fb7d5a8d limpia · origin/main eafe5ab1 · 2 commit(s) · 12 ficheros = la lista: 0 de backend/app · 1 de config · 1 de routes · 0 migración(es) · 0 de bootstrap · 2 de tests · 8 de docs · 0 otros
+   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP con --rutas · programador sin cambios en routes/console.php
+   constante de llamadas (VoiceCallPolicy): ABIERTA en fb7d5a8d y en eafe5ab1, declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cambios
+      eafe5ab1 Merge unidad 7, paso 2: ai/check con su propio cupo y el guion de lotes con las llamadas abiertas
+      ca716d10 feat(ultron): PT-15, condición 2 (2 de 2): ai/check con su propio cupo; el guion de lotes admite las llamadas
+   workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+   pendientes frente a origin/main: ninguna (el lote no migra)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   banderas declaradas, hoy en la caché: automation.rate_limits.marketing_ai_check ausente
+   analizador de errores (C1), autoprueba con el awk de este servidor: bien
+   sin credenciales: admin/voice/status → 401
+   plan: respaldo → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+1. respaldo /var/backups/ironbody/cierre-lote-20261201-040403 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 0 definición(es) de partida y 0 esquema(s) de tabla, el guion y SHA256SUMS (14 ficheros)
+   sin filas vivas, justo antes del primer cambio: voice_calls.status en [requested,ambiguous,dialing,active]: 0
+2. código → cachés:
+C. código: HEAD=eafe5ab1 (merge --ff-only, umask 022) · www-data lee los 12 ficheros del merge
+K. cachés: config:cache · route:cache (como www-data, umask 077) · www-data 600 / www-data 600
+3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+4. sin credenciales: admin/voice/status → 401 (esperado 401)
+   migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 0 de 0
+   schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+   route:list: 1052 → 1052 rutas · diferencia [] (declarada: 0 línea(s))
+   auth:coverage --unmapped → [vacío]
+   banderas en la caché de configuración: automation.rate_limits.marketing_ai_check 60
+   production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+   producción sirve eafe5ab1 · respaldo /var/backups/ironbody/cierre-lote-20261201-040403 · registro /var/backups/ironbody/cierre-lote-20261201-040403/registro.log
+   VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+   vuelta atrás: bash /root/deploy-cierre-lote.sh fb7d5a8d eafe5ab1 /root/cierre-pt-15/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261201-040403
+LOTE DESPLEGADO SIN DESVÍOS
+CÓDIGO DE SALIDA DEL GUION: 0

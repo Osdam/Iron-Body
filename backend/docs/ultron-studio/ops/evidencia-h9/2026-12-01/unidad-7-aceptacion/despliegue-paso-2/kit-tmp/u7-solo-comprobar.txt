@@ -1,0 +1,17 @@
+== deploy-cierre-lote.sh · 2026-12-01T04:03:56Z · modo comprobar · PREVIO=fb7d5a8d · NUEVO=eafe5ab1 · lista /root/cierre-pt-15/lista.txt
+   declaraciones: migraciones — · config /root/cierre-pt-15/config.txt · rutas /root/cierre-pt-15/rutas.txt · programador —
+0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+   producción fb7d5a8d limpia · origin/main eafe5ab1 · 2 commit(s) · 12 ficheros = la lista: 0 de backend/app · 1 de config · 1 de routes · 0 migración(es) · 0 de bootstrap · 2 de tests · 8 de docs · 0 otros
+   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP con --rutas · programador sin cambios en routes/console.php
+   constante de llamadas (VoiceCallPolicy): ABIERTA en fb7d5a8d y en eafe5ab1, declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cambios
+      eafe5ab1 Merge unidad 7, paso 2: ai/check con su propio cupo y el guion de lotes con las llamadas abiertas
+      ca716d10 feat(ultron): PT-15, condición 2 (2 de 2): ai/check con su propio cupo; el guion de lotes admite las llamadas
+   workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+   pendientes frente a origin/main: ninguna (el lote no migra)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   banderas declaradas, hoy en la caché: automation.rate_limits.marketing_ai_check ausente
+   analizador de errores (C1), autoprueba con el awk de este servidor: bien
+   sin credenciales: admin/voice/status → 401
+   plan: respaldo → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)

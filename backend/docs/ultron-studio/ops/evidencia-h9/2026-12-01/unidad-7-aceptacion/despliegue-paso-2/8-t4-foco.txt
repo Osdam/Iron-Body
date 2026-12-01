@@ -1,0 +1,8 @@
+pending_reference: {"at": "2026-12-01T04:10:35+00:00", "kind": "explain_how_to_start", "type": "offer", "plan_id": 4}
+last_reference_resolution: {"type": "more_info", "plan_id": 4, "evidence": "que incluye"}
+last_agent_offer: {"kind": "explain_how_to_start", "plan_id": 4}
+pending_confirmation: {"kind": "explain_how_to_start", "plan_id": null}
+last_recommendation: null · commercial_commitment: null
+plans_discussed: [3, 8, 4] · precios entregados (planes): 3,4,8 · hechos: kb:schedule:20
+acción 9246 · contexto de entrega: plan_id 4 · planes del contexto: 4 Plan Mensual $80000 30 d
+interés registrado en la conversación: sin clave de interés en la memoria

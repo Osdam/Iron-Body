@@ -1,0 +1,85 @@
+######## unidad 7, paso 2 · fase «despues» · 04:05:16 UTC · errores contados desde 2026-12-01 04:03:59 UTC
+[BASE DE DATOS Y HUELLAS] errores: 0 bytes
+   servidor: PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) · en recuperación: false · arrancado: 2026-11-23 19:19:26 UTC
+   sesiones: 18 · activas: 1 · en transacción sin actividad: 0 · la más antigua así (s): 0
+   esperas de bloqueo ahora: 0
+   filas: plans 26 · admins 15 · voice_calls 1 · role_permissions 145
+   HUELLA de los datos de plans (todas sus columnas menos las dos nuevas): 22c6f8e68e6359867604a1d827c0fd16
+   HUELLA de las cuentas del CRM (id, rol y estado): f1424aab358188f8c685a7a12f3456e7
+   HUELLA de la tabla admin_roles: 10 filas · 004031b35c2b0fa905f09da1cb579148
+   HUELLA de la tabla role_permissions: 145 filas · 969dd5774c46ac7a7ac1d267456815d3
+   HUELLA de la tabla trainer_roles: 27 filas · 4596f86c4c2bbcd85ea9da2566a4f7d0
+   migraciones registradas: 354 · lote máximo: 147
+[EL CUBO DE ai/check Y LA LISTA DE PLANES, con el código que sirve producción]
+   automation.rate_limits.marketing_ai_check = 60 (antes del paso 2: NULL · después: 60)
+   POST api/internal/marketing/ai/check: api · automation.internal · throttle:internal-marketing-ai-check (antes del paso 2: throttle:internal-marketing-ai · después: throttle:internal-marketing-ai-check)
+   limitador internal-marketing-ai-check registrado: sí (desde el paso 1: sí) · el común internal-marketing-ai: sí
+   rutas registradas (antes 1052): 1052
+   lista     · ¿Los precios incluyen IVA?  (después: sin lista · antes: lista)
+   lista     · Gracias por los precios  (después: sin lista · antes: lista)
+   RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+   compilador del asesor: 9 (tiene que seguir en 9)
+   llaves de llamadas y envíos: CALLS true · SENDS false
+   precios de los planes (huella; b1df8d5b2f35): b1df8d5b2f35
+   voz: llamadas vivas 0 · freno ECHADO (tiene que seguir igual)
+[route:list -v de ai/check]
+   POST       api/internal/marketing/ai/check generated::6oWtxQsbVXmuuB2r › Api\Internal\UltronController@check
+   ⇂ automation.internal
+   ⇂ throttle:internal-marketing-ai-check
+[ai/check POR nginx Y FPM, con el secreto y cuerpo vacío: 422 y tope 60 (NB-3)]
+  04:05:23 UTC · CON el secreto · POST marketing/ai/check, cuerpo «{}» → 422 (esperado 422) · tope 60 (esperado 60) · quedan 58
+  RESULTADO: ai/check pasa la puerta y su limitador (tope 60) y la validación lo rechaza sin efectos
+[PAGOS, PRECIOS, WOMPI, FACTUS]
+   billing.pricing.v2_enabled = false
+   suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+   cobros de hoy por estado: paid=146
+   facturas electrónicas por estado: pending=1825 · validated=55 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+   rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+[HTTP DESDE FUERA]
+── la API, sin credenciales, desde fuera ──
+   GET   /up (salud de la aplicación) → 200
+   GET   /api/admin/plans/stats (resumen de planes del CRM, sin sesión) → 401
+   GET   /api/plans/features (funciones de los planes, sin sesión) → 401
+   PUT   /api/plans/1 (editar un plan, sin sesión y sin datos) → 401
+   POST  /api/plans (crear un plan, sin sesión y sin datos) → 401
+   POST  /api/plans/1/reactivate (reactivar un plan, sin sesión) → 401
+   GET   /api/payments (cobros del CRM, sin sesión) → 401
+   POST  /api/payments (registrar un cobro, sin sesión y sin datos) → 401
+   GET   /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401
+   GET   /api/webhooks/meta (verificación de Meta, sin parámetros) → 403
+   GET   /api/admin/voice/status (estado de la voz, sin sesión) → 401
+── el CRM y la web (la portada y el nombre de su paquete principal) ──
+   https://ironbodyneiva.cloud/ → 200 · paquete: main-ZYL6K3FA.js · huella de la portada: 04c3e144ef3e
+   https://web.ironbodyneiva.cloud/ → 200 · paquete: - · huella de la portada: 7fa6bde797ba
+[LEGACY, STUDIO Y PUBLICACIONES]
+   a la conversación CANARIA .................. studio · versión d11d7485 · huella 863bc1f6 · motivo -
+   a un cliente real (la conversación con actividad más reciente que no es la canaria) ... legacy · versión - · huella - · motivo out_of_scope
+   [3] publicaciones del Studio: 7 · cabeza: entrada 7 (publish, 2026-11-29 21:47:02 UTC)
+   versiones por estado: APPROVED=4 · CANARY=1 · DRAFT=1 · ROLLED_BACK=3
+[LAS PUERTAS INTERNAS QUE USA n8n]
+  04:05:33 UTC · CON el secreto · GET  marketing/ai/doctor          → 200 (esperado 200) · tope 120 · quedan 119 · el asesor (decide, commit…)
+  04:05:33 UTC · CON el secreto · POST automation/notify-member     → 422 (esperado 422) · tope 600 · quedan 599 · las notificaciones a socios
+  04:05:33 UTC · CON el secreto · GET  marketing/context/999999999  → 404 (esperado 404) · tope 120 · quedan 119 · el tercer grupo (send-message, followups, context)
+  RESULTADO: con el secreto, los tres grupos pasan la puerta y el limitador y llegan a su controlador, con su tope de siempre
+[ESTADO GENERAL]
+   sirve: eafe5ab1a5ca486e48d67f454a54514034d84623 · cambios con seguimiento: 0 · sin seguimiento: 89
+   workers por estado:  14 RUNNING
+   production.ERROR desde 2026-12-01 04:03:59 UTC: 0 · 5xx: 0 · 429: 0
+   failed_jobs desde 2026-12-01 04:03:59 UTC: 0 · en total: 4
+   trabajos en espera por cola: ninguno
+   ultron-studio:publication-check → salida 0
+   decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+[auth:coverage --unmapped: tiene que salir vacío]
+[COMPARACIONES ANTES/DESPUÉS]
+   ✓ bd: igual antes y después
+   ✓ pagos: igual antes y después
+   ✓ http: igual antes y después
+   ✓ paquete: igual antes y después
+   · lo que SÍ tiene que cambiar: en u7-posterior, la clave pasa de NULL a 60 y ai/check pasa a throttle:internal-marketing-ai-check;
+     la sonda de ai/check pasa del tope 120 al 60. El limitador ya estaba registrado antes (paso 1): «sí» en las dos lecturas.
+     La tabla de mensajes NO cambia en el paso 2 («antes 15 de 15» en las dos lecturas: la regla de agradecer entró con el paso 1
+     y solo toca la rama del compilador 9, no la histórica que mide esta tabla):
+     antes.txt:  RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+     despues.txt:  RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+######## fin de la fase «despues» · 04:05:40 UTC
+código de la fase después: 0 · 04:05:40 UTC

@@ -1,0 +1,15 @@
+servidor: PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) · en recuperación: false · arrancado: 2026-11-23 19:19:26 UTC
+tamaño de la base: 1246 MB
+sesiones: 19 · activas: 1 · en transacción sin actividad: 0 · la más antigua así (s): 0
+esperas de bloqueo ahora: 0
+bloqueos de escritura sobre plans, admins o voice_calls ahora: 0
+bloqueos mortales acumulados: 0 · conflictos: 0
+dueño de plans: iron · dueño de voice_calls: iron
+filas: plans 26 · admins 15 · voice_calls 1 · role_permissions 145
+HUELLA de los datos de plans (todas sus columnas menos las dos nuevas): 22c6f8e68e6359867604a1d827c0fd16
+HUELLA de las cuentas del CRM (id, rol y estado): f1424aab358188f8c685a7a12f3456e7
+cuentas del CRM por rol y estado: Administrador/inactive=1 · Administrativo/active=1 · Administrativo/inactive=1 · QA ULTRON - Revisor/active=1 · QA de Ultron Studio/active=1 · Recepción/active=1 · Recepción/inactive=3 · Super Admin/active=4 · Super Admin/inactive=2
+HUELLA de la tabla admin_roles: 10 filas · 004031b35c2b0fa905f09da1cb579148
+HUELLA de la tabla role_permissions: 145 filas · 969dd5774c46ac7a7ac1d267456815d3
+HUELLA de la tabla trainer_roles: 27 filas · 4596f86c4c2bbcd85ea9da2566a4f7d0
+migraciones registradas: 354 · lote máximo: 147

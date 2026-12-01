@@ -1,0 +1,2 @@
+  04:02:33 UTC · CON el secreto · POST marketing/ai/check, cuerpo «{}» → 422 (esperado 422) · tope 120 (esperado 120) · quedan 119
+  RESULTADO: ai/check pasa la puerta y su limitador (tope 120) y la validación lo rechaza sin efectos

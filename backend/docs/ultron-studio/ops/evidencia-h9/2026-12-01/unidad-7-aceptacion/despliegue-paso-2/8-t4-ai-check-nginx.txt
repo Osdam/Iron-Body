@@ -1,0 +1,6 @@
+llamadas internas del asesor desde las 04:06 (hora · estado · método · ruta):
+   04:10:22 200 POST /api/internal/marketing/ai/decide
+   04:10:29 200 POST /api/internal/marketing/ai/check
+   04:10:31 200 POST /api/internal/marketing/ai/check
+   04:10:35 200 POST /api/internal/marketing/ai/commit
+429 desde el despliegue (04:03:59): 0 · 5xx: 0

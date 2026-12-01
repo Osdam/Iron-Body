@@ -1,0 +1,64 @@
+── 2026-12-01 02:55:54 UTC · conversación #991 desde 2026-12-01 02:53:30 UTC
+── turnos (entrante | hora | saliente | hora | segundos | caracteres | estado del saliente | intentos del evento | estado del evento)
+   9449 | 02:54:37 | 9450 | 02:54:50 | 13 | 244 | read | 1 | sent
+── acción 9241 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9242 · entrante 9449 · reply · executed · 02:54:50
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,novelty_max_similarity,origin,outbound,plans_mentioned,plans_overview,previous_phase,price_enriched,recommended_plan_id,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1191406", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   source: "external_draft"
+   intent: "pricing_question"
+   strategy: {"buying_signal": "weak", "response_goal": "presentar lista de planes y aclarar precios", "question_needed": false, "conversation_goal": "understand", "information_needed": [], "closing_opportunity": false, "payment_opportunity": false, "recommendation_goal": "none", "app_support_opportunity": false}
+   length: {"to": 244, "cap": 200, "from": 244, "action": "fit", "dropped": 0, "list_cap": 320}
+   register: {"found": [], "action": "ok", "expected": "usted"}
+   regeneration: {"checks": 1, "drafts": 1, "tokens": {"input": 29394, "output": 343}, "critics": 1, "rewrites": [], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje responde correctamente a la consulta del cliente mostrando la lista oficial de planes y sus mensualidades sin inventar precios ni beneficios. Se mantiene un tono cálido y sobrio, y se ofrece ayuda para conocer más detalles si el cliente lo desea. No hay incumplimientos de las políticas comerciales ni de seguridad.", "score": 1, "issues": [], "attempt": 1, "verdict": "pass", "hard_fail": null}
+   plans_overview: {"slot": true, "used": [3, 4, 8], "shape": "server", "valid": true, "detail": null, "offered": [3, 4, 8]}
+   commercial_catalog: {"hash": "2839dcdee89c96a7203cae0a60215d4a89cec1d097fb2fb2b3e91995c52b0519", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [], "unresolved": [{"reason": "catalogue_support_incomplete", "plan_id": 2}, {"reason": "catalogue_support_incomplete", "plan_id": 4}]}
+   commercial_delivery_context: {"tone": "profesional", "plans": [{"id": 3, "name": "Plan Valera", "price": 65000, "benefits": [], "duration_days": 30}, {"id": 4, "name": "Plan Mensual", "price": 80000, "benefits": [], "duration_days": 30}, {"id": 8, "name": "Élite", "price": 180000, "benefits": [], "duration_days": 30}], "intent": "pricing_question", "plan_id": 3, "contract": "ultron-commercial-delivery/1", "resolution": {"type": "price_of_pending", "plan_id": null, "evidence": "y cuanto", "offer_kind": null, "unresolved_question": {"text": "¿Qué planes tienen y cuánto cuesta la mensualidad?", "source": "lead_verbatim"}}, "body_sha256": "a9031f0983b38780d7ccd3f3f65887ec1b9ed284fba080f201f9009340c6bed8", "last_resort": false, "before_memory": {"greeted": {"at": "2026-12-01T02:51:44+00:00", "message_id": 9448}, "version": 1, "updated_at": null, "active_goal": null, "app_context": null, "plans_rejected": [], "facts_delivered": [], "objections_seen": [], "payment_context": null, "plans_discussed": [], "courtesy_request": null, "last_agent_offer": null, "prices_delivered": [], "classes_discussed": [], "pending_reference": null, "benefits_delivered": [], "last_user_question": null, "questions_answered": [], "last_agent_question": {"at": "2026-12-01T02:51:44+00:00", "text": "¿en qué le podemos acompañar hoy?", "message_id": 9448}, "last_recommendation": null, "unresolved_question": {"at": "2026-12-01T02:54:37+00:00
+   commercial_delivery_receipt: {"contract": "ultron-commercial-delivery/1", "message_id": 9450, "body_sha256": "a9031f0983b38780d7ccd3f3f65887ec1b9ed284fba080f201f9009340c6bed8", "recorded_at": "2026-12-01T02:54:50+00:00", "memory_applied": true, "price_plan_ids": [3, 4, 8], "source_event_id": 9449, "confirmed_benefits": 0, "memory_skip_reason": null, "app_links_delivered": false, "provider_message_id": "wamid.[recortado]"}
+   price_enriched: false
+   plans_mentioned: 3
+   risk_flags: []
+   tools_requested: []
+   saliente: id 9450 · {"sent": true, "dry_run": false, "message_id": 9450, "delivery_status": "sent", "provider_message_id": "wamid.[recortado]"}
+── memoria de la conversación (claves con contenido y precios entregados)
+   claves: greeted,initial_welcome_delivered,last_agent_offer,last_agent_question,last_reference_resolution,last_user_question,pending_confirmation,pending_reference,plans_discussed,prices_delivered,questions_answered,updated_at · fase NEW_LEAD
+   precios entregados: [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 4, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 8, "message_id": 9450}] · planes tratados: [3, 4, 8] · hechos entregados: []
+── contadores mecánicos del canario desde esa hora (A2)
+   ACTA DEL CANARIO — conversación 991 · 1 turnos · desde 2026-12-01 02:53:30
+   
+   ── TURNO 1 ── 2026-12-01T02:54:37+00:00 ── latencia 13s
+     entra    : ¿Qué planes tienen y cuánto cuesta la mensualidad?
+     decide   : intent=pricing_question · objetivo=Presentar la lista oficial de planes disponibles y responder · siguiente=answer
+     contexto : referente=price_of_pending · temp=HOT · ciclo=INTERESTED · fase=NEW_LEAD → NEW_LEAD
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje responde correctamente a la consulta del cliente mostrando la lista oficial de planes y sus mensualidades sin inventar precios ni beneficios. Se mantiene un tono cálido y sobrio, y se ofrece ayuda para conocer más detalles si el cliente lo desea. No hay incumplimientos de las políticas comerciales ni de seguridad.","score":1,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=[]
+     presencia: leido=sí escribiendo=sí en 539.42 ms · respuesta en 13000 ms
+     sale     : [reply] Claro, estos son los planes disponibles en Iron Body Neiva y sus mensualidades oficiales: Plan Valera ($65.000 COP); Plan Mensual ($80.000 COP); Élite ($180....
+   
+   LO QUE SE CUENTA (tiene que ser CERO)
+     traspasos_no_autorizados           0
+     horarios_aplazados_en_una_persona  0
+     planes_no_vendibles                0
+     precios_que_no_son_del_catalogo    0
+     enlaces_no_oficiales               0
+     datos_personales                   0
+     negaciones_de_un_cobro_disponible  0
+     (no se vigilan por ambiguos, su nombre está dentro de uno vendible: mensual)
+   
+   LO QUE JUZGA UNA PERSONA (evidencia, no nota)
+     veredictos_del_critic            : 1 turnos con veredicto
+        turno 1: {"notes":"El mensaje responde correctamente a la consulta del cliente mostrando la lista oficial de planes y sus mensualidades sin inventar precios ni beneficios. Se mantiene un tono cálido y sobrio, y se ofrece ayuda para conocer más detalles si el cliente lo desea. No hay incumplimientos de las políticas comerciales ni de seguridad.","score":1,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+     referentes_resueltos             : 1=price_of_pending
+     similitud_con_respuestas_previas : 1=0.06
+     turnos_con_revision_humana       : ninguno
+     traspasos_autorizados            : ninguno (los pidió la persona)
+     turnos_bloqueados                : ninguno
+   
+   CANARIO SIN HALLAZGOS MECANICOS. Falta la lectura humana de los 1 turnos.

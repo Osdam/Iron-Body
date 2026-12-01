@@ -1,0 +1,63 @@
+== lanzador del paso 2 · inicio 2026-12-01 04:03:29 UTC
+   ✓ NB-1: sin-filas.txt declara exactamente «voice_calls status requested,ambiguous,dialing,active» · la lista y las cuatro declaraciones, byte a byte las de fb7d5a8d..eafe5ab1 y eafe5ab1
+   ✓ lista.txt: ad2d37b736a72c66… igual en local y en el servidor
+   ✓ config.txt: 8543e32b6168d7ed… igual en local y en el servidor
+   ✓ rutas.txt: ddaf420404025418… igual en local y en el servidor
+   ✓ fuera-de-docs.txt: a10669acfa04ecc0… igual en local y en el servidor
+   ✓ sin-filas.txt: 5effdfc469b4f06c… igual en local y en el servidor
+   ✓ lanzar.sh: df1c4259f7300209… igual en local y en el servidor
+   · guion del servidor sustituido por el de eafe5ab1 (el anterior, db4bc1f5…, queda en /root/deploy-cierre-lote.sh.anterior-db4bc1f5)
+   ✓ deploy-cierre-lote.sh: 7a2fc9e3b1c6a497… igual en N2 y en el servidor
+######## antes: el limitador de ai/check · 04:03:53 UTC
+  POST       api/internal/marketing/ai/check generated::pf8t7usrQIPuDpsj › Api\Internal\UltronController@check
+             ⇂ automation.internal
+             ⇂ throttle:internal-marketing-ai
+######## --solo-comprobar · 04:03:55 UTC
+   declaraciones: migraciones — · config /root/cierre-pt-15/config.txt · rutas /root/cierre-pt-15/rutas.txt · programador —
+0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+   producción fb7d5a8d limpia · origin/main eafe5ab1 · 2 commit(s) · 12 ficheros = la lista: 0 de backend/app · 1 de config · 1 de routes · 0 migración(es) · 0 de bootstrap · 2 de tests · 8 de docs · 0 otros
+   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config con --config · rutas HTTP con --rutas · programador sin cambios en routes/console.php
+   constante de llamadas (VoiceCallPolicy): ABIERTA en fb7d5a8d y en eafe5ab1, declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cam
+      eafe5ab1 Merge unidad 7, paso 2: ai/check con su propio cupo y el guion de lotes con las llamadas abiertas
+      ca716d10 feat(ultron): PT-15, condición 2 (2 de 2): ai/check con su propio cupo; el guion de lotes admite las llamadas
+   workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+   pendientes frente a origin/main: ninguna (el lote no migra)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   banderas declaradas, hoy en la caché: automation.rate_limits.marketing_ai_check ausente
+   analizador de errores (C1), autoprueba con el awk de este servidor: bien
+   sin credenciales: admin/voice/status → 401
+   plan: respaldo → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+código de --solo-comprobar: 0
+   · desde ahora y hasta que el guion termine: NO escribir a la conversación canaria ni soltar el freno de voz (LEEME, condiciones 5 y 6)
+######## despliegue del paso 2 dentro de tmux (sesión u7p2) · 04:03:59 UTC
+líneas de la salida del guion: 34 · 04:04:48 UTC
+3:0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+12:   route:list: 1052 rutas · schedule:list: 53 tareas
+13:   banderas declaradas, hoy en la caché: automation.rate_limits.marketing_ai_check ausente
+16:   plan: respaldo → código → cachés (config:cache · route:cache) → queue:restart → comprobaciones posteriores
+17:1. respaldo /var/backups/ironbody/cierre-lote-20261201-040403 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones re
+19:2. código → cachés:
+20:C. código: HEAD=eafe5ab1 (merge --ff-only, umask 022) · www-data lee los 12 ficheros del merge
+21:K. cachés: config:cache · route:cache (como www-data, umask 077) · www-data 600 / www-data 600
+22:3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+23:4. sin credenciales: admin/voice/status → 401 (esperado 401)
+25:   schedule:list: 53 → 53 tareas · diferencia [] (declarada [])
+26:   route:list: 1052 → 1052 rutas · diferencia [] (declarada: 0 línea(s))
+28:   banderas en la caché de configuración: automation.rate_limits.marketing_ai_check 60
+29:   production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+30:   producción sirve eafe5ab1 · respaldo /var/backups/ironbody/cierre-lote-20261201-040403 · registro /var/backups/ironbody/cierre-lote-20261201-040403/registro.log
+31:   VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+32:   vuelta atrás: bash /root/deploy-cierre-lote.sh fb7d5a8d eafe5ab1 /root/cierre-pt-15/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261201-040403
+33:LOTE DESPLEGADO SIN DESVÍOS
+34:CÓDIGO DE SALIDA DEL GUION: 0
+######## después: el limitador de ai/check y la cobertura de permisos
+  POST       api/internal/marketing/ai/check generated::6oWtxQsbVXmuuB2r › Api\Internal\UltronController@check
+             ⇂ automation.internal
+             ⇂ throttle:internal-marketing-ai-check
+auth:coverage --unmapped → 
+######## después: POST ai/check CON el secreto y cuerpo vacío, por nginx y FPM (NB-3): esperado 422 y tope 60
+  04:04:52 UTC · CON el secreto · POST marketing/ai/check, cuerpo «{}» → 422 (esperado 422) · tope 60 (esperado 60) · quedan 59
+  RESULTADO: ai/check pasa la puerta y su limitador (tope 60) y la validación lo rechaza sin efectos
+== código del lanzador: 0 · fin 2026-12-01 04:04:52 UTC

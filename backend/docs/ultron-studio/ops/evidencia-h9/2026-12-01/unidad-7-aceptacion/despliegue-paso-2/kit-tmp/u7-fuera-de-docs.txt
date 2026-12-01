@@ -1,0 +1,4 @@
+backend/config/automation.php
+backend/routes/marketing.php
+backend/tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php
+backend/tests/Feature/Marketing/LimitadoresInternosTest.php

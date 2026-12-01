@@ -1,0 +1,55 @@
+hora: 2026-12-01 04:19:09 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:15:00 · tmux: 0
+respuestas desde el despliegue, por grupo de rutas:
+       353 CRM (api/admin) · 2xx
+         6 CRM (api/admin) · 4xx
+         4 WhatsApp (webhooks/meta) · 2xx
+         1 WhatsApp (webhooks/meta) · 4xx
+        32 app de socios y resto · 2xx
+         2 asesor · ai/check (su cubo propio) · 2xx
+         2 asesor · ai/check (su cubo propio) · 4xx
+         3 asesor · decide, commit y resto · 2xx
+         1 asesor · decide, commit y resto · 4xx
+         1 avisos (internal/automation) · 4xx
+        38 otras · 2xx
+        12 otras · 4xx
+         3 pagos, caja y facturación · 4xx
+         5 planes · 4xx
+respuestas 5xx desde el despliegue: 0 · 429 en total: 0 · 429 en rutas internas del asesor: 0
+las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+   04:03:59 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:03 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:10 POST /mcp-server/http 400 · otro cliente
+   04:04:37 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:52 POST /api/internal/marketing/ai/check 422 · otro cliente
+   04:05:23 POST /api/internal/marketing/ai/check 422 · otro cliente
+   04:05:26 GET /api/admin/plans/stats 401 · curl (sonda del lead)
+   04:05:26 GET /api/plans/features 401 · curl (sonda del lead)
+   04:05:27 POST /api/plans 401 · curl (sonda del lead)
+   04:05:27 POST /api/plans/{n}/reactivate 401 · curl (sonda del lead)
+   04:05:27 PUT /api/plans/{n}/ 401 · curl (sonda del lead)
+   04:05:28 GET /api/payments 401 · curl (sonda del lead)
+   04:05:28 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+   04:05:28 POST /api/payments 401 · curl (sonda del lead)
+   04:05:29 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:05:29 GET /api/webhooks/meta 403 · curl (sonda del lead)
+   04:05:33 GET /api/internal/marketing/context/{n}/ 404 · otro cliente
+   04:05:33 POST /api/internal/automation/notify-member 422 · otro cliente
+   04:05:56 GET /api/admin/ultron-studio/versions 401 · curl (sonda del lead)
+   04:05:56 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:06:47 GET /.well-known/security.txt 404 · otro cliente
+   04:06:48 GET /security.txt 404 · otro cliente
+   04:06:52 GET /_ignition/health-check 404 · otro cliente
+   04:06:54 GET /js/chatify/code.js 404 · otro cliente
+   04:06:56 GET /composer.lock 404 · otro cliente
+   04:06:58 GET /.well-known/security.txt 404 · otro cliente
+   04:06:59 GET /security.txt 404 · otro cliente
+   04:07:01 GET /_ignition/health-check 404 · otro cliente
+   04:07:02 GET /js/chatify/code.js 404 · otro cliente
+   04:07:03 GET /composer.lock 404 · otro cliente
+   04:10:13 GET /app-ads.txt 404 · otro cliente
+turnos del asesor emitidos desde el despliegue: 1 · enviados: 1
+entregas de Meta desde el despliegue: 4 · sin procesar: 0
+pagos registrados desde el despliegue: 0
+trabajos en espera: 0 · fallidos desde el despliegue: 0
+avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+   (fin)

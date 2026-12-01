@@ -1,0 +1,15 @@
+2026-12-01 04:05:25 UTC
+billing.pricing.v2_enabled = false
+billing.pricing.tax_on_top = false
+billing.tax_decision_confirmed = true · billing.reconciliation_guard.enabled = true
+PaymentController.php desplegado: sha256 826974821f773983… · lleva la salida temprana de PT-16: sí
+planes por modo de precio: legacy_inclusive=26
+suma de precios de todos los planes (para ver que ninguno cambia): 26 planes · suma 5458007.00 · huella b1df8d5b2f35
+tasas de impuesto: IVA_19_INCL=19.00 · IVA_19_EXCL=19.00 · EXCLUDED=0.00 · EXEMPT=0.00 · NO_GRAVADO=0.00
+cobros registrados hoy (día de Bogotá) y el último: 146 · el último a las 00:16:34 UTC
+cobros de hoy por estado: paid=146
+facturas electrónicas por estado: pending=1825 · validated=55 · cancelled=16 · error=2 · credit_note_validated=2 · rejected=1
+última factura electrónica creada y último registro de Factus: 2026-12-01 02:11:30 · 2026-12-01 04:00:07
+rutas registradas: 1052 · de Wompi 13 · de pagos 28 · de facturación 22
+trabajos en espera y fallidos de hoy: 0 · 2
+FIN (solo lectura)

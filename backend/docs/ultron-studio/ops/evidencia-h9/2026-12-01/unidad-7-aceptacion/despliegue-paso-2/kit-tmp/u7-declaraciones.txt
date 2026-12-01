@@ -1,0 +1,27 @@
+DECLARACIONES DEL PASO 2 · N1 = fb7d5a8d · N2 = eafe5ab1 · 04:02:05 UTC
+[a] los dos commits
+   ✓ N1 desciende de aac0871a (lo que servía producción antes del paso 1)
+   ✓ N2 desciende de N1: el paso 2 es un avance rápido
+   ✓ N1 frente a aac0871a, fuera de docs/: exactamente los 13 ficheros del paso 1
+[b] el limitador: registrado en N1 (paso 1) e idéntico en N2
+   ✓ AppServiceProvider.php en N1 = fc7829c6f2b9 (el revisado, con internal-marketing-ai-check)
+   ✓ AppServiceProvider.php idéntico en N1 y en N2: el paso 2 no lo toca
+   · en aac0871a era 6055f989b6bc, sin el limitador: lo trajo el paso 1
+   ✓ N1 registra RateLimiter::for('internal-marketing-ai-check', …) una vez
+[c] el diff del paso 2 (N1..N2)
+   · lista: 12 ficheros (8 de docs) · sha256 ad2d37b736a72c669cf5a082488c5060800fb160aef566a8e77a7d98ba2365cb
+   ✓ fuera de docs/: exactamente los 4 del paso 2 (config/automation.php, routes/marketing.php y sus dos pruebas)
+   ✓ producto: DOS ficheros (la clave y la ruta); el limitador ya está desplegado
+   ✓ automation.php en N2 = 9e2bdc409b52 (el de a994b050)
+   ✓ marketing.php en N2 = 62e6e278e5cb (el de a994b050)
+   ✓ InternalSecretAuthoritySurfaceTest.php en N2 = efba9218b172 (el de a994b050)
+   ✓ LimitadoresInternosTest.php en N2 = b3854594a4c6 (el de a994b050)
+[d] el guion y las declaraciones de N2
+   ✓ deploy-cierre-lote.sh en N2: sha256 7a2fc9e3b1c6a497… (el revisado con --llamadas=abiertas)
+   ✓ config.txt: una sola línea útil, automation.rate_limits.marketing_ai_check=60
+   ✓ rutas.txt: ninguna línea útil (la diferencia de route:list es vacía)
+   ✓ sin-filas.txt: exactamente «voice_calls status requested,ambiguous,dialing,active» (NB-1)
+   ✓ fuera-de-docs.txt de N2 = el calculado (4 ficheros)
+   ✓ esos cuatro estados son VoiceCall::LIVE en N2
+
+DECLARACIONES DEL PASO 2: EN VERDE (en ~/Documents/Dev/IRON_BODY/_checkpoints/entrega-20261129/unidad-7/cierre/despliegue-paso-2/kit-tmp)

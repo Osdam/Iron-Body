@@ -1,0 +1,16 @@
+# tomada a las 04:05:25 UTC
+── la API, sin credenciales, desde fuera ──
+   GET   /up (salud de la aplicación) → 200
+   GET   /api/admin/plans/stats (resumen de planes del CRM, sin sesión) → 401
+   GET   /api/plans/features (funciones de los planes, sin sesión) → 401
+   PUT   /api/plans/1 (editar un plan, sin sesión y sin datos) → 401
+   POST  /api/plans (crear un plan, sin sesión y sin datos) → 401
+   POST  /api/plans/1/reactivate (reactivar un plan, sin sesión) → 401
+   GET   /api/payments (cobros del CRM, sin sesión) → 401
+   POST  /api/payments (registrar un cobro, sin sesión y sin datos) → 401
+   GET   /api/payments/wompi/config (pagos en línea, sin sesión de socio) → 401
+   GET   /api/webhooks/meta (verificación de Meta, sin parámetros) → 403
+   GET   /api/admin/voice/status (estado de la voz, sin sesión) → 401
+── el CRM y la web (la portada y el nombre de su paquete principal) ──
+   https://ironbodyneiva.cloud/ → 200 · paquete: main-ZYL6K3FA.js · huella de la portada: 04c3e144ef3e
+   https://web.ironbodyneiva.cloud/ → 200 · paquete: - · huella de la portada: 7fa6bde797ba

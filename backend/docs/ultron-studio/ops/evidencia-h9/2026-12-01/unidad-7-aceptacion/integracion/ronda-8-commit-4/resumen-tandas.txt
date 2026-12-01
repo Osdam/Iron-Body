@@ -1,0 +1,16 @@
+árbol: cierre/u7-sobre-c9 · HEAD ca716d10 · commit ca716d101bbe7b01f197ad940d0c2d0739760d33 · limpio · 2026-12-01 03:06:27 UTC
+ficheros de prueba: Unit 200 · Marketing 161 · UltronStudio 121 · resto de Feature 593 · Concurrency 0 · total 1075
+== d1-unit · 03:06:27 UTC
+   código 0 · OK (10043 tests, 373503 assertions)
+   avisos de memoria: 0
+== d2-marketing · 03:08:47 UTC
+   código 0 · Tests: 3730, Assertions: 51723, Skipped: 14.
+   avisos de memoria: 0
+== d3-ultronstudio · 03:21:00 UTC
+   código 1 · Tests: 1859, Assertions: 30650, Failures: 1, Skipped: 278.
+   1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+   avisos de memoria: 0
+== d4-resto-de-feature · 03:24:09 UTC
+   código 0 · Tests: 6965, Assertions: 330127, PHPUnit Deprecations: 8, Skipped: 410.
+   avisos de memoria: 0
+== fin · 03:36:19 UTC

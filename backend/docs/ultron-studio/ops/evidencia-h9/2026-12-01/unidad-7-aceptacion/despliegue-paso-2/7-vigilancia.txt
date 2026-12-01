@@ -1,0 +1,82 @@
+VIGILANCIA DE LA UNIDAD 7 · lectura de las 04:19:02 UTC · despliegue: 2026-12-01 04:03:59 UTC
+  sirve: eafe5ab1a5ca486e48d67f454a54514034d84623 · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+  production.ERROR desde 2026-12-01 04:03:59 UTC: 0 · 5xx: 0 · 429: 0
+  failed_jobs desde 2026-12-01 04:03:59 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+  ultron-studio:publication-check → salida 0
+    llave de prompts: canary · sello: canary · canario configurado: True · base: n8n-29de5119 · compilador: 9
+    decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+hora: 2026-12-01 04:19:09 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:15:00 · tmux: 0
+respuestas desde el despliegue, por grupo de rutas:
+       353 CRM (api/admin) · 2xx
+         6 CRM (api/admin) · 4xx
+         4 WhatsApp (webhooks/meta) · 2xx
+         1 WhatsApp (webhooks/meta) · 4xx
+        32 app de socios y resto · 2xx
+         2 asesor · ai/check (su cubo propio) · 2xx
+         2 asesor · ai/check (su cubo propio) · 4xx
+         3 asesor · decide, commit y resto · 2xx
+         1 asesor · decide, commit y resto · 4xx
+         1 avisos (internal/automation) · 4xx
+        38 otras · 2xx
+        12 otras · 4xx
+         3 pagos, caja y facturación · 4xx
+         5 planes · 4xx
+respuestas 5xx desde el despliegue: 0 · 429 en total: 0 · 429 en rutas internas del asesor: 0
+las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+   04:03:59 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:03 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:10 POST /mcp-server/http 400 · otro cliente
+   04:04:37 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:04:52 POST /api/internal/marketing/ai/check 422 · otro cliente
+   04:05:23 POST /api/internal/marketing/ai/check 422 · otro cliente
+   04:05:26 GET /api/admin/plans/stats 401 · curl (sonda del lead)
+   04:05:26 GET /api/plans/features 401 · curl (sonda del lead)
+   04:05:27 POST /api/plans 401 · curl (sonda del lead)
+   04:05:27 POST /api/plans/{n}/reactivate 401 · curl (sonda del lead)
+   04:05:27 PUT /api/plans/{n}/ 401 · curl (sonda del lead)
+   04:05:28 GET /api/payments 401 · curl (sonda del lead)
+   04:05:28 GET /api/payments/wompi/config 401 · curl (sonda del lead)
+   04:05:28 POST /api/payments 401 · curl (sonda del lead)
+   04:05:29 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:05:29 GET /api/webhooks/meta 403 · curl (sonda del lead)
+   04:05:33 GET /api/internal/marketing/context/{n}/ 404 · otro cliente
+   04:05:33 POST /api/internal/automation/notify-member 422 · otro cliente
+   04:05:56 GET /api/admin/ultron-studio/versions 401 · curl (sonda del lead)
+   04:05:56 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   04:06:47 GET /.well-known/security.txt 404 · otro cliente
+   04:06:48 GET /security.txt 404 · otro cliente
+   04:06:52 GET /_ignition/health-check 404 · otro cliente
+   04:06:54 GET /js/chatify/code.js 404 · otro cliente
+   04:06:56 GET /composer.lock 404 · otro cliente
+   04:06:58 GET /.well-known/security.txt 404 · otro cliente
+   04:06:59 GET /security.txt 404 · otro cliente
+   04:07:01 GET /_ignition/health-check 404 · otro cliente
+   04:07:02 GET /js/chatify/code.js 404 · otro cliente
+   04:07:03 GET /composer.lock 404 · otro cliente
+   04:10:13 GET /app-ads.txt 404 · otro cliente
+turnos del asesor emitidos desde el despliegue: 1 · enviados: 1
+entregas de Meta desde el despliegue: 4 · sin procesar: 0
+pagos registrados desde el despliegue: 0
+trabajos en espera: 0 · fallidos desde el despliegue: 0
+avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+   (fin)
+── la lista de planes y el cubo de ai/check, con el código desplegado ──
+  automation.rate_limits.marketing_ai_check = 60 (antes del paso 2: NULL · después: 60)
+  POST api/internal/marketing/ai/check: api · automation.internal · throttle:internal-marketing-ai-check (antes del paso 2: throttle:internal-marketing-ai · después: throttle:internal-marketing-ai-check)
+  lista     · ¿Los precios incluyen IVA?  (después: sin lista · antes: lista)
+  lista     · Gracias por los precios  (después: sin lista · antes: lista)
+  RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+  compilador del asesor: 9 (tiene que seguir en 9)
+  llaves de llamadas y envíos: CALLS true · SENDS false
+  WhatsApp: entregas de Meta de las últimas 24 h sin procesar: 0
+  colas: trabajos en espera 0 · fallidos de la última hora 0
+  precios de los planes (huella; b1df8d5b2f35): b1df8d5b2f35
+── ai/check por nginx y FPM, con el secreto y cuerpo vacío (NB-3): 422 y tope 60 ──
+  04:19:12 UTC · CON el secreto · POST marketing/ai/check, cuerpo «{}» → 422 (esperado 422) · tope 60 (esperado 60) · quedan 59
+  RESULTADO: ai/check pasa la puerta y su limitador (tope 60) y la validación lo rechaza sin efectos
+── desde fuera ──
+   ✓ las sondas de la API y las dos portadas responden igual que antes del despliegue
+fin de la vigilancia: 04:19:17 UTC
+código de la vigilancia: 0 · 04:19:17 UTC

@@ -47,8 +47,10 @@ BLOQUES_4 = [
     # Entran los 3 puntos de la prueba real. Acta: ops/evidencia-h9/2026-11-29/02-pt17-quinta-prueba-real.md
     ("D · Despliegue, n8n S2, versión 3, publicación y tercera prueba real", 12, 12.0),
     # E no tenía reparto interno; desde el 22-11 sus tres partes valen 4 cada una: frases prohibidas en real (0),
-    # ampliación por etapas (0) y las dos condiciones previas, H4-11 y el cubo de H4-13 (PT-15: integradas, 0,50 × 4 = 2,0).
-    ("E · Frases prohibidas en real, ampliación por etapas, pendientes H4-11 y H4-13", 12, 2.0),
+    # ampliación por etapas (0) y las dos condiciones previas, H4-11 y el cubo de H4-13. Esas dos son la unidad 7: integradas
+    # (PT-15, 22-11: 0,50 × 4 = 2,0), desplegadas en dos pasos el 01-12-2026 (fb7d5a8d y eafe5ab1) y ACEPTADAS por el
+    # propietario ese día a las 04:22 UTC (1,00 × 4 = 4,0). Acta: ops/evidencia-h9/2026-12-01/01-unidad-7-aceptacion.md
+    ("E · Frases prohibidas en real, ampliación por etapas, pendientes H4-11 y H4-13", 12, 4.0),
 ]
 
 # (apartado): base, [(función, peso, valor de la etapa, nota, tipo)]

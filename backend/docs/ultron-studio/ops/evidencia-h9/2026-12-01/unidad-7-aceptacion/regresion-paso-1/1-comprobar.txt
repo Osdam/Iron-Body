@@ -1,0 +1,15 @@
+variables: MARKETING_ULTRON_CANARY_CONVERSATION_ID=981 (1 línea) · MARKETING_ULTRON_PAYMENT_CANARY_CONVERSATION_ID=981 (1 línea)
+ficheros: www-data:www-data 600 /var/www/api/backend/.env www-data:www-data 600 bootstrap/cache/config.php 
+workers:      14 RUNNING 
+opcache de FPM (validate_timestamps): (sin línea = 1, el valor por defecto)
+configuración en caché: canario=981 · canario de pago=981 · ULTRON encendido
+canaria #981: open · whatsapp · IA sí · relevo humano no · fase NEW_LEAD · 6 mensajes · último 2026-11-29 22:53 UTC
+conversaciones del mismo prospecto y canal: #2 closed, #19 closed, #223 closed, #225 closed, #236 closed, #237 closed, #252 closed, #254 closed, #261 closed, #273 closed, #882 closed, #931 closed, #978 closed, #980 closed, #981 open
+abiertas: 1
+  Llave del motor: canary · estado: applied
+  Cabeza: entrada 7 (publish, 2026-11-29T21:47:02+00:00) · verifica
+  Canario: «Prueba de aceptación 7 · profesional 200 · c9.8» (d11d7485-29aa-464a-a639-c91347653446)
+  Resto: Legacy
+  La publicación vigente cuadra con el motor.
+  FRENO SUELTO. ULTRON funciona según sus interruptores de entorno.
+«aplicar 981» crearía una conversación en blanco del mismo prospecto, cerraría la #981 y pondría las dos variables en el id nuevo.

@@ -1,0 +1,15 @@
+árbol: cierre/u7-sobre-c9 · HEAD 95264a73 · sin commit · 2026-12-01 01:59:08 UTC
+ficheros de prueba: Unit 200 · Marketing 161 · UltronStudio 121 · resto de Feature 593 · Concurrency 0 · total 1075
+== d1-unit · 01:59:08 UTC
+   código 0 · OK (10043 tests, 373503 assertions)
+   avisos de memoria: 0
+== d2-marketing · 02:00:33 UTC
+   código 0 · Tests: 3727, Assertions: 51714, Skipped: 14.
+   avisos de memoria: 0
+== d3-ultronstudio · 02:08:18 UTC
+   código 0 · Tests: 1859, Assertions: 30653, Skipped: 278.
+   avisos de memoria: 0
+== d4-resto-de-feature · 02:10:15 UTC
+   código 0 · Tests: 6965, Assertions: 330121, PHPUnit Deprecations: 8, Skipped: 410.
+   avisos de memoria: 0
+== fin · 02:18:06 UTC

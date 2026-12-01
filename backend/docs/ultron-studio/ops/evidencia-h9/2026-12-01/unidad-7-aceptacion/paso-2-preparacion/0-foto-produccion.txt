@@ -1,0 +1,14 @@
+[servidor] 2026-12-01 03:11:29 UTC · sirve fb7d5a8d · menciones de internal-marketing-ai-check en la caché de rutas: 0 · guion en /root: sha256 db4bc1f5d856da8d
+[0] 2026-12-01 03:11:29 UTC
+automation.rate_limits.marketing_ai_check en la caché de configuración: ausente
+claves de automation.rate_limits hoy: automation, marketing_ai
+MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE en el entorno: ausente
+POST api/internal/marketing/ai/check hoy: middleware api · automation.internal · throttle:internal-marketing-ai
+limitador internal-marketing-ai-check registrado hoy: SÍ · 60 por 60 s · clave internal-marketing-ai-check
+limitador internal-marketing-ai (el común del asesor) registrado: sí
+rutas registradas: 1052
+compilador del asesor en producción: 9
+llaves de llamadas y envíos: CALLS true · SENDS false
+voz: llamadas vivas 0 (requested, ambiguous, dialing, active) · trabajos en la cola voice: 0
+freno de voz: ECHADO
+FIN (solo lectura)

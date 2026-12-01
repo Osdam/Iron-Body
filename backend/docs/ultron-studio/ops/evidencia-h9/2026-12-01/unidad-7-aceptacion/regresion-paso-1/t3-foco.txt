@@ -1,0 +1,10 @@
+── 02:59:30 UTC · solo lectura · foco de la conversación #991 tras el turno
+pending_reference: {"at": "2026-12-01T02:54:50+00:00", "type": "list", "plan_ids": [3, 4, 8]}
+last_agent_offer: {"kind": "explain_how_to_start", "plan_id": null}
+pending_confirmation: {"kind": "explain_how_to_start"}
+last_recommendation: null
+commercial_commitment: null
+diario del turno (acción 9244): plan_id null · resolución {"type": "none", "plan_id": null, "evidence": null, "offer_kind": null, "unresolved_question": {"text": "¿Cuál es el horario de atención entre semana?", "sou
+propuesta del modelo: recommended_plan_id null
+hechos entregados: [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}]
+horario del CRM (elemento 20 de la base de conocimiento): Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00  · activo true

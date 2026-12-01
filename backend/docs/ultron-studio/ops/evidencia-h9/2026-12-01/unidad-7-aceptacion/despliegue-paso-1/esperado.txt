@@ -1,0 +1,6 @@
+c1e976a685a7908e backend/app/Providers/AppServiceProvider.php
+f24430e26c4df1fe backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php
+4743e51b6ed765ca backend/app/Services/Marketing/Ultron/ConversationMemory.php
+4cada94e1c6a93c5 backend/app/Services/Marketing/Ultron/ConversationMemoryService.php
+7f95944a84647b99 backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php
+de9e81fe2e98b38a backend/app/Services/Marketing/Ultron/UltronCommitService.php

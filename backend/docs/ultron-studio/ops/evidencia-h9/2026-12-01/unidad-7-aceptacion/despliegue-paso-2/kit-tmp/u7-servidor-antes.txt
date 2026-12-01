@@ -1,0 +1,10 @@
+guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+sirve: fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad
+cambios con seguimiento: 0
+tmux: 0
+workers RUNNING: 14 de 14
+en marcha desde: 2026-11-23 19:19:05
+carpeta de la unidad: (fin)
+disco: 16% usado, 164G libres
+unidades fallidas: 0
+hora: 04:02:15

@@ -1,0 +1,44 @@
+── 2026-12-01 04:05:52 UTC · desde 2026-12-01 04:03:59
+── 1. SHA desplegado: eafe5ab1a5ca486e48d67f454a54514034d84623 · árbol 22f34d08be90af8c83c3488ef5023e1b8023c1c0 · limpio: sí
+   revisión del motor: VERSION = '2026-11-25.8' · compilador VERSION = 9 · ficheros que no lee www-data: 0
+── 2. workers
+        14 RUNNING
+   tiempo en marcha:       7 0:01:46
+   tiempo en marcha:       6 0:01:47
+   tiempo en marcha:       1 0:01:43
+── 3. monitor del H7 en seco
+   publication: OK · llave del motor canary · estado applied · cabeza 7 verifica
+   integrations: OK · configuración: meta_ads never_authorized, twilio never_authorized, voice authorized
+   queues: OK · 7 carriles
+   prompts: OK · llave de prompts canary · ventana 2026-12-01T03:28:00Z a 2026-12-01T03:58:00Z · 0 turnos de la canaria · legacy_drift 0 · mismatch 
+── 4. colas y trabajos fallidos
+   colas: vacías
+   failed_jobs: 4 · posteriores al despliegue: 0 · con MaxAttemptsExceeded tras el despliegue: 0
+── 5. reintentos de WhatsApp y consultas del outbox (lógica NUEVA contra la base real, sin enviar)
+   marketing:retry-outbox --dry-run → código 0
+      No hay mensajes pendientes de reintento.
+   el planificador desde el despliegue (retry-outbox, replay-webhooks, process-reminders):
+   tareas programadas fallidas desde el despliegue: 0
+── 6. recuperación de mensajes y cerrojos
+   salientes por estado desde el despliegue: ninguno
+   salientes muertos (dead) creados o tocados desde el despliegue: 0
+   eventos de webhook en processing con más de 10 min: 0
+   cerrojos en cache_locks: 366 · de outbox/overlap/unique: 0 · de esos, caducados hace más de 10 min: 0
+── 7. errores nuevos
+   production.ERROR desde el despliegue: 0
+   registro del canal (channel-2026-12-01.log): errores y avisos nuevos desde el despliegue:
+      (sin líneas = ninguno)
+── 8. componentes compartidos del CRM (HTTP)
+   nginx desde el despliegue (api): 4xx=18 2xx=60 
+   200 ← /up
+   401 ← /api/admin/voice/status
+   401 ← /api/admin/ultron-studio/versions
+── 9. lo que NO debía cambiar: S3, Legacy y la publicación
+   PT17C9S3C1e01463 · activo=true · activa=7bef452f · guardada=7bef452f · mcp=false · actualizado 2026-11-29 21:05
+   PT17C9S3ENe01463 · activo=false · activa=null · guardada=bcb9f3a6 · mcp=true · actualizado 2026-11-29 17:51
+   dueño del webhook: POST iron-body-ultron → PT17C9S3C1e01463
+   publication-check: ok = True · problemas: [] · cabeza seq 7 · canaria d11d7485
+   asesor: modo studio · motivo None · canaria configurada: True · compilador 9
+── 10. la voz (no debía cambiar)
+      salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+      voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=2 cadena=canary:ok,rest:none freno=echado cupos=0/0/0

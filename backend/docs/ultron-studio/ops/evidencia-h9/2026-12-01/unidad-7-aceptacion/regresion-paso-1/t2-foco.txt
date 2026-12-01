@@ -1,0 +1,8 @@
+── 02:56:18 UTC · solo lectura · foco de la conversación #991 tras el turno
+pending_reference: {"at": "2026-12-01T02:54:50+00:00", "type": "list", "plan_ids": [3, 4, 8]}
+last_agent_offer: {"kind": "plan_details", "plan_id": null}
+pending_confirmation: {"kind": "plan_details"}
+last_recommendation: null
+commercial_commitment: null
+diario del turno (acción 9242): plan_id 3 · resolución {"type": "price_of_pending", "plan_id": null, "evidence": "y cuanto", "offer_kind": null, "unresolved_question": {"text": "¿Qué planes tienen y cuánto cuesta
+propuesta del modelo: recommended_plan_id 3

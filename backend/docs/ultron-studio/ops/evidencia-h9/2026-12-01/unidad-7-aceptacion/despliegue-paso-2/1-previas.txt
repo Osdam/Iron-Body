@@ -1,0 +1,95 @@
+[1] LOS DOS COMMITS Y LAS DECLARACIONES (local) · 04:02:03 UTC · N1 = fb7d5a8d (paso 1, lo que sirve producción) · N2 = eafe5ab1 (paso 2)
+   ✓ origin/main ya está en N2 (subido)
+      ✓ N1 desciende de aac0871a (lo que servía producción antes del paso 1)
+      ✓ N2 desciende de N1: el paso 2 es un avance rápido
+      ✓ N1 frente a aac0871a, fuera de docs/: exactamente los 13 ficheros del paso 1
+      ✓ AppServiceProvider.php en N1 = fc7829c6f2b9 (el revisado, con internal-marketing-ai-check)
+      ✓ AppServiceProvider.php idéntico en N1 y en N2: el paso 2 no lo toca
+      ✓ N1 registra RateLimiter::for('internal-marketing-ai-check', …) una vez
+      · lista: 12 ficheros (8 de docs) · sha256 ad2d37b736a72c669cf5a082488c5060800fb160aef566a8e77a7d98ba2365cb
+      ✓ fuera de docs/: exactamente los 4 del paso 2 (config/automation.php, routes/marketing.php y sus dos pruebas)
+      ✓ producto: DOS ficheros (la clave y la ruta); el limitador ya está desplegado
+      ✓ automation.php en N2 = 9e2bdc409b52 (el de a994b050)
+      ✓ marketing.php en N2 = 62e6e278e5cb (el de a994b050)
+      ✓ InternalSecretAuthoritySurfaceTest.php en N2 = efba9218b172 (el de a994b050)
+      ✓ LimitadoresInternosTest.php en N2 = b3854594a4c6 (el de a994b050)
+      ✓ deploy-cierre-lote.sh en N2: sha256 7a2fc9e3b1c6a497… (el revisado con --llamadas=abiertas)
+      ✓ config.txt: una sola línea útil, automation.rate_limits.marketing_ai_check=60
+      ✓ rutas.txt: ninguna línea útil (la diferencia de route:list es vacía)
+      ✓ sin-filas.txt: exactamente «voice_calls status requested,ambiguous,dialing,active» (NB-1)
+      ✓ fuera-de-docs.txt de N2 = el calculado (4 ficheros)
+      ✓ esos cuatro estados son VoiceCall::LIVE en N2
+   ✓ u7-declaraciones.sh validar: código 0 (la lista, las cuatro declaraciones de N2 y la composición de N1 y N2)
+   commits de N1 a N2 (primer padre): eafe5ab1 Merge unidad 7, paso 2: ai/check con su propio cupo y el guion de lotes con las l|
+   · N2 ya está en el remoto
+   ✓ sin migraciones, ni arranque, ni dependencias
+   ✓ llamadas: ABIERTAS en el código en N1 y en N2 y VoiceCallPolicy.php idéntico (el guion va con --llamadas=abiertas)
+   ✓ envíos automáticos: CERRADOS en el código en N1 y en N2 y OutreachSendGate.php idéntico
+   ✓ ningún commit de N1 a N2 se titula voice(calls-open): ni outreach(sends-open):
+   ✓ CommercialTurnPolicy.php: el de N1 (la regla de agradecer entró con el paso 1); el paso 2 no lo toca
+   ✓ el compilador del asesor no cambia en ninguno de los dos pasos (sigue el 9)
+   · el guion de N1: sha256 db4bc1f5d856da8d… · el de N2: 7a2fc9e3b1c6a497… (el que se sube y se ejecuta)
+   sha256 de la lista: ad2d37b736a72c669cf5a082488c5060800fb160aef566a8e77a7d98ba2365cb
+[2] EXPRESIONES REGULARES DEL PASO 2 EN EL MOTOR DEL SERVIDOR (PCRE más antiguo que el local)
+   local:    ficheros: 2 · expresiones: 0 · no compilan: 0 HUELLA e3b0c44298fc1c14 código de salida: 0  (PCRE 10.47 2025-10-21)
+   servidor: ficheros: 2 · expresiones: 0 · no compilan: 0 HUELLA e3b0c44298fc1c14 código de salida: 0 sintaxis PHP del servidor: 0 ficheros con error PCRE del servidor: 10.39 2021-10-29 carpeta temporal retirada 
+   ✓ los ficheros del paso 2 compilan en el PHP del servidor y sus expresiones, igual que en local
+[3] EL SERVIDOR, ANTES (solo lectura)
+   guion: db4bc1f5d856da8d945c9f305cded769ba6c9d8c14ebc8a4a8672f0bea78547a
+   sirve: fb7d5a8d9a0a72e126d42f9dfe3e6da304f4c4ad
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   en marcha desde: 2026-11-23 19:19:05
+   carpeta de la unidad: (fin)
+   disco: 16% usado, 164G libres
+   unidades fallidas: 0
+   hora: 04:02:15
+   ✓ el guion del servidor es el anterior revisado (db4bc1f5…): u7-desplegar.sh sube el de N2 y compara su huella antes de usarlo
+   ✓ producción sirve N1 (fb7d5a8d): el paso 1 está desplegado
+   ✓ sin cambios ajenos en el árbol del servidor
+   ✓ ningún despliegue en marcha
+   ✓ 14 de 14 workers en marcha
+   ✓ ningún servicio fallido
+   · en marcha desde: 2026-11-23 19:19:05 (el último reinicio conocido fue el 23-11 a las 19:19:05 UTC)
+   proveedor en disco: fc7829c6f2b94660759c22d938ce3928eb7f1994
+   proveedor, segundos sin cambiar: 5408
+   opcache del FPM: (fin)
+   caché de rutas, menciones de internal-marketing-ai-check: 0
+   ✓ el AppServiceProvider en disco es el de N1 (fc7829c6f2b9: registra internal-marketing-ai-check)
+   ✓ el FPM revalida cada 2 s y el proveedor lleva 5408 s sin cambiar: el FPM ya sirve el limitador, sin recargar nada
+   ✓ la caché de rutas de hoy no nombra el limitador nuevo (ai/check sigue en el cubo del asesor): el estado de partida del paso 2
+   ✓ fuera de las oleadas de avisos y de las pasadas de bienestar (0402 UTC)
+   ✓ lejos de la pasada del monitor del H7 (minuto 02; se lanza de :02 a :25 o de :32 a :55)
+   production.ERROR desde 2026-12-01 02:32:05 UTC: 0 · 5xx: 0 · 429: 0
+   failed_jobs desde 2026-12-01 02:32:05 UTC: 0 · en total: 4
+   trabajos en espera por cola: ninguno
+   ultron-studio:publication-check → salida 0
+   decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+   ✓ 0 errores y 0 respuestas 5xx desde el paso 1 (2026-12-01 02:32:05 UTC)
+   ✓ las publicaciones verifican
+[4] LO QUE EXIGE EL PASO 0 DEL GUION PARA EL PASO 2 (solo lectura)
+   [0] 2026-12-01 04:02:26 UTC
+   automation.rate_limits.marketing_ai_check en la caché de configuración: ausente
+   claves de automation.rate_limits hoy: automation, marketing_ai
+   MARKETING_AI_CHECK_RATE_LIMIT_PER_MINUTE en el entorno: ausente
+   POST api/internal/marketing/ai/check hoy: middleware api · automation.internal · throttle:internal-marketing-ai
+   limitador internal-marketing-ai-check registrado hoy: SÍ · 60 por 60 s · clave internal-marketing-ai-check
+   limitador internal-marketing-ai (el común del asesor) registrado: sí
+   rutas registradas: 1052
+   compilador del asesor en producción: 9
+   llaves de llamadas y envíos: CALLS true · SENDS false
+   voz: llamadas vivas 0 (requested, ambiguous, dialing, active) · trabajos en la cola voice: 0
+   freno de voz: ECHADO
+   FIN (solo lectura)
+   ✓ la clave nueva no existe hoy en la configuración (lo que exige el guion)
+   ✓ la variable de entorno no existe (si existiera: PARAR y preguntar)
+   ✓ ai/check está hoy en el cubo común del asesor (throttle:internal-marketing-ai)
+   ✓ el limitador nuevo YA está registrado en el código que sirve producción (paso 1), con 60 por minuto y su propia clave
+   ✓ producción sigue con el compilador 9
+   ✓ en producción: llamadas ABIERTAS en el código y envíos CERRADOS (lo que declara --llamadas=abiertas)
+   ✓ ninguna llamada viva (requested, ambiguous, dialing, active) ni trabajos de voz en espera
+   ✓ el freno de voz está echado: no puede empezar ninguna llamada mientras se despliega
+
+COMPROBACIONES PREVIAS DEL PASO 2: TODAS EN VERDE · 04:02:26 UTC (faltan la aceptación de PT-17 y la autorización del propietario; u7-previas.ok vale 60 minutos)
+código de las previas: 0 · 04:02:26 UTC

@@ -1,0 +1,22 @@
+── 04:11:43 UTC · 23:11:43 en Bogotá · conversación #991 desde 2026-12-01 04:06:00 UTC
+── 1. mensajes (id | sentido | quién | estado | hora UTC | caracteres | intentos | error)
+   9453 | inbound | lead |  | 04:10:18 | 29 | 0 | -
+   9454 | outbound | ai | read | 04:10:34 | 172 | 1 | -
+── 2. textos
+   [9453 · inbound · 04:10:18] ¿Qué incluye el Plan Mensual?
+   [9454 · outbound · 04:10:34] El Plan Mensual incluye acceso ilimitado al gimnasio por 30 días para que entrene con total flexibilidad. ¿Le gustaría que le explique cómo iniciar su proceso con nosotros?
+── 3. de dónde salió cada respuesta (metadatos de los salientes)
+   [9454] claves: ai_action_id,kind,origin,outbox_deferred,outbox_delivery,recipient
+   [9454] {"kind": "reply", "origin": "ultron", "ai_action_id": 9246, "outbox_deferred": true, "outbox_delivery": {"claim": "33823dfb-c8c7-4b2b-b518-9a7ea5cc9616", "state": "accepted", "protocol": "whatsapp-outbox/2", "started_at": "2026-12-01T04:10:34+00:00", "finished_at": "2026-12-01T04:10:35+00:00", "receipt_state": "recorded", "receipt_pending": false, "receipt_retry_at": null}}
+── 4. traza de las instrucciones (últimos turnos)
+   ahora: modo studio · motivo None · versión d11d7485 · paquete 863bc1f6 · compilador 9
+   turno 2026-12-01T04:10Z · declarado {'state': 'applied', 'version8': 'd11d7485'} · ofrecido {'mode': 'studio', 'reason': None, 'version8': 'd11d7485', 'bundle8': '863bc1f6'} · observado {'mode': 'studio', 'bundle8': '863bc1f6', 'flowRev': 'S3'} · estado applied
+── 5. informe de origen de la conversación desde esa hora
+   respuestas: 1 · trazadas: 1 · escritas por el modelo: 1 · al primer intento: 0 · regeneradas: 1 · recortadas: 0 · texto del servidor: 0
+   reescrituras: {"count": 1, "by": {"server": 1}, "codes": {"length_over_cap": 1}} · respaldos: {"count": 0, "pct": 0.0, "by_reason": [], "policy_codes": [], "recovery_reasons": [], "critic_server": {"by": [], "codes": []}}
+   latencia (s): {"samples": 1, "p50": 16, "p95": 16, "max": 16} · llamadas al modelo: {"samples": 1, "mean": 4.0, "max": 4} · comprobaciones del servidor: {"samples": 1, "mean": 2.0, "max": 2} · trabajo: {"events": 1, "retried": 0, "max_attempts": 1} · fuera: 0
+── 6. n8n: ejecuciones del flujo publicado desde esa hora (id | estado | modo | inicio UTC | segundos)
+   1191408 | success | webhook | 04:10:19 | 16
+   dueño del webhook: PT17C9S3C1e01463 · ejecuciones con error del flujo desde esa hora: 0
+── 7. salud
+   errores nuevos: 0 · failed_jobs: 4 (nuevos: 0) · cola: vacía · workers:  14 RUNNING 

@@ -1,0 +1,3 @@
+select 'último mensaje de #991: ' || coalesce(max(id)::text, '-') || ' a las ' || coalesce(to_char(max(created_at), 'HH24:MI:SS'), '-') || ' UTC · mensajes desde las 02:58: ' || count(*) filter (where created_at > '2026-12-01 02:58:00') from marketing_messages where conversation_id = 991;
+select 'acciones de ULTRON de #991 desde las 02:58: ' || count(*) from marketing_ai_actions where conversation_id = 991 and created_at > '2026-12-01 02:58:00';
+select 'canaria configurada: conversación ' || coalesce((select id::text from marketing_conversations where id = 991 and status is not null), '-') || ' · estado ' || coalesce((select status from marketing_conversations where id = 991), '-');

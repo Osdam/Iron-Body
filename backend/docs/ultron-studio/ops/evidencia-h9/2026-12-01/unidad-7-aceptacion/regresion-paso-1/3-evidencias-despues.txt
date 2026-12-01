@@ -1,0 +1,4 @@
+── evidencias de PT-17 (solo lectura, 02:50:08 UTC):
+#980 · closed · mensajes 4 · huella de los mensajes 0752e717f51b4e6dde8c0092dd0ad600
+#981 · closed · mensajes 6 · huella de los mensajes acad24e7e3b54a2af7da773c2fd0812a
+acciones del asesor en #980 y #981: 10 · huella: 19c85d064535eff5f5be459b12d5620b

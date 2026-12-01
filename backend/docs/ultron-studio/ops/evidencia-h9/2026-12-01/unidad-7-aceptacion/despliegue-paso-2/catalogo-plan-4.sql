@@ -1,0 +1,5 @@
+select 'plans #4 (columnas): ' || string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_name = 'plans';
+select 'plans #4: ' || left(row_to_json(p)::text, 900) from plans p where id = 4;
+select 'acción 9246 · catálogo, plan 4: ' || left(coalesce((select x::text from jsonb_array_elements(case jsonb_typeof(metadata::jsonb->'commercial_catalog'->'plans') when 'array' then metadata::jsonb->'commercial_catalog'->'plans' else '[]'::jsonb end) x where (x->>'id')::int = 4 limit 1), 'sin lista de planes; claves: ' || coalesce((select string_agg(k, ',') from jsonb_object_keys(metadata::jsonb->'commercial_catalog') k), '-')), 900) from marketing_ai_actions where id = 9246;
+select 'acción 9246 · evidencia: ' || left((metadata::jsonb->'commercial_evidence')::text, 900) from marketing_ai_actions where id = 9246;
+select 'base de conocimiento, activos con «ilimitad»: ' || count(*) || coalesce(' · ' || string_agg(id || ' ' || category || ' «' || left(title, 40) || '»', ' | '), '') from marketing_knowledge_items where is_active and (content ilike '%ilimitad%' or title ilike '%ilimitad%');

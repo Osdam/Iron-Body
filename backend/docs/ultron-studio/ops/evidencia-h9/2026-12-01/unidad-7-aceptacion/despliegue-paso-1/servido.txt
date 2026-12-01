@@ -1,0 +1,8 @@
+c1e976a685a7908e backend/app/Providers/AppServiceProvider.php · No syntax errors detected in b
+f24430e26c4df1fe backend/app/Services/Marketing/Ultron/CommercialTurnPolicy.php · No syntax errors detected in b
+4743e51b6ed765ca backend/app/Services/Marketing/Ultron/ConversationMemory.php · No syntax errors detected in b
+4cada94e1c6a93c5 backend/app/Services/Marketing/Ultron/ConversationMemoryService.php · No syntax errors detected in b
+7f95944a84647b99 backend/app/Services/Marketing/Ultron/UltronCommercialDeliveryReceipt.php · No syntax errors detected in b
+de9e81fe2e98b38a backend/app/Services/Marketing/Ultron/UltronCommitService.php · No syntax errors detected in b
+ficheros de la aplicación que www-data no puede leer: 0 · objetos de .git no legibles creados hoy: 0
+salud: /up → 200 · admin/voice/status sin token → 401

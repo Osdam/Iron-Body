@@ -1,0 +1,12 @@
+backend/config/automation.php
+backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+backend/docs/ultron-studio/ops/DEPLOY_CIERRE_LOTES.md
+backend/docs/ultron-studio/ops/cierre-lotes/pt-15/fuera-de-docs.txt
+backend/docs/ultron-studio/ops/cierre-lotes/pt-15/sin-filas.txt
+backend/docs/ultron-studio/ops/deploy-cierre-lote.sh
+backend/docs/ultron-studio/plans/informes-h9/u7-cupo-ai-check-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h9/u7-cupo-ai-check-1-manifiesto-autorizado.json
+backend/routes/marketing.php
+backend/tests/Feature/Marketing/InternalSecretAuthoritySurfaceTest.php
+backend/tests/Feature/Marketing/LimitadoresInternosTest.php

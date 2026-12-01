@@ -1,0 +1,8 @@
+── 02:50:10 UTC · solo lectura
+producción: fb7d5a8d · errores production.ERROR desde el despliegue (02:32:05): 0
+la nueva #991 es del MISMO prospecto que la #981 (el número de prueba): sí
+conversaciones abiertas de ese prospecto en WhatsApp: 1
+#991: open · fase NEW_LEAD · mensajes 0 · memoria vacía de hechos comerciales: revisar
+asesor: canaria configurada True · compilador 9 · modo del último turno studio
+publication: OK · llave del motor canary · estado applied · cabeza 7 verifica
+prompts: OK · llave de prompts canary · ventana 2026-12-01T01:58:00Z a 2026-12-01T02:28:00Z · 0 turnos de la canaria · legacy_drift 0 · mismatch 0

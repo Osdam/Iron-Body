@@ -1,0 +1,31 @@
+[0] 2026-12-01 04:02:29 UTC
+[1] El cubo propio de ai/check
+  automation.rate_limits.marketing_ai_check = NULL (antes del paso 2: NULL · después: 60)
+  POST api/internal/marketing/ai/check: api · automation.internal · throttle:internal-marketing-ai (antes del paso 2: throttle:internal-marketing-ai · después: throttle:internal-marketing-ai-check)
+  limitador internal-marketing-ai-check registrado: sí (desde el paso 1: sí) · el común internal-marketing-ai: sí
+  rutas registradas (antes 1052): 1052
+[2] La lista de planes, con el código desplegado (función pura; ningún mensaje se envía)
+  lista     · ¿Qué planes tienen?  (después: lista · antes: lista)
+  lista     · ¿Qué planes tienen y cuánto cuesta la mensualidad?  (después: lista · antes: lista)
+  lista     · ¿Qué planes tienen y abren los domingos?  (después: lista · antes: lista)
+  lista     · ¿Qué planes tienen? ¿Abren los festivos?  (después: lista · antes: lista)
+  lista     · Hola, ¿qué planes tienen y puedo llevar un acompañante?  (después: lista · antes: lista)
+  lista     · Cuéntame de los planes, ¿es seguro?  (después: lista · antes: lista)
+  lista     · ¿Qué planes tienen sauna?  (después: sin lista · antes: lista)
+  lista     · ¿Los planes tienen permanencia?  (después: sin lista · antes: lista)
+  lista     · ¿Los precios incluyen IVA?  (después: sin lista · antes: lista)
+  lista     · Gracias por los precios  (después: sin lista · antes: lista)
+  lista     · ¿Qué planes tienen? Tengo asma  (después: sin lista · antes: lista)
+  lista     · ¿Qué planes tienen y cuánto vale la inscripción?  (después: sin lista · antes: lista)
+  sin lista · ¿Qué planes tienen y cuál es el horario?  (después: sin lista · antes: sin lista)
+  sin lista · ¿Qué planes tienen y puedo pagar con Nequi?  (después: sin lista · antes: sin lista)
+  sin lista · ¿Qué planes tienen y cuál me recomienda?  (después: sin lista · antes: sin lista)
+  RESULTADO: coincide con «después de la unidad 7» en 9 de 15 · con «antes» en 15 de 15
+[3] El resto sigue igual
+  compilador del asesor: 9 (tiene que seguir en 9)
+  llaves de llamadas y envíos: CALLS true · SENDS false
+  WhatsApp: entregas de Meta de las últimas 24 h sin procesar: 0
+  colas: trabajos en espera 0 · fallidos de la última hora 0
+  precios de los planes (huella; b1df8d5b2f35): b1df8d5b2f35
+  voz: llamadas vivas 0 · freno ECHADO (tiene que seguir igual)
+FIN (solo lectura)

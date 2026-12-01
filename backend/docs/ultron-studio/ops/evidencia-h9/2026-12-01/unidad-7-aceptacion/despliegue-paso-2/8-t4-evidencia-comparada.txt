@@ -1,0 +1,9 @@
+acción 9073 · conversación 981 · 29 22:47 · defectos 0 · sin resolver: catalogue_support_incomplete · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9075 · conversación 981 · 29 22:49 · defectos 0 · sin resolver: catalogue_support_incomplete · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9077 · conversación 981 · 29 22:53 · defectos 0 · sin resolver: catalogue_support_incomplete,commercial_limit_scope_unresolved · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9240 · conversación 991 · 01 02:51 · defectos 0 · sin resolver: catalogue_support_incomplete · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9242 · conversación 991 · 01 02:54 · defectos 0 · sin resolver: catalogue_support_incomplete · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9244 · conversación 991 · 01 02:57 · defectos 0 · sin resolver: catalogue_support_incomplete · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+acción 9246 · conversación 991 · 01 04:10 · defectos 0 · sin resolver: catalogue_support_incomplete,claim_without_literal_catalogue_support · beneficios confirmados (recibo): 0 · planes del contexto con beneficios: 0
+tipo de la columna plans.benefits: text
+acción 9246 · claves: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,novelty_max_similarity,origin,outbound,plans_mentioned,previous_phase,price_enriched,recommended_plan_id,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
