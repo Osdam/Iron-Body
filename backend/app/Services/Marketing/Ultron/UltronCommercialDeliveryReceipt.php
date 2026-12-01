@@ -80,11 +80,21 @@ final class UltronCommercialDeliveryReceipt
             $at = now()->toIso8601String();
             $prices = [];
             $benefits = 0;
+            $listedPlans = [];
             foreach ($context['plans'] as $entry) {
                 $item = UltronPlansOverview::item((new Plan)->forceFill($entry));
                 $singlePrice = $entry['id'] === $context['plan_id']
                     && str_contains((string) $message->body, (new SalesConversationReplyService)->formatCop((float) $entry['price']));
-                if (str_contains((string) $message->body, $item) || $singlePrice) {
+                // The fixed list names a plan in its own form («Name, $price COP»), journalled verbatim by the
+                // commit. It proves the price only if it carries this entry's price and is in the accepted body.
+                $listed = isset($entry['listed_as'])
+                    && str_contains($entry['listed_as'], (new SalesConversationReplyService)->formatCop((float) $entry['price']))
+                    && str_contains((string) $message->body, $entry['listed_as']);
+                // A list entry: the model's list writes the canonical item, the fixed list its own form.
+                if (str_contains((string) $message->body, $item) || $listed) {
+                    $listedPlans[] = $entry['id'];
+                }
+                if (str_contains((string) $message->body, $item) || $singlePrice || $listed) {
                     $prices[] = $entry['id'];
                 }
                 // These are canonical facts confirmed as developed by the accepted
@@ -102,9 +112,14 @@ final class UltronCommercialDeliveryReceipt
                         $plan = (new Plan)->forceFill($entry);
                     }
                 }
+                // A row journalled only because the body names its plan proves no delivery: it is not a plan
+                // treated, it only tells the memory that the reply named several plans.
+                $delivered = array_values(array_filter($context['plans'], static fn (array $entry): bool => $entry['id'] === $context['plan_id']
+                    || $entry['benefits'] !== [] || isset($entry['listed_as'])
+                    || str_contains((string) $message->body, UltronPlansOverview::item((new Plan)->forceFill($entry)))));
                 $memory = $this->memory->recordSentTurn($conversation, $source, (string) $message->body, $plan,
                     $context['intent'], $context['resolution'], (int) $message->id, $context['last_resort'],
-                    $context['tone'], acceptedPlans: $context['plans']);
+                    $context['tone'], acceptedPlans: $delivered, namedPlans: $context['plans']);
                 foreach ($context['plans'] as $entry) {
                     if (in_array($entry['id'], $prices, true)) {
                         $memory->deliverPrice($entry['id'], $at, (int) $message->id);
@@ -112,6 +127,10 @@ final class UltronCommercialDeliveryReceipt
                     foreach ($entry['benefits'] as $benefit) {
                         $memory->deliverBenefit($entry['id'], $benefit, $at);
                     }
+                }
+                // A list of several plans, the model's or the fixed one, leaves none of them in focus for a bare «sí».
+                if (count($listedPlans) > 1) {
+                    $memory->severalPlansListed($listedPlans, $at);
                 }
                 $conversation->forceFill(['memory' => $memory->toArray()])->save();
                 $this->profile->absorb($conversation->fresh(), $source, $context['intent'], $before, $memory, acceptedPlans: $context['plans']);
@@ -176,7 +195,8 @@ final class UltronCommercialDeliveryReceipt
                 || ! is_string($p['name'] ?? null) || trim($p['name']) === '' || mb_strlen($p['name']) > 255
                 || ! is_numeric($p['price'] ?? null) || (float) $p['price'] <= 0
                 || ! is_int($p['duration_days'] ?? null) || $p['duration_days'] < 1
-                || ! is_array($p['benefits'] ?? null) || ! array_is_list($p['benefits']) || count($p['benefits']) > 64) {
+                || ! is_array($p['benefits'] ?? null) || ! array_is_list($p['benefits']) || count($p['benefits']) > 64
+                || (array_key_exists('listed_as', $p) && (! is_string($p['listed_as']) || trim($p['listed_as']) === '' || mb_strlen($p['listed_as']) > 512))) {
                 $bad();
             }
             foreach ($p['benefits'] as $b) {

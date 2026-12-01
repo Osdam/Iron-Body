@@ -449,11 +449,13 @@ class UltronCheckCommitParityTest extends TestCase
         $this->assertSame('not_sellable', $this->ultimaAccion()->metadata['plans_overview']['detail']);
         // Si se volviera a comprobar ahora, la lista tampoco: no lo arregla una reescritura (no es un código corregible).
         // Ola 4b: ahora la política se lee de la memoria que este commit ACABA de escribir (saludó y ofreció la lista
-        // fija, cuya PROMO X4 el resolutor da por referida en «la mensualidad»): el turno de después ya obliga ese plan,
-        // y el borrador, que nombra antes el Valera, incumple ESA política. En la vida real la comprobación va antes.
+        // fija). El resolutor daba por referida en «la mensualidad» la PROMO X4, solo por ser el último plan de esa
+        // lista, y la política la obligaba. Desde O-1 una lista fija de varios planes no deja ninguno en foco: no se
+        // obliga ninguno y el borrador, que nombra antes el Valera, sigue valiendo. En la vida real la comprobación va antes.
+        $this->assertSame('list', $this->conversation->fresh()->memory['pending_reference']['type'] ?? null, 'lee la memoria de la lista fija');
         $despues = app(UltronTurnPolicyReader::class)->read($this->conversation->fresh(), self::PANORAMA, SalesIntents::PRICING_QUESTION, app(MarketingKnowledgeBaseService::class)->activePlans())['policy'];
-        $this->assertSame([14, 'resolved_reference'], [$despues['required_plan_id'], $despues['required_plan_source']]);
-        $this->assertSame(['policy_wrong_first_plan'], $this->loQueMarcaLaComprobacion($m, $token, self::TRES, SalesIntents::PRICING_QUESTION, null, []));
+        $this->assertSame([null, null], [$despues['required_plan_id'], $despues['required_plan_source']]);
+        $this->assertSame([], $this->loQueMarcaLaComprobacion($m, $token, self::TRES, SalesIntents::PRICING_QUESTION, null, []));
     }
 
     /** E2. El commit retira la frase de una clase que no existe antes de medir: con ella, se pasaba; sin ella, cabe. */

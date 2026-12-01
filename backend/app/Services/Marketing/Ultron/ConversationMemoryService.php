@@ -7,6 +7,7 @@ use App\Models\MarketingMessage;
 use App\Models\Plan;
 use App\Services\Marketing\MarketingKnowledgeBaseService;
 use App\Services\Marketing\SalesAgentDecisionSchema;
+use App\Services\Marketing\SalesConversationReplyService;
 use App\Services\Marketing\SalesIntents;
 use Illuminate\Support\Carbon;
 use Throwable;
@@ -90,6 +91,20 @@ final class ConversationMemoryService
 
     private const COMO_EMPEZAR_DE_USTED = '/\b(viene con su|llega y|se inscribe)\b/u';
 
+    /**
+     * Con varios planes en juego, una pregunta de ELECCIÓN no deja en foco ni el plan del turno (B-1, corrección final de
+     * la unidad 7, 30-11-2026: «ante varios planes o ambigüedad, ninguno»): «¿Prefiere el mensual o el Élite?» es ambigua
+     * aunque los detectores solo vean el Élite. Es de elección, sobre el texto normalizado, si lleva la disyunción («o»,
+     * «u») como palabra suelta o el interrogativo de elección («cuál», «cuáles»).
+     */
+    private const PREGUNTA_DE_ELECCION = '/\b(o|u|cual|cuales)\b/u';
+
+    /**
+     * Ni una pregunta que COORDINA planes: «y» seguida de artículo («¿Le gustaría conocer el Plan Día y el mensual?»),
+     * aunque uno vaya en una forma que no ve ningún detector (B-1, medido en b1).
+     */
+    private const COORDINA_PLANES = '/\by\s+(el|la|los|las|del)\b/u';
+
     public function __construct(
         private readonly MarketingKnowledgeBaseService $knowledge,
     ) {}
@@ -142,6 +157,8 @@ final class ConversationMemoryService
      * Registra un turno cuya respuesta SALIÓ.
      *
      * @param  array<string,mixed>  $resolution  lo que decidió {@see ReferenceResolver} para este mensaje
+     * @param  array<int,array<string,mixed>>|null  $acceptedPlans  los planes que el texto puede dar por tratados (el recibo: los de su diario)
+     * @param  array<int,array<string,mixed>>|null  $namedPlans  los planes cuyos nombres se buscan para saber si el texto nombra varios; por defecto, los mismos
      */
     public function recordSentTurn(
         MarketingConversation $conversation,
@@ -154,6 +171,7 @@ final class ConversationMemoryService
         bool $esUltimoRecurso = false,
         ?string $tono = null,
         ?array $acceptedPlans = null,
+        ?array $namedPlans = null,
     ): ConversationMemory {
         $m = ConversationMemory::fromArray(is_array($conversation->memory) ? $conversation->memory : null);
         $at = now()->toIso8601String();
@@ -175,6 +193,7 @@ final class ConversationMemoryService
         }
 
         // Lo que se entregó de verdad.
+        $recomienda = false;
         if ($plan !== null) {
             if (preg_match('/\$\s?\d|\d{2,3}[.,]\d{3}|cop\b/u', $reply) === 1) {
                 $m->deliverPrice($plan->id, $at, $mid);
@@ -187,26 +206,12 @@ final class ConversationMemoryService
             $m->discussPlan($plan->id);
             if (preg_match(self::RECOMIENDA, $reply) === 1 || (UltronFormalReplies::aplica($tono) && preg_match(self::RECOMIENDA_DE_USTED, $reply) === 1)) {
                 $m->recommend([$plan->id], $at);
+                $recomienda = true;
             }
         }
-        foreach ($acceptedPlans ?? $this->knowledge->activePlans() as $p) {
-            $full = SalesAgentDecisionSchema::normalize((string) ($p['name'] ?? ''));
-            $core = trim(preg_replace('/^plan\s+/u', '', $full) ?? '');
-            if ($core === '') {
-                continue;
-            }
-            /*
-             * Un nombre que también es palabra del calendario sólo cuenta
-             * ESCRITO ENTERO. «¿Qué días tienes disponibles en la semana?»
-             * anotaba el Plan Semana como discutido; a partir de ahí era el
-             * plan pendiente, la novedad ofrecía sus beneficios como «lo
-             * fresco» y el redactor lo nombró. Así entró «Plan Semana» en una
-             * conversación donde nadie había hablado de planes.
-             */
-            $patron = ReferenceResolver::isCalendarWord($core) ? $full : $core;
-            if (preg_match('/\b'.preg_quote($patron, '/').'\b/u', $reply) === 1) {
-                $m->discussPlan((int) $p['id']);
-            }
+        $planes = $acceptedPlans ?? $this->knowledge->activePlans();
+        foreach ($this->plansNamedIn($reply, $planes) as $id) {
+            $m->discussPlan($id);
         }
         foreach ($this->knowledge->activeItems() as $item) {
             $content = SalesAgentDecisionSchema::normalize(trim((string) $item->content));
@@ -255,7 +260,36 @@ final class ConversationMemoryService
             return $m;
         }
 
-        $m->agentAsked(MemoryRedactor::agent($question), $offerKind, $plan?->id ?? $m->pendingPlanId(), $at, $mid);
+        /*
+         * VARIOS PLANES EN JUEGO: LA PREGUNTA FINAL NO FIJA NINGUNO ({@see ConversationMemory::severalPlansListed()}).
+         *
+         * Hay varios planes en juego si el texto de este turno nombra varios —también por el nombre corto
+         * ({@see self::plansNamedForFocus()})— o si sigue en pie una lista de un turno anterior. Entonces la pregunta final
+         * no fija ningún plan, sea oferta o no y lleve el conector que lleve: un nombre que ningún detector ve («el
+         * mensual», «la promo») bastaba para que «¿Le gustaría comparar el Plan Mensual con la promo?» pareciera de un solo
+         * plan, y un «sí» lo imponía (B-1, corrección final de la unidad 7, autorizada por el propietario el 30-11-2026:
+         * «ante varios planes o ambigüedad, ninguno»). Lo que señala la persona ya lo resolvió
+         * {@see ConversationMemory::referenceResolved()}. Del agente solo queda en foco el plan de su turno: si el texto lo
+         * nombra o lleva SU precio —como lo prueba el recibo: el recibo ya descarta el plan que el texto no nombra
+         * ({@see UltronCommitService}), el escritor síncrono no—, en el mismo turno solo si además lo recomienda, y nunca
+         * con una pregunta de elección ni con una que coordina planes. Si no, ninguno: queda la marca, o la lista que había.
+         * Con un solo plan en juego, la regla de siempre.
+         */
+        $nombrados = $this->plansNamedForFocus($replyFinal, $namedPlans ?? $planes);
+        $varios = count($nombrados) > 1;
+        $planId = $plan?->id ?? $m->pendingPlanId();
+        if ($varios || $m->hasListInFocus()) {
+            $normalizada = SalesAgentDecisionSchema::normalize((string) $question);
+            $sostiene = $plan !== null && ($recomienda || ! $varios)
+                && (in_array((int) $plan->id, $nombrados, true) || str_contains($replyFinal, (new SalesConversationReplyService)->formatCop((float) $plan->price)))
+                && preg_match(self::PREGUNTA_DE_ELECCION, $normalizada) !== 1 && preg_match(self::COORDINA_PLANES, $normalizada) !== 1;
+            $planId = $sostiene ? (int) $plan->id : null;
+        }
+        $m->agentAsked(MemoryRedactor::agent($question), $offerKind, $planId, $at, $mid);
+        if ($varios && $planId === null) {
+            sort($nombrados);
+            $m->severalPlansListed($nombrados, $at);
+        }
 
         /*
          * OFRECER LA VISITA ABRE UN OBJETIVO; DECIR QUE NO LO CIERRA.
@@ -311,6 +345,51 @@ final class ConversationMemoryService
         $conversation->forceFill(['memory' => $m->toArray()])->save();
 
         return $m;
+    }
+
+    /**
+     * Los planes cuyo NOMBRE está en el texto, en el orden de `$plans`: lo que la memoria da por tratado y lo que el
+     * diario del commit anota como nombrado, con la misma regla.
+     *
+     * Un nombre que también es palabra del calendario sólo cuenta ESCRITO ENTERO. «¿Qué días tienes disponibles en la
+     * semana?» anotaba el Plan Semana como discutido; a partir de ahí era el plan pendiente, la novedad ofrecía sus
+     * beneficios como «lo fresco» y el redactor lo nombró. Así entró «Plan Semana» en una conversación donde nadie
+     * había hablado de planes.
+     *
+     * @param  iterable<array<string,mixed>>  $plans  con `id` y `name`
+     * @return int[]
+     */
+    public function plansNamedIn(string $text, iterable $plans): array
+    {
+        $texto = SalesAgentDecisionSchema::normalize($text);
+        $ids = [];
+        foreach ($plans as $p) {
+            $full = SalesAgentDecisionSchema::normalize((string) ($p['name'] ?? ''));
+            $core = trim(preg_replace('/^plan\s+/u', '', $full) ?? '');
+            if ($core === '') {
+                continue;
+            }
+            $patron = ReferenceResolver::isCalendarWord($core) ? $full : $core;
+            if (preg_match('/\b'.preg_quote($patron, '/').'\b/u', $texto) === 1) {
+                $ids[] = (int) $p['id'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Los planes nombrados que cuentan para el FOCO y para las filas del diario del commit: los de
+     * {@see self::plansNamedIn()} más los de la política ({@see CommercialTurnPolicy::plansNamedIn()}), que lee también
+     * el nombre corto con mayúscula («el Mensual»). Con solo el primero, «El Mensual y el Élite incluyen…, ¿cuál
+     * prefiere?» nombraba un plan, el Élite, y un «sí» lo elegía. Lo que se da por tratado sigue con la regla estricta.
+     *
+     * @param  array<int,array<string,mixed>>  $plans  con `id` y `name`
+     * @return int[]
+     */
+    public function plansNamedForFocus(string $text, array $plans): array
+    {
+        return array_values(array_unique([...$this->plansNamedIn($text, $plans), ...CommercialTurnPolicy::plansNamedIn($text, $plans)]));
     }
 
     /** Un turno sin respuesta nuestra deja constancia de a qué se refería la persona. */

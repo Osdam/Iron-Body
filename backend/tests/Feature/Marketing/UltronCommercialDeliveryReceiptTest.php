@@ -349,6 +349,172 @@ class UltronCommercialDeliveryReceiptTest extends TestCase
         $this->assertTrue($action->fresh()->metadata['commercial_delivery_receipt']['memory_applied']);
     }
 
+    /** H-U7-1: the fixed list writes «Name, $price COP»; the commit journals that exact text beside the plan. */
+    public function test_a_fixed_list_item_teaches_its_price_from_the_text_the_journal_recorded(): void
+    {
+        $body = 'Claro. Planes de un mes: Plan sintético aceptado, $65.000 COP; Segundo sintético, $80.000 COP. ¿Sobre cuál amplío la información?';
+        [$action, $outbound, $conversation, $lead] = $this->fixture($body, ['plans' => [
+            ['id' => 101, 'name' => 'Plan sintético aceptado', 'price' => '65000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Plan sintético aceptado, $65.000 COP'],
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Segundo sintético, $80.000 COP'],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $this->assertSame([101, 102], $action->fresh()->metadata['commercial_delivery_receipt']['price_plan_ids']);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame([101, 102], array_column($memory['prices_delivered'], 'plan_id'));
+        $this->assertSame([101, 102], $memory['plans_discussed']);
+        $this->assertStringContainsString('Segundo sintético', (string) json_encode($lead->fresh()->metadata, JSON_UNESCAPED_UNICODE));
+    }
+
+    public static function fixedListTextsThatProveNothing(): array
+    {
+        return ['the text is not in what was delivered' => ['Segundo sintético, $80.000 COP', 'Claro. Planes de un mes: Plan sintético aceptado, $65.000 COP. ¿Sobre cuál amplío la información?'],
+            'the text carries another price' => ['Segundo sintético, $90.000 COP', 'Claro. Planes de un mes: Segundo sintético, $90.000 COP. ¿Sobre cuál amplío la información?'],
+            'the text carries no price' => ['Segundo sintético', 'Claro. Tenemos el Segundo sintético. ¿Sobre cuál amplío la información?']];
+    }
+
+    #[DataProvider('fixedListTextsThatProveNothing')]
+    public function test_a_fixed_list_text_never_teaches_a_price_the_accepted_body_did_not_deliver(string $listedAs, string $body): void
+    {
+        [$action, $outbound, $conversation] = $this->fixture($body, ['plans' => [
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => $listedAs],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-unproven'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $this->assertSame([], $action->fresh()->metadata['commercial_delivery_receipt']['price_plan_ids']);
+        $this->assertSame([], $conversation->fresh()->memory['prices_delivered']);
+    }
+
+    public static function malformedFixedListTexts(): array
+    {
+        return ['not a string' => [['Segundo sintético, $80.000 COP']], 'blank' => ['   '], 'oversized' => [str_repeat('a', 513)]];
+    }
+
+    #[DataProvider('malformedFixedListTexts')]
+    public function test_a_malformed_fixed_list_text_keeps_the_receipt_pending_without_learning(mixed $listedAs): void
+    {
+        [$action, $outbound, $conversation] = $this->fixture(null, ['plans' => [
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => $listedAs],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-malformed'])->save();
+        Http::fake();
+
+        $result = app(WhatsappOutboxService::class)->deliver($outbound, '573000000001');
+        $this->assertSame('already_delivered', $result['reason']);
+        $this->assertTrue(data_get($outbound->fresh()->metadata, 'outbox_delivery.receipt_pending'));
+        $this->assertArrayNotHasKey('commercial_delivery_receipt', $action->fresh()->metadata);
+        $this->assertSame([], $conversation->fresh()->memory['prices_delivered']);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * A fixed list of several plans asks which one («¿Sobre cuál amplío la información?»). The general rule leaves
+     * the last plan discussed pending, which after a list is merely the last one listed: a bare «sí» would choose it.
+     * The list stays pending instead, with no plan in focus; its prices and plans are remembered all the same.
+     */
+    public function test_a_fixed_list_of_several_plans_leaves_no_single_plan_pending(): void
+    {
+        $body = 'Claro. Planes de un mes: Plan sintético aceptado, $65.000 COP; Segundo sintético, $80.000 COP. ¿Sobre cuál amplío la información?';
+        [, $outbound, $conversation] = $this->fixture($body, ['plans' => [
+            ['id' => 101, 'name' => 'Plan sintético aceptado', 'price' => '65000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Plan sintético aceptado, $65.000 COP'],
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Segundo sintético, $80.000 COP'],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-pending'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame(['type' => 'list', 'plan_ids' => [101, 102]], array_intersect_key((array) $memory['pending_reference'], array_flip(['type', 'plan_id', 'plan_ids'])),
+            'Two plans were listed: the list is pending, neither of them.');
+        $this->assertNull(ConversationMemory::fromArray($memory)->pendingPlanId(), 'No plan is in focus.');
+        $this->assertNull($memory['last_agent_offer']);
+        $this->assertSame('¿Sobre cuál amplío la información?', $memory['last_agent_question']['text']);
+        $this->assertSame([101, 102], array_column($memory['prices_delivered'], 'plan_id'));
+        $this->assertSame([101, 102], $memory['plans_discussed']);
+    }
+
+    /** One plan listed alone IS the plan in question: the general rule stands. */
+    public function test_a_fixed_list_of_a_single_plan_keeps_that_plan_pending(): void
+    {
+        [, $outbound, $conversation] = $this->fixture('Claro. Planes de un mes: Segundo sintético, $80.000 COP. ¿Sobre cuál amplío la información?', ['plans' => [
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Segundo sintético, $80.000 COP'],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-single'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame(['type' => 'plan', 'plan_id' => 102], array_intersect_key((array) $memory['pending_reference'], array_flip(['type', 'plan_id'])));
+        $this->assertSame([102], array_column($memory['prices_delivered'], 'plan_id'));
+    }
+
+    /** Only what the accepted body delivered counts: a journal text that proves nothing is not a second listed plan. */
+    public function test_a_fixed_list_text_that_proves_nothing_does_not_count_as_a_second_listed_plan(): void
+    {
+        [, $outbound, $conversation] = $this->fixture('Claro. Planes de un mes: Segundo sintético, $80.000 COP. ¿Sobre cuál amplío la información?', ['plans' => [
+            ['id' => 101, 'name' => 'Plan sintético aceptado', 'price' => '65000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Plan sintético aceptado, $65.000 COP'],
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Segundo sintético, $80.000 COP'],
+        ]]);
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-one-proven'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame([102], array_column($memory['prices_delivered'], 'plan_id'));
+        $this->assertSame(['type' => 'plan', 'plan_id' => 102], array_intersect_key((array) $memory['pending_reference'], array_flip(['type', 'plan_id'])));
+    }
+
+    /**
+     * The last resort keeps a live offer on purpose: a list of several plans never clears it (its kind and its question
+     * still answer a «sí»), but leaves it tied to no plan and the list, not the offer, is what is pending.
+     */
+    public function test_a_fixed_list_of_several_plans_keeps_a_live_offer_alive_tied_to_no_plan(): void
+    {
+        $body = 'Claro. Planes de un mes: Plan sintético aceptado, $65.000 COP; Segundo sintético, $80.000 COP. ¿Sobre cuál amplío la información?';
+        // The live offer was made about one plan: after a list of several it must not stay tied to it.
+        $live = ConversationMemory::empty()->discussPlan(101)->agentAsked('¿Quiere que le explique cómo empezar?', 'explain_how_to_start', 101,
+            now()->subMinute()->toIso8601String(), 1)->toArray();
+        [, $outbound, $conversation, , $context] = $this->fixture($body, ['last_resort' => true, 'before_memory' => $live, 'plans' => [
+            ['id' => 101, 'name' => 'Plan sintético aceptado', 'price' => '65000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Plan sintético aceptado, $65.000 COP'],
+            ['id' => 102, 'name' => 'Segundo sintético', 'price' => '80000', 'duration_days' => 30, 'benefits' => [], 'listed_as' => 'Segundo sintético, $80.000 COP'],
+        ]]);
+        $conversation->forceFill(['memory' => $live])->save();
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.fixed-list-live-offer'])->save();
+        $this->assertSame(101, $context['before_memory']['last_agent_offer']['plan_id']);
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame(array_replace($context['before_memory']['last_agent_offer'], ['plan_id' => null]), $memory['last_agent_offer']);
+        $this->assertSame($context['before_memory']['pending_confirmation'], $memory['pending_confirmation']);
+        $this->assertSame(['type' => 'list', 'plan_ids' => [101, 102]], array_intersect_key((array) $memory['pending_reference'], array_flip(['type', 'kind', 'plan_id', 'plan_ids'])));
+        $this->assertNull(ConversationMemory::fromArray($memory)->pendingPlanId());
+        $this->assertSame([101, 102], array_column($memory['prices_delivered'], 'plan_id'));
+    }
+
+    /**
+     * The turn after that list journals the memory it started from, with the list pending: the receipt accepts that
+     * journal, and an agent's turn that singles out no plan leaves the list pending (B-1). Code without the list (a
+     * rollback) reads the same journal without error.
+     */
+    public function test_the_turn_after_a_fixed_list_is_reconciled_and_keeps_the_list_while_no_plan_is_singled_out(): void
+    {
+        $at = now()->subMinute()->toIso8601String();
+        $list = ConversationMemory::empty()->deliverPrice(101, $at, 1)->deliverPrice(102, $at, 1)
+            ->agentAsked('¿Sobre cuál amplío la información?', null, null, $at, 1)->toArray();
+        $list['pending_reference'] = ['type' => 'list', 'plan_ids' => [101, 102], 'at' => $at];
+        [$action, $outbound, $conversation] = $this->fixture('Con gusto. ¿Sobre cuál de los dos le cuento más?', ['plans' => [],
+            'before_memory' => $list, 'resolution' => ['type' => ReferenceResolver::AFFIRMATION_WITHOUT_OFFER, 'plan_id' => null]]);
+        $conversation->forceFill(['memory' => $list])->save();
+        $outbound->forceFill(['status' => 'sent', 'meta_message_id' => 'wamid.receipt.after-the-list'])->save();
+
+        app(UltronCommercialDeliveryReceipt::class)->reconcile($outbound);
+        $this->assertTrue($action->fresh()->metadata['commercial_delivery_receipt']['memory_applied']);
+        $memory = $conversation->fresh()->memory;
+        $this->assertSame(['type' => 'list', 'plan_ids' => [101, 102]], array_intersect_key((array) $memory['pending_reference'], array_flip(['type', 'plan_id', 'plan_ids'])));
+        $this->assertNull(ConversationMemory::fromArray($memory)->pendingPlanId());
+        $this->assertSame('¿Sobre cuál de los dos le cuento más?', $memory['last_agent_question']['text']);
+        $this->assertSame([101, 102], array_column($memory['prices_delivered'], 'plan_id'));
+    }
+
     public function test_a_newer_unaccepted_action_does_not_hide_facts_of_a_real_accepted_delivery(): void
     {
         [$action, $outbound, $conversation, $lead] = $this->fixture();

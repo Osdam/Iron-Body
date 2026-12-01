@@ -285,8 +285,12 @@ class UltronCommitService
         return $result;
     }
 
-    /** Save accepted delivery facts, not a second source for future generation. */
-    private function stageCommercialDelivery(MarketingAiAction $action, array $payload, array $context): void
+    /**
+     * Save accepted delivery facts, not a second source for future generation.
+     *
+     * @param  array{planes:array<int,string>}|null  $precios  the fixed list rendered by this commit ({@see respaldoDePrecios()}), if it rendered one
+     */
+    private function stageCommercialDelivery(MarketingAiAction $action, array $payload, array $context, ?array $precios = null): void
     {
         if (($payload['_defer_delivery'] ?? false) !== true || ! is_array($payload['_catalog_snapshot'] ?? null)) {
             return;
@@ -318,17 +322,26 @@ class UltronCommitService
             throw UltronCommitException::make($policyDefects[0]['code'], 'El texto final contradice los hechos comerciales autorizados.', 422,
                 ['kind' => $policyDefects[0]['kind']]);
         }
+        // The fixed list writes each plan in its own form («Name, $price COP»), never as the canonical
+        // item. A plan it names is journalled with that exact text, and only if the text goes out.
+        $listed = array_filter($precios['planes'] ?? [], static fn ($text): bool => is_string($text) && $text !== '' && str_contains($body, $text));
+        // Every plan the accepted body names, by the memory's rule for focus (the short name too), so that the receipt
+        // knows when it named several. Named only, its row proves nothing: no price text and no benefit, so it never teaches either.
+        $named = $this->memoryService->plansNamedForFocus($body, $snapshot['plans']);
         $rows = [];
         foreach ($snapshot['plans'] as $entry) {
             $explicit = array_values(array_filter($evidence['developed'], static fn ($fact) => ($fact['binding'] ?? null) === 'explicit_plan' && ($fact['plan_id'] ?? null) === $entry['id']));
             $item = UltronPlansOverview::item((new Plan)->forceFill($entry));
-            if (! str_contains($body, $item) && $entry['id'] !== ($context['plan_id'] ?? null) && $explicit === []) {
+            $fixed = $listed[$entry['id']] ?? null;
+            if (! str_contains($body, $item) && $entry['id'] !== ($context['plan_id'] ?? null) && $explicit === [] && $fixed === null
+                && ! in_array($entry['id'], $named, true)) {
                 continue;
             }
             $indices = array_column($explicit, 'benefit_index');
             $rows[] = ['id' => $entry['id'], 'name' => $entry['name'], 'price' => $entry['price'],
                 'duration_days' => $entry['duration_days'],
-                'benefits' => array_values(array_intersect_key($entry['benefits'], array_flip($indices)))];
+                'benefits' => array_values(array_intersect_key($entry['benefits'], array_flip($indices)))]
+                + ($fixed === null ? [] : ['listed_as' => $fixed]);
         }
         $meta = (array) $action->metadata;
         $meta['commercial_delivery_context'] = ['contract' => 'ultron-commercial-delivery/1',
@@ -2400,7 +2413,7 @@ class UltronCommitService
             'resolution' => $resolution, 'last_resort' => ($decision['recovered_reply'] ?? false) === true,
             'plan_id' => $journalPlan?->id, 'before_memory' => $memoriaAlEntrar->toArray(),
             'app_links_delivered' => $enlaces !== null && ($enlaces['status'] ?? null) === 'executed' && self::llevaLosEnlaces($replyFinal),
-        ]);
+        ], $precios);
 
         $outcome = $send['sent'] ? 'sent' : ($send['dry_run'] ? 'dry_run' : 'failed');
         $this->finalise($action, $outcome, $send);
@@ -3055,7 +3068,7 @@ class UltronCommitService
             'body' => (string) $curado, 'intent' => $intent, 'tone' => $turno['tono'],
             'resolution' => $resolution, 'last_resort' => false, 'plan_id' => null,
             'before_memory' => $memoriaPrevia->toArray(), 'app_links_delivered' => false,
-        ]);
+        ], $precios);
 
         $outcome = $send['sent'] || $send['dry_run'] ? 'curated_fallback' : 'failed';
         $this->finalise($action, $outcome, $send);
@@ -6508,6 +6521,10 @@ class UltronCommitService
         $at = now()->toIso8601String();
         foreach ($entregados as $id) {
             $memoria->deliverPrice((int) $id, $at, (int) ($messageId ?? 0));
+        }
+        // Una lista de varios planes, la fija o la del modelo, no deja ninguno en foco para un «sí» suelto (igual que en el recibo).
+        if (count($entregados) > 1) {
+            $memoria->severalPlansListed(array_map('intval', $entregados), $at);
         }
         $conversation->forceFill(['memory' => $memoria->toArray()])->save();
 
