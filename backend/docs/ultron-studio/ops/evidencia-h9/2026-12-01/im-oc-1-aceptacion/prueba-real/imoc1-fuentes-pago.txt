@@ -1,0 +1,69 @@
+[0] 2026-12-01 22:55:54 UTC
+[1] ítems activos de la base de conocimiento: 25; los que hablan de pago o de cómo empezar:
+    #3 · tone · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Tono
+        contenido: Responde como un asesor comercial humano de Iron Body: mensajes cortos para WhatsApp, cálido y claro, sin lenguaje robótico. Haz una pregunta útil cuando falte información y cierra con link solo cuando haya intención clara.
+    #4 · payment_policy · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Pagos
+        contenido: Los pagos por link se procesan por Wompi. La membresía solo queda registrada cuando Wompi confirma el pago en el sistema.
+    #6 · membership_policy · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Activación
+        contenido: La activación de la membresía depende de la confirmación del pago en el sistema. El asesor no puede activar membresías manualmente.
+    #8 · restrictions · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Restricciones
+        contenido: No inventar precios ni promociones. No prometer resultados. No diagnosticar casos médicos ni dar rutinas a lesionados. No modificar pagos, facturas ni membresías. No enviar mensajes si do_not_contact=true.
+    #9 · objections · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Precio alto
+        contenido: Validar la objeción y volver al valor: estructura, seriedad y acompañamiento del entrenamiento. Preguntar si la idea es empezar este mes o solo está mirando opciones.
+    #17 · human_escalation · origen seeder · revisión approved · prioridad 10 · actualizado 2026-06-27 19:39:05
+        título: Cuándo escalar
+        contenido: Escalar casos médicos, reclamos, devoluciones, facturación sensible, disputas de pago o clientes molestos.
+    #22 · payment_policy · origen seeder · revisión approved · prioridad 15 · actualizado 2026-09-21 16:23:10
+        título: Cómo se paga
+        contenido: La persona paga por sí misma de dos formas: (1) desde la app Iron Body Workout, creando su cuenta con el número de documento y pagando con Nequi, PSE, tarjeta o Daviplata; (2) en el gimnasio, al venir. Nadie del equipo «confirma el medio de pago» por WhatsApp: no es un trámite manual. Cuando el envío automático de links de pago por WhatsApp está desactivado, eso no cambia nada de lo anterior.
+    #2 · business_identity · origen seeder · revisión approved · prioridad 20 · actualizado 2026-06-27 19:39:05
+        título: Rol del asesor
+        contenido: El asesor orienta, resuelve dudas comerciales, recomienda planes y facilita links de pago seguros. No reemplaza al equipo humano en casos sensibles.
+    #5 · payment_policy · origen seeder · revisión approved · prioridad 20 · actualizado 2026-06-27 19:39:05
+        título: Comprobantes
+        contenido: No se aceptan capturas, mensajes ni promesas como confirmación de pago. Si el usuario dice que ya pagó pero no aparece confirmado, se escala a una persona del equipo.
+    #14 · faq · origen seeder · revisión approved · prioridad 20 · actualizado 2026-06-27 19:39:05
+        título: Preguntan por el link
+        contenido: Enviar el link seguro de pago si hay un plan claro (tool payment_link_send).
+    #11 · objections · origen seeder · revisión approved · prioridad 30 · actualizado 2026-06-27 19:39:05
+        título: No tengo tiempo
+        contenido: Preguntar disponibilidad real y orientar a empezar con algo realista.
+    #16 · faq · origen seeder · revisión approved · prioridad 40 · actualizado 2026-06-27 19:39:05
+        título: Dicen que ya pagaron
+        contenido: Escalar a una persona del equipo. La confirmación es del sistema, no del mensaje.
+
+[2] GymFactsProvider::businessInfo() (lo que se entrega al modelo como hechos del negocio):
+    business_identity · Quiénes somos: Iron Body Neiva es un centro de acondicionamiento físico en Neiva.
+    business_identity · Rol del asesor: El asesor orienta, resuelve dudas comerciales, recomienda planes y facilita links de pago seguros. No reemplaza al equipo humano en casos sensibles.
+    payment_policy · Pagos: Los pagos por link se procesan por Wompi. La membresía solo queda registrada cuando Wompi confirma el pago en el sistema.
+    payment_policy · Cómo se paga: La persona paga por sí misma de dos formas: (1) desde la app Iron Body Workout, creando su cuenta con el número de documento y pagando con Nequi, PSE, tarjeta o Daviplata; (2) en el gimnasio, al venir. Nadie del equipo «confirma el medio de pago» por WhatsApp: no es un trámite manual. Cuando el envío automático de links de pago por WhatsApp está desactivado, eso no cambia nada de lo 
+    payment_policy · Comprobantes: No se aceptan capturas, mensajes ni promesas como confirmación de pago. Si el usuario dice que ya pagó pero no aparece confirmado, se escala a una persona del equipo.
+    membership_policy · Activación: La activación de la membresía depende de la confirmación del pago en el sistema. El asesor no puede activar membresías manualmente.
+    membership_policy · Día de cortesía: Iron Body ofrece un día de cortesía a quien quiere conocer y probar el gimnasio antes de decidirse. Sirve para resolver dudas: conocer las instalaciones, ver el ambiente y entrenar una vez. El asesor puede recoger el día y la hora que le convengan a la persona y dejar REGISTRADA la solicitud; la confirmación final la hace el equipo de Iron Body, así que nunca se dice que la visita
+    invoice_policy · Factura: Si el cliente solicita factura electrónica, pedir o confirmar el correo de facturación. El asesor no promete emisión inmediata ni modifica datos fiscales; los casos fiscales sensibles se escalan.
+    restrictions · Restricciones: No inventar precios ni promociones. No prometer resultados. No diagnosticar casos médicos ni dar rutinas a lesionados. No modificar pagos, facturas ni membresías. No enviar mensajes si do_not_contact=true.
+    location · Sede principal y contacto: Iron Body Neiva está ubicado en Cl. 24 Sur #33-53, Neiva, Huila. Teléfono de contacto: [teléfono público del gimnasio].
+
+[3] acción #9287 · 2026-12-01 22:49:14 UTC
+  knowledge_version = "25:…"
+  commercial_evidence = {"defects":[],"version":"ultron-commercial-evidence/2","developed":[],"unresolved":[{"reason":"catalogue_support_incomplete","plan_id":2},{"reason":"catalogue_support_incomplete","plan_id":4},{"reason":"catalogue_support_incomplete","plan_ids":[4]},{"reason":"claim_without_literal_catalogue_support","plan_ids":[4]}]}
+  strategy_goal = "understand"
+  next_best_action = "answer"
+  plans_mentioned = 1
+  price_enriched = false
+  needs_staff_review = false
+
+[3] acción #9289 · 2026-12-01 22:50:21 UTC
+  knowledge_version = "25:…"
+  commercial_evidence = {"defects":[],"version":"ultron-commercial-evidence/2","developed":[],"unresolved":[{"reason":"catalogue_support_incomplete","plan_id":2},{"reason":"catalogue_support_incomplete","plan_id":4}]}
+  strategy_goal = "understand"
+  next_best_action = "answer"
+  plans_mentioned = 1
+  price_enriched = false
+  needs_staff_review = false
+FIN (solo lectura)

@@ -1,0 +1,6 @@
+sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6
+cambios con seguimiento: 0
+tmux: 0
+P en el repositorio: sí
+fichero de P disponible: backend/app/Services/Marketing/Ultron/CriticContract.php
+fichero de P disponible: backend/app/Services/Marketing/Ultron/UltronCommitService.php

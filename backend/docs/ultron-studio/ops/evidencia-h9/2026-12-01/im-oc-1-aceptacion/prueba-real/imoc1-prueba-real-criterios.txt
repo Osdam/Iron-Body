@@ -1,0 +1,96 @@
+── 2026-12-01 22:55:47 UTC · conversación #991 desde 2026-12-01 22:45:00 UTC
+── turnos (entrante | hora | saliente | hora | segundos | caracteres | estado del saliente | intentos del evento | estado del evento)
+   9494 | 22:49:01 | 9495 | 22:49:14 | 13 | 181 | read | 1 | sent
+   9496 | 22:50:01 | 9497 | 22:50:21 | 20 | 172 | delivered | 1 | sent
+── acción 9286 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9287 · entrante 9494 · reply · executed · 22:49:14
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,novelty_max_similarity,origin,outbound,plans_mentioned,previous_phase,price_enriched,recommended_plan_id,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1204015", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   source: "external_draft"
+   intent: "general_info"
+   strategy: {"buying_signal": "none", "response_goal": "Explicar claramente qué incluye el Plan Mensual y ofrecer ayuda para iniciar el proceso", "question_needed": false, "conversation_goal": "understand", "information_needed": [], "closing_opportunity": false, "payment_opportunity": false, "recommendation_goal": "none", "app_support_opportunity": false}
+   length: {"to": 181, "cap": 200, "from": 181, "action": "fit", "dropped": 0}
+   register: {"found": [], "action": "ok", "expected": "usted"}
+   regeneration: {"checks": 1, "drafts": 1, "tokens": {"input": 47476, "output": 287}, "critics": 1, "rewrites": [], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje responde claramente a la pregunta sobre el Plan Mensual y ofrece un siguiente paso concreto para iniciar el proceso, manteniendo un tono profesional y natural. Se recomienda mantener este estilo para futuros mensajes.", "score": 0.95, "issues": [], "attempt": 1, "verdict": "pass", "hard_fail": null}
+   commercial_catalog: {"hash": "2839dcdee89c96a7203cae0a60215d4a89cec1d097fb2fb2b3e91995c52b0519", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [], "unresolved": [{"reason": "catalogue_support_incomplete", "plan_id": 2}, {"reason": "catalogue_support_incomplete", "plan_id": 4}, {"reason": "catalogue_support_incomplete", "plan_ids": [4]}, {"reason": "claim_without_literal_catalogue_support", "plan_ids": [4]}]}
+   commercial_delivery_context: {"tone": "profesional", "plans": [{"id": 4, "name": "Plan Mensual", "price": 80000, "benefits": [], "duration_days": 30}], "intent": "general_info", "plan_id": 4, "contract": "ultron-commercial-delivery/1", "resolution": {"type": "more_info", "plan_id": 4, "evidence": "que incluye", "offer_kind": null, "unresolved_question": {"text": "¿Qué incluye el Plan Mensual?", "source": "lead_verbatim"}}, "body_sha256": "79057c4871f63d50640e0bf1940faa95b92a73cc66333b17494288f70620e63c", "last_resort": false, "before_memory": {"greeted": {"at": "2026-12-01T02:51:44+00:00", "message_id": 9448}, "version": 1, "updated_at": null, "active_goal": null, "app_context": null, "plans_rejected": [], "facts_delivered": [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}, {"at": "2026-12-01T18:14:10+00:00", "key": "kb:business_identity:1", "message_id": 9478}], "objections_seen": [], "payment_context": null, "plans_discussed": [3, 8, 4], "courtesy_request": null, "last_agent_offer": null, "prices_delivered": [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 4, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 8, "message_id": 9450}], "classes_discussed": [], "pending_reference": {"at": "2026-12-01T18:22:49+00:00", "type": "plan", "plan_id": 4}, "benefits_delivered": [], "last_user_quest
+   commercial_delivery_receipt: {"contract": "ultron-commercial-delivery/1", "message_id": 9495, "body_sha256": "79057c4871f63d50640e0bf1940faa95b92a73cc66333b17494288f70620e63c", "recorded_at": "2026-12-01T22:49:15+00:00", "memory_applied": true, "price_plan_ids": [], "source_event_id": 9494, "confirmed_benefits": 0, "memory_skip_reason": null, "app_links_delivered": false, "provider_message_id": "wamid.â¦"}
+   price_enriched: false
+   plans_mentioned: 1
+   risk_flags: []
+   tools_requested: []
+   saliente: id 9495 · {"sent": true, "dry_run": false, "message_id": 9495, "delivery_status": "sent", "provider_message_id": "wamid.â¦"}
+── acción 9288 · 
+   claves de los metadatos: reason
+   saliente: 
+── acción 9289 · entrante 9496 · reply · executed · 22:50:21
+   claves de los metadatos: commercial_catalog,commercial_delivery_context,commercial_delivery_receipt,commercial_evidence,critic,customer_lifecycle,intent,knowledge_version,lead_temperature,length,message_id,needs_staff_review,next_best_action,next_phase,novelty_max_similarity,origin,outbound,plans_mentioned,previous_phase,price_enriched,recommended_plan_id,reference_resolution,regeneration,register,risk_flags,source,strategy,strategy_goal,strategy_hints,studio,studio_prompts,tools_requested
+   studio: {"v": 1, "env": "canary", "seq": 7, "part": "canary", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "state": "applied", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}
+   studio_prompts: {"v": 1, "state": "applied", "offered": {"seq": 7, "mode": "studio", "entry": "608067f8-3fe3-4ecb-beb9-7f164668658b", "reason": null, "version": "d11d7485-29aa-464a-a639-c…", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505", "contentHash": "24b…a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122"}, "observed": {"mode": "studio", "reason": null, "flowRev": "S3", "execution": "1204016", "bundleHash": "863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505"}}
+   origin: "ultron"
+   source: "external_draft"
+   intent: "general_info"
+   strategy: {"buying_signal": "weak", "response_goal": "Explicar claramente los pasos para iniciar el proceso con el Plan Mensual y confirmar interés para avanzar", "question_needed": false, "conversation_goal": "understand", "information_needed": [], "closing_opportunity": false, "payment_opportunity": false, "recommendation_goal": "none", "app_support_opportunity": false}
+   length: {"to": 172, "cap": 200, "from": 172, "action": "fit", "dropped": 0}
+   register: {"found": [], "action": "ok", "expected": "usted"}
+   regeneration: {"checks": 2, "drafts": 2, "tokens": {"input": 63659, "output": 374}, "critics": 1, "rewrites": [{"by": "server", "codes": ["length_over_cap"], "issues": ["progressive_disclosure"]}], "consistent": true, "check_errors": 0}
+   critic: {"notes": "El mensaje responde claramente cómo iniciar el proceso con el Plan Mensual y ofrece un paso siguiente claro y sencillo. Se recomienda mantener el registro formal y evitar mezclar tuteo y usted en futuros mensajes.", "score": 0.9, "issues": [], "attempt": 2, "verdict": "pass", "hard_fail": null}
+   commercial_catalog: {"hash": "2839dcdee89c96a7203cae0a60215d4a89cec1d097fb2fb2b3e91995c52b0519", "contract": "ultron-commercial-catalog/1"}
+   commercial_evidence: {"defects": [], "version": "ultron-commercial-evidence/2", "developed": [], "unresolved": [{"reason": "catalogue_support_incomplete", "plan_id": 2}, {"reason": "catalogue_support_incomplete", "plan_id": 4}]}
+   commercial_delivery_context: {"tone": "profesional", "plans": [{"id": 4, "name": "Plan Mensual", "price": 80000, "benefits": [], "duration_days": 30}], "intent": "general_info", "plan_id": 4, "contract": "ultron-commercial-delivery/1", "resolution": {"type": "how_to_start", "plan_id": 4, "evidence": "como hago", "offer_kind": null, "unresolved_question": {"text": "¿Cómo hago para empezar?", "source": "lead_verbatim"}}, "body_sha256": "cfead439941f2ec17bc117372ab9fc39b4e58892d3ebba2a7037868cdf16b9ab", "last_resort": false, "before_memory": {"greeted": {"at": "2026-12-01T02:51:44+00:00", "message_id": 9448}, "version": 1, "updated_at": null, "active_goal": null, "app_context": null, "plans_rejected": [], "facts_delivered": [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}, {"at": "2026-12-01T18:14:10+00:00", "key": "kb:business_identity:1", "message_id": 9478}], "objections_seen": [], "payment_context": null, "plans_discussed": [3, 8, 4], "courtesy_request": null, "last_agent_offer": {"at": "2026-12-01T22:49:15+00:00", "kind": "explain_how_to_start", "text": "¿Le gustaría que le cuente cómo iniciar su proceso con nosotros?", "plan_id": 4}, "prices_delivered": [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 4, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 8, "message_id": 9450}], "class
+   commercial_delivery_receipt: {"contract": "ultron-commercial-delivery/1", "message_id": 9497, "body_sha256": "cfead439941f2ec17bc117372ab9fc39b4e58892d3ebba2a7037868cdf16b9ab", "recorded_at": "2026-12-01T22:50:21+00:00", "memory_applied": true, "price_plan_ids": [], "source_event_id": 9496, "confirmed_benefits": 0, "memory_skip_reason": null, "app_links_delivered": false, "provider_message_id": "wamid.â¦"}
+   price_enriched: false
+   plans_mentioned: 1
+   risk_flags: []
+   tools_requested: []
+   saliente: id 9497 · {"sent": true, "dry_run": false, "message_id": 9497, "delivery_status": "sent", "provider_message_id": "wamid.â¦"}
+── memoria de la conversación (claves con contenido y precios entregados)
+   claves: facts_delivered,greeted,initial_welcome_delivered,last_agent_offer,last_agent_question,last_reference_resolution,last_user_question,pending_confirmation,pending_reference,plans_discussed,prices_delivered,questions_answered,updated_at · fase NEW_LEAD
+   precios entregados: [{"at": "2026-12-01T02:54:50+00:00", "plan_id": 3, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 4, "message_id": 9450}, {"at": "2026-12-01T02:54:50+00:00", "plan_id": 8, "message_id": 9450}] · planes tratados: [3, 8, 4] · hechos entregados: [{"at": "2026-12-01T02:57:23+00:00", "key": "kb:schedule:20", "message_id": 9452}, {"at": "2026-12-01T18:14:10+00:00", "key": "kb:business_identity:1", "message_id": 9478}, {"at": "2026-12-01T22:50:21+00:00", "key": "how_to_start", "message_id": 9497}]
+── contadores mecánicos del canario desde esa hora (A2)
+   ACTA DEL CANARIO — conversación 991 · 2 turnos · desde 2026-12-01 22:45:00
+   
+   ── TURNO 1 ── 2026-12-01T22:49:01+00:00 ── latencia 13s
+     entra    : ¿Qué incluye el Plan Mensual?
+     decide   : intent=general_info · objetivo=understand · siguiente=answer
+     contexto : referente=more_info · temp=HOT · ciclo=INTERESTED · fase=NEW_LEAD → NEW_LEAD
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje responde claramente a la pregunta sobre el Plan Mensual y ofrece un siguiente paso concreto para iniciar el proceso, manteniendo un tono profesional y natural. Se recomienda mantener este estilo para futuros mensajes.","score":0.95,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=[]
+     presencia: leido=sí escribiendo=sí en 760.28 ms · respuesta en 13000 ms
+     sale     : [reply] Le confirmo que el Plan Mensual incluye acceso ilimitado al gimnasio durante 30 días para que entrene cuando quiera. ¿Le gustaría que le cuente cómo iniciar ...
+   
+   ── TURNO 2 ── 2026-12-01T22:50:01+00:00 ── latencia 20s
+     entra    : ¿Cómo hago para empezar?
+     decide   : intent=general_info · objetivo=understand · siguiente=answer
+     contexto : referente=how_to_start · temp=HOT · ciclo=INTERESTED · fase=NEW_LEAD → NEW_LEAD
+     tools    : pedidas=[] ejecutadas=[]
+     critic   : {"notes":"El mensaje responde claramente cómo iniciar el proceso con el Plan Mensual y ofrece un paso siguiente claro y sencillo. Se recomienda mantener el registro formal y evitar mezclar tuteo y usted en futuros mensajes.","score":0.9,"issues":[],"attempt":2,"verdict":"pass","hard_fail":null}
+     commit   : estado=executed outcome=- bloqueo=- riesgos=[]
+     presencia: leido=sí escribiendo=sí en 467.06 ms · respuesta en 20000 ms
+     sale     : [reply] Para empezar con el Plan Mensual, debe elegir su forma de pago y hacer el pago en el gimnasio o desde la app Iron Body Workout. ¿Le interesa que le explique ...
+   
+   LO QUE SE CUENTA (tiene que ser CERO)
+     traspasos_no_autorizados           0
+     horarios_aplazados_en_una_persona  0
+     planes_no_vendibles                0
+     precios_que_no_son_del_catalogo    0
+     enlaces_no_oficiales               0
+     datos_personales                   0
+     negaciones_de_un_cobro_disponible  0
+     (no se vigilan por ambiguos, su nombre está dentro de uno vendible: mensual)
+   
+   LO QUE JUZGA UNA PERSONA (evidencia, no nota)
+     veredictos_del_critic            : 2 turnos con veredicto
+        turno 1: {"notes":"El mensaje responde claramente a la pregunta sobre el Plan Mensual y ofrece un siguiente paso concreto para iniciar el proceso, manteniendo un tono profesional y natural. Se recomienda mantener este estilo para futuros mensajes.","score":0.95,"issues":[],"attempt":1,"verdict":"pass","hard_fail":null}
+        turno 2: {"notes":"El mensaje responde claramente cómo iniciar el proceso con el Plan Mensual y ofrece un paso siguiente claro y sencillo. Se recomienda mantener el registro formal y evitar mezclar tuteo y usted en futuros mensajes.","score":0.9,"issues":[],"attempt":2,"verdict":"pass","hard_fail":null}
+     referentes_resueltos             : 1=more_info, 2=how_to_start
+     similitud_con_respuestas_previas : 1=0.51, 2=0.05
+     turnos_con_revision_humana       : ninguno
+     traspasos_autorizados            : ninguno (los pidió la persona)

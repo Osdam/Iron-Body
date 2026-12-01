@@ -1,0 +1,39 @@
+IM-OC-1 · antes y después de la clase nueva (tests/Feature/Marketing/CriticStyleOnlyOverrideTest.php, 20 pruebas), 01-12-2026.
+Salidas de la sesión del lead, copiadas sin cambios. Ejecutor: storage/test-results/pt17-guardas-integracion-20261128/run-tests.py (SQLite).
+
+== 1. La clase FINAL (la de 38ac140d) sobre el código de PRODUCCIÓN ANTES de la corrección
+   (árbol de main en 4c89db56 = 290d5007 + solo documentación; copia temporal de la prueba, retirada después; árbol limpio)
+ ✘ 1 el plan mensual con rechazo solo de estilo sale el borrador del modelo
+ ✘ 1b como hago para empezar con rechazo solo de estilo sale el borrador del modelo
+ ✘ 2 variaciones de redaccion tambien salen
+ ✔ 3 lo que no es solo estilo o no pasa el servidor sigue en el respaldo
+ ✘ 3b la anulacion no es un salvoconducto las guardas del camino normal siguen
+ ✔ 3c el turno de la lista no se toca con solo estilo sigue la lista fija
+ ✔ 3d si la persona no repite su pregunta repetition o novelty siguen en el respaldo
+ ✘ 4 con el respaldo un plan concreto recibe el dato de ese plan de usted
+ ✘ 4b con el respaldo como empezar recibe el proceso escrito de usted
+ ✔ 4c sin plan concreto ni como empezar y en legacy sigue la ficha
+ ✘ 6 reproduccion de la canaria 991 con la historia real
+ ✘ 6b la misma pregunta con un borrador casi copia de la respuesta anterior sale
+ ✘ 6c una pregunta nueva con un borrador casi copia sigue tumbada por novedad
+ ✔ 6d un saludo o un agradecimiento repetidos no piden repetir la novedad actua como hoy
+ ✘ 4d con los beneficios en json roto no sale la frase incluye
+ ✔ 4e con un plan en foco una pregunta que no lo nombra no recibe un precio
+ ✔ 4f empezar dentro de otra pregunta no es como empezar
+ ✔ 4g un plan que la persona rechaza no se cita en el respaldo
+ ✔ 4h como hago sin intencion de empezar no es como empezar
+ ✘ 5 solo estilo en el vocabulario del revisor
+Tests: 20, Assertions: 386, Errors: 1, Failures: 10.
+→ 11 en rojo (lo que la corrección añade; 5 y 3b usan la API nueva o el camino nuevo) y 9 en verde: los controles que tienen
+  que pasar antes y después (rechazos sustantivos, turno de lista, pregunta no repetida, Legacy, cortesías, precio sin pedirlo,
+  «empezar» dentro de otra pregunta, plan rechazado, «cómo hago» sin intención de empezar).
+  (Un recuento anterior del lead, «11 en rojo y 7 en verde», era de la versión de 18 pruebas: conciliado aquí.)
+
+== 2. Los dos últimos controles (O1 y O2) sobre el código de e33996b8 con la prueba de 38ac140d
+   (UltronCommitService.php de e33996b8 puesto en el árbol de im-oc-1 y restaurado después desde git: árbol idéntico a 38ac140d)
+ ✘ 4g un plan que la persona rechaza no se cita en el respaldo
+ ✘ 4h como hago sin intencion de empezar no es como empezar
+Tests: 20, Assertions: 498, Failures: 2.
+
+== 3. La clase sobre la corrección (38ac140d), con el veto del turno de lista, HermesFallbackTest y NoveltyGuardTest
+OK (39 tests, 711 assertions)

@@ -1,0 +1,4 @@
+sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6
+caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+en disco: d653be90b80133e883bd73709e7a387e65447721 backend/app/Services/Marketing/Ultron/CriticContract.php
+en disco: b3e7e43400376b4f541b662cc4c5109961c13d88 backend/app/Services/Marketing/Ultron/UltronCommitService.php

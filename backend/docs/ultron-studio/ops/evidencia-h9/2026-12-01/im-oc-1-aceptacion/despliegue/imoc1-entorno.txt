@@ -1,0 +1,8 @@
+[0] 2026-12-01 22:32:11 UTC
+[1] MARKETING_ULTRON_CANARY_CONVERSATION_ID en el fichero de entorno: 991 (la caché de configuración dice 991)
+[2] voz: llamadas vivas 0 (requested, ambiguous, dialing, active) · trabajos en la cola voice: 0
+    freno de voz: ECHADO
+    llaves de llamadas y envíos: CALLS true · SENDS false
+[3] rutas registradas: 1072 · tareas del programador: 55 · bajo api/admin/ultron/operations: 20 · órdenes nuevas registradas: 2
+    compilador del asesor: 9
+FIN (solo lectura)

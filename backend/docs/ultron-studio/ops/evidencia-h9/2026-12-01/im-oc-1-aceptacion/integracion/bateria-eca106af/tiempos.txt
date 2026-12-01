@@ -1,0 +1,4 @@
+inicio 21:29:14 UTC
+fin 21:39:33 UTC
+fin pg 21:40:04 UTC
+terminado

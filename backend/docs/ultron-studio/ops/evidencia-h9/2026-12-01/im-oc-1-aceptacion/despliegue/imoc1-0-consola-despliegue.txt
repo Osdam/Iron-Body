@@ -1,0 +1,70 @@
+espero 2378 s hasta las 22:32:05 UTC
+arranque del lanzador 22:32:05 UTC
+[1] LOCAL · 22:32:05 UTC · P = 290d500 (lo que sirve producción) · N = 4be7838 (main con IM-OC-1)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (9 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app solo cambian los 2 ficheros de IM-OC-1
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: 290d5007b9b9b398f407f3abe4529b8567e31b1e
+   origin/main remoto: 4be7838631c8382d08cbaef53f9413b29b803fe6
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: 4e1472401ab6df86d434e11cda9dc96dc4e89cbe backend/app/Services/Marketing/Ultron/CriticContract.php
+   en disco: 832b9f2c150dc53b3a5c94a68511c717c1b99202 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   ✓ producción sirve P (290d500)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ CriticContract.php en disco = el de P (4e1472401ab6)
+   ✓ UltronCommitService.php en disco = el de P (832b9f2c150d)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como se aceptó (una plaza, la #991; General y automática apagados; 0 frenos)
+   ✓ 0 errores y 0 respuestas 5xx desde 2026-12-01 20:40:00 UTC
+   ✓ en ventana: arranque 2232 UTC y fin del plazo de 3 min 2235 UTC
+[3] SUBIDA Y LANZAMIENTO · 22:32:18 UTC
+   ✓ lista.txt: 4747677a271081a8… igual en local y en el servidor
+   ✓ hotfix-backend.sh: cc00d2df103f41d4… igual en local y en el servidor
+   ✓ lanzar.sh: b4bc64dc52f99ae6… igual en local y en el servidor
+   ✓ en ventana: arranque 2232 UTC y fin del plazo 2235 UTC
+   · desde ahora y hasta que termine: NO escribir a la #991 ni soltar el freno de voz
+0. producción 290d500 limpia · origin/main 4be7838 · 8 commit(s) · ficheros: backend/app/Services/Marketing/Ultron/CriticContract.php backend/app/Services/Marketing/Ultron/UltronCommitService.php backend/docs/ultron-
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=4be7838
+   root 644 backend/app/Services/Marketing/Ultron/CriticContract.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-correccion-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-correccion-1-manifiesto-autorizado.json
+   root 644 backend/docs/ultron-studio/plans/informes-h9/oc-despliegue-y-aceptacion-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/oc-despliegue-y-aceptacion-1-manifiesto-autorizado.json
+   root 644 backend/tests/Feature/Marketing/CriticStyleOnlyOverrideTest.php
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3326 → 3326
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach 290d500 ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+CÓDIGO DE SALIDA DE hotfix-backend.sh: 0
+[4] DESPUÉS (solo lectura)
+   sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: d653be90b80133e883bd73709e7a387e65447721 backend/app/Services/Marketing/Ultron/CriticContract.php
+   en disco: b3e7e43400376b4f541b662cc4c5109961c13d88 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   ✓ producción sirve N
+   ✓ la caché de rutas no cambió (E.1 no la toca; P y N tienen las mismas rutas)
+   ✓ CriticContract.php en disco = el de N (d653be90b801)
+   ✓ UltronCommitService.php en disco = el de N (b3e7e4340037)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde con N (el Centro de Operaciones no cambia)
+IM-OC-1 DESPLEGADO SIN DESVÍOS · vigilancia: bash imoc1-vigilancia.sh "<esta hora UTC>" a los 5 y a los 15 minutos
+salida=0
+fin 22:32:49 UTC
+
+[exited with code 0]

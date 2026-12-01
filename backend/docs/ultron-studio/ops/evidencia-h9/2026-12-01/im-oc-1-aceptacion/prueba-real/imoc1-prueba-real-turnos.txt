@@ -1,0 +1,57 @@
+[0] 2026-12-01 22:55:45 UTC · conversación de la plaza 1: #991 · desde 2026-12-01 22:45:00 UTC
+    msg #9494 · 2026-12-01 22:49:01 · inbound · lead · estado  · tipo - · 29 car.: ¿Qué incluye el Plan Mensual?
+    msg #9495 · 2026-12-01 22:49:14 · outbound · ai · estado read · tipo reply · 181 car.: Le confirmo que el Plan Mensual incluye acceso ilimitado al gimnasio durante 30 días para que entrene cuando quiera. ¿Le gustaría que le cuente cómo iniciar su proceso con nosotros?
+    msg #9496 · 2026-12-01 22:50:01 · inbound · lead · estado  · tipo - · 24 car.: ¿Cómo hago para empezar?
+    msg #9497 · 2026-12-01 22:50:21 · outbound · ai · estado delivered · tipo reply · 172 car.: Para empezar con el Plan Mensual, debe elegir su forma de pago y hacer el pago en el gimnasio o desde la app Iron Body Workout. ¿Le interesa que le explique cómo continuar?
+    evento #219 · 2026-12-01 22:49:01 · marketing.message.received · estado sent · intentos 1 · mensaje 9494
+    evento #220 · 2026-12-01 22:50:02 · marketing.message.received · estado sent · intentos 1 · mensaje 9496
+[3] acciones de ULTRON: 4
+
+================ acción #9286 · inbound_skipped · 2026-12-01 22:49:02 UTC · estado skipped ================
+ENTRANTE: -
+SALIENTE (0 car.; medida sin URL: 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida: -   · observada: -  flujo - ejecución -
+  claves de metadata: reason
+
+================ acción #9287 · reply · 2026-12-01 22:49:14 UTC · estado executed ================
+ENTRANTE: ¿Qué incluye el Plan Mensual?
+SALIENTE (181 car.; medida sin URL: 181): Le confirmo que el Plan Mensual incluye acceso ilimitado al gimnasio durante 30 días para que entrene cuando quiera. ¿Le gustaría que le cuente cómo iniciar su proceso con nosotros?
+  intent = "general_info"
+  origin = "ultron"
+  source = "external_draft"
+  tools_requested = []
+  risk_flags = []
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":181,"cap":200,"from":181,"action":"fit","dropped":0}
+  novelty_max_similarity = 0.51
+  regeneration = {"checks":1,"drafts":1,"critics":1,"rewrites":[],"consistent":true,"check_errors":0}
+  studio = {"seq":7,"part":"canary","state":"applied","reason":null,"version":"d11d7485-29aa-464a-a639-c…"}
+  studio_prompts: state=applied · ofrecida: studio d11d7485 863bc1f6 · observada: studio 863bc1f6 flujo S3 ejecución 1204015
+  CRITIC: verdict=pass · score=0.95 · attempt=1 · hard_fail=null · issues=[]
+  claves de metadata: critic,intent,length,origin,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,recommended_plan_id,reference_resolution,novelty_max_similarity,commercial_delivery_context,commercial_delivery_receipt
+
+================ acción #9288 · inbound_skipped · 2026-12-01 22:50:02 UTC · estado skipped ================
+ENTRANTE: -
+SALIENTE (0 car.; medida sin URL: 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida: -   · observada: -  flujo - ejecución -
+  claves de metadata: reason
+
+================ acción #9289 · reply · 2026-12-01 22:50:21 UTC · estado executed ================
+ENTRANTE: ¿Cómo hago para empezar?
+SALIENTE (172 car.; medida sin URL: 172): Para empezar con el Plan Mensual, debe elegir su forma de pago y hacer el pago en el gimnasio o desde la app Iron Body Workout. ¿Le interesa que le explique cómo continuar?
+  intent = "general_info"
+  origin = "ultron"
+  source = "external_draft"
+  tools_requested = []
+  risk_flags = []
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":172,"cap":200,"from":172,"action":"fit","dropped":0}
+  novelty_max_similarity = 0.05
+  regeneration = {"checks":2,"drafts":2,"critics":1,"rewrites":[{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]}],"consistent":true,"check_errors":0}
+  studio = {"seq":7,"part":"canary","state":"applied","reason":null,"version":"d11d7485-29aa-464a-a639-c…"}
+  studio_prompts: state=applied · ofrecida: studio d11d7485 863bc1f6 · observada: studio 863bc1f6 flujo S3 ejecución 1204016
+  CRITIC: verdict=pass · score=0.9 · attempt=2 · hard_fail=null · issues=[]
+  claves de metadata: critic,intent,length,origin,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,recommended_plan_id,reference_resolution,novelty_max_similarity,commercial_delivery_context,commercial_delivery_receipt
+FIN (solo lectura)

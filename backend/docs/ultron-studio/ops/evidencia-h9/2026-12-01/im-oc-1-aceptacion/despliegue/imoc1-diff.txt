@@ -1,0 +1,9 @@
+backend/app/Services/Marketing/Ultron/CriticContract.php
+backend/app/Services/Marketing/Ultron/UltronCommitService.php
+backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+backend/docs/ultron-studio/plans/informes-h9/im-oc-1-correccion-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h9/im-oc-1-correccion-1-manifiesto-autorizado.json
+backend/docs/ultron-studio/plans/informes-h9/oc-despliegue-y-aceptacion-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h9/oc-despliegue-y-aceptacion-1-manifiesto-autorizado.json
+backend/tests/Feature/Marketing/CriticStyleOnlyOverrideTest.php

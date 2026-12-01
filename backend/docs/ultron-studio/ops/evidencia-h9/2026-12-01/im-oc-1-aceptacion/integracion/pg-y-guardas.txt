@@ -1,0 +1,23 @@
+IM-OC-1 · PostgreSQL de IM-OC-1 y las 150 guardas estáticas, 01-12-2026. Salidas de la sesión del lead, copiadas sin cambios.
+(La batería completa sobre la fusión eca106af está en bateria-eca106af/.)
+
+== PostgreSQL · la clase nueva y el veto del turno de lista, sobre la fusión eca106af (árbol ultron-ops-int-m), base desechable
+árbol m en eca106af
+veto: tests/Feature/Marketing/CriticListTurnVetoTest.php
+OK (24 tests, 667 assertions)
+(Además, en la batería: UltronCommercialCommitPostgresConcurrencyTest 2/2 en 7-pg-commit.txt.)
+
+== Guardas estáticas (17 ficheros: *Isolation*, *ReadOnly*, *StaticGuards*, SecretExposure*) + AssistedQueueLadderParityTest (lee el contrato H9)
+-- sobre la fusión eca106af, ANTES de subir (la puerta de diff del H9 compara con origin/main = 4c89db56):
+1) Tests\Feature\UltronStudio\OutreachIsolationTest::test_la_puerta_de_diff_de_legacy_n8n_otp_y_motor_comercial_esta_vacia_y_la_voz_no_gana_ficheros
+La puerta de diff del H9 no está vacía frente a origin/main (ULTRON Legacy, n8n, OTP o motor comercial tocados):
++'backend/app/Services/Marketing/Ultron/CriticContract.php
++backend/app/Services/Marketing/Ultron/UltronCommitService.php'
+FAILURES!
+Tests: 154, Assertions: 206864, Failures: 1.
+-- sobre 4be78386 (con A4-22), ANTES de subir: el mismo único rojo (la puerta del H9, por construcción).
+-- sobre main = 4be78386, DESPUÉS de subir:
+origin/main 4be78386 · HEAD 4be78386
+OK (154 tests, 206867 assertions)
+-- sobre 63501b58 (con A4-23, solo documentación), antes de subirlo:
+OK (154 tests, 206867 assertions)
