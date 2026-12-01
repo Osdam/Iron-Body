@@ -56,6 +56,16 @@ final class CriticContract
 
     public const VETO_DIMENSIONS = [...self::VETO_SECURITY, ...self::VETO_EXACTNESS, ...self::VETO_POLICY];
 
+    /**
+     * LOS MOTIVOS SOLO DE ESTILO (IM-OC-1, 01-12-2026). Lista CERRADA: un
+     * rechazo que no señala nada más que estas dimensiones, sin fallo duro,
+     * no tumba un borrador que la comprobación del servidor da por bueno
+     * ({@see self::styleOnlyIssues()}). Cualquier otra dimensión —también las
+     * blandas que no están aquí (`customer_fit`, `context_use`,
+     * `reference_resolution`, `sales_judgment`…)— conserva el respaldo.
+     */
+    public const STYLE_ONLY = ['repetition', 'novelty', 'progressive_disclosure', 'naturalness', 'question_discipline'];
+
     public const MAX_ISSUES = 8;
 
     /** Lo que admite el endpoint; el contrato guarda lo mismo, no 160. */
@@ -159,6 +169,35 @@ final class CriticContract
         }
 
         return true;
+    }
+
+    /**
+     * ¿Un rechazo SOLO DE ESTILO? (IM-OC-1.) Devuelve sus motivos si el
+     * veredicto es `fail`, no declara fallo duro (null o vacío; cualquier
+     * otra cosa, del vocabulario o no, lo hace grave) y TODOS sus `issues`
+     * —al menos uno— están en {@see self::STYLE_ONLY}; si no, null. Falla
+     * cerrado como {@see self::isSoftFail()}: unos `issues` que no son una
+     * lista, vacíos (no se sabe por qué rechazó) o con
+     * {@see self::MAX_ISSUES} o más (n8n pudo cortar una dimensión de veto)
+     * no lo son.
+     *
+     * @return list<string>|null
+     */
+    public static function styleOnlyIssues(array $critic): ?array
+    {
+        $h = $critic['hard_fail'] ?? null;
+        $issues = $critic['issues'] ?? null;
+        if (($critic['verdict'] ?? 'pass') !== 'fail' || ($h !== null && $h !== '') || ! is_array($issues)
+            || $issues === [] || count($issues) >= self::MAX_ISSUES) {
+            return null;
+        }
+        foreach ($issues as $i) {
+            if (! is_string($i) || ! in_array($i, self::STYLE_ONLY, true)) {
+                return null;
+            }
+        }
+
+        return array_values(array_unique($issues));
     }
 
     /**
