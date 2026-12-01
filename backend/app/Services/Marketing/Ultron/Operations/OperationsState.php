@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketing\Ultron\Operations;
 
+use App\Models\Admin;
 use App\Models\Incident;
 use App\Models\MarketingAgentSetting;
 use App\Models\UltronAbort;
@@ -11,6 +12,7 @@ use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Observability\ChannelLog;
+use App\Support\Access\CrmPermission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -21,7 +23,8 @@ use Throwable;
  *  - Modos: `off` es la pausa de Mercadeo ({@see MarketingAgentSwitch::set()}, con su auditoría); `canary` quita la
  *    pausa y deja `scope=canary` y `general_activated_at=null`. Bajar el alcance nunca se bloquea.
  *  - El General solo con una aprobación `mode_general` (cuatro ojos, lista previa en verde al pedir Y al aprobar).
- *    Reanudarlo tras una pausa exige `ultron.mode_general` y la lista en verde (`mode=general`, solo para reanudar).
+ *    Aprobar no quita una pausa. Reanudarlo tras una pausa exige `ultron.mode_general` y la lista en verde
+ *    (`mode=general`, solo para reanudar). Con el General activo, sus límites solo se aprietan.
  *  - Ajustes con versión optimista (`operations_version`): 409 si no coincide.
  *  - El freno: echarlo es inmediato; soltarlo es una aprobación `brake_release` (pide una persona, decide OTRA, con
  *    nota) y se niega (409) si el vigía ve huérfanos en su ventana. Las aprobaciones caducan a las 24 horas.
@@ -160,7 +163,7 @@ class OperationsState
      * @param  array<string, mixed>  $fields  ya validados (rangos del §6.5)
      * @return array{changed:bool}
      *
-     * @throws OperationsException 409 `version_conflict` | `general_requires_limits`
+     * @throws OperationsException 409 `version_conflict` | `general_requires_limits` | `general_limits_require_approval`
      */
     public function updateSettings(OperationsActor $actor, int $expectedVersion, string $reason, array $fields): array
     {
@@ -202,17 +205,15 @@ class OperationsState
                         throw OperationsException::conflict('general_requires_limits', 'Con el modo General activo, el presupuesto y los umbrales no se pueden vaciar. Baja antes a Canarios.');
                     }
                 }
-                // El General se aprobó a cuatro ojos con estos límites: AFLOJARLOS (más presupuesto, umbrales más
-                // altos, una ventana de antigüedad más larga o menos cortesía humana) exige la llave del General.
+                // El General se aprobó a cuatro ojos con ESTOS límites: aflojarlos (más presupuesto, umbrales más
+                // altos, una ventana de antigüedad más larga o menos cortesía humana) sería cambiar lo aprobado sin
+                // otra persona, así que no lo abre ninguna llave: se baja a Canarios y se pide el General otra vez.
                 // Apretarlos es la dirección segura y basta con gestionar.
                 $aflojados = self::loosenedGeneralLimits($cambios);
-                if ($aflojados !== [] && ! $actor->can('ultron.mode_general')) {
-                    throw new OperationsException(
-                        'Con el modo General activo, aflojar sus límites exige la llave del modo General. Apretarlos sí se puede.',
-                        'forbidden',
-                        403,
-                        ['required_permission' => 'ultron.mode_general', 'loosened' => $aflojados],
-                    );
+                if ($aflojados !== []) {
+                    throw OperationsException::conflict('general_limits_require_approval',
+                        'Con el modo General activo, sus límites solo se pueden apretar. Para aflojarlos, baja a Canarios y pide de nuevo el General.',
+                        ['loosened' => $aflojados]);
                 }
             }
 
@@ -431,11 +432,19 @@ class OperationsState
             }
         }
 
-        return DB::transaction(function () use ($actor, $aprobacion, $decision, $note, $esGeneral): UltronOperationApproval {
+        $decidida = DB::transaction(function () use ($actor, $aprobacion, $decision, $note, $esGeneral): UltronOperationApproval|string {
             $fila = $this->lockedRow();
             $viva = UltronOperationApproval::query()->whereKey($aprobacion->id)->lockForUpdate()->firstOrFail();
             if ($viva->status !== UltronOperationApproval::STATUS_PENDING) {
                 throw OperationsException::conflict('approval_not_pending', 'Esta petición ya no está pendiente.', ['status' => (string) $viva->status]);
+            }
+            // La caducidad, otra vez con la fila bloqueada: entre `expireStale()` y este cerrojo pasa tiempo (la lista
+            // previa, los huérfanos). Caduca AQUÍ y se confirma (por eso se devuelve el motivo en vez de lanzar: lanzar
+            // desharía también la caducidad); el 409 sale después de confirmar.
+            if ($viva->expires_at !== null && $viva->expires_at->isPast()) {
+                $this->markExpired($viva, 'expired_ttl');
+
+                return 'expired_ttl';
             }
             // Con la fila de ajustes bloqueada: lo que se aprueba es exactamente lo que se pidió.
             if ($decision === 'approve' && ($obsoleta = $this->staleReason($viva)) !== null) {
@@ -460,10 +469,10 @@ class OperationsState
             }
 
             if ($esGeneral) {
-                if ($fila->paused) {
-                    $this->agentSwitch->set(false, $actor->request, fromOperations: true);
-                    $fila->refresh();
-                }
+                // Aprobar NUNCA quita una pausa: la pausa la puso alguien por un motivo que esta aprobación no revisó.
+                // Si está en pausa, el General queda activado y en pausa; se reanuda con `mode=general` (su llave y la
+                // lista en verde).
+                $enPausa = (bool) $fila->paused;
                 $fila->forceFill([
                     'scope' => MarketingAgentSetting::SCOPE_GENERAL,
                     'general_activated_at' => now(),
@@ -472,9 +481,10 @@ class OperationsState
                 ])->save();
                 $this->bump($fila);
                 $this->event('general.approved', $actor, $note, ['approval_uuid' => (string) $viva->uuid]);
-                $this->event('general.activated', $actor, $note, ['approval_uuid' => (string) $viva->uuid, 'evidence_hash' => (string) $viva->evidence_hash]);
-                $actor->audit('Aprobó y activó el modo General de ULTRON', 'ultron_operation_approval', (string) $viva->uuid, 'general.activated',
-                    [['field' => 'modo', 'from' => 'canary', 'to' => 'general']]);
+                $this->event('general.activated', $actor, $note, ['approval_uuid' => (string) $viva->uuid, 'evidence_hash' => (string) $viva->evidence_hash, 'paused' => $enPausa]);
+                $actor->audit($enPausa ? 'Aprobó y activó el modo General de ULTRON (sigue en pausa)' : 'Aprobó y activó el modo General de ULTRON',
+                    'ultron_operation_approval', (string) $viva->uuid, 'general.activated',
+                    [['field' => 'modo', 'from' => 'canary', 'to' => 'general']], ['paused' => $enPausa]);
             } else {
                 $soltada = $this->latch->release($actor->name, mb_substr($note, 0, 500));
                 $this->bump($fila);
@@ -485,6 +495,13 @@ class OperationsState
 
             return $viva;
         });
+
+        if (is_string($decidida)) {
+            throw OperationsException::conflict('approval_expired', 'Esta petición caducó o ya no corresponde al estado actual: hay que pedirla otra vez.',
+                ['status' => UltronOperationApproval::STATUS_EXPIRED, 'reason' => $decidida]);
+        }
+
+        return $decidida;
     }
 
     /** Cancelar: solo quien pidió, solo si sigue pendiente. */
@@ -526,11 +543,19 @@ class OperationsState
     }
 
     /**
-     * ¿La petición pendiente sigue hablando del estado actual? `stale_brake`: el freno echado no es el que se pidió
-     * soltar (o ya no hay ninguno). `stale_params`: los parámetros del General no son los de la petición.
+     * ¿La petición pendiente sigue hablando del estado actual? `stale_requester`: quien la pidió ya no está activo o
+     * perdió la llave de su clase (los cuatro ojos son DOS personas con la llave, también al decidir).
+     * `stale_brake`: el freno echado no es el que se pidió soltar (o ya no hay ninguno). `stale_params`: los
+     * parámetros del General no son los de la petición.
      */
     private function staleReason(UltronOperationApproval $aprobacion): ?string
     {
+        $llave = $aprobacion->kind === UltronOperationApproval::KIND_MODE_GENERAL ? 'ultron.mode_general' : 'ultron.brake_release';
+        $quienPidio = Admin::query()->find((int) $aprobacion->requested_by_admin_id);
+        // `forAdmin()` ya no da ninguna llave a una cuenta inactiva; sin cuenta (borrada), tampoco hay a quién atribuirla.
+        if ($quienPidio === null || ! CrmPermission::allows($quienPidio, $llave)) {
+            return 'stale_requester';
+        }
         if ($aprobacion->kind === UltronOperationApproval::KIND_BRAKE_RELEASE) {
             $actual = $this->latch->current();
             $pedida = (int) ($aprobacion->evidence['abort_id'] ?? 0);
@@ -550,11 +575,17 @@ class OperationsState
             if ($viva === null || $viva->status !== UltronOperationApproval::STATUS_PENDING) {
                 return 0;
             }
-            $viva->forceFill(['status' => UltronOperationApproval::STATUS_EXPIRED, 'decision_note' => $motivo])->save();
-            $this->event('approval.expired', OperationsActor::system('ultron:operations'), $motivo, ['approval_uuid' => (string) $viva->uuid, 'kind' => (string) $viva->kind]);
+            $this->markExpired($viva, $motivo);
 
             return 1;
         });
+    }
+
+    /** La caducidad de una pendiente YA bloqueada por quien llama, con su evento y su motivo. */
+    private function markExpired(UltronOperationApproval $viva, string $motivo): void
+    {
+        $viva->forceFill(['status' => UltronOperationApproval::STATUS_EXPIRED, 'decision_note' => $motivo])->save();
+        $this->event('approval.expired', OperationsActor::system('ultron:operations'), $motivo, ['approval_uuid' => (string) $viva->uuid, 'kind' => (string) $viva->kind]);
     }
 
     // ── Declaraciones del General ───────────────────────────────────────────

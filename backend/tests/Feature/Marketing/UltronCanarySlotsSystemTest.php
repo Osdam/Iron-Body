@@ -309,6 +309,44 @@ class UltronCanarySlotsSystemTest extends TestCase
         $this->assertTrue(app(UltronScope::class)->authorizes($sana->id)->allowed);
     }
 
+    /**
+     * Ronda F1 (R3): una plaza que suspendió el vigía no se reanuda mientras él siga viendo huérfanos de ESA
+     * conversación en su ventana (409 `orphans_in_window`): en su pasada siguiente la volvería a suspender. Contestado
+     * el turno por una persona, sí. Una suspensión manual no depende del vigía.
+     */
+    public function test_una_plaza_suspendida_por_el_vigia_no_se_reanuda_con_huerfanos_de_su_conversacion(): void
+    {
+        $muda = $this->conversacion('3000000181');
+        $otra = $this->conversacion('3000000182');
+        $plaza = $this->plaza($muda, 1);
+        $manual = $this->plaza($otra, 2);
+        $m = $this->entrante($muda, 'hola', 60);
+        $this->evento($muda, $m);
+        $this->artisan('ultron:turn-watchdog')->run();
+        $this->assertSame('silent_turn', $plaza->fresh()->suspend_reason);
+
+        $persona = Admin::create(['name' => 'Operadora', 'email' => 'operadora-'.uniqid().'@ironbody.test', 'password' => 'secret-password',
+            'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
+        $cabeceras = $this->actingAsAdmin($persona);
+        $accion = fn (UltronCanarySlot $p, string $que) => $this->postJson('/api/admin/ultron/operations/slots/'.$p->uuid.'/'.$que,
+            ['reason' => 'Revisado por operación', 'client_request_id' => (string) Str::uuid()], $cabeceras);
+
+        $accion($plaza, 'resume')->assertStatus(409)->assertJsonPath('code', 'orphans_in_window')
+            ->assertJsonPath('details.orphans', 1)->assertJsonPath('details.message_ids', [$m->id]);
+        $this->assertSame('silent_turn', $plaza->fresh()->suspend_reason, 'sigue suspendida');
+        $this->assertSame(0, UltronOperationEvent::where('event', 'slot.resumed')->count());
+
+        // El huérfano es de OTRA conversación: la suspensión manual de esta se reanuda sin mirar al vigía.
+        $accion($manual, 'suspend')->assertOk()->assertJsonPath('data.suspend_reason', 'manual');
+        $accion($manual, 'resume')->assertOk()->assertJsonPath('data.status', 'active');
+
+        // Una persona contesta el turno: ya no es huérfano y la plaza se reanuda.
+        MarketingMessage::create(['conversation_id' => $muda->id, 'direction' => 'outbound', 'sender_type' => 'human',
+            'body' => 'Hola, te ayudo yo', 'status' => 'sent']);
+        $accion($plaza, 'resume')->assertOk()->assertJsonPath('changed', true)->assertJsonPath('data.status', 'active');
+        $this->assertNull($plaza->fresh()->suspended_at);
+    }
+
     public function test_dos_fallos_independientes_en_30_minutos_frenan_y_separados_no(): void
     {
         $a = $this->conversacion('3000000181');

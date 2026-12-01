@@ -5,11 +5,11 @@ namespace App\Services\Marketing\Ultron\Operations;
 use App\Models\MarketingAgentSetting;
 use App\Models\MarketingAiAction;
 use App\Models\MarketingConversation;
+use App\Models\UltronAbort;
 use App\Models\UltronCanarySlot;
 use App\Models\UltronOperationApproval;
 use App\Models\UltronOperationEvent;
 use App\Services\Marketing\Ultron\ScopeDecision;
-use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Observability\ChannelLog;
@@ -33,12 +33,18 @@ class OperationsReadModel
 
     public const CANDIDATES_LIMIT = 20;
 
+    /** Los tipos de búsqueda de candidatas ({@see candidateSearchType()}): lo único que se registra de una búsqueda. */
+    public const SEARCH_ID = 'id';
+
+    public const SEARCH_LAST4 = 'last4';
+
+    public const SEARCH_NAME = 'name';
+
     /** «Por vencer»: menos de una hora para su liberación por inactividad. */
     public const EXPIRING_SOON_MINUTES = 60;
 
     public function __construct(
         private readonly UltronScope $scope,
-        private readonly UltronAbortLatch $latch,
         private readonly SilentTurns $silentTurns,
         private readonly OperationsMetrics $metrics,
         private readonly CanarySlots $slots,
@@ -117,7 +123,10 @@ class OperationsReadModel
      */
     private function brake(OperationsActor $actor): array
     {
-        $parada = $this->latch->current();
+        // A la tabla y no por `UltronAbortLatch::current()`, que se traga el fallo de lectura y devuelve null: aquí eso
+        // se enseñaría como «suelto». Si no se puede leer, que falle: `safe()` lo lleva a `health.unavailable` con
+        // `engaged: null`. (Las puertas preguntan a `engaged()`, que con el mismo fallo da «echado».)
+        $parada = UltronAbort::open()->latest('id')->first();
         $pendiente = UltronOperationApproval::query()
             ->where('kind', UltronOperationApproval::KIND_BRAKE_RELEASE)
             ->where('status', UltronOperationApproval::STATUS_PENDING)
@@ -356,28 +365,47 @@ class OperationsReadModel
 
     // ── §6.3 ────────────────────────────────────────────────────────────────
 
+    /**
+     * El TIPO de una búsqueda de candidatas, o null si no vale (el controlador responde 422): `last4` (EXACTAMENTE 4
+     * cifras: las 4 últimas del teléfono, o un id), `id` (solo cifras) o `name` (letras con espacios, apóstrofos,
+     * guiones o puntos, y al menos 3 letras). Nada más: ni teléfonos con prefijo, ni comodines, ni sueltos de 1–2 letras.
+     */
+    public static function candidateSearchType(string $q): ?string
+    {
+        $q = trim($q);
+        if (preg_match('/^\d{4}$/D', $q) === 1) {
+            return self::SEARCH_LAST4;
+        }
+        if (preg_match('/^\d{1,18}$/D', $q) === 1) {
+            return self::SEARCH_ID;
+        }
+        if (preg_match('/^[\p{L}\p{M}][\p{L}\p{M}\s\'.\-]*$/uD', $q) === 1 && preg_match_all('/\p{L}/u', $q) >= 3) {
+            return self::SEARCH_NAME;
+        }
+
+        return null;
+    }
+
     /** @return list<array<string,mixed>> */
     public function candidates(string $q): array
     {
         $q = trim($q);
-        if ($q === '') {
+        $tipo = self::candidateSearchType($q);
+        if ($tipo === null) {
             return [];
         }
         $query = MarketingConversation::query()->with('lead')->where('channel', 'whatsapp');
-        if (ctype_digit($q)) {
-            $query->where(function ($w) use ($q) {
+        if ($tipo === self::SEARCH_NAME) {
+            $nombre = str_replace(['%', '_', '\\'], '', mb_substr($q, 0, 60));
+            $operador = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->whereHas('lead', fn ($l) => $l->where('name', $operador, '%'.$nombre.'%'));
+        } else {
+            $query->where(function ($w) use ($q, $tipo) {
                 $w->where('id', (int) $q);
-                if (strlen($q) === 4) {
+                if ($tipo === self::SEARCH_LAST4) {
                     $w->orWhereHas('lead', fn ($l) => $l->where('phone', 'like', '%'.$q));
                 }
             });
-        } else {
-            $nombre = str_replace(['%', '_', '\\'], '', mb_substr($q, 0, 60));
-            if (mb_strlen($nombre) < 2) {
-                return [];
-            }
-            $operador = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
-            $query->whereHas('lead', fn ($l) => $l->where('name', $operador, '%'.$nombre.'%'));
         }
         $conversaciones = $query->orderByDesc('last_inbound_at')->orderByDesc('id')->limit(self::CANDIDATES_LIMIT)->get();
         if ($conversaciones->isEmpty()) {
@@ -488,9 +516,16 @@ class OperationsReadModel
 
     // ── Utilidades ──────────────────────────────────────────────────────────
 
-    /** «Alejandro Casas Pinto» → «Alejandro C.». Nunca el nombre completo ni el teléfono. */
+    /**
+     * «Alejandro Casas Pinto» → «Alejandro C.». Nunca el nombre completo ni el teléfono: un nombre de perfil con 5
+     * cifras o más seguidas (también separadas por espacios, puntos, guiones, paréntesis o «+», como se escribe un
+     * teléfono) no se enseña: null.
+     */
     public static function leadName(?string $nombre): ?string
     {
+        if (preg_match('/\p{Nd}(?:[\s().+\-]*\p{Nd}){4,}/u', (string) $nombre) === 1) {
+            return null;
+        }
         $partes = preg_split('/\s+/u', trim((string) $nombre), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         if ($partes === []) {
             return null;

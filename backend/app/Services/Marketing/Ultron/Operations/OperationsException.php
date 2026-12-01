@@ -2,7 +2,10 @@
 
 namespace App\Services\Marketing\Ultron\Operations;
 
+use App\Services\Observability\ChannelLog;
+use App\Support\Access\AdminActor;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use RuntimeException;
 
 /**
@@ -15,6 +18,9 @@ use RuntimeException;
  */
 class OperationsException extends RuntimeException
 {
+    /** Las negativas (403) de una PERSONA que dejan rastro en el log (`person_required` no tiene persona a quien atribuirla). */
+    public const LOGGED_DENIALS = ['forbidden', 'four_eyes_required', 'not_requester'];
+
     /** @param  array<string, mixed>|null  $details */
     public function __construct(
         string $message,
@@ -25,9 +31,26 @@ class OperationsException extends RuntimeException
         parent::__construct($message);
     }
 
-    /** Un rechazo del dominio es una respuesta prevista, no un fallo del servidor: no va al log de errores. */
-    public function report(): bool
+    /**
+     * Un rechazo del dominio es una respuesta prevista, no un fallo del servidor: no va al log de errores. Las
+     * NEGATIVAS de permiso sí son una señal de seguridad (alguien intentó lo que su llave o los cuatro ojos no le
+     * dejan): dejan un aviso con la persona, el código y la acción (el método de la ruta). Nunca el motivo ni la nota
+     * que escribió, ni nada de la petición.
+     *
+     * Laravel lo llama al convertir la excepción en respuesta, con la petición inyectada; si devuelve algo distinto
+     * de false, no la registra además como error.
+     */
+    public function report(Request $request): bool
     {
+        if ($this->status === 403 && in_array($this->errorCode, self::LOGGED_DENIALS, true)) {
+            ChannelLog::warning('ultron.operations.denied', [
+                'admin_id' => AdminActor::id($request),
+                'code' => $this->errorCode,
+                'action' => $request->route()?->getActionMethod(),
+                'required_permission' => $this->details['required_permission'] ?? null,
+            ]);
+        }
+
         return $this->status < 500;
     }
 
