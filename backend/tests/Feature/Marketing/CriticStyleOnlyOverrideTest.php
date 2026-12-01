@@ -11,8 +11,10 @@ use App\Models\Plan;
 use App\Services\Marketing\CommercialPhaseMachine as P;
 use App\Services\Marketing\OutboundContentGuard;
 use App\Services\Marketing\SalesIntents;
+use App\Services\Marketing\Ultron\ConversationMemoryService;
 use App\Services\Marketing\Ultron\CriticContract;
 use App\Services\Marketing\Ultron\NoveltyGuard;
+use App\Services\Marketing\Ultron\ReferenceResolver;
 use App\Services\Marketing\Ultron\UltronFormalReplies;
 use App\Services\Marketing\Ultron\UltronReplyOrigin as Origin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -483,6 +485,10 @@ class CriticStyleOnlyOverrideTest extends TestCase
     {
         $this->historia0410();
         Carbon::setTestNow(Carbon::parse('2026-12-01 18:10:00', 'UTC'));
+        // Antes del turno HAY un plan en foco: la referencia de «¿Qué ofrece…?» resuelve al Plan Mensual (lo que I2 ya no usa).
+        $memoria = app(ConversationMemoryService::class);
+        $foco = app(ReferenceResolver::class)->resolve('¿Qué ofrece el gimnasio?', $memoria->load($this->conversation->fresh()), $memoria->sellablePlansForMemory());
+        $this->assertSame([ReferenceResolver::MORE_INFO, 4], [$foco['type'], $foco['plan_id']], 'el Plan Mensual está en foco');
         [$m, $token] = $this->turno('¿Qué ofrece el gimnasio?', true);
         $this->commit($m, $token, 'Con gusto te cuento de todo. ¿Quieres saber algo más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
 
@@ -498,6 +504,27 @@ class CriticStyleOnlyOverrideTest extends TestCase
 
         $sale = (string) $this->ultimoSaliente()?->body;
         $this->assertStringNotContainsString('El pago lo hace', $sale, 'no es el texto de pago');
+        $this->assertSame(self::FICHA, $sale, 'la ficha, como hoy');
+    }
+
+    public function test_4g_un_plan_que_la_persona_rechaza_no_se_cita_en_el_respaldo(): void
+    {
+        [$m, $token] = $this->turno('No me interesa el Plan Mensual, ¿qué otra opción tienen?', true);
+        $this->commit($m, $token, 'Con gusto te cuento de todo. ¿Quieres saber algo más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
+
+        $sale = (string) $this->ultimoSaliente()?->body;
+        $this->assertStringNotContainsString('$80.000', $sale, "no sale el precio del plan rechazado\n{$sale}");
+        $this->assertStringNotContainsString('Plan Mensual (un mes) cuesta', $sale, "ni su dato\n{$sale}");
+        $this->assertSame(self::FICHA, $sale, 'la ficha, como hoy');
+    }
+
+    public function test_4h_como_hago_sin_intencion_de_empezar_no_es_como_empezar(): void
+    {
+        [$m, $token] = $this->turno('¿Cómo hago para cancelar?', true);
+        $this->commit($m, $token, 'Con gusto te cuento de todo. ¿Quieres saber algo más?', ['issues' => ['factuality']] + self::REVISOR_PLAN)->assertOk();
+
+        $sale = (string) $this->ultimoSaliente()?->body;
+        $this->assertStringNotContainsString('El pago lo hace', $sale, "no es el texto de pago\n{$sale}");
         $this->assertSame(self::FICHA, $sale, 'la ficha, como hoy');
     }
 

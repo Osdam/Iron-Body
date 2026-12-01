@@ -6018,12 +6018,12 @@ class UltronCommitService
         }
         /*
          * IM-OC-1 (b): con la versión del Studio, a quien pregunta cómo empezar
-         * (la regla estricta del resolutor, `HOW_TO_START`), el proceso comercial que ya
+         * (la regla estricta del resolutor y una intención de empezar), el proceso comercial que ya
          * está escrito y aprobado de usted ({@see SalesConversationReplyService::paymentPendingReply()}:
          * la app, el pago y el gimnasio); no la ficha. Pasa por la medida y el
          * guard de {@see safeFallback()} como cualquier otro.
          */
-        if ($studio && $intent === SalesIntents::GENERAL_INFO && ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START) {
+        if ($studio && $intent === SalesIntents::GENERAL_INFO && self::esComoEmpezar($inbound, $resolucion)) {
             return UltronFormalReplies::segun($tono, $this->replies->paymentPendingReply());
         }
         if ($intent === SalesIntents::GENERAL_INFO) {
@@ -6034,12 +6034,37 @@ class UltronCommitService
     }
 
     /**
+     * ¿El entrante pregunta cómo EMPEZAR? La regla estricta del resolutor
+     * ({@see ReferenceResolver::HOW_TO_START}, con su negación) y, además,
+     * una intención de empezar ({@see self::INTENCION_DE_EMPEZAR}): «¿Cómo
+     * hago para cancelar?» es `how_to_start` para el resolutor y no pide el
+     * proceso de inscripción. Solo para este respaldo: `HOW_TO_START` no cambia.
+     */
+    private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound): bool
+    {
+        $resolucion = $this->references->resolve($inbound, $this->memoryService->load($conversation), $this->memoryService->sellablePlansForMemory());
+
+        return self::esComoEmpezar($inbound, $resolucion);
+    }
+
+    /** Empezar, comenzar, iniciar, inscribirse, afiliarse, matricularse, unirse, arrancar o anotarse (sin tildes, como `normalize()`). */
+    private const INTENCION_DE_EMPEZAR = '/\b(empez|empiez|empec|comenz|comienz|comenc|inici|inscrib|inscripc|afili|matricul|unirme|unirse|me uno|arranc|anotarme|me anoto)/u';
+
+    /** @param array<string,mixed> $resolucion la del resolutor sobre este entrante */
+    private static function esComoEmpezar(string $inbound, array $resolucion): bool
+    {
+        return ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START
+            && preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1;
+    }
+
+    /**
      * EL DATO DE UN PLAN CONCRETO (IM-OC-1 (a)), con la forma del respaldo de
      * precios ({@see respaldoDePrecios()}) para que {@see safeFallback()} lo
      * trate igual: el guard sobre su ESQUELETO (con marcadores, sin cifras) y
      * la memoria de lo entregado. Solo si el ENTRANTE nombra exactamente UN
      * plan vendible ({@see CommercialTurnPolicy::plansNamedIn()}; nunca el
-     * plan en foco ni una referencia pendiente), y nunca en un turno de
+     * plan en foco ni una referencia pendiente) y es el que la política exige
+     * (`hard_required_plan`), sin rechazo ni veto; y nunca en un turno de
      * memoria ni con un fragmento de la visita a medias (esos tienen su
      * respaldo). Los beneficios, con el lector estricto del c9. Las piezas son las que
      * ya escribe el motor: el precio con dueño de la realineación, la duración
@@ -6049,14 +6074,6 @@ class UltronCommitService
      *
      * @return array{texto:string,esqueleto:string,planes:array<int,string>,desde:int,soltadas:int,tope_de_lista:bool}|null
      */
-    /** ¿El entrante pregunta cómo empezar? La regla ESTRICTA del resolutor ({@see ReferenceResolver::HOW_TO_START}), con su negación. */
-    private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound): bool
-    {
-        $resolucion = $this->references->resolve($inbound, $this->memoryService->load($conversation), $this->memoryService->sellablePlansForMemory());
-
-        return ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START;
-    }
-
     private function respaldoDeUnPlan(MarketingConversation $conversation, string $inbound, ?int $tope, ?string $tono): ?array
     {
         $planes = $this->knowledge->activePlans();
@@ -6071,7 +6088,13 @@ class UltronCommitService
         if (($politica['goal_takes_turn'] ?? false) === true && self::esFragmentoDeLaVisita($inbound)) {
             return null;
         }
-        $plan = Plan::query()->sellable()->find((int) $nombrados[0]);
+        // Ni un plan que la persona RECHAZA («No me interesa el Plan Mensual…»): el nombrado tiene que ser el que la política exige, sin rechazo ni veto.
+        $id = (int) $nombrados[0];
+        if (($politica['hard_required_plan'] ?? null) !== $id
+            || in_array($id, array_map('intval', [...(array) ($politica['rejected_plan_ids'] ?? []), ...(array) ($politica['forbidden_plan_ids'] ?? [])]), true)) {
+            return null;
+        }
+        $plan = Plan::query()->sellable()->find($id);
         $nombre = $plan === null ? '' : UltronPlansOverview::withoutControls(trim((string) $plan->name));
         if ($plan === null || $nombre === '') {
             return null;
