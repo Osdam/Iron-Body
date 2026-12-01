@@ -7,6 +7,7 @@ use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\Plan;
+use App\Models\UltronCanarySlot;
 use App\Services\Marketing\Ultron\UltronDecideToken;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +73,11 @@ class UltronCommercialCommitPostgresConcurrencyTest extends TestCase
             'sender_type' => 'lead', 'body' => '¿Qué planes tienen?', 'meta_message_id' => 'wamid.root.synthetic.'.$number]);
         // Each isolated fixture process has its own explicit approved canary.
         // This is not an assertion that production permits multiple canaries.
-        $this->ultronSoloCanaria($conversation->id);
+        // The scope now lives in the shared database: one canary slot per conversation, kept side by side.
+        DB::table('marketing_agent_settings')->where('id', 1)->update(['scope' => 'canary', 'general_activated_at' => null]);
+        UltronCanarySlot::query()->create(['uuid' => (string) Str::uuid(), 'slot_no' => $number, 'conversation_id' => $conversation->id,
+            'lead_id' => $lead->id, 'origin' => UltronCanarySlot::ORIGIN_MANUAL, 'pinned' => true, 'assigned_by_type' => 'system',
+            'assigned_at' => now(), 'reason' => 'prueba']);
         $decide = $this->postJson('/api/internal/marketing/ai/decide', ['conversation_id' => $conversation->id,
             'message_id' => $message->id, 'prompt_contract' => 'ultron-prompts/1', 'generation_contract' => 'ultron-list-turn/1'],
             ['Authorization' => 'Bearer synthetic-commit-worker-secret'])->assertOk()->json();

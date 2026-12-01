@@ -279,6 +279,8 @@ class ChaosCommercialTest extends ChaosTestCase
      */
     public function test_f642_el_takeover_humano_cancela_el_reintento_pendiente_de_la_ia(): void
     {
+        // El saliente es de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2). ULTRON encendido.
+        config()->set('marketing.ultron.enabled', true);
         config()->set('meta.enabled', true);
         config()->set('meta.access_token', 'chaos-token');
         config()->set('meta.app_secret', 'chaos-app-secret');

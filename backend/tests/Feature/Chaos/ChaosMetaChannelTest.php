@@ -30,6 +30,9 @@ class ChaosMetaChannelTest extends ChaosTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Los salientes de estas pruebas son de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2), y
+        // con el techo apagado no sale ninguno. ULTRON encendido; el alcance es el modo General de la batería.
+        config()->set('marketing.ultron.enabled', true);
 
         // Canal configurado para poder EJERCITAR el envío contra el doble. Ni
         // una petición sale de aquí: `preventStrayRequests` lo garantiza.
