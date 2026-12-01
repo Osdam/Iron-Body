@@ -146,6 +146,32 @@ class UltronOperationsApprovalsTest extends TestCase
         $this->assertSame(['brake.release_requested', 'brake.released'], UltronOperationEvent::orderBy('id')->pluck('event')->all());
     }
 
+    /**
+     * Contrato con el CRM (ajuste del lead, 01-12): `brake.pending_release` tiene EXACTAMENTE la forma y los valores
+     * de su elemento en `GET approvals` para la misma persona; el CRM decide con él (clase, estado, quién pidió).
+     */
+    public function test_la_peticion_pendiente_del_freno_tiene_la_forma_de_get_approvals(): void
+    {
+        $this->echarFreno();
+        $uuid = $this->pedir($this->ana, 'brake_release')->assertCreated()->json('data.uuid');
+
+        $deLaLista = $this->getJson(self::BASE.'/approvals', $this->actingAsAdmin($this->beto))->assertOk()->json('data.0');
+        $pendiente = $this->getJson(self::BASE, $this->actingAsAdmin($this->beto))->assertOk()->json('data.brake.pending_release');
+        $this->assertSame($deLaLista, $pendiente);
+        $this->assertSame(['uuid', 'kind', 'status', 'reason', 'requested_by', 'requested_at', 'expires_at', 'decided_by', 'decided_at',
+            'decision_note', 'evidence_hash', 'can_decide', 'can_cancel'], array_keys($pendiente));
+        $this->assertSame($uuid, $pendiente['uuid']);
+        $this->assertSame('brake_release', $pendiente['kind']);
+        $this->assertSame('pending', $pendiente['status']);
+        $this->assertSame(['admin_id' => $this->ana->id, 'name' => 'Ana'], $pendiente['requested_by']);
+        $this->assertTrue($pendiente['can_decide'], 'Beto puede decidir');
+        $this->assertFalse($pendiente['can_cancel']);
+
+        $deAna = $this->getJson(self::BASE, $this->actingAsAdmin($this->ana))->assertOk()->json('data.brake.pending_release');
+        $this->assertFalse($deAna['can_decide'], 'quien pidió no decide');
+        $this->assertTrue($deAna['can_cancel']);
+    }
+
     public function test_soltar_el_freno_se_niega_con_huerfanos_en_la_ventana_del_vigia(): void
     {
         $this->echarFreno();

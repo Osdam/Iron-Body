@@ -57,10 +57,9 @@ class CanaryAutoAdmission
         if (! $settings->canary_auto_assign) {
             return null;
         }
-        // Solo un entrante de la persona abre turno: lo demás no es una admisión ni un rechazo.
-        if ((string) $inbound->direction !== MarketingMessage::DIRECTION_INBOUND
-            || (string) $inbound->sender_type !== MarketingMessage::SENDER_LEAD
-            || (int) $inbound->conversation_id !== (int) $conversation->id) {
+        // Solo lo que el emisor convertiría en turno puede gastar una plaza: `admitsTurn()` corre ANTES de sus
+        // comprobaciones de forma. Lo demás no es una admisión ni un rechazo: null, sin evento.
+        if (! self::opensATurn($conversation, $inbound)) {
             return null;
         }
 
@@ -94,6 +93,26 @@ class CanaryAutoAdmission
         return $resultado['slot'];
     }
 
+    /**
+     * ¿Abriría este entrante un turno? Las comprobaciones de FORMA del emisor (`UltronEventEmitter`, tras la puerta de
+     * alcance): un entrante de la persona, de esta conversación, que no sea una reacción ni un tipo no soportado y
+     * con texto legible. La reacción se lee de lo que guardó la ingesta (`metadata.message_type` y `reaction`).
+     */
+    public static function opensATurn(MarketingConversation $conversation, MarketingMessage $inbound): bool
+    {
+        if ((string) $inbound->direction !== MarketingMessage::DIRECTION_INBOUND
+            || (string) $inbound->sender_type !== MarketingMessage::SENDER_LEAD
+            || (int) $inbound->conversation_id !== (int) $conversation->id) {
+            return false;
+        }
+        $meta = is_array($inbound->metadata) ? $inbound->metadata : [];
+        if (($meta['message_type'] ?? null) === 'reaction' || ! empty($meta['reaction']) || ! empty($meta['unsupported_message'])) {
+            return false;
+        }
+
+        return trim((string) $inbound->body) !== '';
+    }
+
     /** El motivo de rechazo previo a la reserva, o null si la conversación es admisible. */
     public function rejection(MarketingConversation $conversation, MarketingMessage $inbound, MarketingAgentSetting $settings): ?string
     {
@@ -104,7 +123,8 @@ class CanaryAutoAdmission
             return 'closed';
         }
         $lead = $conversation->lead;
-        if ($lead === null || (bool) $lead->do_not_contact) {
+        // El mismo criterio que el emisor: no contactar o un consentimiento negado.
+        if ($lead === null || ! $lead->canReplyReactively()) {
             return 'do_not_contact';
         }
         if (! (bool) $conversation->ai_enabled) {

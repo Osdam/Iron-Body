@@ -306,13 +306,24 @@ class UltronOperationsController extends Controller implements HasMiddleware
             'event' => $data['event'] ?? null,
             'conversation_id' => isset($data['conversation_id']) ? (int) $data['conversation_id'] : null,
             'from' => isset($data['from']) ? \Illuminate\Support\Carbon::parse((string) $data['from']) : null,
-            'to' => isset($data['to']) ? \Illuminate\Support\Carbon::parse((string) $data['to']) : null,
+            'to' => isset($data['to']) ? self::until((string) $data['to']) : null,
         ], (int) ($data['page'] ?? 1));
 
         return response()->json(['ok' => true, 'data' => $pagina['data'], 'meta' => $pagina['meta']]);
     }
 
     // ── Internos ────────────────────────────────────────────────────────────
+
+    /**
+     * El final del filtro `to`: una FECHA sola (`2026-12-01`) incluye ese día entero (hasta su último segundo); con
+     * hora, tal cual. `from` no lo necesita: una fecha sola ya es el principio del día.
+     */
+    private static function until(string $to): \Illuminate\Support\Carbon
+    {
+        $instante = \Illuminate\Support\Carbon::parse($to);
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/D', trim($to)) === 1 ? $instante->endOfDay() : $instante;
+    }
 
     private function viewer(Request $request): OperationsActor
     {

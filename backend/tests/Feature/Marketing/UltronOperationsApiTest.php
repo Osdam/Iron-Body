@@ -161,6 +161,49 @@ class UltronOperationsApiTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $lista->json('data.hash'));
     }
 
+    /** Ajuste del lead (01-12): `to` con una FECHA sola incluye ese día entero; con hora, corta en esa hora. */
+    public function test_el_filtro_to_con_solo_fecha_incluye_el_dia_entero(): void
+    {
+        foreach (['2026-11-30 23:10:00', '2026-12-01 10:00:00', '2026-12-01 23:59:30', '2026-12-02 00:30:00'] as $i => $cuando) {
+            UltronOperationEvent::query()->create(['uuid' => (string) Str::uuid(), 'event' => 'settings.changed', 'actor_type' => 'system',
+                'actor_name' => 'prueba', 'reason' => 'evento '.$i, 'created_at' => \Illuminate\Support\Carbon::parse($cuando)]);
+        }
+        $motivos = fn (string $query) => array_column($this->getJson(self::BASE.'/events?'.$query, $this->as($this->owner))->assertOk()->json('data'), 'reason');
+
+        $this->assertEqualsCanonicalizing(['evento 0', 'evento 1', 'evento 2'], $motivos('to=2026-12-01'), 'el 1 de diciembre entero, hasta su último segundo');
+        $this->assertEqualsCanonicalizing(['evento 1', 'evento 2'], $motivos('from=2026-12-01&to=2026-12-01'));
+        $this->assertEqualsCanonicalizing(['evento 0'], $motivos('to=2026-12-01T09:00:00'), 'con hora, corta en esa hora');
+        $this->assertEqualsCanonicalizing(['evento 3'], $motivos('from=2026-12-02'));
+    }
+
+    /**
+     * Ajuste del lead (01-12): el bloque A deja un saliente de la IA retenido por el alcance en `dead`, con el código en
+     * `last_error_message` y en `metadata.failure.code`. Eso cuenta como envío bloqueado, no como error de entrega.
+     */
+    public function test_los_contadores_separan_los_bloqueados_del_alcance_de_los_errores_de_entrega(): void
+    {
+        $saliente = function (string $status, ?string $codigo, int $haceHoras = 0): void {
+            $m = MarketingMessage::create(['conversation_id' => $this->conversation->id, 'direction' => 'outbound', 'sender_type' => 'ai',
+                'body' => 'respuesta', 'status' => $status, 'last_error_message' => $codigo,
+                'metadata' => $codigo === null ? null : ['failure' => ['code' => $codigo]]]);
+            if ($haceHoras > 0) {
+                DB::table('marketing_messages')->where('id', $m->id)->update(['updated_at' => now()->subHours($haceHoras)]);
+            }
+        };
+        foreach (['ultron_disabled', 'ultron_aborted', 'agent_paused', 'not_canary_conversation', 'canary_slot_suspended', 'scope_unavailable', 'not_canary'] as $codigo) {
+            $saliente('dead', $codigo);
+        }
+        $saliente('dead', 'ultron_aborted', 30);         // fuera de las 24 horas
+        $saliente('dead', 'delivery_outcome_unknown');   // un error de entrega de verdad
+        $saliente('failed', null);                       // y otro, a la espera de reintento
+        MarketingMessage::create(['conversation_id' => $this->conversation->id, 'direction' => 'outbound', 'sender_type' => 'human',
+            'body' => 'una persona', 'status' => 'dead', 'last_error_message' => 'agent_paused']);  // no es de la IA
+
+        $this->getJson(self::BASE, $this->as($this->owner))->assertOk()
+            ->assertJsonPath('data.counters_24h.blocked_sends', 7)
+            ->assertJsonPath('data.counters_24h.delivery_errors', 2);
+    }
+
     // ── §5.4: las llaves por ruta ───────────────────────────────────────────
 
     /** @return list<array{0:string,1:string,2:array<string,mixed>}> */
