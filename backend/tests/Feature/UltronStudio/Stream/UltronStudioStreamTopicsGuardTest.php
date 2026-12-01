@@ -41,12 +41,17 @@ class UltronStudioStreamTopicsGuardTest extends StreamTestCase
         return StreamTopics::for(new StudioAccess($this->person()));
     }
 
+    /**
+     * Los once temas del contrato H9 en su orden y, detrás, el duodécimo: `ultron.operations`, del Centro de
+     * Operaciones de ULTRON (contrato 01-12-2026, §6), que avisa al panel de que relea el estado de operación.
+     */
     public function test_el_registro_tiene_los_once_temas_del_contrato_en_su_orden(): void
     {
         $this->assertSame(StreamTopics::NAMES, $this->registry()->names());
         $this->assertSame([
             'ledger', 'voice.calls', 'voice.brake', 'voice.reconcile', 'voice.publications', 'voice.lab',
             'monitor.incidents', 'outreach.runs', 'outreach.jobs', 'outreach.outcomes', 'outreach.brakes',
+            'ultron.operations',
         ], StreamTopics::NAMES);
         foreach ($this->registry()->all() as $name => $topic) {
             $this->assertSame($name, $topic->name());
@@ -84,7 +89,8 @@ class UltronStudioStreamTopicsGuardTest extends StreamTestCase
             $this->assertSame(AuthorizationMap::resolve($rutas[$lista]), $topic->permission(), "{$name}: el permiso declarado no es el del mapa para {$lista}");
             $comprobados++;
         }
-        $this->assertSame(11, $comprobados);
+        // Los once del H9 y `ultron.operations` (Centro de Operaciones, 01-12-2026): también comprobado contra el mapa.
+        $this->assertSame(12, $comprobados);
     }
 
     public function test_los_dos_temas_de_eventos_de_llamada_se_reparten_todos_los_kinds_sin_solaparse(): void
@@ -162,7 +168,8 @@ class UltronStudioStreamTopicsGuardTest extends StreamTestCase
                 $this->assertSame(0, $topic->countThrough($topic->cursor()), "{$name}: tabla vacía");
             }
         }
-        $this->assertSame(['ledger', 'voice.calls', 'voice.brake', 'voice.reconcile', 'voice.publications'], $contables);
+        // `ultron.operations` (Centro de Operaciones, 01-12-2026) es por id y sabe contar, con su mismo filtro (sin `slot.auto_rejected`).
+        $this->assertSame(['ledger', 'voice.calls', 'voice.brake', 'voice.reconcile', 'voice.publications', 'ultron.operations'], $contables);
 
         // El libro cuenta lo que esa persona puede ver: sin `audit.view`, un borrador ajeno no cuenta (mismo filtro que `since()`).
         $ana = $this->person();

@@ -33,6 +33,9 @@ class MarketingAgentSwitchEndpointTest extends TestCase
         foreach (Admin::ROLES as $rol) {
             AdminRole::firstOrCreate(['name' => $rol], ['is_system' => true]);
         }
+        // Centro de Operaciones (01-12-2026): estado declarado. El interruptor de Mercadeo se prueba en modo Canarios,
+        // donde pausar y reactivar siguen igual; con el modo General, reactivar es de Operación (prueba propia abajo).
+        $this->ultronSinAlcance();
     }
 
     private function fila(): MarketingAgentSetting
@@ -301,5 +304,27 @@ class MarketingAgentSwitchEndpointTest extends TestCase
         $this->assertSame('marketing', $fila['domain']);
         $this->assertSame('Pausar o reactivar el agente IA', $fila['label']);
         $this->assertNotEmpty($fila['help']);
+    }
+
+    /**
+     * Centro de Operaciones (contrato 01-12-2026, §5.4): con el modo General, reactivar desde Mercadeo responde 409
+     * `general_requires_operations` y no cambia nada (ni estado, ni versión, ni traza); pausar sigue igual.
+     */
+    public function test_con_el_modo_general_reactivar_es_cosa_de_operacion(): void
+    {
+        $cabeceras = $this->adminWithPermissions(['marketing.view', 'marketing.agent.manage']);
+        MarketingAgentSetting::query()->whereKey(1)->update(['scope' => 'general', 'general_activated_at' => now()]);
+
+        $this->putJson(self::URL, ['paused' => true], $cabeceras)->assertOk()->assertJsonPath('changed', true);
+        $version = $this->fila()->version;
+        $trazas = count($this->trazas());
+
+        $this->putJson(self::URL, ['paused' => false], $cabeceras)
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'general_requires_operations');
+
+        $this->assertTrue($this->fila()->paused, 'sigue en pausa');
+        $this->assertSame($version, $this->fila()->version);
+        $this->assertCount($trazas, $this->trazas());
     }
 }

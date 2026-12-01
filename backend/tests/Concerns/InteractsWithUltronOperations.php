@@ -33,7 +33,7 @@ trait InteractsWithUltronOperations
                 'general_activated_at' => '2000-01-01 00:00:00',
                 'general_budget_turns_per_hour' => 1000000,
                 'general_budget_turns_per_day' => 1000000,
-                'general_recency_minutes' => 65535,
+                'general_recency_minutes' => 32767, // el máximo de smallint (PostgreSQL rechaza 65535 y abortaba la transacción de la prueba)
                 'human_cooldown_minutes' => 0,
                 'updated_at' => now(),
             ];

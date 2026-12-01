@@ -203,20 +203,36 @@ class UltronTurnWatchdogTest extends TestCase
 
     // ── 2 · El freno ──────────────────────────────────────────────────────────
 
+    /**
+     * Regla D4 del Centro de Operaciones (contrato 01-12-2026, §5.3), estado declarado con el ayudante: un turno mudo
+     * de una conversación con plaza SUSPENDE ESA PLAZA (para esa conversación, no todo ULTRON); dos fallos
+     * independientes en 30 minutos —dos entrantes distintos— echan el freno global.
+     */
     public function test_an_orphan_in_the_canary_conversation_stops_ultron(): void
     {
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $plaza = $this->ultronSoloCanaria($this->conversation);
 
         $m = $this->entrante();
         $this->evento($m);
 
         $this->vigia();
 
+        $plaza->refresh();
+        $this->assertNotNull($plaza->suspended_at, 'un canario mudo tiene que pararse solo: su plaza');
+        $this->assertSame('silent_turn', $plaza->suspend_reason);
+        $this->assertSame(0, UltronAbort::open()->count(), 'un fallo aislado no frena todo ULTRON');
+
+        $m2 = $this->entrante('¿sigues ahí?');
+        $this->evento($m2, MarketingAutomationEvent::STATUS_SENT, 45);
+
+        $this->vigia();
+
         $freno = UltronAbort::open()->first();
-        $this->assertNotNull($freno, 'un canario mudo tiene que pararse solo');
+        $this->assertNotNull($freno, 'dos turnos mudos independientes en 30 minutos paran ULTRON');
         $this->assertSame(UltronAbort::REASON_ORPHANED_TURN, $freno->reason);
         $this->assertSame('ultron:turn-watchdog', $freno->engaged_by);
-        $this->assertSame([$m->id], $freno->evidence['message_ids']);
+        $this->assertEqualsCanonicalizing([$m->id, $m2->id], $freno->evidence['message_ids']);
     }
 
     public function test_an_orphan_outside_the_canary_does_not_touch_the_brake(): void
@@ -244,7 +260,9 @@ class UltronTurnWatchdogTest extends TestCase
     public function test_two_runs_engage_a_single_brake(): void
     {
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        // D4: dos fallos independientes (dos entrantes distintos) en 30 minutos son los que frenan.
         $this->evento($this->entrante());
+        $this->evento($this->entrante('¿hola?'), MarketingAutomationEvent::STATUS_SENT, 50);
 
         $this->vigia();
         $this->vigia();
@@ -499,19 +517,24 @@ class UltronTurnWatchdogTest extends TestCase
     public function test_an_event_that_reached_n8n_still_stops_the_canary(): void
     {
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        $plaza = $this->ultronSoloCanaria($this->conversation);
 
         $this->evento($this->entrante('me interesa'), MarketingAutomationEvent::STATUS_SENT);
 
         $this->vigia();
 
-        $this->assertSame(1, UltronAbort::open()->count());
+        // D4: el canario mudo se para solo en SU plaza; un fallo aislado no frena todo ULTRON.
+        $this->assertSame('silent_turn', $plaza->fresh()->suspend_reason);
+        $this->assertSame(0, UltronAbort::open()->count());
     }
 
     /** Y si el freno no se puede accionar, el vigía no se cae: el incidente ya avisa. */
     public function test_the_watchdog_survives_a_brake_that_cannot_be_engaged(): void
     {
         config()->set('marketing.ultron.canary_conversation_id', $this->conversation->id);
+        // D4: con dos fallos independientes el vigía INTENTA el freno (y aquí no puede).
         $this->evento($this->entrante('me interesa'), MarketingAutomationEvent::STATUS_SENT);
+        $this->evento($this->entrante('¿hola?'), MarketingAutomationEvent::STATUS_SENT, 50);
 
         $this->app->bind(UltronAbortLatch::class, fn () => new class extends UltronAbortLatch
         {

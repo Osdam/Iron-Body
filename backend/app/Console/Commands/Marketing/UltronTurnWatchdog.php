@@ -5,17 +5,19 @@ namespace App\Console\Commands\Marketing;
 use App\Models\Incident;
 use App\Models\MarketingAiAction;
 use App\Models\MarketingAutomationEvent;
-use App\Models\MarketingConversation;
-use App\Models\MarketingMessage;
 use App\Models\UltronAbort;
+use App\Models\UltronCanarySlot;
 use App\Services\IronGuard\IncidentRecorder;
-use App\Services\Marketing\MarketingAgentSwitch;
+use App\Services\Marketing\Ultron\Operations\CanarySlots;
+use App\Services\Marketing\Ultron\Operations\GeneralReadiness;
+use App\Services\Marketing\Ultron\Operations\SilentTurns;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
-use App\Services\Marketing\Ultron\UltronDecideService;
+use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -35,15 +37,19 @@ use Throwable;
  * misma persona—, esa persona no se quedó sin contestación. El invariante que
  * importa no es «una respuesta por mensaje», es «nadie se queda sin respuesta».
  *
- * Qué hace cuando encuentra uno:
+ * Qué hace cuando encuentra uno (Centro de Operaciones, contrato §5.3):
  *   1. Abre UN incidente en IRON GUARD por clase (no uno por mensaje).
- *   2. Si el huérfano está en la conversación del canario, ACCIONA EL FRENO.
- *      Un canario que se queda mudo tiene que pararse solo: descubrirlo a la
- *      mañana siguiente es descubrirlo tarde.
+ *   2. Vigila las conversaciones que ULTRON atiende (`UltronScope::membership`
+ *      distinta de null, o con plaza aunque esté suspendida). Un turno mudo en
+ *      una conversación con plaza SUSPENDE ESA PLAZA (`silent_turn`): para esa
+ *      conversación, no todo ULTRON.
+ *   3. ACCIONA EL FRENO global con DOS fallos independientes en 30 minutos:
+ *      dos entrantes DISTINTOS (dos turnos), nunca dos pasadas ni dos
+ *      reintentos del mismo turno, que son el mismo mensaje.
  *
- * Idempotente y de solo lectura sobre el dominio: no toca mensajes, no reenvía
+ * Idempotente y de solo lectura sobre los mensajes: no los toca, no reenvía
  * nada y no reabre turnos. Correrlo diez veces con el mismo silencio deja un
- * incidente con diez ocurrencias y un solo freno accionado.
+ * incidente con diez ocurrencias, una plaza suspendida y, como mucho, un freno.
  */
 class UltronTurnWatchdog extends Command
 {
@@ -55,16 +61,17 @@ class UltronTurnWatchdog extends Command
         {--no-abort : encuentra y reporta, pero no acciona el freno}
         {--json : salida en JSON}';
 
-    protected $description = 'Encuentra entrantes atendibles que se quedaron sin desenlace y, en el canario, para ULTRON.';
+    protected $description = 'Encuentra entrantes atendibles que se quedaron sin desenlace: suspende la plaza del turno mudo y, con dos fallos independientes en 30 minutos, para ULTRON.';
 
-    /** El motivo con que el commit bloquea un turno relevado por un mensaje más nuevo. */
-    private const BLOQUEO_POR_RELEVO = 'superseded';
+    /** Dos fallos INDEPENDIENTES (entrantes distintos) dentro de esta ventana echan el freno global. */
+    public const BRAKE_FAILURES = 2;
 
-    private UltronDecideService $decide;
+    public const BRAKE_WINDOW_MINUTES = 30;
 
-    public function handle(IncidentRecorder $incidents, UltronAbortLatch $latch, UltronDecideService $decide): int
+    public function handle(IncidentRecorder $incidents, UltronAbortLatch $latch, SilentTurns $silentTurns, UltronScope $scope, CanarySlots $slots): int
     {
-        $this->decide = $decide;
+        // La salud del Centro de Operaciones: cuándo pasó el vigía por última vez.
+        Cache::put(GeneralReadiness::WATCHDOG_LAST_RUN_KEY, now()->toIso8601String(), now()->addDay());
 
         $gracia = max(1, (int) $this->option('minutes'));
         $corte = now()->subMinutes($gracia);
@@ -78,7 +85,7 @@ class UltronTurnWatchdog extends Command
          */
         $ventana = now()->subMinutes(max($gracia + 1, (int) $this->option('window')));
 
-        $huerfanos = $this->huerfanos($corte, $ventana);
+        $huerfanos = $silentTurns->orphans($corte, $ventana, $this->option('since'), max(1, (int) $this->option('limit')));
 
         /*
          * Las rendiciones se miran en una ventana CORTA, no en la de seis
@@ -162,97 +169,93 @@ class UltronTurnWatchdog extends Command
             'incident_id' => $incidente->id,
         ]);
 
-        // ── El freno ──────────────────────────────────────────────────────────
-        $canario = config('marketing.ultron.canary_conversation_id');
-
+        // ── La plaza y el freno ───────────────────────────────────────────────
         /*
-         * QUÉ MERECE EL FRENO, Y QUÉ NO.
+         * QUÉ CUENTA, Y QUÉ NO.
          *
          * Un evento `pending` pasado de gracia no es un turno mudo: es un
          * evento que todavía no ha salido de la cola. Ocurre en cada despliegue
-         * —se reinician los doce workers— y parar el canario por eso convierte
-         * un retraso en un silencio de verdad: cuando el worker vuelve, el
-         * commit muere con `ultron_aborted` y ya no contesta nadie.
-         *
-         * Así que el freno lo accionan sólo los que SÍ llegaron a n8n (`sent`)
-         * o los que murieron intentándolo (`failed`). El `pending` atascado
-         * abre incidente igual: se ve, pero no para nada.
+         * —se reinician los doce workers— y parar por eso convierte un retraso
+         * en un silencio de verdad. Cuentan sólo los que SÍ llegaron a n8n
+         * (`sent`) o los que murieron intentándolo (`failed`), y sólo en las
+         * conversaciones que ULTRON atiende.
          */
-        $frenables = $huerfanos->filter(
-            fn (array $h) => (int) $h['conversation_id'] === (int) $canario
-                && $h['event_status'] !== MarketingAutomationEvent::STATUS_PENDING
-        );
-
-        if ($canario !== null && $frenables->isNotEmpty() && ! $this->option('no-abort')) {
-            try {
-                $abort = $latch->engage(
-                    UltronAbort::REASON_ORPHANED_TURN,
-                    'ultron:turn-watchdog',
-                    [
-                        'incident_id' => (int) $incidente->id,
-                        'conversation_id' => (int) $canario,
-                        'message_ids' => $frenables->pluck('message_id')->take(20)->values()->all(),
-                    ],
-                );
-
-                $this->error('CANARIO PARADO. Freno '.$abort->id.' accionado: un turno del canario se quedó mudo.');
-                $this->line('  Se suelta a mano, cuando se entienda el fallo:  php artisan ultron:abort --release --by="<nombre>"');
-            } catch (Throwable $e) {
-                /*
-                 * Si el freno no se puede accionar —la tabla no existe todavía
-                 * porque el código salió antes que la migración—, el vigía NO
-                 * puede caerse: el incidente ya está abierto y eso es lo que
-                 * hace que alguien mire. Reventar aquí cambiaría «CANARIO
-                 * PARADO» por un error del scheduler que nadie lee.
-                 */
-                ChannelLog::error('ultron.abort.engage_failed', [
-                    'error_class' => class_basename($e),
-                    'incident_id' => (int) $incidente->id,
-                ]);
-
-                $this->error('NO SE PUDO ACCIONAR EL FRENO ('.class_basename($e).'). ULTRON SIGUE EN MARCHA con un turno mudo.');
-                $this->line('  Párralo a mano:  php artisan ultron:abort --engage --by="<nombre>"');
+        $miembros = [];
+        $frenables = $huerfanos->filter(function (array $h) use ($scope, &$miembros): bool {
+            if (! SilentTurns::actionable($h)) {
+                return false;
             }
-        } elseif ($canario !== null && $frenables->isEmpty() && $huerfanos->isNotEmpty()) {
-            $this->warn('Ningún huérfano frenable: los que hay siguen en la cola (pending). Mira el estado de los workers antes de suponer un mudo.');
+            $id = (int) $h['conversation_id'];
+            $miembros[$id] ??= $this->atendida($scope, $id);
+
+            return $miembros[$id];
+        })->values();
+
+        if ($frenables->isEmpty()) {
+            if ($huerfanos->isNotEmpty() && $huerfanos->every(fn (array $h) => ! SilentTurns::actionable($h))) {
+                $this->warn('Ningún huérfano frenable: los que hay siguen en la cola (pending). Mira el estado de los workers antes de suponer un mudo.');
+            }
+
+            return self::FAILURE;
+        }
+
+        if ($this->option('no-abort')) {
+            $this->warn($frenables->count().' turno(s) mudo(s) en conversaciones atendidas; --no-abort: ni se suspende ninguna plaza ni se acciona el freno.');
+
+            return self::FAILURE;
+        }
+
+        // 1. Cada turno mudo suspende la plaza de SU conversación (si la tiene).
+        foreach ($frenables->groupBy('conversation_id') as $conversacion => $deEsa) {
+            $plaza = $slots->suspendForSilentTurn((int) $conversacion, [
+                'incident_id' => (int) $incidente->id,
+                'message_ids' => $deEsa->pluck('message_id')->map(fn ($id) => (string) $id)->take(20)->values()->all(),
+            ]);
+            if ($plaza !== null) {
+                $this->error('PLAZA '.$plaza->slot_no.' SUSPENDIDA (conversación #'.$conversacion.'): un turno se quedó mudo.');
+            }
+        }
+
+        // 2. Dos fallos independientes en 30 minutos echan el freno global.
+        $independientes = $this->fallosIndependientes($frenables);
+        if ($independientes === null) {
+            $this->warn('Un fallo aislado: su plaza queda suspendida y ULTRON sigue en marcha para los demás.');
+
+            return self::FAILURE;
+        }
+
+        try {
+            $abort = $latch->engage(
+                UltronAbort::REASON_ORPHANED_TURN,
+                'ultron:turn-watchdog',
+                [
+                    'incident_id' => (int) $incidente->id,
+                    'conversation_ids' => $independientes->pluck('conversation_id')->unique()->values()->all(),
+                    'message_ids' => $independientes->pluck('message_id')->take(20)->values()->all(),
+                    'rule' => self::BRAKE_FAILURES.' fallos independientes en '.self::BRAKE_WINDOW_MINUTES.' min',
+                ],
+            );
+
+            $this->error('ULTRON PARADO. Freno '.$abort->id.' accionado: '.self::BRAKE_FAILURES.' turnos mudos independientes en '.self::BRAKE_WINDOW_MINUTES.' minutos.');
+            $this->line('  Se suelta a cuatro ojos desde ULTRON Studio → Operación, o a mano:  php artisan ultron:abort --release --by="<nombre>"');
+        } catch (Throwable $e) {
+            /*
+             * Si el freno no se puede accionar —la tabla no existe todavía
+             * porque el código salió antes que la migración—, el vigía NO
+             * puede caerse: el incidente ya está abierto y eso es lo que
+             * hace que alguien mire. Reventar aquí cambiaría «ULTRON PARADO»
+             * por un error del scheduler que nadie lee.
+             */
+            ChannelLog::error('ultron.abort.engage_failed', [
+                'error_class' => class_basename($e),
+                'incident_id' => (int) $incidente->id,
+            ]);
+
+            $this->error('NO SE PUDO ACCIONAR EL FRENO ('.class_basename($e).'). ULTRON SIGUE EN MARCHA con turnos mudos.');
+            $this->line('  Párralo a mano:  php artisan ultron:abort --engage --by="<nombre>"');
         }
 
         return self::FAILURE;
-    }
-
-    /**
-     * Turnos atendibles sin desenlace y sin respuesta posterior.
-     *
-     * @return Collection<int,array{message_id:int,conversation_id:int,event_id:int,event_status:string,event_at:?string,waited_minutes:int}>
-     */
-    private function huerfanos(\DateTimeInterface $corte, \DateTimeInterface $ventana): Collection
-    {
-        $eventos = MarketingAutomationEvent::query()
-            ->where('event_type', MarketingAutomationEvent::TYPE_MESSAGE_RECEIVED)
-            ->whereNotNull('message_id')
-            ->where('created_at', '<', $corte)
-            ->where('created_at', '>=', $ventana)
-            // `skipped` significa que ni se intentó (flag apagado): no prometió
-            // ningún turno, así que tampoco puede haberlo perdido.
-            ->where('status', '!=', MarketingAutomationEvent::STATUS_SKIPPED)
-            ->when($this->option('since'), fn ($q, $desde) => $q->where('created_at', '>=', $desde))
-            ->orderByDesc('id')
-            ->limit(max(1, (int) $this->option('limit')))
-            ->get(['id', 'message_id', 'conversation_id', 'status', 'decide_outcome', 'created_at']);
-
-        return $eventos
-            ->filter(fn (MarketingAutomationEvent $e) => ! $this->tuvoDesenlace($e)
-                && ! $this->respondidaDespues($e)
-                && ! $this->yaNoEraAtendible($e))
-            ->map(fn (MarketingAutomationEvent $e) => [
-                'message_id' => (int) $e->message_id,
-                'conversation_id' => (int) $e->conversation_id,
-                'event_id' => (int) $e->id,
-                'event_status' => (string) $e->status,
-                'event_at' => optional($e->created_at)->toIso8601String(),
-                'waited_minutes' => (int) ($e->created_at?->diffInMinutes(now()) ?? 0),
-            ])
-            ->values();
     }
 
     /**
@@ -282,168 +285,45 @@ class UltronTurnWatchdog extends Command
     }
 
     /**
-     * ¿Existe la fila que dice que ese turno terminó en algo?
-     *
-     * «Terminó en algo» tenía un agujero semántico que costó tres mensajes sin
-     * respuesta: bastaba con que la fila EXISTIERA. Una acción `skipped` es
-     * precisamente el turno que se rindió sin mandar nada, así que contarla
-     * como desenlace convertía al vigía en el testigo que certifica el
-     * silencio que debía denunciar. Se midió en producción: tres entrantes sin
-     * contestar y el informe diciendo «todo entrante atendible terminó en
-     * algo».
-     *
-     * Ahora un `skipped` sin saliente NO es desenlace. Los silencios legítimos
-     * no se cuelan por aquí: los que dejaron de ser atendibles —baja, traspaso
-     * a una persona, IA apagada— los filtra {@see yaNoEraAtendible()}, y a
-     * quien recibió respuesta más tarde lo filtra {@see respondidaDespues()}.
+     * ¿ULTRON atiende esta conversación? Pertenencia del alcance (canaria con
+     * plaza o el resto en modo General) o una plaza viva aunque esté
+     * suspendida: una plaza que el propio vigía suspendió sigue contando para
+     * la regla de los dos fallos mientras nadie la libere.
      */
-    private function tuvoDesenlace(MarketingAutomationEvent $e): bool
+    private function atendida(UltronScope $scope, int $conversationId): bool
     {
-        $accion = MarketingAiAction::query()
-            ->where('source_type', UltronSource::INBOUND_MESSAGE)
-            ->where('source_event_id', (int) $e->message_id)
-            ->latest('id')
-            ->first(['id', 'status', 'metadata']);
-
-        if ($accion === null) {
-            return false;
-        }
-
-        if ((string) $accion->status !== 'skipped') {
+        try {
+            return $scope->membership($conversationId) !== null
+                || UltronCanarySlot::query()->active()->where('conversation_id', $conversationId)->exists();
+        } catch (Throwable) {
+            // Sin poder leer el alcance, se vigila: ante la duda cuenta (el lado seguro es frenar).
             return true;
         }
-
-        // Rendido: sólo cuenta si algo salió de verdad.
-        return data_get($accion->metadata, 'outbound.message_id') !== null;
     }
 
     /**
-     * ¿Le contestamos después por otra vía?
+     * Dos fallos INDEPENDIENTES dentro de 30 minutos: entrantes distintos (un
+     * reintento del mismo turno es el mismo mensaje y no suma) cuyos eventos
+     * nacieron a menos de 30 minutos uno de otro. Devuelve esos fallos o null.
      *
-     * El caso legítimo: la persona escribió tres veces seguidas, el turno lo
-     * ganó el tercero y los dos primeros se bloquearon como `superseded`. Esa
-     * persona SÍ recibió respuesta. Contarla como silencio convertiría al vigía
-     * en una alarma que suena siempre, y una alarma que suena siempre se apaga.
+     * @param  Collection<int,array<string,mixed>>  $frenables
+     * @return Collection<int,array<string,mixed>>|null
      */
-    private function respondidaDespues(MarketingAutomationEvent $e): bool
+    private function fallosIndependientes(Collection $frenables): ?Collection
     {
-        return MarketingMessage::query()
-            ->where('conversation_id', (int) $e->conversation_id)
-            ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
-            // Cualquier saliente, de la máquina o de una persona. Si un asesor
-            // contestó a mano desde el Inbox —que es lo normal durante un
-            // canario— esa persona NO se quedó sin respuesta, y acusarlo de
-            // silencio pararía el canario por haberlo atendido bien.
-            ->where('id', '>', (int) $e->message_id)
-            ->exists();
-    }
-
-    /**
-     * ¿Dejó de ser atendible entre medias?
-     *
-     * Entre que nace el evento y llega el commit pasan segundos, y en esos
-     * segundos alguien puede tomar la conversación, apagarle la IA o pedir que
-     * no le escriban. No contestar entonces es lo correcto, no un silencio, y
-     * contarlo como huérfano pararía el canario por hacer bien las cosas —que
-     * es la forma más rápida de que una alarma se acabe ignorando—.
-     */
-    private function yaNoEraAtendible(MarketingAutomationEvent $e): bool
-    {
-        $conversation = MarketingConversation::with('lead')->find((int) $e->conversation_id);
-        $message = MarketingMessage::find((int) $e->message_id);
-
-        if ($conversation === null || $message === null) {
-            return true; // ya no hay a quién contestar
+        $porMensaje = $frenables->unique('message_id')
+            ->sortBy(fn (array $h) => (string) $h['event_at'])
+            ->values();
+        $n = $porMensaje->count();
+        for ($i = 0; $i + self::BRAKE_FAILURES - 1 < $n; $i++) {
+            $primero = strtotime((string) $porMensaje[$i]['event_at']);
+            $ultimo = strtotime((string) $porMensaje[$i + self::BRAKE_FAILURES - 1]['event_at']);
+            if ($primero !== false && $ultimo !== false && ($ultimo - $primero) <= self::BRAKE_WINDOW_MINUTES * 60) {
+                return $porMensaje->slice($i, self::BRAKE_FAILURES)->values();
+            }
         }
 
-        $motivo = $this->decide->ineligibleReason($conversation, $message);
-        if ($motivo !== MarketingAgentSwitch::REASON) {
-            return $motivo !== null;
-        }
-
-        // La pausa es el ÚNICO motivo (va la última en ineligibleReason): solo
-        // excusa el turno si consta que lo cortó ella.
-        return $this->laPausaLoCorto($e);
-    }
-
-    /**
-     * ¿Consta que fue la pausa del agente la que dejó este turno sin respuesta?
-     *
-     * Solo con la constancia que dejaron, en el momento, las puertas que
-     * cierran un turno; nunca por cercanía en el tiempo:
-     *  - lo cortó la pausa: el decide lo anotó en el evento
-     *    ({@see UltronDecideService::recordOutcome()}), o el commit dejó su
-     *    acción bloqueada por ella;
-     *  - lo relevó un mensaje más nuevo —el decide lo anotó, o el commit lo
-     *    bloqueó por relevo— y la pausa cortó un turno posterior de la misma
-     *    conversación: el relevado delegó su respuesta en ese turno, así que su
-     *    silencio también es de la pausa.
-     * Los demás cortes no llegan aquí: el emisor no crea evento, el job lo deja
-     * `skipped`, y el despachador y el outbox terminan en un desenlace.
-     *
-     * Una pausa no absuelve lo que ya estaba muerto: un turno que n8n aceptó y
-     * que no llegó ni al decide no tiene constancia de nada, y llega al
-     * incidente —y, en el canario, al freno— aunque alguien pausara y
-     * reactivara al notarlo. Y como no depende de cuándo fue la ÚLTIMA pausa,
-     * otro ciclo de pausar y reactivar no cambia lo que ya se absolvió.
-     */
-    private function laPausaLoCorto(MarketingAutomationEvent $e): bool
-    {
-        $mensaje = (int) $e->message_id;
-
-        if ($e->decide_outcome === MarketingAutomationEvent::OUTCOME_AGENT_PAUSED
-            || $this->accionCortadaPorLaPausa([$mensaje])) {
-            return true;
-        }
-
-        $relevado = $e->decide_outcome === MarketingAutomationEvent::OUTCOME_SUPERSEDED
-            || $this->accionesDe([$mensaje])->contains(
-                fn (MarketingAiAction $a) => data_get($a->metadata, 'blocked_reason') === self::BLOQUEO_POR_RELEVO
-            );
-        if (! $relevado) {
-            return false;
-        }
-
-        $posteriores = MarketingAutomationEvent::query()
-            ->where('event_type', MarketingAutomationEvent::TYPE_MESSAGE_RECEIVED)
-            ->where('conversation_id', (int) $e->conversation_id)
-            ->where('message_id', '>', $mensaje)
-            ->get(['message_id', 'status', 'last_error', 'decide_outcome']);
-
-        return $posteriores->contains(
-            fn (MarketingAutomationEvent $p) => $p->decide_outcome === MarketingAutomationEvent::OUTCOME_AGENT_PAUSED
-                || ($p->status === MarketingAutomationEvent::STATUS_SKIPPED && $p->last_error === MarketingAgentSwitch::REASON)
-        ) || $this->accionCortadaPorLaPausa($posteriores->pluck('message_id')->map(fn ($id) => (int) $id)->all());
-    }
-
-    /**
-     * ¿Alguna acción de estos entrantes la cortó la pausa? El commit la bloqueó
-     * por ella, o el despachador retuvo su envío.
-     *
-     * @param  list<int>  $mensajes
-     */
-    private function accionCortadaPorLaPausa(array $mensajes): bool
-    {
-        return $this->accionesDe($mensajes)->contains(
-            fn (MarketingAiAction $a) => data_get($a->metadata, 'blocked_reason') === MarketingAgentSwitch::REASON
-                || data_get($a->metadata, 'outbound.reason') === MarketingAgentSwitch::REASON
-        );
-    }
-
-    /**
-     * @param  list<int>  $mensajes
-     * @return Collection<int,MarketingAiAction>
-     */
-    private function accionesDe(array $mensajes): Collection
-    {
-        if ($mensajes === []) {
-            return collect();
-        }
-
-        return MarketingAiAction::query()
-            ->where('source_type', UltronSource::INBOUND_MESSAGE)
-            ->whereIn('source_event_id', $mensajes)
-            ->get(['metadata']);
+        return null;
     }
 
     /** @param  Collection<int,array<string,mixed>>  $huerfanos */

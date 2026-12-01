@@ -176,6 +176,12 @@ final class PermissionCatalog
         'ultron.person_bindings_manage' => 'Administrar vínculos de personas con estrategias',
         // Plantillas de WhatsApp de Meta desde el CRM (L9-96, PLANTILLAS_META_PLAN §5.10).
         'ultron.meta_templates_submit' => 'Enviar plantillas de WhatsApp a Meta y comprobar su estado',
+        // Centro de Operaciones de ULTRON (contrato 01-12-2026, §5.4).
+        'ultron.operations_view' => 'Ver la operación de ULTRON (modo, plazas canarias, salud e historial)',
+        'ultron.operations_manage' => 'Administrar plazas canarias, capacidad y los modos Canarios y Desactivado',
+        'ultron.brake_engage' => 'Echar el freno de ULTRON',
+        'ultron.brake_release' => 'Pedir o aprobar soltar el freno de ULTRON (cuatro ojos)',
+        'ultron.mode_general' => 'Pedir o aprobar el modo General de ULTRON (cuatro ojos)',
         'commercial_automation.view' => 'Ver la automatización comercial (panel, inscripciones, trabajos y frenos)',
         'commercial_automation.simulate_real' => 'Simular estrategias sobre una muestra real de personas',
         'commercial_automation.timeline_view' => 'Ver el historial de contactos de una persona (por seudónimo)',
@@ -274,6 +280,12 @@ final class PermissionCatalog
         'commercial_automation.assisted_work' => 'Trabajar la bandeja asistida: reclamar una tarea, atenderla por el canal que indique y registrar su resultado. Quien reclama es quien registra.',
         'commercial_automation.stop' => 'Echar un freno de estrategia, de canal o la PARADA GLOBAL con un motivo. Para en menos de un minuto y nunca enciende nada.',
         'commercial_automation.release' => 'Soltar un freno con una nota (cuatro ojos: no lo suelta quien lo echó). Solo Super Admin por defecto.',
+        // Centro de Operaciones de ULTRON (contrato 01-12-2026, §5.4).
+        'ultron.operations_view' => 'Abrir la página «Operación» del Studio: el modo efectivo, el freno, las plazas canarias, la salud, las aprobaciones pendientes y el historial. Ver no cambia nada. No llega por defecto al Administrador.',
+        'ultron.operations_manage' => 'Asignar, liberar, fijar, suspender, reanudar y derivar a una persona las plazas canarias; la capacidad, la admisión automática y los demás ajustes; y pasar entre Desactivado y Canarios. Cada acción exige motivo y queda en el historial. No llega por defecto al Administrador.',
+        'ultron.brake_engage' => 'Echar el freno de ULTRON con un motivo: para todo al instante y nunca enciende nada. No llega por defecto al Administrador.',
+        'ultron.brake_release' => 'Pedir que se suelte el freno, o aprobar la petición de OTRA persona con una nota. Se niega si el vigía ve turnos mudos. No llega por defecto al Administrador.',
+        'ultron.mode_general' => 'Pedir el modo General (todas las conversaciones elegibles), o aprobar la petición de OTRA persona, con la lista previa en verde; registrar sus declaraciones y reanudarlo tras una pausa. No llega por defecto al Administrador.',
         'commercial_automation.consents_record' => 'Registrar que un socio o prospecto autorizó que le escriban por WhatsApp para una finalidad (comercial, cobranza o servicio), con la evidencia y el texto legal que aceptó, y retirar esa autorización cuando la persona lo pida. No vale hasta que otra persona la confirme. Son datos personales: también hace falta poder ver a la persona. No llega por defecto al Administrador.',
         'commercial_automation.consents_confirm' => 'Confirmar o rechazar una autorización de contacto que registró OTRA cuenta (cuatro ojos: nadie confirma la suya), y retirarla. Al confirmarla, la automatización comercial puede escribir a esa persona por WhatsApp para esa finalidad. No llega por defecto al Administrador.',
         'commercial_automation.complaints_record' => 'Registrar que un socio o prospecto se quejó en recepción, por teléfono o por otro medio, con el medio y una categoría (sin texto). Para el contacto automático comercial y de cobranza a esa persona durante la ventana de quejas (30 días); el servicio no cambia. Una al día por persona; no se descarta: caduca sola. Es un dato personal: también hace falta poder ver a la persona. No llega por defecto al Administrador.',
@@ -382,7 +394,7 @@ final class PermissionCatalog
      */
     private static function sortActions(array $permisos): array
     {
-        $orden = ['view' => 0, 'view_all' => 0.5, 'stock' => 0.6, 'cost' => 0.7, 'use' => 1, 'create' => 2, 'operate' => 2, 'edit' => 3, 'update' => 3, 'edit_draft' => 3, 'cancel' => 4, 'correct' => 4.2, 'refund' => 4.4, 'complete' => 4.5, 'archive' => 5, 'delete' => 5, 'manage_rules' => 6, 'lab_manage' => 6.4, 'lab_run' => 6.6, 'approve' => 7, 'publish' => 8, 'rollback' => 8.2, 'campaigns_manage' => 8.3, 'canary_manage' => 8.35, 'canary_authorize' => 8.4, 'integrations_manage' => 8.45, 'voice_manage' => 8.5, 'voice_lab_run' => 8.55, 'voice_publish' => 8.6, 'call_place' => 2, 'contacts_manage' => 8.7, 'manage_availability' => 8, 'manage_settings' => 8.5, 'strategies_edit' => 8.62, 'strategies_rollback' => 8.64, 'strategies_publish' => 8.66, 'person_bindings_manage' => 8.68, 'meta_templates_submit' => 8.69, 'timeline_view' => 0.8, 'simulate_real' => 1.5, 'assisted_work' => 2.5, 'consents_record' => 2.6, 'consents_confirm' => 2.7, 'complaints_record' => 2.65, 'complaints_dismiss' => 2.66, 'stop' => 4.6, 'release' => 8.8, 'manage' => 9];
+        $orden = ['view' => 0, 'view_all' => 0.5, 'stock' => 0.6, 'cost' => 0.7, 'use' => 1, 'create' => 2, 'operate' => 2, 'edit' => 3, 'update' => 3, 'edit_draft' => 3, 'cancel' => 4, 'correct' => 4.2, 'refund' => 4.4, 'complete' => 4.5, 'archive' => 5, 'delete' => 5, 'manage_rules' => 6, 'lab_manage' => 6.4, 'lab_run' => 6.6, 'approve' => 7, 'publish' => 8, 'rollback' => 8.2, 'campaigns_manage' => 8.3, 'canary_manage' => 8.35, 'canary_authorize' => 8.4, 'integrations_manage' => 8.45, 'voice_manage' => 8.5, 'voice_lab_run' => 8.55, 'voice_publish' => 8.6, 'call_place' => 2, 'contacts_manage' => 8.7, 'manage_availability' => 8, 'manage_settings' => 8.5, 'strategies_edit' => 8.62, 'strategies_rollback' => 8.64, 'strategies_publish' => 8.66, 'person_bindings_manage' => 8.68, 'meta_templates_submit' => 8.69, 'operations_view' => 8.71, 'operations_manage' => 8.72, 'brake_engage' => 8.73, 'brake_release' => 8.74, 'mode_general' => 8.75, 'timeline_view' => 0.8, 'simulate_real' => 1.5, 'assisted_work' => 2.5, 'consents_record' => 2.6, 'consents_confirm' => 2.7, 'complaints_record' => 2.65, 'complaints_dismiss' => 2.66, 'stop' => 4.6, 'release' => 8.8, 'manage' => 9];
         usort($permisos, fn ($a, $b) => ($orden[$a['action']] ?? 5) <=> ($orden[$b['action']] ?? 5));
 
         return $permisos;
