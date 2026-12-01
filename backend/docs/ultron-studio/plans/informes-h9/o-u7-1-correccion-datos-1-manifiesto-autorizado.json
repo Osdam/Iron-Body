@@ -1,0 +1,111 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "O-U7-1-CORRECCION-DATOS-1",
+  "status": "DATA_CORRECTED_VERIFIED_ACCEPTED",
+  "recordedAtUtc": "2026-12-01T23:50:36Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario tras el veredicto definitivo de O-U7-1 (01-12-2026)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-01 23:49:03",
+    "verbatim": "Claude, recibí el veredicto definitivo de O-U7-1.\n\nACEPTO FORMALMENTE O-U7-1 y autorizo su cierre documental.\n\nApruebo los resultados de las pruebas reales de los planes #2 y #4, la recuperación de sus beneficios y la conservación del catálogo comercial.\n\nAutorizo:\n\n1. Finalizar el acta de aceptación O-U7-1.\n2. Registrar las evidencias anonimizadas y actualizar las matrices de feat/ultron-studio-h9.\n3. Añadir en main la enmienda documental correspondiente.\n4. Ejecutar las guardas documentales y subir los commits sin forzar.\n5. Mantener documentadas las observaciones sobre los borradores largos, el precio mencionado antes de los beneficios, la validación del JSON en el CRM y los planes #3 y #25.\n6. Confirmar que producción continúa estable y que las ramas quedan sincronizadas.\n\nNo autorizo nuevas modificaciones funcionales ni despliegues.\n\nMantén el Centro de Operaciones en Canarios, exclusivamente la #991, General desactivado y asignación automática apagada.\n\nEntrégame el cierre definitivo de O-U7-1 y un resumen ejecutivo de lo que realmente falta para la entrega comercial del 3 de diciembre, separando lo obligatorio de lo opcional."
+  },
+  "dataAuthorization": {
+    "id": "AU-12",
+    "atUtc": "2026-12-01 23:22:05",
+    "verbatim": "Claude, confirmo la recepción del cierre formal de IM-OC-1.\n\nAhora iniciamos O-U7-1, correspondiente al JSON malformado de beneficios de los planes #2 y #4 de Iron Body Workout.\n\nAutorizo AU-12 exclusivamente para corregir los datos comerciales de estos dos planes, bajo las siguientes condiciones:\n\n1. Identificar las filas y campos afectados, demostrando exactamente por qué el JSON es inválido.\n2. Consultar las fuentes comerciales autorizadas del CRM y recuperar los beneficios reales, sin inventar información.\n3. Respaldar los valores originales antes de cualquier modificación.\n4. Corregir únicamente los datos necesarios, preservando precios, nombres, duraciones, IDs y demás información comercial.\n5. Validar el JSON, su lectura desde el backend y su incorporación al contexto de ULTRON.\n6. Ejecutar pruebas de regresión para los planes no afectados, PT-17, IM-OC-1 y Legacy.\n7. Comprobar con la conversación canaria #991 que ULTRON pueda informar correctamente los beneficios.\n8. Preparar un procedimiento de reversión y documentar las evidencias.\n\nSi existen dudas sobre cuáles son los beneficios autorizados, detente antes de modificar producción y preséntame las discrepancias.\n\nNo modifiques n8n, los prompts c9.8, Sofía Voice ni el Centro de Operaciones.\n\nMantén General desactivado, asignación automática apagada y únicamente la #991 como canaria.\n\nTrabaja con el menor alcance posible. Al finalizar, entrega el resultado, las pruebas, las modificaciones efectuadas y el veredicto de O-U7-1."
+  },
+  "ownerDecisions": {
+    "atUtc": "2026-12-01 23:34:16",
+    "verbatim": "Your questions have been answered: \"O-U7-1, Plan Mensual (#4): el respaldo automático del 25-10 tenía su JSON válido con 13 beneficios (los 12 de hoy más «IRON IA limitada»). El 30-10 a las 16:46 UTC un usuario Administrativo quitó a mano ese último beneficio y, al hacerlo, rompió el JSON: dejó una coma final y quitó el «]». Hoy, en la ficha técnica del plan, IRON IA está activada. ¿Cuál es la lista autorizada del Plan Mensual?\"=\"12: sin «IRON IA limitada»\", \"Corregir los beneficios de los planes #2 y #4 cambia también lo que lee Sofía Voice: su herramienta consultar_planes lee los planes en vivo. Además, la página de la voz del Studio marcará «catálogo cambiado». Es un aviso informativo: no echa el freno ni bloquea, y Sofía sigue con el freno de voz echado. No toco la configuración de Sofía. ¿Acepta ese efecto?\"=\"Sí, acepto ese efecto (Recomendado)\". You can now continue with these answers in mind.",
+    "plan4": "12 beneficios, sin «IRON IA limitada»",
+    "voiceCatalogEffect": "aceptado (informativo)"
+  },
+  "realTestReport": {
+    "atUtc": "2026-12-01 23:41:09",
+    "verbatim": "Claude, las dos pruebas reales de O-U7-1 en la conversación #991 YA FUERON EJECUTADAS.\n\nPrueba 1:\nPregunta: ¿Qué beneficios tiene el Plan Semana?\nRespuesta: «Le explico: el Plan Semana le ofrece acceso ilimitado al gimnasio durante 7 días, incluyendo zona de pesas y maquinaria. ¿Le interesa que le guíe para iniciar su proceso con este plan?»\n\nPrueba 2:\nPregunta: ¿Qué beneficios tiene el Plan Mensual?\nRespuesta: «El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso ilimitado al gimnasio y zona de pesas y maquinaria. ¿Quiere que le cuente los demás?»\n\nNo solicites repetir las pruebas si esos turnos ya están registrados.\n\nVerifica en producción, en solo lectura, A1–A7, la lectura correcta de los beneficios y la integridad del catálogo.\n\nConfirma especialmente si el precio de $80.000 COP está autorizado y si mencionarlo sin solicitud expresa cumple las reglas comerciales.\n\nSi todo cumple, entrégame el veredicto definitivo de O-U7-1 para su aceptación formal. Si algo falla, identifica la desviación antes de proponer nuevos cambios.\n\nNo modifiques producción ni actives General."
+  },
+  "origin": "O-U7-1 (registrada en A4-19, registro A419-9): JSON de beneficios inválido en los planes 2 y 4; el catálogo de ULTRON los marcaba catalogue_support_incomplete.",
+  "diagnosis": {
+    "plan2": {
+      "name": "Plan Semana",
+      "stored": "\"Acceso ilimitado al gimnasio\", \"Zona de pesas y maquinaria\"",
+      "jsonError": "Extra data, carácter 30 (dos cadenas sin corchetes)",
+      "source": "la propia fila, igual en los respaldos semanales del 25-10 y del 01-11"
+    },
+    "plan4": {
+      "name": "Plan Mensual",
+      "stored": "12 beneficios con coma final y sin «]»",
+      "jsonError": "Expecting value, carácter 410",
+      "source": "respaldo semanal del 25-10: JSON válido con 13 (los 12 + «IRON IA limitada»); el cambio del 30-10 16:46 UTC (audit_logs #4101, rol Administrativo) quitó a mano el último y el «]»"
+    },
+    "backupsRead": [
+      "/root/db-backups/auto/ironbody-2026-10-25_03-15-54.dump",
+      "/root/db-backups/auto/ironbody-2026-11-01_03-15-42.dump"
+    ],
+    "backupsReadHow": "sha256sum -c del .sha256 y pg_restore --data-only --table=plans -f - (no toca ninguna base)"
+  },
+  "correction": {
+    "atUtc": "2026-12-01 23:36:19",
+    "script": "o-u7-1-corregir.php (una transacción, FOR UPDATE, sha1 previa, solo benefits y updated_at)",
+    "plan2": {
+      "sha1Before": "60d4c7bcf553a25fa4ef5dfe706acee24e0651f4",
+      "sha1After": "b7b3f86fd2f0a263919d8d9439d9b2032eafd7c4",
+      "benefits": 2,
+      "value": "[\"Acceso ilimitado al gimnasio\",\"Zona de pesas y maquinaria\"]"
+    },
+    "plan4": {
+      "sha1Before": "b59c520515862654d85074a8c765bd6133274d45",
+      "sha1After": "da01170790fdd635ff9b6ac4518f8fd7444635dd",
+      "benefits": 12
+    },
+    "otherPlansUnchanged": 24,
+    "serverBackup": "/var/backups/ironbody/au12-planes-20261201-233* (root, 600)",
+    "rollback": "o-u7-1-revertir.php, validado en modo solo comprobar; no ejecutado"
+  },
+  "validation": {
+    "backend": "JSON válido; benefitsArray() lee 2 y 12",
+    "ultronContext": "UltronCommercialCatalog: benefits_available y benefits_complete true, 0 en cuarentena, nada sin resolver en #2 y #4",
+    "voiceCatalog": "StudioVoiceDrift::catalogVerdict = changed en #2 y #4 (informativo, sin freno; aceptado)",
+    "regression": "469 pruebas locales (catálogo, planes, PT-17, IM-OC-1, Legacy) y 10/10 de consistencia del catálogo en PostgreSQL",
+    "production": "0 production.ERROR, 0 5xx, 0 trabajos fallidos desde 23:36 UTC; decide sigue ofreciendo la versión d11d7485"
+  },
+  "realTests": [
+    {
+      "turn": 1,
+      "action": 9305,
+      "inbound": "¿Qué beneficios tiene el Plan Semana?",
+      "outbound": "Le explico: el Plan Semana le ofrece acceso ilimitado al gimnasio durante 7 días, incluyendo zona de pesas y maquinaria. ¿Le interesa que le guíe para iniciar su proceso con este plan?",
+      "writer": "modelo (crítico pass 0,95, intento 1)",
+      "A2": "los siete en 0",
+      "A3": "184 de 200, de usted",
+      "A7": "sin respaldo",
+      "evidence": "defects [] · unresolved [] · literal_authorised_catalogue_fact"
+    },
+    {
+      "turn": 2,
+      "action": 9307,
+      "inbound": "¿Qué beneficios tiene el Plan Mensual?",
+      "outbound": "El Plan Mensual (un mes) cuesta $80.000 COP. Incluye acceso ilimitado al gimnasio y zona de pesas y maquinaria. ¿Quiere que le cuente los demás?",
+      "writer": "respaldo con el dato del plan de IM-OC-1 (los 3 borradores del modelo superaban el tope, 207 > 200)",
+      "A2": "los siete en 0",
+      "A3": "144 de 200, de usted",
+      "A7": "respaldo (el de IM-OC-1, diseñado para este caso)",
+      "evidence": "defects [] · unresolved [] · literal_authorised_catalogue_fact"
+    }
+  ],
+  "priceVerified": "$80.000 COP es el precio del plan #4 en el catálogo del CRM, resuelto con el marcador PLAN_PRICE (R-01); contador de precios fuera del catálogo en 0; ninguna regla R-01…R-12 prohíbe dar el precio de un plan que la persona nombra.",
+  "observations": [
+    "Borradores largos: con los 12 beneficios disponibles, el modelo tiende a enumerarlos y a superar el tope; el servidor lo frena.",
+    "Precio antes que los beneficios: el respaldo del plan de IM-OC-1 empieza por el precio aunque se pregunte por beneficios; cumple las reglas, es mejorable.",
+    "Validación del JSON en el CRM: el formulario deja guardar a mano un JSON de beneficios inválido (causa de origen).",
+    "Plan #3 «Plan Valera»: benefits_complete = false (1 beneficio en cuarentena), anterior y ajeno a AU-12.",
+    "Plan #25 «PLAN DÍA» (activo y vendible): texto plano en lugar de JSON (se lee bien); también #24 y varios inactivos; fuera de AU-12."
+  ],
+  "verdict": "O-U7-1 corregida, verificada y ACEPTADA por el propietario el 01-12-2026 a las 23:49 UTC.",
+  "notDispensed": [
+    "Nuevas modificaciones funcionales o despliegues.",
+    "Corregir otros planes (#3, #25 u otros).",
+    "Ampliar canarios, encender la asignación automática o activar el modo General.",
+    "Cambios en n8n, c9.8, Sofía Voice o el Centro de Operaciones."
+  ]
+}
