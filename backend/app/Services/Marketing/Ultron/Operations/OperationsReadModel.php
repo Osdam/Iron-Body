@@ -119,6 +119,10 @@ class OperationsReadModel
             ->where('expires_at', '>', now())
             ->latest('id')
             ->first();
+        // Solo la petición que habla del freno ECHADO: una de otro freno anterior está obsoleta y no se puede aprobar.
+        if ($pendiente !== null && ($parada === null || (int) ($pendiente->evidence['abort_id'] ?? 0) !== (int) $parada->id)) {
+            $pendiente = null;
+        }
 
         return [
             'engaged' => $parada !== null,
