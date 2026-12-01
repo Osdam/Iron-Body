@@ -315,6 +315,9 @@ class SalesAgentScenariosTest extends TestCase
 
     private function configureRealMeta(): void
     {
+        // La respuesta del agente es de la IA: el outbox pregunta a `UltronScope::authorizes()` (A.2), y con el techo
+        // apagado no sale. ULTRON encendido, para que el envío llegue de verdad al proveedor (o a su fallo).
+        config()->set('marketing.ultron.enabled', true);
         config()->set('meta.enabled', true);
         config()->set('meta.access_token', 'tok_x');
         config()->set('meta.app_secret', 'sec_x');
