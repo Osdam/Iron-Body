@@ -1,0 +1,14 @@
+[0] 2026-12-01 16:43:17 UTC · PCRE 10.39 2021-10-29
+[1] marketing.ultron.enabled = true
+    marketing.ultron.canary_conversation_id = 991
+    marketing.ultron.payment_canary_conversation_id = 991
+    marketing.ultron.payment_links_enabled = false
+    marketing.inbound.auto_analyze = false
+    app.locale = 'es' · cache.default = 'database' (driver 'database') · queue.default = 'database'
+[2] ultron_canary_slots=no · ultron_operation_approvals=no · ultron_operation_events=no · marketing_agent_settings.scope=no
+[3] fila 1 de marketing_agent_settings: paused=false
+    frenos abiertos (ultron_aborts sin released_at): 0
+[4] conversación 991: canal=whatsapp · estado=open · ai_enabled=true · relevo=false · asignada=false · revisión=false
+    último saliente humano: nunca (con la cortesía por defecto de 1440 min, uno más reciente pararía el turno) · último entrante: hace 753 min
+[5] cuentas activas con rol Super Admin: 4
+[6] expresiones regulares nuevas: las 10 comprobaciones dan lo esperado

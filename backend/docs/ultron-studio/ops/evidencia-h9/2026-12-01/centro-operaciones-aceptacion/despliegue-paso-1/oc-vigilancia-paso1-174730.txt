@@ -1,0 +1,52 @@
+VIGILANCIA DEL CENTRO DE OPERACIONES (paso1) · lectura de las 17:47:30 UTC · despliegue: 2026-12-01 17:32:24 UTC
+  sirve: 9b0110387c5ba133be374cecedc867b7ed646b6e · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+  production.ERROR desde 2026-12-01 17:32:24 UTC: 0 · 5xx: 0 · 429: 0
+  failed_jobs desde 2026-12-01 17:32:24 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+  ultron-studio:publication-check → salida 0
+    decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+   ✓ 0 errores y 0 respuestas 5xx desde el despliegue
+   ✓ 14 workers en RUNNING
+── tráfico desde el despliegue, por grupo de rutas (incluye /api/admin/ultron/operations), y las internas del asesor ──
+hora: 2026-12-01 17:47:38 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:14:56 · tmux: 0
+respuestas desde el despliegue, por grupo de rutas:
+       315 CRM (api/admin) · 2xx
+         8 CRM (api/admin) · 4xx
+       358 app de socios y resto · 2xx
+       539 otras · 2xx
+         9 otras · 3xx
+         3 otras · 4xx
+       202 pagos, caja y facturación · 2xx
+respuestas 5xx desde el despliegue: 0 · 429 en total: 0 · 429 en rutas internas del asesor: 0
+las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+   17:32:29 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   17:33:14 GET /api/admin/voice/status 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations/approvals 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations/candidates 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations/events 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations/general/readiness 401 · curl (sonda del lead)
+   17:33:17 GET /api/admin/ultron/operations/slots 401 · curl (sonda del lead)
+   17:34:30 POST /mcp-server/http 400 · otro cliente
+   17:38:25 GET /favicon.ico 404 · otro cliente
+   17:44:02 GET /app-ads.txt 404 · otro cliente
+turnos del asesor emitidos desde el despliegue: 0 · enviados: 0
+entregas de Meta desde el despliegue: 0 · sin procesar: 0
+pagos registrados desde el despliegue: 0
+trabajos en espera: 0 · fallidos desde el despliegue: 0
+avisos del registro de la aplicación desde el despliegue (nivel y mensaje, sin datos):
+   (fin)
+   /api/admin/ultron/operations desde el despliegue: 6 peticiones · 5xx: 0
+── oc-posterior.php con el código servido (solo lectura; como antes: pausa=false frenos=0) ──
+   ✓ plaza 1 · conversación 991 · fijada true · origen migrated · suspendida false · asignada por system (esperado 1 · 991 · true · migrated · false · system)
+   ✓ el lead de la plaza es el de la conversación: true
+   ✓ evento slot.migrated de la conversación 991: 1 (esperado 1)
+   · eventos por tipo: slot.migrated 1 (justo tras el paso 1: solo slot.migrated 1)
+   · aprobaciones: ninguna (justo tras el paso 1: ninguna)
+   ✓ modo efectivo: canary (esperado canary)
+   ✓ conversación 991: ADMITIDA · admitted_canary_slot · modo canary · parte 'canary' (esperado ADMITIDA · admitted_canary_slot · canary: como hoy)
+   ✓ una conversación sin plaza (id 0): no admitida · not_canary_conversation (esperado no admitida)
+RESULTADO: EN VERDE (solo lectura)
+   (pasadas de las tareas nuevas: no dejan filas si no hay nada que liberar ni el General está activo; un fallo saldría como production.ERROR arriba)
+fin de la vigilancia: 17:47:42 UTC

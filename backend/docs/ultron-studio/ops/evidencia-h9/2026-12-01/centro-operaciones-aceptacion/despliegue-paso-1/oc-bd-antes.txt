@@ -1,0 +1,5 @@
+tablas: DELETE,INSERT,SELECT,UPDATE
+secuencias: SELECT,UPDATE,USAGE
+cerrojos de otras sesiones (settings · conversaciones · admins): 0 · 0 · 0
+transacciones de más de 30 s: 0
+filas de marketing_agent_settings: 1

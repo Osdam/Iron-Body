@@ -50,7 +50,12 @@ BLOQUES_4 = [
     # ampliación por etapas (0) y las dos condiciones previas, H4-11 y el cubo de H4-13. Esas dos son la unidad 7: integradas
     # (PT-15, 22-11: 0,50 × 4 = 2,0), desplegadas en dos pasos el 01-12-2026 (fb7d5a8d y eafe5ab1) y ACEPTADAS por el
     # propietario ese día a las 04:22 UTC (1,00 × 4 = 4,0). Acta: ops/evidencia-h9/2026-12-01/01-unidad-7-aceptacion.md
-    ("E · Frases prohibidas en real, ampliación por etapas, pendientes H4-11 y H4-13", 12, 4.0),
+    # La ampliación por etapas es el Centro de Operaciones (plazas canarias, modos, cuatro ojos, freno absoluto y la pantalla
+    # Operación): integrado en main el 01-12-2026 (A4-20), desplegado ese día en dos pasos (9b011038 y 290d5007) con el CRM
+    # 0e8b18f, simulacro de freno AU-5 en real, y ACEPTADO por el propietario a las 20:44 UTC (1,00 × 4 = 4,0; A4-21).
+    # Acta: ops/evidencia-h9/2026-12-01/02-centro-operaciones-aceptacion.md. Queda del bloque E: las frases prohibidas vistas
+    # en una prueba real (4).
+    ("E · Frases prohibidas en real, ampliación por etapas, pendientes H4-11 y H4-13", 12, 8.0),
 ]
 
 # (apartado): base, [(función, peso, valor de la etapa, nota, tipo)]

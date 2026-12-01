@@ -1,0 +1,89 @@
+== deploy-cierre-lote.sh · 2026-12-01T17:32:26Z · modo despliegue · PREVIO=eafe5ab1 · NUEVO=9b011038 · lista /root/oc-paso1/lista.txt
+   declaraciones: migraciones /root/oc-paso1/migraciones.txt (orden migracion-primero) · config — · rutas /root/oc-paso1/rutas.txt · programador /root/oc-paso1/programador.txt
+0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+   producción eafe5ab1 limpia · origin/main 9b011038 · 19 commit(s) · 151 ficheros = la lista: 48 de backend/app · 0 de config · 2 de routes · 5 migración(es) · 0 de bootstrap · 83 de tests · 13 de docs · 0 otros
+   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP con --rutas · programador con --programador
+   constante de llamadas (VoiceCallPolicy): ABIERTA en eafe5ab1 y en 9b011038, declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cambios
+      9b011038 deploy(ultron-ops): PASO 1 del Centro de Operaciones, sin A.2 (outbox y despachador como en main)
+      7ffbca47 docs(ultron-studio): enmienda A4-20 y fila L9-136, integración del Centro de Operaciones (AU-2)
+      b5d6e771 merge(ultron-ops): Centro de Operaciones de ULTRON STUDIO (feat/ultron-operaciones ed3d0fc2)
+      ed3d0fc2 chore(ultron-ops): datos sintéticos en las pruebas y ejemplos nuevos del Centro de Operaciones
+      209fdaa4 merge(ultron-ops): ronda F2 de la revisión final (alcance y rutas de envío)
+      f6d1db19 fix(ultron-ops): ronda F2 — envío de máquina en General, antigüedad real del entrante, atención humana c
+      568b208d merge(ultron-ops): ronda F1 de la revisión final (cuatro ojos, General activo, candidatas, reanudar, pantalla
+      67341cb1 fix(ultron-ops): ronda F1 del Centro de Operaciones (M1, B1-B5, R3, R6, R8)
+      df82974e merge(ultron-ops): cierre del bloque B (cuatro ojos y los cinco ajustes del lead)
+      c14eff57 merge(ultron-ops): bloque A (seguridad) en la integración del Centro de Operaciones
+      01f3ea55 fix(ultron-ops): los cinco ajustes del lead tras integrar con A y C
+      4aa28e69 fix(ultron-ops): A.3, el relevo con la conversación ocupada responde 409 `conversation_busy`, nunca un 500
+      … y 7 commit(s) más
+   workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+   migración 2026_12_01_100001_add_operations_to_marketing_agent_settings · columna marketing_agent_settings general_declarations json · esquema [0 - - -] = antes · vuelta: conservar
+   migración 2026_12_01_100002_create_ultron_canary_slots_table · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100003_create_ultron_operation_approvals_table · tabla ultron_operation_approvals - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100004_create_ultron_operation_events_table · tabla ultron_operation_events - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100005_seed_ultron_canary_slot_from_env · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   pendientes frente a origin/main: [2026_12_01_100001_add_operations_to_marketing_agent_settings 2026_12_01_100002_create_ultron_canary_slots_table 2026_12_01_100003_create_ultron_operation_approvals_table 2026_12_01_100004_create_ultron_operation_events_table 2026_12_01_100005_seed_ultron_canary_slot_from_env] = las declaradas · cerrojos de otras sesiones sobre ['marketing_agent_settings','ultron_canary_slots','ultron_operation_approvals','ultron_operation_events','ultron_canary_slots']: 0 · transacciones de más de 30 s: 0
+   /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+   AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   analizador de errores (C1), autoprueba con el awk de este servidor: bien
+   sin credenciales: admin/voice/status → 401
+   plan: respaldo → migraciones → código → cachés (sin config:cache · route:cache) → queue:restart → comprobaciones posteriores
+1. respaldo /var/backups/ironbody/cierre-lote-20261201-173229 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones registradas, 5 definición(es) de partida y 1 esquema(s) de tabla, el guion y SHA256SUMS (26 ficheros)
+   sin filas vivas, justo antes del primer cambio: voice_calls.status en [requested,ambiguous,dialing,active]: 0
+2. migraciones → código → cachés:
+M. migraciones (una a una, con ironbody-migrate --path: el rol dueño, lock_timeout 5 s):
+      2026_12_01_100001_add_operations_to_marketing_agent_settings .. 57.11ms DONE
+      config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+   2026_12_01_100001_add_operations_to_marketing_agent_settings: aplicada (intento 1) · esquema [1 json null -] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/0-2026_12_01_100001_add_operations_to_marketing_agent_settings/2026_12_01_100001_add_operations_to_marketing_agent_settings.php (657275ea4124…)
+      2026_12_01_100002_create_ultron_canary_slots_table ............ 96.55ms DONE
+      config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+   2026_12_01_100002_create_ultron_canary_slots_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/1-2026_12_01_100002_create_ultron_canary_slots_table/2026_12_01_100002_create_ultron_canary_slots_table.php (4ae990aafd0a…)
+      2026_12_01_100003_create_ultron_operation_approvals_table ..... 38.55ms DONE
+      config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+   2026_12_01_100003_create_ultron_operation_approvals_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/2-2026_12_01_100003_create_ultron_operation_approvals_table/2026_12_01_100003_create_ultron_operation_approvals_table.php (f41243b0013f…)
+      2026_12_01_100004_create_ultron_operation_events_table ........ 31.29ms DONE
+      config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+   2026_12_01_100004_create_ultron_operation_events_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/3-2026_12_01_100004_create_ultron_operation_events_table/2026_12_01_100004_create_ultron_operation_events_table.php (1e21fe39b3ce…)
+      2026_12_01_100005_seed_ultron_canary_slot_from_env ............ 19.67ms DONE
+      config cache regenerada (www-data:www-data); si cambiaron variables, ejecuta: sudo -u www-data php artisan queue:restart
+   2026_12_01_100005_seed_ultron_canary_slot_from_env: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/4-2026_12_01_100005_seed_ultron_canary_slot_from_env/2026_12_01_100005_seed_ultron_canary_slot_from_env.php (c028369e5e3c…)
+   caché de configuración: la regeneró ironbody-migrate y es la misma que la del respaldo
+C. código: HEAD=9b011038 (merge --ff-only, umask 022) · www-data lee los 151 ficheros del merge
+K. cachés: configuración sin regenerar · route:cache (como www-data, umask 077) · www-data 600 / www-data 600
+3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+4. sin credenciales: admin/voice/status → 401 (esperado 401)
+   migrate:status --pending (como www-data): ninguna pendiente · declaradas registradas: 5 de 5
+   esquema de 2026_12_01_100001_add_operations_to_marketing_agent_settings: [1 json null -] = despues
+   esquema de 2026_12_01_100002_create_ultron_canary_slots_table: [presente iron rawd 0] = despues
+      iron_app en ultron_canary_slots, uno a uno: SELECT sí · INSERT sí · UPDATE sí · DELETE sí · TRUNCATE no · REFERENCES no · TRIGGER no · sus secuencias (total · con USAGE): [1 1] (declarado «rawd»)
+   esquema de 2026_12_01_100003_create_ultron_operation_approvals_table: [presente iron rawd 0] = despues
+      iron_app en ultron_operation_approvals, uno a uno: SELECT sí · INSERT sí · UPDATE sí · DELETE sí · TRUNCATE no · REFERENCES no · TRIGGER no · sus secuencias (total · con USAGE): [1 1] (declarado «rawd»)
+   esquema de 2026_12_01_100004_create_ultron_operation_events_table: [presente iron rawd 0] = despues
+      iron_app en ultron_operation_events, uno a uno: SELECT sí · INSERT sí · UPDATE sí · DELETE sí · TRUNCATE no · REFERENCES no · TRIGGER no · sus secuencias (total · con USAGE): [1 1] (declarado «rawd»)
+   esquema de 2026_12_01_100005_seed_ultron_canary_slot_from_env: [presente iron rawd 0] = despues
+      iron_app en ultron_canary_slots, uno a uno: SELECT sí · INSERT sí · UPDATE sí · DELETE sí · TRUNCATE no · REFERENCES no · TRIGGER no · sus secuencias (total · con USAGE): [1 1] (declarado «rawd»)
+   schedule:list: 53 → 55 tareas · diferencia [+*/5 * * * * php artisan ultron:operations-guard|+*/5 * * * * php artisan ultron:release-idle-slots] (declarada [+*/5 * * * * php artisan ultron:operations-guard|+*/5 * * * * php artisan ultron:release-idle-slots])
+   schedule:list con «*/5 * * * * php artisan ultron:turn-watchdog» (declarada presente)
+   schedule:list con «php artisan ultron:release-idle-slots» (declarada presente)
+   schedule:list con «php artisan ultron:operations-guard» (declarada presente)
+   route:list: 1052 → 1072 rutas · diferencia [+GET|HEAD api/admin/ultron/operations|+GET|HEAD api/admin/ultron/operations/approvals|+GET|HEAD api/admin/ultron/operations/candidates|+GET|HEAD api/admin/ultron/operations/events|+GET|HEAD api/admin/ultron/operations/general/readiness|+GET|HEAD api/admin/ultron/operations/slots|+POST api/admin/ultron/operations/approvals|+POST api/admin/ultron/operations/approvals/{uuid}/cancel] (declarada: 20 línea(s))
+   auth:coverage --unmapped → [vacío]
+   GET api/admin/ultron/operations sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   GET api/admin/ultron/operations/approvals sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   GET api/admin/ultron/operations/candidates sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   GET api/admin/ultron/operations/events sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   GET api/admin/ultron/operations/general/readiness sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   GET api/admin/ultron/operations/slots sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+   production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+   producción sirve 9b011038 · respaldo /var/backups/ironbody/cierre-lote-20261201-173229 · registro /var/backups/ironbody/cierre-lote-20261201-173229/registro.log
+   VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+   vuelta atrás: bash /root/deploy-cierre-lote.sh eafe5ab1 9b011038 /root/oc-paso1/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261201-173229
+LOTE DESPLEGADO SIN DESVÍOS
+CÓDIGO DE SALIDA DEL GUION: 0

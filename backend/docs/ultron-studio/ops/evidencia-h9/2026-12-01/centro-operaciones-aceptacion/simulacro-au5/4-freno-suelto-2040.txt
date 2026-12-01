@@ -1,0 +1,30 @@
+Simulacro de freno (AU-5) · fase SUELTO (solo lectura), 01-12-2026.
+La cuenta A pidió soltar el freno con el motivo «Fin del simulacro» y otra cuenta Super Admin (B) lo aprobó desde la pantalla Operación.
+Ventana: desde la hora del freno. Salida de la sesión del lead, copiada sin cambios.
+
+$ bash oc-simulacro-freno.sh suelto "2026-12-01 20:32:14"
+SIMULACRO DE FRENO · fase suelto · desde 2026-12-01 20:32:14 UTC · lectura de las 20:40:11 UTC
+[0] 2026-12-01 20:40:13 UTC · desde 2026-12-01 20:32:14 UTC · conversación de la plaza 1: #991
+    mensajes inbound · lead: 1 (de 2026-12-01 20:33:01 a 2026-12-01 20:33:01)
+[1] entrantes: 1 · eventos hacia n8n: 0 · salientes: 0
+    acción inbound_skipped · skipped: 1
+[2] frenos abiertos: 0
+    freno #4 · echado 2026-12-01 20:32:14 · soltado 2026-12-01 20:39:41 UTC
+[3] peticiones de soltar el freno desde entonces: 1
+    petición #1 · approved · pedida 2026-12-01 20:37:27 · decidida 2026-12-01 20:39:41 · dos personas distintas
+FIN (solo lectura)
+    llamadas de n8n a ai/decide, ai/check o ai/commit desde 2026-12-01 20:32:14 UTC: 0
+   ✓ 0 frenos abiertos
+   ✓ soltado a cuatro ojos (petición aprobada por otra persona)
+   ✓ plaza 1 · conversación 991 · fijada true · origen migrated · suspendida false · asignada por system (esperado 1 · 991 · true · migrated · false · system)
+   ✓ evento slot.migrated de la conversación 991: 1 (esperado 1)
+   ✓ frenos abiertos (ultron_aborts sin released_at): 0 (como antes: 0)
+   ✓ modo efectivo: canary (esperado canary)
+   ✓ conversación 991: ADMITIDA · admitted_canary_slot · modo canary · parte 'canary' (esperado ADMITIDA · admitted_canary_slot · canary: como hoy)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde
+SIMULACRO (suelto): EN VERDE
+salida=0
+
+«dos personas distintas»: requested_by_admin_id ≠ decided_by_admin_id en ultron_operation_approvals (la base lo exige con el
+CHECK uoa_four_eyes, presente y validado: ver 5-posterior-completo-2040.txt). Los identificadores de las cuentas no se imprimen.

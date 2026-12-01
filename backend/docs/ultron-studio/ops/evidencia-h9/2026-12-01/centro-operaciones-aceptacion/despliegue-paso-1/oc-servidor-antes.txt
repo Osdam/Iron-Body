@@ -1,0 +1,11 @@
+guion: 7a2fc9e3b1c6a497cf22eb93332f7abbdad54fdde8e3d53558da7801368545b0
+sirve: eafe5ab1a5ca486e48d67f454a54514034d84623
+cambios con seguimiento: 0
+tmux: 0
+workers RUNNING: 14 de 14
+unidades fallidas: 0
+carpeta del paso 1: 0 ficheros
+disco: 16% usado, 165G libres
+en marcha desde: 2026-11-23 19:19:05
+opcache del FPM: (fin)
+hora: 16:43:15

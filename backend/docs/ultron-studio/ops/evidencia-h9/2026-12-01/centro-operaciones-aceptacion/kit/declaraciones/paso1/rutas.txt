@@ -1,0 +1,24 @@
+# Centro de Operaciones · PASO 1 · --rutas: la diferencia EXACTA de route:list (Laravel 12.58), 20 rutas nuevas y ninguna
+# quitada, todas bajo api/admin/ultron/operations (routes/marketing.php). Calculada por oc-declaraciones.sh desde el diff de
+# routes/marketing.php y comprobada el 01-12 con route:list --json sobre eafe5ab1 y N1 (1052 → 1072). Las 6 GET sin
+# parámetros las sondea el guion sin token: 401 después y 404 tras la vuelta atrás (en local: 6 de 6).
++GET|HEAD api/admin/ultron/operations
++GET|HEAD api/admin/ultron/operations/approvals
++GET|HEAD api/admin/ultron/operations/candidates
++GET|HEAD api/admin/ultron/operations/events
++GET|HEAD api/admin/ultron/operations/general/readiness
++GET|HEAD api/admin/ultron/operations/slots
++POST api/admin/ultron/operations/approvals
++POST api/admin/ultron/operations/approvals/{uuid}/cancel
++POST api/admin/ultron/operations/approvals/{uuid}/decide
++POST api/admin/ultron/operations/brake/engage
++POST api/admin/ultron/operations/general/declarations
++POST api/admin/ultron/operations/mode
++POST api/admin/ultron/operations/slots
++POST api/admin/ultron/operations/slots/{uuid}/handoff
++POST api/admin/ultron/operations/slots/{uuid}/pin
++POST api/admin/ultron/operations/slots/{uuid}/release
++POST api/admin/ultron/operations/slots/{uuid}/resume
++POST api/admin/ultron/operations/slots/{uuid}/suspend
++POST api/admin/ultron/operations/slots/{uuid}/unpin
++PUT api/admin/ultron/operations/settings

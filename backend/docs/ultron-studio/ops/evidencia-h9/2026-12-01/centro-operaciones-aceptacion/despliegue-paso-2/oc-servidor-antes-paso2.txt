@@ -1,0 +1,8 @@
+sirve: 9b0110387c5ba133be374cecedc867b7ed646b6e
+origin/main remoto: 290d5007b9b9b398f407f3abe4529b8567e31b1e
+cambios con seguimiento: 0
+tmux: 0
+workers RUNNING: 14 de 14
+caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+en disco: a53fc16755e9bb969914e9ba004ab10c226ea72e backend/app/Services/Marketing/MarketingMessageDispatcher.php
+en disco: 92ac4cbc1b1676d9605754b608f4e8ecb73d408e backend/app/Services/Marketing/WhatsappOutboxService.php

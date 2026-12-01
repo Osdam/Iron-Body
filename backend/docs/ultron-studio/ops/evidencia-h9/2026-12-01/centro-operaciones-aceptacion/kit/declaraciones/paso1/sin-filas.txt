@@ -1,0 +1,5 @@
+# Centro de Operaciones · PASO 1 con las llamadas ABIERTAS en el código (--llamadas=abiertas) · --sin-filas: ninguna
+# llamada viva mientras se despliega. Los cuatro estados de VoiceCall::LIVE (app/Models/Voice/VoiceCall.php). El paso 0,
+# y otra vez justo antes del primer cambio, exigen 0 filas. Si hay alguna: esperar a que termine y repetir; nunca
+# quitar la línea. La exactitud de la línea la exige este kit (NB-1 de la unidad 7), no el guion.
+voice_calls status requested,ambiguous,dialing,active

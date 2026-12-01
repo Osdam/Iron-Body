@@ -1,0 +1,90 @@
+arranque del lanzador 17:31:41 UTC
+   ✓ declaraciones del kit = las de git (eafe5ab1..9b011038) · sin-filas.txt exactamente «voice_calls status requested,ambiguous,dialing,active»
+   ✓ deploy-cierre-lote.sh: 7a2fc9e3b1c6a497… igual en N1 y en el servidor (el revisado)
+   ✓ lista.txt: a31db32e76fbf344… igual en local y en el servidor
+   ✓ migraciones.txt: 0eb832dde63fb125… igual en local y en el servidor
+   ✓ rutas.txt: 74a00326a242f78b… igual en local y en el servidor
+   ✓ programador.txt: f20fef3780a669ee… igual en local y en el servidor
+   ✓ sin-filas.txt: c1c6d5dfd4bab889… igual en local y en el servidor
+   ✓ fuera-de-docs.txt: 0c77a0a6c59fc71b… igual en local y en el servidor
+   ✓ lanzar.sh: 66cad7911757f700… igual en local y en el servidor
+######## --solo-comprobar · 17:32:16 UTC
+   producción eafe5ab1 limpia · origin/main 9b011038 · 19 commit(s) · 151 ficheros = la lista: 48 de backend/app · 0 de config · 2 de routes · 5 migración(es) · 0 de bootstrap · 83 de tests · 13 de docs · 0 otros
+   migración 2026_12_01_100001_add_operations_to_marketing_agent_settings · columna marketing_agent_settings general_declarations json · esquema [0 - - -] = antes · vuelta: conservar
+   migración 2026_12_01_100002_create_ultron_canary_slots_table · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100003_create_ultron_operation_approvals_table · tabla ultron_operation_approvals - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100004_create_ultron_operation_events_table · tabla ultron_operation_events - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100005_seed_ultron_canary_slot_from_env · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   pendientes frente a origin/main: [2026_12_01_100001_add_operations_to_marketing_agent_settings 2026_12_01_100002_create_ultron_canary_slots_table 2026_12_01_100003_create_ultron_operation_approvals_table 2026_12_01_100004_creat
+   AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   plan: respaldo → migraciones → código → cachés (sin config:cache · route:cache) → queue:restart → comprobaciones posteriores
+COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)
+código de --solo-comprobar: 0
+######## oc-previa-entorno.php, justo antes de lanzar (solo lectura) · 17:32:22 UTC
+   [1] MARKETING_ULTRON_CANARY_CONVERSATION_ID en el fichero de entorno: 991 (la caché de configuración dice 991)
+   [2] voz: llamadas vivas 0 (requested, ambiguous, dialing, active) · trabajos en la cola voice: 0
+   freno de voz: ECHADO
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO · el fichero de entorno define la canaria = 991
+   ✓ en ventana: arranque 1732 UTC y fin del plazo 1752 UTC, sin pisar franjas ni las pasadas de :00 y :30
+   · desde ahora y hasta que el guion termine: NO escribir a la #991, no soltar el freno de voz ni tocar la pausa (LEEME, condiciones)
+######## despliegue del paso 1 dentro de tmux (sesión ocp1) · 17:32:24 UTC
+líneas de la salida del guion: 89 · 17:33:24 UTC
+27:      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+29:      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+34:   route:list: 1052 rutas · schedule:list: 53 tareas
+37:   plan: respaldo → migraciones → código → cachés (sin config:cache · route:cache) → queue:restart → comprobaciones posteriores
+38:1. respaldo /var/backups/ironbody/cierre-lote-20261201-173229 (700 de root; ficheros 600): commits, lista, declaraciones, cachés (la de configuración lleva secretos: no se imprime), route:list, schedule:list, supervisor, migraciones re
+40:2. migraciones → código → cachés:
+41:M. migraciones (una a una, con ironbody-migrate --path: el rol dueño, lock_timeout 5 s):
+44:   2026_12_01_100001_add_operations_to_marketing_agent_settings: aplicada (intento 1) · esquema [1 json null -] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/0-2026_12_01_100001_add_operations_to_marketing_age
+47:   2026_12_01_100002_create_ultron_canary_slots_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/1-2026_12_01_100002_create_ultron_canary_slots_table/2
+50:   2026_12_01_100003_create_ultron_operation_approvals_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/2-2026_12_01_100003_create_ultron_operation_app
+53:   2026_12_01_100004_create_ultron_operation_events_table: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/3-2026_12_01_100004_create_ultron_operation_events
+56:   2026_12_01_100005_seed_ultron_canary_slot_from_env: aplicada (intento 1) · esquema [presente iron rawd 0] = después · copia /var/lib/ironbody-deploy/cierre-lote-20261201-173229/4-2026_12_01_100005_seed_ultron_canary_slot_from_env/2
+57:   caché de configuración: la regeneró ironbody-migrate y es la misma que la del respaldo
+58:C. código: HEAD=9b011038 (merge --ff-only, umask 022) · www-data lee los 151 ficheros del merge
+59:K. cachés: configuración sin regenerar · route:cache (como www-data, umask 077) · www-data 600 / www-data 600
+60:3. workers (RUNNING · BACKOFF/FATAL): antes [14 0] → [14 0] y [14 0] (dos lecturas, pasado el margen) · con pid nuevo 14 de 14 · ironbody-billing-worker active → active
+61:4. sin credenciales: admin/voice/status → 401 (esperado 401)
+63:   esquema de 2026_12_01_100001_add_operations_to_marketing_agent_settings: [1 json null -] = despues
+64:   esquema de 2026_12_01_100002_create_ultron_canary_slots_table: [presente iron rawd 0] = despues
+66:   esquema de 2026_12_01_100003_create_ultron_operation_approvals_table: [presente iron rawd 0] = despues
+68:   esquema de 2026_12_01_100004_create_ultron_operation_events_table: [presente iron rawd 0] = despues
+70:   esquema de 2026_12_01_100005_seed_ultron_canary_slot_from_env: [presente iron rawd 0] = despues
+72:   schedule:list: 53 → 55 tareas · diferencia [+*/5 * * * * php artisan ultron:operations-guard|+*/5 * * * * php artisan ultron:release-idle-slots] (declarada [+*/5 * * * * php artisan ultron:operations-guard|+*/5 * * * * php artisan 
+73:   schedule:list con «*/5 * * * * php artisan ultron:turn-watchdog» (declarada presente)
+74:   schedule:list con «php artisan ultron:release-idle-slots» (declarada presente)
+75:   schedule:list con «php artisan ultron:operations-guard» (declarada presente)
+76:   route:list: 1052 → 1072 rutas · diferencia [+GET|HEAD api/admin/ultron/operations|+GET|HEAD api/admin/ultron/operations/approvals|+GET|HEAD api/admin/ultron/operations/candidates|+GET|HEAD api/admin/ultron/operations/events|+GET|HE
+77:   auth:coverage --unmapped → [vacío]
+78:   GET api/admin/ultron/operations sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+79:   GET api/admin/ultron/operations/approvals sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+80:   GET api/admin/ultron/operations/candidates sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+81:   GET api/admin/ultron/operations/events sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+82:   GET api/admin/ultron/operations/general/readiness sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+83:   GET api/admin/ultron/operations/slots sin token → 401 (esperado 401: el servidor ve la caché de rutas nueva)
+84:   production.ERROR nuevos en laravel*.log: 0 desde el paso 0 · 0 desde el primer cambio (los que cuentan)
+85:   producción sirve 9b011038 · respaldo /var/backups/ironbody/cierre-lote-20261201-173229 · registro /var/backups/ironbody/cierre-lote-20261201-173229/registro.log
+86:   VIGILANCIA (15 min, solo lectura): supervisorctl status (los 14 en RUNNING) · production.ERROR nuevos · failed_jobs · 5xx del access.log (DEPLOY_CIERRE_LOTES.md §7)
+87:   vuelta atrás: bash /root/deploy-cierre-lote.sh eafe5ab1 9b011038 /root/oc-paso1/lista.txt --vuelta-atras=/var/backups/ironbody/cierre-lote-20261201-173229
+88:LOTE DESPLEGADO SIN DESVÍOS
+89:CÓDIGO DE SALIDA DEL GUION: 0
+######## después: oc-posterior.php (solo lectura) · como antes: pausa=false frenos=0
+   ✓ plaza 1 · conversación 991 · fijada true · origen migrated · suspendida false · asignada por system (esperado 1 · 991 · true · migrated · false · system)
+   ✓ el lead de la plaza es el de la conversación: true
+   ✓ evento slot.migrated de la conversación 991: 1 (esperado 1)
+   ✓ modo efectivo: canary (esperado canary)
+   ✓ conversación 991: ADMITIDA · admitted_canary_slot · modo canary · parte 'canary' (esperado ADMITIDA · admitted_canary_slot · canary: como hoy)
+   ✓ una conversación sin plaza (id 0): no admitida · not_canary_conversation (esperado no admitida)
+   · rutas registradas en total: 1072 (antes 1052; después 1072)
+RESULTADO: EN VERDE (solo lectura)
+SALIDA DEL LANZADOR: 
+fin 17:33:26 UTC
+
+[exited with code 0]

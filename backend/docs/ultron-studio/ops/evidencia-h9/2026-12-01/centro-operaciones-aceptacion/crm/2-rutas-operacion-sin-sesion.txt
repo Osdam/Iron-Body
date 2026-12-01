@@ -1,0 +1,13 @@
+Las rutas de la página Operación en producción, sin sesión (deben responder 401, no 404), 01-12-2026, 19:35 UTC.
+Base: adminApiBaseUrl de environment.prod.ts del CRM. Salida de la sesión del lead, copiada sin cambios.
+
+base admin: https://api.ironbodyneiva.cloud/api/admin
+   GET ultron/operations                     sin sesión → 401
+   GET ultron/operations/slots               sin sesión → 401
+   GET ultron/operations/approvals           sin sesión → 401
+   GET ultron/operations/general/readiness   sin sesión → 401
+   GET ultron/operations/events              sin sesión → 401
+19:35:39 UTC
+
+Después (vigilancia del PASO 2 de las 19:47:40 UTC): «/api/admin/ultron/operations desde el despliegue: 29 peticiones · 5xx: 0»
+(la página abierta por el propietario).

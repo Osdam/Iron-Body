@@ -1,0 +1,9 @@
+# Centro de Operaciones · PASO 1 · --programador: la diferencia EXACTA de schedule:list («expresión orden», la forma del
+# paso 0), dos tareas nuevas cada cinco minutos (withoutOverlapping(10) y onOneServer no salen en la línea). Calculada
+# por oc-declaraciones.sh desde el diff de routes/console.php y comprobada el 01-12 con schedule:list --json sobre
+# eafe5ab1 y N1. Las «presente» las mira el paso 4 en la lista de después: el vigía sigue programado.
++*/5 * * * * php artisan ultron:operations-guard
++*/5 * * * * php artisan ultron:release-idle-slots
+presente */5 * * * * php artisan ultron:turn-watchdog
+presente php artisan ultron:release-idle-slots
+presente php artisan ultron:operations-guard

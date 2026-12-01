@@ -1,0 +1,32 @@
+Despliegue del CRM (AU-9) con backend/docs/ultron-studio/ops/deploy-crm.sh (huella b8c22a458289da48…), 01-12-2026.
+Orden: bash deploy-crm.sh 0e8b18f 744dfc2 /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/ultron-ops-crm
+Salida de la sesión del lead, copiada sin cambios.
+
+inicio 19:33:13 UTC
+huella del guion: b8c22a458289da48
+== 1. Sello del build
+main nuevo: main-YPBZX2FW.js
+== 2. Nada se movió
+main en producción: main-ZYL6K3FA.js
+== 3. Respaldo
+total 44
+drwxr-xr-x   2 root root  4096 Dec  1 19:33 .
+drwx------ 122 root root 12288 Dec  1 19:33 ..
+-rw-r--r--   1 root root 20677 Dec  1 19:33 index.html
+-rw-r--r--   1 root root   104 Dec  1 19:33 version.json
+== 4. Publicar (sin --delete)
+== 5. Verificación pública
+{
+  "commit": "0e8b18f",
+  "dirty": false,
+  "builtAt": "2026-12-01T18:34:39.050Z",
+  "inboxV2": true
+}
+index.html → main-YPBZX2FW.js OK
+main-YPBZX2FW.js       200
+main-ZYL6K3FA.js       200
+/marketing/ultron-studio 200
+RESPALDO: /var/backups/ironbody/crm-pre-0e8b18f-20261201-193313
+CRM PUBLICADO Y VERIFICADO
+salida=0
+fin 19:33:30 UTC

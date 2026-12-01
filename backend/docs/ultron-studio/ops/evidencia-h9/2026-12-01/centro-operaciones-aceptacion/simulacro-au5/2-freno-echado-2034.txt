@@ -1,0 +1,26 @@
+Simulacro de freno (AU-5) · fase ECHADO (solo lectura), 01-12-2026.
+El propietario echó el freno desde la pantalla Operación (cuenta A) y escribió «Prueba de freno» a la #991; ULTRON no respondió.
+Ventana: desde las 20:25:00 UTC (antes del freno, más estricta que desde la hora del freno). Salida de la sesión del lead, copiada sin cambios.
+
+$ bash oc-simulacro-freno.sh echado "2026-12-01 20:25:00"
+SIMULACRO DE FRENO · fase echado · desde 2026-12-01 20:25:00 UTC · lectura de las 20:34:18 UTC
+[0] 2026-12-01 20:34:20 UTC · desde 2026-12-01 20:25:00 UTC · conversación de la plaza 1: #991
+    mensajes inbound · lead: 1 (de 2026-12-01 20:33:01 a 2026-12-01 20:33:01)
+[1] entrantes: 1 · eventos hacia n8n: 0 · salientes: 0
+    acción inbound_skipped · skipped: 1
+[2] frenos abiertos: 1
+    freno #4 · motivo manual · echado 2026-12-01 20:32:14 UTC
+[3] peticiones de soltar el freno desde entonces: 0
+FIN (solo lectura)
+    llamadas de n8n a ai/decide, ai/check o ai/commit desde 2026-12-01 20:25:00 UTC: 0
+   ✓ 1 freno abierto
+   ✓ el mensaje del propietario entró en la #991
+   ✓ 0 eventos hacia n8n y 0 salientes
+   ✓ 0 llamadas de n8n al asesor
+SIMULACRO (echado): EN VERDE
+salida=0
+
+Nota: `inbound_skipped` es la fila de sistema que se escribe para cada entrante de la #991 («El agente anterior no analizó el
+mensaje»: AnalyzeInboundMessage / MarketingInboundMessageRouter; SupervisionController la clasifica como «sistema»), no una
+generación de IA. Con el freno echado, UltronEventEmitter::emit() devuelve null sin crear fila en marketing_automation_events,
+y el vigía (SilentTurns) solo mira esa tabla: el mensaje no deja turno huérfano.

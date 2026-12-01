@@ -1,0 +1,38 @@
+== deploy-cierre-lote.sh · 2026-12-01T17:32:18Z · modo comprobar · PREVIO=eafe5ab1 · NUEVO=9b011038 · lista /root/oc-paso1/lista.txt
+   declaraciones: migraciones /root/oc-paso1/migraciones.txt (orden migracion-primero) · config — · rutas /root/oc-paso1/rutas.txt · programador /root/oc-paso1/programador.txt
+0. comprobaciones previas (solo lectura y git fetch; si algo falla, no se toca nada):
+   producción eafe5ab1 limpia · origin/main 9b011038 · 19 commit(s) · 151 ficheros = la lista: 48 de backend/app · 0 de config · 2 de routes · 5 migración(es) · 0 de bootstrap · 83 de tests · 13 de docs · 0 otros
+   ni composer, ni vendor; migraciones solo las declaradas y añadidas; config sin cambios · rutas HTTP con --rutas · programador con --programador
+   constante de llamadas (VoiceCallPolicy): ABIERTA en eafe5ab1 y en 9b011038, declarada con --llamadas=abiertas (este guion ni la abre ni la cierra) · de envíos (OutreachSendGate): cerrada en los dos · los dos ficheros sin cambios
+      9b011038 deploy(ultron-ops): PASO 1 del Centro de Operaciones, sin A.2 (outbox y despachador como en main)
+      7ffbca47 docs(ultron-studio): enmienda A4-20 y fila L9-136, integración del Centro de Operaciones (AU-2)
+      b5d6e771 merge(ultron-ops): Centro de Operaciones de ULTRON STUDIO (feat/ultron-operaciones ed3d0fc2)
+      ed3d0fc2 chore(ultron-ops): datos sintéticos en las pruebas y ejemplos nuevos del Centro de Operaciones
+      209fdaa4 merge(ultron-ops): ronda F2 de la revisión final (alcance y rutas de envío)
+      f6d1db19 fix(ultron-ops): ronda F2 — envío de máquina en General, antigüedad real del entrante, atención humana c
+      568b208d merge(ultron-ops): ronda F1 de la revisión final (cuatro ojos, General activo, candidatas, reanudar, pantalla
+      67341cb1 fix(ultron-ops): ronda F1 del Centro de Operaciones (M1, B1-B5, R3, R6, R8)
+      df82974e merge(ultron-ops): cierre del bloque B (cuatro ojos y los cinco ajustes del lead)
+      c14eff57 merge(ultron-ops): bloque A (seguridad) en la integración del Centro de Operaciones
+      01f3ea55 fix(ultron-ops): los cinco ajustes del lead tras integrar con A y C
+      4aa28e69 fix(ultron-ops): A.3, el relevo con la conversación ocupada responde 409 `conversation_busy`, nunca un 500
+      … y 7 commit(s) más
+   workers 14 RUNNING (esperados 14) · 0 BACKOFF/FATAL · ironbody-billing-worker active · cachés de rutas y de configuración: www-data 600 · OPcache del FPM: sin líneas (valores por defecto)
+   migración 2026_12_01_100001_add_operations_to_marketing_agent_settings · columna marketing_agent_settings general_declarations json · esquema [0 - - -] = antes · vuelta: conservar
+   migración 2026_12_01_100002_create_ultron_canary_slots_table · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100003_create_ultron_operation_approvals_table · tabla ultron_operation_approvals - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100004_create_ultron_operation_events_table · tabla ultron_operation_events - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   migración 2026_12_01_100005_seed_ultron_canary_slot_from_env · tabla ultron_canary_slots - - · esquema [ausente - - 0] = antes · vuelta: conservar
+      privilegios por defecto de iron para iron_app en tablas nuevas: [DELETE,INSERT,SELECT,UPDATE] · después se exige «rawd» (uno a uno: r SELECT · a INSERT · w UPDATE · d DELETE · D TRUNCATE · x REFERENCES · t TRIGGER)
+   pendientes frente a origin/main: [2026_12_01_100001_add_operations_to_marketing_agent_settings 2026_12_01_100002_create_ultron_canary_slots_table 2026_12_01_100003_create_ultron_operation_approvals_table 2026_12_01_100004_create_ultron_operation_events_table 2026_12_01_100005_seed_ultron_canary_slot_from_env] = las declaradas · cerrojos de otras sesiones sobre ['marketing_agent_settings','ultron_canary_slots','ultron_operation_approvals','ultron_operation_events','ultron_canary_slots']: 0 · transacciones de más de 30 s: 0
+   /usr/local/bin/ironbody-migrate = la copia versionada de iron-ia/ops (sha256 8ecb14798c0c260e…)
+   AVISO: umask de sudo -u www-data desde un umask 077: 0002 (no 0077: la caché que rehace ironbody-migrate queda un instante legible hasta su chmod 600; m4, para security)
+   sin filas vivas (--sin-filas): voice_calls.status en [requested,ambiguous,dialing,active]: 0
+   route:list: 1052 rutas · schedule:list: 53 tareas
+   analizador de errores (C1), autoprueba con el awk de este servidor: bien
+   sin credenciales: admin/voice/status → 401
+   plan: respaldo → migraciones → código → cachés (sin config:cache · route:cache) → queue:restart → comprobaciones posteriores
+COMPROBACIONES PREVIAS EN VERDE (no se ha tocado nada)

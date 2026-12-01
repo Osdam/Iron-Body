@@ -1,0 +1,51 @@
+DECLARACIONES DEL CENTRO DE OPERACIONES · P = eafe5ab1 · N1 = 9b011038 · N2 = 290d5007 · 17:31:43 UTC
+[a] los commits y los guiones
+   ✓ N1 desciende de P: el paso 1 es un avance rápido (19 commits)
+   ✓ N2 desciende de N1: el paso 2 es un avance rápido (1 commit)
+   ✓ deploy-cierre-lote.sh en 9b011038: 7a2fc9e3b1c6a497… (el revisado con --llamadas=abiertas)
+   ✓ deploy-cierre-lote.sh en 290d5007: 7a2fc9e3b1c6a497… (el revisado con --llamadas=abiertas)
+   ✓ hotfix-backend.sh en N2: cc00d2df103f41d4… (la vía E.1 de siempre)
+   ✓ llamadas: ABIERTAS en el código en P, N1 y N2 y VoiceCallPolicy.php sin cambios (--llamadas=abiertas)
+   ✓ envíos automáticos: CERRADOS en P, N1 y N2 y OutreachSendGate.php sin cambios
+   ✓ ningún commit de P a N2 se titula voice(calls-open): ni outreach(sends-open):
+[b] PASO 1: la lista y las zonas (lo que admite el guion)
+   · 151 ficheros: 48 de app · 0 de config · 2 de routes · 5 migraciones · 0 de bootstrap · 83 de tests · 13 de docs · 0 otros
+   ✓ ni config/, ni bootstrap/, ni composer ni vendor (ni --config ni --bootstrap)
+   ✓ routes/: console.php (--programador) y marketing.php (--rutas), nada más
+   ✓ de backend/database/ solo migraciones
+   ✓ fuera de docs/, solo app/, routes/, database/migrations y tests/
+   ✓ routes/marketing.php: 62e6e278 → fe178f76 (lo revisado)
+   ✓ routes/console.php: e6d08d84 → e1ae3226 (lo revisado)
+   ✓ los dos ficheros de rutas solo AÑADEN líneas (ninguna ruta ni tarea quitada o cambiada)
+[c] PASO 1: --migraciones
+   ✓ todas las migraciones del diff son NUEVAS (A): ninguna desplegada se toca
+   ✓ migraciones.txt declara exactamente las 5 del diff, en el orden de sus nombres
+   ✓ 2026_12_01_100001_add_operations_to_marketing_agent_settings: columna marketing_agent_settings general_declarations json - conservar (forma del guion y contenido de la migración)
+   ✓ 2026_12_01_100002_create_ultron_canary_slots_table: tabla ultron_canary_slots - - rawd conservar (forma del guion y contenido de la migración)
+   ✓ 2026_12_01_100003_create_ultron_operation_approvals_table: tabla ultron_operation_approvals - - rawd conservar (forma del guion y contenido de la migración)
+   ✓ 2026_12_01_100004_create_ultron_operation_events_table: tabla ultron_operation_events - - rawd conservar (forma del guion y contenido de la migración)
+   ✓ 2026_12_01_100005_seed_ultron_canary_slot_from_env: tabla ultron_canary_slots - - rawd conservar (forma del guion y contenido de la migración)
+[d] PASO 1: --rutas, --programador, --sin-filas y fuera de docs/
+   ✓ rutas.txt: 20 líneas «+MÉTODO api/admin/ultron/operations…» con la forma del guion, ninguna quitada
+   · GET sin parámetros que el guion sondea sin token (401 después, 404 tras volver): 6
+   ✓ programador.txt: +2 tareas (*/5: ultron:operations-guard y ultron:release-idle-slots) y 3 «presente», con la forma del guion
+   ✓ sin-filas.txt: exactamente «voice_calls status requested,ambiguous,dialing,active» (NB-1)
+   ✓ esos cuatro estados son VoiceCall::LIVE en N1
+   ✓ fuera-de-docs.txt: los 138 ficheros de fuera de docs/, ordenados
+[e] PASO 2 (N1 → N2) por E.1 (hotfix-backend.sh: solo código, sin migraciones, rutas, configuración ni arranque)
+   · 10 ficheros: 2 de app · 8 de tests · 0 otros
+   ✓ solo backend/app/ y backend/tests/: E.1 lo admite (aborta con database/, routes/, config/, composer.* o bootstrap/)
+   ✓ producto: los DOS ficheros de A.2 (MarketingMessageDispatcher y WhatsappOutboxService)
+   ✓ WhatsappOutboxService.php: 92ac4cbc en P y en N1 (el paso 1 no lo toca) → 62c6f7f4 en N2 (lo revisado)
+   ✓ MarketingMessageDispatcher.php: a53fc167 en P y en N1 (el paso 1 no lo toca) → 2d274f6d en N2 (lo revisado)
+   ✓ routes/, config/, database/ y bootstrap/ idénticos en N1 y N2 (la caché de rutas del paso 1 sigue valiendo)
+[f] la carpeta /Users/alejodev/Documents/Dev/IRON_BODY/_checkpoints/operaciones-studio-20261201/kit-despliegue/declaraciones, byte a byte la que sale ahora de git
+   ✓ paso1/lista.txt (a31db32e76fbf344…)
+   ✓ paso1/migraciones.txt (0eb832dde63fb125…)
+   ✓ paso1/rutas.txt (74a00326a242f78b…)
+   ✓ paso1/programador.txt (f20fef3780a669ee…)
+   ✓ paso1/sin-filas.txt (c1c6d5dfd4bab889…)
+   ✓ paso1/fuera-de-docs.txt (0c77a0a6c59fc71b…)
+   ✓ paso2/lista.txt (c4804d8247271d0c…)
+
+DECLARACIONES: EN VERDE

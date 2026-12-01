@@ -1,0 +1,20 @@
+0. producción 9b01103 limpia · origin/main 290d500 · 1 commit(s) · ficheros: backend/app/Services/Marketing/MarketingMessageDispatcher.php backend/app/Services/Marketing/WhatsappOutboxService.php backend/tests/Feature/Chaos/ChaosCommercialTest.php backend/tests/Feature/Chaos/ChaosMetaChannelTest.php backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php backend/tests/Feature/Marketing/OutboxDeliveryTest.php backend/tests/Feature/Marketing/OutboxScopeRevalidationTest.php backend/tests/Feature/Marketing/SalesAgentScenariosTest.php backend/tests/Feature/Outreach/W9/OutboxTemplateRetryRecheckTest.php backend/tests/fixtures/marketing/outbox-concurrency-worker.php
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=290d500
+   root 644 backend/app/Services/Marketing/MarketingMessageDispatcher.php
+   root 644 backend/app/Services/Marketing/WhatsappOutboxService.php
+   root 644 backend/tests/Feature/Chaos/ChaosCommercialTest.php
+   root 644 backend/tests/Feature/Chaos/ChaosMetaChannelTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxDeliveryTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxScopeRevalidationTest.php
+   root 644 backend/tests/Feature/Marketing/SalesAgentScenariosTest.php
+   root 644 backend/tests/Feature/Outreach/W9/OutboxTemplateRetryRecheckTest.php
+   root 644 backend/tests/fixtures/marketing/outbox-concurrency-worker.php
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3326 → 3326
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach 9b01103 ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+CÓDIGO DE SALIDA DE hotfix-backend.sh: 0

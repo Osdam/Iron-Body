@@ -1,0 +1,21 @@
+# Centro de Operaciones · PASO 1 · --migraciones de deploy-cierre-lote.sh (7a2fc9e3…), con --orden=migracion-primero (el
+# código nuevo lee las columnas, las tablas y la plaza; el de eafe5ab1 no las ve). «nombre tipo tabla objeto marca
+# privilegios vuelta», en el orden de los nombres. TODAS «conservar»: solo añaden, y la vuelta atrás del guion devuelve el
+# código y las cachés y deja el esquema y sus filas (LEEME, «Vuelta atrás»). El guion nunca hace migrate:rollback.
+# Privilegios: los de iron_app en cada tabla nueva, uno a uno. Ninguna migración hace GRANT ni REVOKE: los hereda de los
+# privilegios por defecto de iron para iron_app (arwd en tablas y rwU en secuencias: leído el 19-10-2026 y verificado el
+# 13-11), es decir «rawd» y USAGE en su secuencia. oc-previas.sh los vuelve a leer en producción: si no son esos, PARAR.
+# 1) 17 columnas en marketing_agent_settings, 2 llaves a admins y 2 CHECK, en UNA transacción (lock_timeout 5 s del
+#    envoltorio). El tipo «columna» mira UNA columna NULA y SIN DEFECTO: general_declarations (json). Las otras 16, las
+#    llaves y los CHECK quedan por atomicidad y los comprueba oc-posterior.php (obligatorio después, como la unidad 6).
+2026_12_01_100001_add_operations_to_marketing_agent_settings columna marketing_agent_settings general_declarations json - conservar
+# 2) a 4) Tres tablas nuevas, nacidas completas (llaves, índices únicos parciales y CHECK), sin funciones propias.
+2026_12_01_100002_create_ultron_canary_slots_table tabla ultron_canary_slots - - rawd conservar
+2026_12_01_100003_create_ultron_operation_approvals_table tabla ultron_operation_approvals - - rawd conservar
+2026_12_01_100004_create_ultron_operation_events_table tabla ultron_operation_events - - rawd conservar
+# 5) De DATOS: scope=canary en la fila 1 y la plaza 1 (fijada, origen migrated) para la conversación de
+#    MARKETING_ULTRON_CANARY_CONVERSATION_ID (991), con su evento slot.migrated. El guion NO tiene tipo para una migración
+#    de datos: se declara como la tabla en la que escribe, así que el guion solo comprueba que quedó REGISTRADA y que la
+#    tabla sigue con sus privilegios. La plaza (991, fijada, activa, ninguna otra) la exige oc-posterior.php: el lanzador
+#    sale con 6 si el guion da 0 y la plaza no es esa.
+2026_12_01_100005_seed_ultron_canary_slot_from_env tabla ultron_canary_slots - - rawd conservar

@@ -1,0 +1,12 @@
+Simulacro de freno (AU-5) · errores, 5xx, colas y workers desde las 20:25 UTC, tras soltar el freno (solo lectura), 01-12-2026, ≈20:40 UTC.
+Sonda de la vigilancia del kit (comprobacion-produccion de ee847434: estado-antes-despues.sh), filtrada por las líneas de veredicto.
+Salida de la sesión del lead, copiada sin cambios.
+
+$ git show ee847434:…/estado-antes-despues.sh | ssh ironbody-vps "bash -s '2026-12-01 20:25:00'"
+  sirve: 290d5007b9b9b398f407f3abe4529b8567e31b1e · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+  production.ERROR desde 2026-12-01 20:25:00 UTC: 0 · 5xx: 0 · 429: 0
+  failed_jobs desde 2026-12-01 20:25:00 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+    decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+salida=0

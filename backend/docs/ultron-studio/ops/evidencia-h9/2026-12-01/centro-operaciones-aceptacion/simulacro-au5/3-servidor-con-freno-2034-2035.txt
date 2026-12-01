@@ -1,0 +1,27 @@
+Simulacro de freno (AU-5) · el servidor con el freno echado: errores, 5xx, colas y workers desde las 20:25 UTC (solo lectura).
+Sondas de la vigilancia del kit (comprobacion-produccion de ee847434: unidad-7/u7-vigilancia-servidor.sh y estado-antes-despues.sh),
+filtradas por las líneas de veredicto. Salidas de la sesión del lead, copiadas sin cambios.
+
+$ git show ee847434:…/unidad-7/u7-vigilancia-servidor.sh | ssh ironbody-vps "bash -s '2026-12-01 20:25:00'"
+hora: 2026-12-01 20:34:41 UTC · en marcha desde 2026-11-23 19:19:05 · workers:      14 RUNNING · el que menos lleva: 0:01:59 · tmux: 0
+respuestas 5xx desde el despliegue: 0 · 429 en total: 0 · 429 en rutas internas del asesor: 0
+las respuestas 4xx desde el despliegue, una por una (hora, método, ruta sin identificadores, código, cliente):
+   20:31:43 POST /mcp-server/http 400 · otro cliente
+   20:33:54 POST /mcp-server/http 400 · otro cliente
+   20:34:34 POST /mcp-server/http 400 · otro cliente
+turnos del asesor emitidos desde el despliegue: 0 · enviados: 0
+entregas de Meta desde el despliegue: 1 · sin procesar: 0
+trabajos en espera: 0 · fallidos desde el despliegue: 0
+salida=0
+(«desde el despliegue» = desde la hora pasada, 20:25:00 UTC. Los 400 de /mcp-server/http son la observación O-U7-2, ajena.)
+
+$ git show ee847434:…/estado-antes-despues.sh | ssh ironbody-vps "bash -s '2026-12-01 20:25:00'"
+  sirve: 290d5007b9b9b398f407f3abe4529b8567e31b1e · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+  production.ERROR desde 2026-12-01 20:25:00 UTC: 0 · 5xx: 0 · 429: 0
+  failed_jobs desde 2026-12-01 20:25:00 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+  ultron-studio:publication-check → salida 0
+    decide ofrecería ahora a la canaria: studio · versión d11d7485-29aa-464a-a639-c91347653446 · huella 863bc1f6 · motivo None
+salida=0
+20:35:02 UTC

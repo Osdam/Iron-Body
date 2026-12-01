@@ -1,0 +1,66 @@
+arranque del lanzador 19:32:05 UTC
+[1] LOCAL · 19:32:05 UTC · N1 = 9b01103 (lo que sirve producción) · N2 = 290d500
+   ✓ origin/main = N2 (subido)
+   ✓ oc-declaraciones.sh validar: 0 (la lista N1..N2 del kit = la de git; E.1 la admite: solo app/ y tests/)
+   ✓ hotfix-backend.sh de N2: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: 9b0110387c5ba133be374cecedc867b7ed646b6e
+   origin/main remoto: 290d5007b9b9b398f407f3abe4529b8567e31b1e
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: a53fc16755e9bb969914e9ba004ab10c226ea72e backend/app/Services/Marketing/MarketingMessageDispatcher.php
+   en disco: 92ac4cbc1b1676d9605754b608f4e8ecb73d408e backend/app/Services/Marketing/WhatsappOutboxService.php
+   ✓ producción sirve N1 (el paso 1)
+   ✓ el servidor ve origin/main = N2
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ MarketingMessageDispatcher.php en disco = el de N1 (a53fc16755e9: A.2 todavía no)
+   ✓ WhatsappOutboxService.php en disco = el de N1 (92ac4cbc1b16: A.2 todavía no)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el estado del paso 1 sigue como se aceptó
+   ✓ 0 errores y 0 respuestas 5xx desde el paso 1 (2026-12-01 17:32:24 UTC)
+   ✓ en ventana: arranque 1932 UTC y fin del plazo de 3 min 1935 UTC (se vuelve a mirar justo antes de lanzar)
+[3] SUBIDA Y LANZAMIENTO · 19:32:23 UTC
+   ✓ lista.txt: c4804d8247271d0c… igual en local y en el servidor
+   ✓ hotfix-backend.sh: cc00d2df103f41d4… igual en local y en el servidor
+   ✓ lanzar.sh: 46c95426fdd390c6… igual en local y en el servidor
+   ✓ en ventana: arranque 1932 UTC y fin del plazo 1935 UTC
+   · desde ahora y hasta que termine: NO escribir a la #991 ni soltar el freno de voz
+0. producción 9b01103 limpia · origin/main 290d500 · 1 commit(s) · ficheros: backend/app/Services/Marketing/MarketingMessageDispatcher.php backend/app/Services/Marketing/WhatsappOutboxService.php backend/tests/Featur
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=290d500
+   root 644 backend/app/Services/Marketing/MarketingMessageDispatcher.php
+   root 644 backend/app/Services/Marketing/WhatsappOutboxService.php
+   root 644 backend/tests/Feature/Chaos/ChaosCommercialTest.php
+   root 644 backend/tests/Feature/Chaos/ChaosMetaChannelTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxDeliveryTest.php
+   root 644 backend/tests/Feature/Marketing/OutboxScopeRevalidationTest.php
+   root 644 backend/tests/Feature/Marketing/SalesAgentScenariosTest.php
+   root 644 backend/tests/Feature/Outreach/W9/OutboxTemplateRetryRecheckTest.php
+   root 644 backend/tests/fixtures/marketing/outbox-concurrency-worker.php
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3326 → 3326
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach 9b01103 ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+CÓDIGO DE SALIDA DE hotfix-backend.sh: 0
+[4] DESPUÉS (solo lectura)
+   sirve: 290d5007b9b9b398f407f3abe4529b8567e31b1e
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: 2d274f6dc95ab5541f4c4a8c5e1a190d51233ed9 backend/app/Services/Marketing/MarketingMessageDispatcher.php
+   en disco: 62c6f7f4f255897d2b0afb3ebf11f3ef8a63bf40 backend/app/Services/Marketing/WhatsappOutboxService.php
+   ✓ producción sirve N2
+   ✓ la caché de rutas no cambió (E.1 no la toca; N1 y N2 tienen las mismas rutas)
+   ✓ MarketingMessageDispatcher.php en disco = el de N2 (2d274f6dc95a)
+   ✓ WhatsappOutboxService.php en disco = el de N2 (62c6f7f4f255)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde con N2
+PASO 2 DESPLEGADO SIN DESVÍOS · vigilancia: bash oc-vigilancia.sh paso2 "<esta hora UTC>"
+fin 19:32:54 UTC
+
+[exited with code 0]

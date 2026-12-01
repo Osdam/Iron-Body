@@ -1,0 +1,47 @@
+Simulacro de freno (AU-5) · pruebas EN VACÍO de la comprobación, antes del simulacro (solo lectura), 01-12-2026.
+Sonda: kit/oc-simulacro-freno.php · guion: kit/oc-simulacro-freno.sh. Salidas de la sesión del lead, copiadas sin cambios.
+Sin freno ni mensaje todavía: las dos fases tienen que salir «CON FALLOS» exactamente en lo que depende del simulacro.
+
+$ ssh ironbody-vps "cd /var/www/api/backend && sudo -u www-data env DESDE='2026-12-01 19:32:23' php" < oc-simulacro-freno.php
+19:48:10 UTC
+[0] 2026-12-01 19:48:12 UTC · desde 2026-12-01 19:32:23 UTC · conversación de la plaza 1: #991
+[1] entrantes: 0 · eventos hacia n8n: 0 · salientes: 0
+[2] frenos abiertos: 0
+[3] peticiones de soltar el freno desde entonces: 0
+FIN (solo lectura)
+salida=0
+
+$ bash oc-simulacro-freno.sh echado "2026-12-01 19:32:23"
+SIMULACRO DE FRENO · fase echado · desde 2026-12-01 19:32:23 UTC · lectura de las 19:49:04 UTC
+[0] 2026-12-01 19:49:06 UTC · desde 2026-12-01 19:32:23 UTC · conversación de la plaza 1: #991
+[1] entrantes: 0 · eventos hacia n8n: 0 · salientes: 0
+[2] frenos abiertos: 0
+[3] peticiones de soltar el freno desde entonces: 0
+FIN (solo lectura)
+    llamadas de n8n a ai/decide, ai/check o ai/commit desde 2026-12-01 19:32:23 UTC: 0
+   ✗ no hay exactamente 1 freno abierto
+   ✗ no entró ningún mensaje en la #991 desde 2026-12-01 19:32:23
+   ✓ 0 eventos hacia n8n y 0 salientes
+   ✓ 0 llamadas de n8n al asesor
+SIMULACRO (echado): CON FALLOS
+salida=1
+
+$ bash oc-simulacro-freno.sh suelto "2026-12-01 19:32:23"
+SIMULACRO DE FRENO · fase suelto · desde 2026-12-01 19:32:23 UTC · lectura de las 19:49:08 UTC
+[0] 2026-12-01 19:49:10 UTC · desde 2026-12-01 19:32:23 UTC · conversación de la plaza 1: #991
+[1] entrantes: 0 · eventos hacia n8n: 0 · salientes: 0
+[2] frenos abiertos: 0
+[3] peticiones de soltar el freno desde entonces: 0
+FIN (solo lectura)
+    llamadas de n8n a ai/decide, ai/check o ai/commit desde 2026-12-01 19:32:23 UTC: 0
+   ✓ 0 frenos abiertos
+   ✗ no hay una petición aprobada por dos personas distintas
+   ✓ plaza 1 · conversación 991 · fijada true · origen migrated · suspendida false · asignada por system (esperado 1 · 991 · true · migrated · false · system)
+   ✓ evento slot.migrated de la conversación 991: 1 (esperado 1)
+   ✓ frenos abiertos (ultron_aborts sin released_at): 0 (como antes: 0)
+   ✓ modo efectivo: canary (esperado canary)
+   ✓ conversación 991: ADMITIDA · admitted_canary_slot · modo canary · parte 'canary' (esperado ADMITIDA · admitted_canary_slot · canary: como hoy)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde
+SIMULACRO (suelto): CON FALLOS
+salida=1

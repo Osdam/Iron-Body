@@ -1,0 +1,17 @@
+Build sellado del CRM desde main 0e8b18f (árbol _worktrees/ultron-ops-crm, rama integracion/centro-operaciones, limpio),
+01-12-2026, 18:33–18:34 UTC. Salida de la sesión del lead, copiada sin cambios.
+
+$ npm run build:prod        # stamp → ng build --configuration=production → stamp:dist
+salida=0
+Sellado src/environments/build-info.ts: commit=0e8b18f builtAt=2026-12-01T18:33:27.555Z
+Application bundle generation complete. [69.497 seconds] - 2026-12-01T18:34:37.949Z
+Escrito dist/frontend/browser/version.json
+Restaurado src/environments/build-info.ts (el arbol queda limpio para el proximo pull)
+== version.json del build:
+{
+  "commit": "0e8b18f",
+  "dirty": false,
+  "builtAt": "2026-12-01T18:34:39.050Z",
+  "inboxV2": true
+}
+== árbol tras el build: limpio 0 · HEAD 0e8b18f

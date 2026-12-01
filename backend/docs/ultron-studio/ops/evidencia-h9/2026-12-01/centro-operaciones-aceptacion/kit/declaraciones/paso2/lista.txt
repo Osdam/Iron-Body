@@ -1,0 +1,10 @@
+backend/app/Services/Marketing/MarketingMessageDispatcher.php
+backend/app/Services/Marketing/WhatsappOutboxService.php
+backend/tests/Feature/Chaos/ChaosCommercialTest.php
+backend/tests/Feature/Chaos/ChaosMetaChannelTest.php
+backend/tests/Feature/Marketing/OutboxConcurrencyRecoveryTest.php
+backend/tests/Feature/Marketing/OutboxDeliveryTest.php
+backend/tests/Feature/Marketing/OutboxScopeRevalidationTest.php
+backend/tests/Feature/Marketing/SalesAgentScenariosTest.php
+backend/tests/Feature/Outreach/W9/OutboxTemplateRetryRecheckTest.php
+backend/tests/fixtures/marketing/outbox-concurrency-worker.php
