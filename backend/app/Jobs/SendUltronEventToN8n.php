@@ -40,10 +40,14 @@ class SendUltronEventToN8n implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public int $eventId)
     {
-        // Carril comercial: nadie está esperando esto con el teléfono en la mano,
-        // pero tampoco puede competir con la ingesta de WhatsApp.
-        $lane = (array) config('queue.lanes.commercial');
-        $this->onQueue($lane['queue'] ?? 'commercial');
+        // Carril del agente (02-12-2026, preparación del modo General): el turno de
+        // ULTRON ocupa un worker mientras n8n redacta (9–27 s medidos), y en el
+        // carril `commercial` solo hay 2 workers compartidos con los avisos a
+        // socios y otros trabajos comerciales. `agent` tiene 4 workers propios y
+        // hoy ociosos (`AnalyzeInboundMessage` está apagado), y no compite con la
+        // ingesta de WhatsApp. Misma conexión `database` y misma tabla `jobs`.
+        $lane = (array) config('queue.lanes.agent');
+        $this->onQueue($lane['queue'] ?? 'agent');
     }
 
     /** Un evento se entrega una sola vez a la vez. */
@@ -54,10 +58,10 @@ class SendUltronEventToN8n implements ShouldBeUnique, ShouldQueue
 
     public function middleware(): array
     {
-        // El cerrojo caduca a los 280 s: menos que los 300 s de `retry_after`
-        // del carril `commercial` (config/queue.php), para que el reintento de
-        // la cola tras la muerte de un worker lo encuentre libre; y más que los
-        // 120 s de `--timeout` de ese worker, para cubrir una ejecución viva.
+        // El cerrojo caduca a los 280 s: menos que los 360 s de `retry_after`
+        // del carril `agent` (config/queue.php), para que el reintento de la
+        // cola tras la muerte de un worker lo encuentre libre; y más que los
+        // 240 s de `--timeout` de ese worker, para cubrir una ejecución viva.
         return [(new WithoutOverlapping($this->uniqueId()))->releaseAfter(10)->expireAfter(280)];
     }
 

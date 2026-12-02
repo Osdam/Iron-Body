@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketing;
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Incident;
+use App\Models\MarketingAiAction;
 use App\Models\MarketingAutomationEvent;
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
@@ -502,6 +503,38 @@ class UltronOperationsApprovalsTest extends TestCase
         $this->assertSame('max_delivery_errors_per_hour', $evento->data['threshold']);
         $this->assertSame(4, $evento->data['value']);
         $this->assertSame(1, Incident::where('kind', 'ultron.operations.auto_descent')->count());
+    }
+
+    /**
+     * 02-12-2026 (simulación de los límites del General con 30 días reales): una ráfaga normal de mensajes deja turnos
+     * `superseded` (la persona volvió a escribir antes de la respuesta y contesta el turno más reciente). Eso no es un
+     * envío bloqueado y no baja el General; seis bloqueos de verdad en la hora (umbral 5), sí.
+     */
+    public function test_la_guarda_no_baja_por_turnos_sustituidos_y_si_por_bloqueos_de_verdad(): void
+    {
+        $this->listaEnVerde();
+        DB::table('marketing_agent_settings')->where('id', 1)->update(['scope' => 'general', 'general_activated_at' => now()->subHour()]);
+        $lead = MarketingLead::create(['channel' => 'whatsapp', 'source' => 'inbound', 'phone' => '3150000089', 'name' => 'Lead', 'status' => 'new']);
+        $c = MarketingConversation::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'status' => 'open', 'ai_enabled' => true]);
+        $turnos = function (string $motivo) use ($lead, $c): void {
+            foreach (range(1, 6) as $i) {
+                MarketingAiAction::create(['lead_id' => $lead->id, 'conversation_id' => $c->id, 'action_type' => 'reply', 'status' => 'skipped',
+                    'source_type' => 'inbound_message', 'source_event_id' => ($motivo === 'superseded' ? 100 : 200) + $i, 'idempotency_key' => "act:{$motivo}:{$i}",
+                    'metadata' => ['blocked_reason' => $motivo]]);
+            }
+        };
+
+        $turnos('superseded');
+        $this->artisan('ultron:operations-guard')->assertExitCode(0);
+        $this->assertSame('general', DB::table('marketing_agent_settings')->where('id', 1)->value('scope'), 'seis turnos sustituidos no bajan el General');
+        $this->assertSame(0, Incident::where('kind', 'ultron.operations.auto_descent')->count());
+
+        $turnos('guardrail_blocked');
+        $this->artisan('ultron:operations-guard')->assertExitCode(1);
+        $this->assertSame('canary', DB::table('marketing_agent_settings')->where('id', 1)->value('scope'));
+        $evento = UltronOperationEvent::where('event', 'general.auto_descent')->first();
+        $this->assertSame('max_blocked_sends_per_hour', $evento->data['threshold']);
+        $this->assertSame(6, $evento->data['value']);
     }
 
     public function test_la_guarda_baja_un_general_que_se_quedo_sin_umbrales_y_caduca_peticiones(): void
