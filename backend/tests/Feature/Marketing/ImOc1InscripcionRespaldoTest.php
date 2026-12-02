@@ -99,6 +99,18 @@ class ImOc1InscripcionRespaldoTest extends TestCase
         'Quisiera empezar el lunes.',
         '¿Cómo podría inscribirme?',
         'Necesito inscribirme',
+        '¿Cómo me registro?',
+        '¿Cómo me afilio?',
+        '¿Qué necesito para inscribirme?',
+        '¿Cuál es el proceso de inscripción?',
+        '¿Dónde me inscribo?',
+        '¿Puedo inscribirme hoy?',
+        'Quisiera saber cómo inscribirme',
+        'Quiero hacer la inscripción',
+        '¿Cómo hago para ser socio?',
+        'Hola buenas, para inscribirme qué hago?',
+        'Quiero inscribirme en uno de sus planes',
+        'No tengo experiencia, ¿cómo puedo empezar?',
     ];
 
     /** Lo que no es pedir empezar, aunque nombre la inscripción o empezar. */
@@ -109,28 +121,46 @@ class ImOc1InscripcionRespaldoTest extends TestCase
         'Quiero inscribirme, ¿cuánto vale?',
         '¿Tiene costo la inscripción?',
         'Quiero empezar, ¿cuál es el valor?',
+        'Quiero empezar, ¿cuál es la mensualidad?',
+        'Quiero inscribirme, ¿hay promoción?',
         // horarios
         '¿A qué hora puedo empezar a entrenar?',
         '¿Qué horarios tienen?',
         'Quiero empezar, ¿qué horario tienen?',
         '¿Hasta qué hora abren?',
+        '¿Cómo hago para empezar? ¿Qué horario tienen?',
+        'Quiero empezar, ¿atienden los festivos?',
+        'Quiero arrancar a las 6 am',
         // pagos
         '¿Cómo puedo pagar?',
         '¿Puedo pagar con Nequi?',
         '¿Cómo hago para registrar mi pago?',
         '¿Ya quedó registrado mi pago?',
         'Quiero pagar la mensualidad.',
+        '¿Cómo puedo empezar a pagar en cuotas?',
+        '¿Qué tengo que hacer? Me registré y la app no me deja pagar',
         // planes
         '¿Qué planes tienen?',
         '¿Cuál plan me recomienda para empezar?',
         'Quiero empezar, ¿qué plan me recomienda?',
-        // negaciones y otros
+        '¿Cómo hago para cambiar la fecha de inicio de mi plan?',
+        // negaciones, otros trámites, la app, una lesión, una clase, una persona
         'No quiero inscribirme todavía.',
         'Ya no quiero empezar.',
         'Quiero cancelar mi inscripción.',
+        '¿Cómo hago para cancelar mi inscripción?',
+        'Quiero iniciar el proceso de cancelación',
+        'Quiero iniciar un reclamo',
         '¿Cómo puedo iniciar sesión en la app?',
+        '¿Cómo hago para iniciar sesión en la app?',
+        'Quiero iniciar mi sesión',
+        'Ya me inscribí, ¿cómo hago para entrar?',
+        'Quiero empezar a entrenar pero tengo una lesión en la rodilla',
+        '¿Cómo me inscribo a la clase de spinning?',
+        'Quiero unirme al grupo de WhatsApp',
         '¿Qué rutina me recomiendan para empezar?',
         'Quiero inscribirme, pásame con un asesor',
+        'Quiero inscribirme, ¿me comunica con un asesor?',
     ];
 
     private MarketingConversation $conversation;
@@ -227,6 +257,46 @@ class ImOc1InscripcionRespaldoTest extends TestCase
                 $this->assertLessThanOrEqual(200, mb_strlen($sale), "{$rama} · «{$entrante}»: dentro del tope");
             }
         }
+    }
+
+    /**
+     * Quien nombra un plan vendible tiene su respaldo (IM-OC-1 (a)): el dato de ese plan con el revisor en contra; la
+     * ficha en la rama de la política, que no lo usa. Como hoy: la forma nueva no le quita el turno.
+     */
+    public function test_3b_un_plan_nombrado_sigue_como_hoy(): void
+    {
+        foreach (['Quiero inscribirme en el Élite', 'Me gustaría inscribirme en el Trimestre'] as $entrante) {
+            $this->nuevaConversacion();
+            [$m, $token] = $this->turno($entrante, true);
+            $this->commit($m, $token, 'Con gusto le cuento de todo. ¿Quiere saber algo más?', self::REVISOR_EN_CONTRA)->assertOk();
+            $sale = (string) $this->ultimoSaliente()?->body;
+            $this->assertStringNotContainsString('El pago lo hace', $sale, "respaldo · «{$entrante}»\n{$sale}");
+            $this->assertMatchesRegularExpression('/\$(180|210)\.000/', $sale, "respaldo · «{$entrante}»: el dato del plan, como hoy\n{$sale}");
+
+            $this->nuevaConversacion();
+            [$m, $token] = $this->turno($entrante, true);
+            $this->commit($m, $token, self::BORRADOR_LARGO, self::REVISOR_A_FAVOR)->assertOk();
+            $this->assertSame(self::FICHA, $this->ultimoSaliente()?->body, "política · «{$entrante}»: la ficha, como hoy");
+        }
+    }
+
+    /**
+     * Quien pide INFORMACIÓN para inscribirse: con el revisor en contra, el proceso. En la rama de la política, la regla
+     * de «pidió información y no recibió un hecho» (`policy_answer_without_fact`) sigue pisando cualquier sustituto con
+     * la ficha, que lleva los hechos del CRM, como hoy: esta corrección no cambia el orden de esa rama.
+     */
+    public function test_3c_pedir_informacion_para_inscribirse_y_la_regla_del_hecho(): void
+    {
+        $entrante = 'Necesito información para inscribirme';
+        [$m, $token] = $this->turno($entrante, true);
+        $this->commit($m, $token, 'Para empezar solo tiene que venir al gimnasio. ¿Le cuento más?', self::REVISOR_EN_CONTRA)->assertOk();
+        $this->assertSame(self::PROCESO, $this->ultimoSaliente()?->body, 'respaldo: el proceso');
+
+        $this->nuevaConversacion();
+        [$m, $token] = $this->turno($entrante, true);
+        $this->commit($m, $token, self::BORRADOR_LARGO, self::REVISOR_A_FAVOR)->assertOk();
+        $this->assertContains('policy_answer_without_fact', (array) ($this->ultimaAccion()->metadata['policy_violations'] ?? []));
+        $this->assertSame(self::FICHA, $this->ultimoSaliente()?->body, 'política: la regla del hecho manda, como hoy');
     }
 
     // ── 4 · Lo que no cambia ──────────────────────────────────────────────────

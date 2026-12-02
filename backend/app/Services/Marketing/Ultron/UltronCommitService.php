@@ -6060,27 +6060,36 @@ class UltronCommitService
     }
 
     /**
-     * Empezar, comenzar, iniciar, inscribirse, registrarse (solo de uno mismo: «¿cómo hago para registrar mi pago?» no
-     * es empezar), afiliarse, matricularse, unirse, arrancar o anotarse (sin tildes, como `normalize()`).
+     * Empezar, comenzar, iniciar, inscribirse, registrarse (solo de uno mismo y en presente: «¿cómo hago para registrar
+     * mi pago?» o «me registré» no son empezar), afiliarse, matricularse, unirse, arrancar, anotarse o hacerse socio
+     * (sin tildes, como `normalize()`).
      */
-    private const INTENCION_DE_EMPEZAR = '/\b(empez|empiez|empec|comenz|comienz|comenc|inici|inscrib|inscripc|registrarme|registrarse|registrarnos|me registr|afili|matricul|unirme|unirse|me uno|arranc|anotarme|me anoto)/u';
+    private const INTENCION_DE_EMPEZAR = '/\b(empez|empiez|empec|comenz|comienz|comenc|inici|inscrib|inscripc|registrarme|registrarse|registrarnos|me registro\b|afili|matricul|unirme|unirse|me uno|arranc|anotarme|me anoto|ser socio|ser socia|ser miembro|hacerme socio|hacerme socia|hacerme miembro)/u';
 
     /**
      * ¿Pregunta cómo empezar? (IM-OC-1 (b).) Con la regla estricta del resolutor (`HOW_TO_START`, con su negación), como
      * hasta ahora: si además lleva una intención de empezar. Y desde el 02-12-2026 (turno 3 de la canaria #991), las
      * formas que esa regla no tiene ({@see ReferenceResolver::pideEmpezarConOtraForma()}: «¿cómo puedo inscribirme?»,
      * «quiero registrarme», «quiero comenzar a entrenar»…), solo donde ella habría ganado: si el resolutor no se quedó
-     * antes en un precio, un «mándamelo», una persona pedida o rechazada, ni eligió o rechazó un plan.
+     * antes en un precio, un «mándamelo», una persona pedida o rechazada, ni eligió o rechazó un plan; y si el entrante no
+     * nombra un plan vendible, que tiene su respaldo (IM-OC-1 (a)), como hoy. En las DOS rutas, nunca si el mensaje
+     * pregunta o pide otra cosa ({@see ReferenceResolver::preguntaPorOtraCosa()}: precios, horarios, qué plan, otro
+     * trámite, la app, una lesión, quien ya se inscribió o una persona).
      *
      * @param  array<string,mixed>  $resolucion  la del resolutor sobre este entrante
      */
     private function esComoEmpezar(string $inbound, array $resolucion): bool
     {
-        return match ($resolucion['type'] ?? null) {
-            ReferenceResolver::HOW_TO_START => preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1,
-            ReferenceResolver::NONE, ReferenceResolver::MORE_INFO => $this->references->pideEmpezarConOtraForma($inbound),
-            default => false,
-        };
+        $tipo = $resolucion['type'] ?? null;
+        if (! in_array($tipo, [ReferenceResolver::HOW_TO_START, ReferenceResolver::NONE, ReferenceResolver::MORE_INFO], true)
+            || $this->references->preguntaPorOtraCosa($inbound)) {
+            return false;
+        }
+
+        return $tipo === ReferenceResolver::HOW_TO_START
+            ? preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1
+            : $this->references->pideEmpezarConOtraForma($inbound)
+                && CommercialTurnPolicy::plansNamedIn($inbound, $this->knowledge->activePlans()) === [];
     }
 
     /**

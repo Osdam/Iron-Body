@@ -31,9 +31,48 @@ class ReferenceResolverPideEmpezarTest extends TestCase
             'Me gustaría inscribirme', 'Quisiera empezar el lunes', '¿Cómo podría inscribirme?', 'Necesito inscribirme',
             'quiero ya empezar', 'Buenas tardes, quiero afiliarme', '¿Cómo puedo inscribir a mi hijo?', '¿Cómo me puedo registrar?',
             'Me quiero inscribir', '¿Me puedo inscribir hoy?',
+            '¿Cómo me registro?', '¿Cómo me afilio?', '¿Cómo me matriculo?', '¿Qué necesito para inscribirme?',
+            '¿Qué requisitos piden para inscribirse?', '¿Qué debo llevar para inscribirme?', '¿Cuál es el proceso de inscripción?',
+            '¿Qué pasos debo seguir para inscribirme?', '¿Dónde me inscribo?', '¿Puedo inscribirme hoy?', 'Quisiera saber cómo inscribirme',
+            'Quiero hacer la inscripción', 'Hola buenas, para inscribirme qué hago?', 'Necesito información para inscribirme',
+            'Quiero ser socio', 'Quiero inscribirme en uno de sus planes', 'Buenas, ¿cómo es para inscribirse?',
             // La negación cuenta justo antes de la forma: aquí no niega el pedir empezar.
             'No tengo experiencia, ¿cómo puedo empezar?',
         ]);
+    }
+
+    /** @return array<string,array{0:string}> */
+    public static function otraCosa(): array
+    {
+        return self::casos([
+            // también las que la regla estricta (`HOW_TO_START`) toma por empezar
+            '¿Cómo hago para cancelar mi inscripción?', '¿Cómo hago para iniciar sesión en la app?', '¿Cómo hago para empezar? ¿Qué horario tienen?',
+            'Ya me inscribí, ¿cómo hago para entrar?', '¿Cómo me inscribo a la clase de spinning?', '¿Cómo hago para cambiar la fecha de inicio de mi plan?',
+            '¿Qué tengo que hacer? Me registré y la app no me deja pagar', '¿Cómo hago para poner una queja? Me inscribí y no me han activado',
+            'Quiero inscribirme, ¿cuál es la mensualidad?', 'Quiero inscribirme, ¿tienen descuento para estudiantes?', 'Quiero empezar, ¿atienden los festivos?',
+            'Quiero inscribirme, que me llame un asesor', 'Quiero inscribirme pero primero quiero hablar con una persona',
+        ]);
+    }
+
+    /** @return array<string,array{0:string}> */
+    public static function soloEmpezar(): array
+    {
+        return self::casos([
+            '¿Cómo me inscribo?', '¿Cómo hago para empezar?', '¿Cuáles son los pasos para inscribirme?', '¿Cómo me inscribo al Plan Mensual?',
+            '¿Cómo puedo inscribirme si es mi primera vez en Iron Body?', 'Quiero inscribirme en uno de sus planes', 'Quiero empezar mañana',
+        ]);
+    }
+
+    #[DataProvider('otraCosa')]
+    public function test_pregunta_por_otra_cosa(string $texto): void
+    {
+        $this->assertTrue((new R)->preguntaPorOtraCosa($texto), $texto);
+    }
+
+    #[DataProvider('soloEmpezar')]
+    public function test_no_pregunta_por_otra_cosa(string $texto): void
+    {
+        $this->assertFalse((new R)->preguntaPorOtraCosa($texto), $texto);
     }
 
     /** @return array<string,array{0:string}> */
@@ -47,15 +86,20 @@ class ReferenceResolverPideEmpezarTest extends TestCase
             '¿A qué hora puedo empezar a entrenar?', 'Quiero empezar, ¿qué horario tienen?', 'Quiero empezar, ¿hasta qué hora abren?',
             // pagos
             '¿Cómo puedo pagar?', 'Quiero pagar la mensualidad', '¿Cómo puedo registrar mi pago?', '¿Puedo pagar con Nequi?',
-            // planes
-            'Quiero empezar, ¿qué plan me recomienda?', 'Quiero inscribirme en el Plan Mensual', '¿Cuál plan me recomienda para empezar?',
-            'Quiero inscribirme en uno de sus planes',
+            // planes (un plan nombrado lo aparta el commit, con el catálogo: ver ImOc1InscripcionRespaldoTest)
+            'Quiero empezar, ¿qué plan me recomienda?', '¿Cuál plan me recomienda para empezar?',
             // negaciones
             'No quiero inscribirme', 'Ya no quiero empezar', 'Todavía no quiero registrarme', 'Por ahora no quiero empezar',
             'No me quiero inscribir',
-            // otros verbos, otras preguntas, nada
-            'Quiero cancelar mi inscripción', '¿Cómo puedo iniciar sesión en la app?', '¿Qué rutina me recomiendan para empezar?',
-            'Quiero hablar con un asesor', 'Quiero inscribirme, pásame con un asesor', '¿Cómo me inscribo?', 'Hola', '¿?', '',
+            // otros verbos, otros trámites, la app, una lesión, una clase, una persona, nada
+            'Quiero cancelar mi inscripción', '¿Cómo puedo cancelar mi inscripción?', 'Quiero iniciar el proceso de cancelación',
+            'Quiero iniciar un reclamo', 'Necesito iniciar el trámite de devolución', '¿Cómo puedo iniciar sesión en la app?', 'Quiero iniciar mi sesión',
+            'Me quiero registrar en la app pero no me llega el código', 'Quiero empezar a entrenar pero tengo una lesión en la rodilla',
+            'Quiero inscribirme pero la vez pasada me atendieron muy mal', '¿Cómo puedo inscribirme a la clase de spinning?',
+            'Quiero unirme al grupo de WhatsApp', 'Quiero inscribirme al reto de 30 días', '¿Cómo puedo empezar a pagar en cuotas?',
+            'Quiero inscribirme, ¿hay promoción?', 'Quiero empezar, ¿cuál es la mensualidad?', 'Quiero arrancar a las 6 am',
+            '¿Qué rutina me recomiendan para empezar?', 'Quiero hablar con un asesor', 'Quiero inscribirme, pásame con un asesor',
+            'Quiero inscribirme, ¿me comunica con un asesor?', '¿Cómo me inscribo?', 'Hola', '¿?', '',
         ]);
     }
 

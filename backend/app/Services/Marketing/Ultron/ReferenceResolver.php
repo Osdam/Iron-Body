@@ -79,18 +79,54 @@ final class ReferenceResolver
     private const COMO_EMPIEZO = '/\b(como (hago|empiezo|inicio|arranco|me inscribo|me anoto|pago|seria|es el proceso)|que (tengo que|debo|hay que) hacer|cuales son los pasos|como funciona para empezar)\b/u';
 
     /**
-     * PEDIR EMPEZAR CON OTRA FORMA (IM-OC-1 (b), turno 3 de la canaria #991, 02-12-2026). Una forma de pedir o de
-     * querer («cómo puedo», «cómo podría», «quiero», «quisiera», «me gustaría», «necesito»…) y, JUSTO detrás, el verbo
-     * de empezar que se pide: empezar, comenzar, iniciar (no «iniciar sesión»), arrancar, inscribirse, registrarse
-     * (solo de uno mismo: «registrar mi pago» no), afiliarse, matricularse, unirse o anotarse. Un verbo cualquiera no
-     * entra («¿cómo puedo pagar?», «quiero cancelar mi inscripción»), ni uno que no va justo detrás («¿a qué hora puedo
-     * empezar?»). Con el pronombre delante, el verbo va sin él: «¿cómo me puedo registrar?», «me quiero inscribir».
-     * Solo lo lee {@see pideEmpezarConOtraForma()}: {@see self::COMO_EMPIEZO} y `resolve()` no cambian.
+     * PEDIR EMPEZAR CON OTRA FORMA (IM-OC-1 (b), turno 3 de la canaria #991, 02-12-2026): las formas que
+     * {@see self::COMO_EMPIEZO} no tiene. Solo las lee {@see pideEmpezarConOtraForma()}; `COMO_EMPIEZO` y `resolve()` no
+     * cambian. Siempre el verbo de empezar o de inscribirse es lo que se pide, JUSTO detrás de la forma; un verbo
+     * cualquiera no entra («¿cómo puedo pagar?», «quiero cancelar mi inscripción»), ni uno que no va justo detrás («¿a qué
+     * hora puedo empezar?»). Registrarse, solo de uno mismo («registrar mi pago» no); iniciar, nunca «iniciar sesión».
      */
-    private const PIDE_EMPEZAR = '/\b((como (puedo|podria|podemos|se puede|le hago para|es para)|quiero|quisiera|queremos|quisieramos|me gustaria|nos gustaria|deseo|deseamos|necesito|necesitamos|me interesa|nos interesa)( (ya|poder|volver a))? (empezar|comenzar|iniciar(?! sesion)|arrancar|inscribirme|inscribirse|inscribirnos|inscribir a|registrarme|registrarse|registrarnos|afiliarme|afiliarse|afiliarnos|matricularme|matricularse|matricularnos|unirme|unirse|unirnos|anotarme|anotarse|anotarnos)|(como )?(me|nos) (puedo|podria|podemos|quiero|quisiera|queremos) (inscribir|registrar|afiliar|matricular|unir|anotar))\b/u';
+    private const VERBO_DE_EMPEZAR = '(empezar|comenzar|iniciar(?! sesion)|arrancar|inscribirme|inscribirse|inscribirnos|inscribir a|registrarme|registrarse|registrarnos|afiliarme|afiliarse|afiliarnos|matricularme|matricularse|matricularnos|unirme|unirse|unirnos|anotarme|anotarse|anotarnos|ser socio|ser socia|ser miembro|hacerme socio|hacerme socia|hacerme miembro)';
 
-    /** Si el mismo mensaje pregunta además por precios, horarios o planes, la pregunta es esa: no se contesta con cómo empezar. */
-    private const OTRA_PREGUNTA = '/\b(cuanto|cuesta|cuestan|precio|precios|valor|costo|costos|tarifa|tarifas|horario|horarios|a que hora|que hora|hasta que hora|que dias|abren|cierran|plan|planes|recomienda|recomiendan|recomiendas)\b/u';
+    /** Inscribirse en sentido estricto: sin empezar ni iniciar, que también son de entrenar o de una rutina. */
+    private const VERBO_DE_INSCRIBIRSE = '(inscribirme|inscribirse|inscribirnos|registrarme|registrarse|registrarnos|afiliarme|afiliarse|afiliarnos|matricularme|matricularse|matricularnos)';
+
+    private const PIDE_EMPEZAR = '/\b('
+        // «¿cómo puedo inscribirme?», «quiero registrarme», «quiero comenzar a entrenar», «quisiera saber cómo inscribirme»
+        .'(como (puedo|podria|podemos|se puede|le hago para|es para)|quiero|quisiera|queremos|quisieramos|me gustaria|nos gustaria|deseo|deseamos|necesito|necesitamos|me interesa|nos interesa)( (ya|poder|volver a|saber como|saber como puedo|saber como podria))? '.self::VERBO_DE_EMPEZAR
+        // con el pronombre delante, el verbo va sin él: «¿cómo me puedo registrar?», «me quiero inscribir»
+        .'|(como )?(me|nos) (puedo|podria|podemos|quiero|quisiera|queremos) (inscribir|registrar|afiliar|matricular|unir|anotar)'
+        // «¿cómo me registro?», «¿dónde me inscribo?» (en presente: «me registré» es otra cosa; «cómo me inscribo» y
+        // «cómo me anoto» ya son de COMO_EMPIEZO)
+        .'|como (me|nos) (inscribimos|registro|registramos|afilio|afiliamos|matriculo|matriculamos|anotamos)'
+        .'|donde (me|nos) (inscribo|inscribimos|registro|registramos|afilio|afiliamos|matriculo|matriculamos|anoto|anotamos)'
+        // «¿puedo inscribirme hoy?»
+        .'|(puedo|podemos|se puede) '.self::VERBO_DE_INSCRIBIRSE
+        // «¿qué necesito para inscribirme?», «¿qué pasos debo seguir para inscribirme?»
+        .'|que [a-z ]{0,30}?para '.self::VERBO_DE_INSCRIBIRSE
+        // «¿cuál es el proceso de inscripción?»
+        .'|(cual es|como es) el proceso (de|para) (inscripcion|inscribirse|inscribirme|registro|registrarse|afiliacion|afiliarse|matricula|matricularse)'
+        // «quiero hacer la inscripción»
+        .'|(quiero|quisiera|me gustaria|necesito|deseo|como (puedo|podria)) hacer (la|mi) (inscripcion|matricula|afiliacion)'
+        // «para inscribirme, ¿qué hago?», «necesito información para inscribirme»
+        .'|para '.self::VERBO_DE_INSCRIBIRSE.' (que|como) (hago|debo hacer|tengo que hacer|hay que hacer)'
+        .'|(informacion|info) (para|de como|sobre como) '.self::VERBO_DE_INSCRIBIRSE
+        .')\b/u';
+
+    /**
+     * LO QUE NO ES PEDIR EMPEZAR aunque lo parezca (IM-OC-1 (b), revisión del 02-12-2026), para las dos rutas del
+     * respaldo de inscripción ({@see preguntaPorOtraCosa()}): si el mismo mensaje pregunta además por precios, pagos a
+     * plazos, promociones, horarios o qué plan, la pregunta es esa.
+     */
+    private const OTRA_PREGUNTA = '/\b(cuanto|cuesta|cuestan|precio|precios|valor|costo|costos|tarifa|tarifas|mensualidad|cuota|cuotas|financiar|financiacion|credito|promocion|promociones|descuento|descuentos|horario|horarios|a que hora|que hora|hasta que hora|que dia|que dias|abren|cierran|festivo|festivos|domingo|domingos|sabado|sabados|atienden|a las [0-9]+|am|pm|(que|cual|cuales) (plan|planes)|planes (tienen|hay|manejan|ofrecen)|recomienda|recomiendan|recomiendas|recomendar|recomendacion|diferencia|que incluye)\b/u';
+
+    /**
+     * Y lo que es OTRO TRÁMITE o pide otra cosa: cancelar, dar de baja, congelar, reclamar, quejarse, devolver; una lesión
+     * o un problema de salud; la sesión, la contraseña, un código o un error de la app; quien ya se inscribió o se
+     * registró (en pasado); cambiar la fecha de inicio o el plan; inscribirse a una clase, un grupo, un reto o un evento
+     * (eso se reserva aparte, no es la inscripción al gimnasio); y pedir una persona, también de usted («¿me comunica con
+     * un asesor?», que {@see self::PIDE_HUMANO} no tiene).
+     */
+    private const OTRO_TRAMITE = '/\b(cancel[a-z]*|anul[a-z]*|dar de baja|darme de baja|retir[a-z]*|congel[a-z]*|suspend[a-z]*|reclam[a-z]*|quej[a-z]*|devol[a-z]*|devuelv[a-z]*|reembols[a-z]*|me atendieron|lesion[a-z]*|dolor|cirugia|operacion|embaraz[a-z]*|sesion|contrasena|codigo|error|no me deja|no me llega|ya me inscribi|ya me registre|me inscribi|me registre|me afilie|me matricule|fecha de inicio|cambiar (la|mi) fecha|cambiar (de|el|mi) plan|cambio de plan|clase|clases|grupo|grupos|whatsapp|canal|comunidad|reto|retos|evento|eventos|torneo|taller|charla|competencia|asesor|asesora|asesores|humano|una persona|alguien del equipo|comuniqueme|comunica|comunicarme|paseme|pasame con|hablar con|me llame|me llamen)\b/u';
 
     private const MANDAMELO = '/\b(mandamelo|mandame(lo)?|enviamelo|enviame(lo)?|pasamelo|pasame el (link|enlace)|mandame el (link|enlace)|manda el (link|enlace)|quiero el (link|enlace)|dame el (link|enlace)|envia(me)? el (link|enlace)|el link|el enlace)\b/u';
 
@@ -123,20 +159,34 @@ final class ReferenceResolver
     }
 
     /**
+     * ¿El mensaje pregunta o pide OTRA COSA que no es empezar, aunque nombre la inscripción o empezar? Precios, pagos a
+     * plazos, promociones, horarios o qué plan ({@see self::OTRA_PREGUNTA}); otro trámite, la app, una lesión, quien ya se
+     * inscribió o una persona ({@see self::OTRO_TRAMITE}, {@see self::PIDE_HUMANO}). Lo leen las DOS rutas del respaldo de
+     * inscripción del commit (IM-OC-1 (b)): la regla estricta (`HOW_TO_START`) y {@see pideEmpezarConOtraForma()}. Con la
+     * normalización del resolutor. Ante un error de la expresión, sí (falla hacia la ficha, como hoy).
+     */
+    public function preguntaPorOtraCosa(string $inbound): bool
+    {
+        $t = $this->normalize($inbound);
+
+        return preg_match(self::OTRA_PREGUNTA, $t) !== 0 || preg_match(self::OTRO_TRAMITE, $t) !== 0
+            || $this->matchNotNegated(self::PIDE_HUMANO, $t) !== null;
+    }
+
+    /**
      * ¿El mensaje PIDE EMPEZAR con una forma que {@see self::COMO_EMPIEZO} no tiene («¿cómo puedo inscribirme?»,
-     * «quiero registrarme», «quiero comenzar a entrenar»…)? Solo para el respaldo de inscripción del commit
-     * (IM-OC-1 (b)): la referencia (`resolve()`, `HOW_TO_START`) no cambia, porque también la leen la estrategia y la
-     * inteligencia del cliente. Con la normalización del resolutor (tildes, signos, mayúsculas, letras alargadas). La
-     * negación cuenta JUSTO antes de la forma («no quiero inscribirme», «ya no quiero empezar»), no en cualquier punto
-     * de la ventana como en las respuestas cortas: aquí es una oración entera, y «No tengo experiencia, ¿cómo puedo
-     * empezar?» sí pide empezar. Quien pide una persona tampoco: como en `resolve()`, eso no es cosa de este resolutor.
-     * Ante un error de la expresión, no (falla hacia la ficha, como hoy).
+     * «quiero registrarme», «quiero comenzar a entrenar», «¿qué necesito para inscribirme?»…)? Solo para el respaldo de
+     * inscripción del commit (IM-OC-1 (b)): la referencia (`resolve()`, `HOW_TO_START`) no cambia, porque también la
+     * leen la estrategia y la inteligencia del cliente. Con la normalización del resolutor (tildes, signos, mayúsculas,
+     * letras alargadas) y sin lo que {@see preguntaPorOtraCosa()} aparta. La negación cuenta JUSTO antes de la forma
+     * («no quiero inscribirme», «ya no quiero empezar»), no en cualquier punto de la ventana como en las respuestas
+     * cortas: aquí es una oración entera, y «No tengo experiencia, ¿cómo puedo empezar?» sí pide empezar. Ante un error
+     * de la expresión, no (falla hacia la ficha, como hoy).
      */
     public function pideEmpezarConOtraForma(string $inbound): bool
     {
         $t = $this->normalize($inbound);
-        if ($t === '' || $this->matchNotNegated(self::PIDE_HUMANO, $t) !== null || preg_match(self::OTRA_PREGUNTA, $t) !== 0
-            || ! preg_match_all(self::PIDE_EMPEZAR, $t, $mm, PREG_OFFSET_CAPTURE)) {
+        if ($t === '' || $this->preguntaPorOtraCosa($inbound) || ! preg_match_all(self::PIDE_EMPEZAR, $t, $mm, PREG_OFFSET_CAPTURE)) {
             return false;
         }
         foreach ($mm[0] as [, $offset]) {
