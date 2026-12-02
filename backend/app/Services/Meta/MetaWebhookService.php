@@ -23,6 +23,13 @@ class MetaWebhookService
     private const MEDIA_TYPES = ['image', 'audio', 'video', 'document', 'sticker'];
 
     /**
+     * Campo del webhook de coexistencia con los mensajes que el negocio envía desde la app WhatsApp Business o un
+     * dispositivo vinculado (WhatsApp Web). Referencia oficial:
+     * https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/smb_message_echoes
+     */
+    public const ECHO_FIELD = 'smb_message_echoes';
+
+    /**
      * Verificación del webhook (GET). Devuelve el challenge si el verify_token
      * coincide; null si no. (Meta espera el challenge en texto plano.)
      */
@@ -97,6 +104,12 @@ class MetaWebhookService
 
                 foreach (($value['statuses'] ?? []) as $st) {
                     $events[] = $this->parseWhatsappStatus((array) $st, $waMeta);
+                }
+
+                // Coexistencia: lo que el equipo escribe desde la app WhatsApp
+                // Business o WhatsApp Web llega como eco, no como `messages`.
+                if (($change['field'] ?? null) === self::ECHO_FIELD) {
+                    array_push($events, ...$this->parseWhatsappEchoes($value, $waMeta));
                 }
 
                 // Errores a nivel de cuenta (p. ej. número deshabilitado). No
@@ -316,6 +329,53 @@ class MetaWebhookService
         }
 
         return $out;
+    }
+
+    /**
+     * Los ecos de coexistencia (`value.message_echoes[]`): `from` es el número del negocio, `to` el del cliente, e `id`,
+     * `timestamp`, `type` y un objeto con el nombre del tipo (`text.body`, `image`, …; `edit` y `revoke` modifican un
+     * mensaje anterior). Cada eco es un evento `echo` con el cliente en `meta_user_id`/`wa_id` —los mismos dígitos que
+     * el `from` de un entrante—; solo se conserva el texto de un eco de texto y del resto, el tipo: nada se descarga.
+     *
+     * Nunca descarta en silencio: un eco con otra forma sale igual, con lo que falte en null, y el job lo registra y lo
+     * salta. `to` falta cuando el cliente adoptó un nombre de usuario y su teléfono no está disponible: sin él no hay
+     * con qué encontrar la conversación, igual que un entrante sin `from`.
+     *
+     * @return array<int, array<string,mixed>>
+     */
+    private function parseWhatsappEchoes(array $value, array $waMeta): array
+    {
+        $ecos = $value['message_echoes'] ?? null;
+        if (! is_array($ecos) || $ecos === []) {
+            $ecos = [null];
+        }
+
+        $events = [];
+        foreach ($ecos as $eco) {
+            $eco = is_array($eco) ? $eco : [];
+            $to = $eco['to'] ?? null;
+            $cliente = is_string($to) || is_int($to) ? preg_replace('/\D+/', '', (string) $to) : '';
+            $type = is_string($eco['type'] ?? null) && $eco['type'] !== '' ? $eco['type'] : null;
+            $id = is_string($eco['id'] ?? null) && $eco['id'] !== '' ? $eco['id'] : null;
+            $body = $type === 'text' && is_string($eco['text']['body'] ?? null) && $eco['text']['body'] !== ''
+                ? $eco['text']['body'] : null;
+
+            $events[] = $this->event([
+                'channel' => 'whatsapp',
+                'kind' => 'echo',
+                'meta_user_id' => $cliente !== '' ? $cliente : null,
+                'wa_id' => $cliente !== '' ? $cliente : null,
+                'message_id' => $id,
+                'text' => $body,
+                'message_type' => $type,
+                'timestamp' => $eco['timestamp'] ?? null,
+                'phone_number_id' => $waMeta['phone_number_id'] ?? null,
+                'display_phone_number' => $waMeta['display_phone_number'] ?? null,
+                'raw' => $eco,
+            ]);
+        }
+
+        return $events;
     }
 
     /**
