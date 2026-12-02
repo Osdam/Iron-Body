@@ -459,6 +459,21 @@ class UltronOperationsApprovalsTest extends TestCase
         $this->assertSame('fail', $estado);
         $otro->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
 
+        // Un freno de voz echado por OTRO motivo (el número es el de WhatsApp) bloquea aunque siga echado: solo el coste se
+        // descuenta (revisión de seguridad del 02-12).
+        $deriva = VoiceBrake::open('number_is_messaging', 'number_is_messaging:2026-12-02', ['check' => 'prueba']);
+        $this->assertNotNull($deriva);
+        $this->assertSame(2, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count());
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, $detalle);
+        $this->assertStringContainsString('1 incidente', $detalle);
+        Incident::where('source', 'voice')->where('kind', 'voice_brake')->get()
+            ->filter(fn (Incident $i) => ($i->evidence['reason'] ?? null) === 'agent_drift')
+            ->each(fn (Incident $i) => $i->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save());
+        VoiceBrake::release($this->beto, (string) $deriva->uuid, 'Comprobado: el número no cambió', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+
         // Y uno alto de otra fuente, también.
         $ultron = Incident::create(['source' => 'ultron', 'kind' => 'ultron.turn.orphaned', 'fingerprint' => str_repeat('c', 64),
             'title' => 'Turno mudo', 'severity' => 'high', 'status' => 'acknowledged', 'occurrences' => 1,

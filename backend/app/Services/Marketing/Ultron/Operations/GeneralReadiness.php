@@ -7,6 +7,7 @@ use App\Models\MarketingAgentSetting;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Observability\ChannelLog;
+use App\Models\Voice\VoiceBrakeEntry;
 use App\Services\Telephony\VoiceBrake;
 use App\Services\UltronOperations\StudioReadingsBridge;
 use Closure;
@@ -42,6 +43,12 @@ class GeneralReadiness
 
     /** Una pasada más vieja que esto no cuenta como «en marcha» (programadas cada 5 minutos). */
     public const SCHEDULER_FRESH_MINUTES = 15;
+
+    /**
+     * Motivos del freno de voz cuyo incidente no bloquea el General de texto mientras su propio freno siga echado: solo
+     * el coste, que no puede afectar al canal de texto (02-12-2026, revisión de seguridad del ítem de incidentes).
+     */
+    public const VOICE_BRAKE_REASONS_APART = ['cost_cap'];
 
     public function __construct(
         private readonly UltronAbortLatch $latch,
@@ -117,13 +124,19 @@ class GeneralReadiness
                     ->whereIn('status', [Incident::STATUS_OPEN, Incident::STATUS_ACKNOWLEDGED])
                     ->whereIn('severity', [Incident::SEVERITY_HIGH, Incident::SEVERITY_CRITICAL]);
                 $n = (clone $graves)->count();
-                // 02-12-2026 (#9 de Sofía): el freno de voz ECHADO es el estado seguro de un canal que el agente de texto
-                // no usa (la voz no envía ni recibe por WhatsApp). Mientras siga echado, su incidente no bloquea el General
-                // de WhatsApp, y se dice aquí; en cuanto se suelte, si el incidente sigue abierto, vuelve a contar. Ningún
-                // otro incidente de la voz se descuenta.
-                $voz = VoiceBrake::isOpen()
-                    ? (clone $graves)->where('source', VoiceBrake::INCIDENT_SOURCE)->where('kind', VoiceBrake::INCIDENT_KIND)->count()
-                    : 0;
+                // 02-12-2026 (#9 de Sofía): un freno de voz echado POR COSTE es el estado seguro de un canal que el agente de
+                // texto no usa. Su incidente no bloquea el General de WhatsApp mientras SU PROPIA apertura siga sin soltar, y
+                // se dice aquí. Cualquier otro motivo (deriva del número, que es el de WhatsApp; guardas; sellos; llamadas
+                // desconocidas) sigue bloqueando aunque el freno esté echado, y al soltarse vuelve a contar.
+                $voz = 0;
+                $deVoz = (clone $graves)->where('source', VoiceBrake::INCIDENT_SOURCE)->where('kind', VoiceBrake::INCIDENT_KIND)->get(['id', 'evidence']);
+                foreach ($deVoz as $incidente) {
+                    $ev = is_array($incidente->evidence) ? $incidente->evidence : [];
+                    if (in_array($ev['reason'] ?? null, self::VOICE_BRAKE_REASONS_APART, true)
+                        && is_string($ev['brake_uuid'] ?? null) && self::voiceBrakeStillEngaged($ev['brake_uuid'])) {
+                        $voz++;
+                    }
+                }
                 $bloquean = $n - $voz;
                 $aparte = $voz > 0 ? " Aparte, {$voz} del freno de voz, echado a propósito (Sofía parada); no afecta al agente de texto." : '';
 
@@ -166,6 +179,19 @@ class GeneralReadiness
         $d = $ajustes->general_declarations;
 
         return is_array($d) && isset($d[$clave]['declared_at']);
+    }
+
+    /**
+     * ¿Sigue echada ESA apertura del freno de voz (sin su suelta) y es por un motivo de {@see VOICE_BRAKE_REASONS_APART}?
+     * `voice_brakes` es un registro: la apertura (kind=open) y su suelta (kind=release, brake_id = id de la apertura).
+     */
+    private static function voiceBrakeStillEngaged(string $uuid): bool
+    {
+        $apertura = VoiceBrakeEntry::query()->where('kind', VoiceBrakeEntry::KIND_OPEN)->where('uuid', strtolower($uuid))->first(['id', 'reason']);
+
+        return $apertura !== null
+            && in_array($apertura->reason, self::VOICE_BRAKE_REASONS_APART, true)
+            && ! VoiceBrakeEntry::query()->where('kind', VoiceBrakeEntry::KIND_RELEASE)->where('brake_id', $apertura->id)->exists();
     }
 
     /**
