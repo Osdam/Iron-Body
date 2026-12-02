@@ -261,17 +261,22 @@ class UltronEventBridgeTest extends TestCase
         $this->assertSame(MarketingAutomationEvent::STATUS_SKIPPED, MarketingAutomationEvent::sole()->status);
     }
 
-    public function test_delivery_is_dispatched_to_the_commercial_lane(): void
+    public function test_delivery_is_dispatched_to_the_agent_lane_not_the_commercial_one(): void
     {
         // Solo ESTE job. Un `Queue::fake()` a secas falsearía también
         // ProcessMetaWebhookEvent y el entrante no llegaría a procesarse.
+        // Desde el 02-12-2026 el turno va por el carril `agent` (4 workers
+        // propios) y NO por `commercial`, donde compartía 2 workers con los
+        // avisos a socios.
         Queue::fake([SendUltronEventToN8n::class]);
 
         $this->incoming($this->text('hola', 'wamid.LANE'))->assertOk();
 
-        Queue::assertPushed(SendUltronEventToN8n::class, function ($job) {
-            return $job->queue === (config('queue.lanes.commercial.queue') ?? 'commercial');
-        });
+        $agente = config('queue.lanes.agent.queue') ?? 'agent';
+        $comercial = config('queue.lanes.commercial.queue') ?? 'commercial';
+        $this->assertNotSame($comercial, $agente, 'los dos carriles tienen que ser colas distintas');
+        Queue::assertPushed(SendUltronEventToN8n::class, fn ($job) => $job->queue === $agente);
+        Queue::assertNotPushed(SendUltronEventToN8n::class, fn ($job) => $job->queue === $comercial);
     }
 
     // ── El secreto nunca se escribe ───────────────────────────────────────────

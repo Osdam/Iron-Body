@@ -211,6 +211,30 @@ class UltronOperationsApiTest extends TestCase
     }
 
     /**
+     * 02-12-2026 (simulación de los límites del General con 30 días reales): un turno `superseded` NO es un envío
+     * bloqueado. La persona volvió a escribir antes de la respuesta; ese turno no sale y contesta el de su mensaje más
+     * reciente. Los demás motivos con que el commit bloquea un turno siguen contando.
+     */
+    public function test_un_turno_sustituido_por_un_mensaje_mas_reciente_no_cuenta_como_envio_bloqueado(): void
+    {
+        $turno = function (string $clave, ?string $motivo): void {
+            MarketingAiAction::create(['lead_id' => $this->conversation->lead_id, 'conversation_id' => $this->conversation->id,
+                'action_type' => 'reply', 'status' => $motivo === null ? 'executed' : 'skipped', 'source_type' => 'inbound_message',
+                'source_event_id' => 1, 'idempotency_key' => 'act:'.$clave,
+                'metadata' => $motivo === null ? ['outbound' => ['message_id' => 9]] : ['blocked_reason' => $motivo]]);
+        };
+        foreach (range(1, 3) as $i) {
+            $turno('sustituido'.$i, 'superseded');
+        }
+        $turno('guarda', 'guardrail_blocked');
+        $turno('alcance', 'not_canary_conversation');
+        $turno('enviado', null);
+
+        $this->getJson(self::BASE, $this->as($this->owner))->assertOk()
+            ->assertJsonPath('data.counters_24h.blocked_sends', 2);
+    }
+
+    /**
      * Ronda F1 (B5): `candidates` solo admite un id, EXACTAMENTE 4 cifras o un nombre de 3 letras o más (lo demás, 422
      * con la forma del contrato); cada búsqueda deja un rastro con la persona, el TIPO y cuántas salieron (nunca el
      * texto buscado), y tiene su propio limitador: 30 por minuto y credencial.

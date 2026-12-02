@@ -17,9 +17,9 @@ use Carbon\CarbonInterface;
  * Qué cuenta cada una (sin inventar nada):
  *  - turnos: eventos de entrante (`marketing.message.received`) que no quedaron `skipped`;
  *  - admisiones, rechazos automáticos, liberaciones, derivaciones y suspensiones: el historial de operaciones;
- *  - envíos bloqueados: turnos que el commit bloqueó (`metadata.blocked_reason`) y salientes de la IA que el
- *    alcance retuvo antes de la red (bloque A: el outbox y el envío diferido los dejan en `dead` con el código en
- *    `last_error_message`, ver {@see BLOCKED_SEND_CODES});
+ *  - envíos bloqueados: turnos que el commit bloqueó (`metadata.blocked_reason`, salvo los de {@see NOT_A_BLOCK}) y
+ *    salientes de la IA que el alcance retuvo antes de la red (bloque A: el outbox y el envío diferido los dejan en
+ *    `dead` con el código en `last_error_message`, ver {@see BLOCKED_SEND_CODES});
  *  - errores de generación: eventos de entrante que no llegaron a n8n (`failed`);
  *  - errores de entrega: salientes de la IA en `failed` o `dead` que NO son un bloqueo del alcance;
  *  - relevos humanos: acciones `human_takeover`.
@@ -34,6 +34,15 @@ class OperationsMetrics
         'ultron_disabled', 'ultron_aborted', 'agent_paused', 'not_canary_conversation', 'canary_slot_suspended',
         'scope_unavailable', 'not_canary',
     ];
+
+    /**
+     * Motivos de `metadata.blocked_reason` que NO son un envío bloqueado (02-12-2026, simulación de los límites del
+     * General con 30 días reales): `superseded` es el comportamiento correcto cuando la persona vuelve a escribir antes
+     * de la respuesta; ese turno no sale y contesta el de su mensaje más reciente (`UltronCommitService`,
+     * `supersededBy`). Contarlo hacía que una ráfaga normal de mensajes superara el umbral de bloqueos y bajara sola el
+     * General a Canarios.
+     */
+    public const NOT_A_BLOCK = ['superseded'];
 
     /** @return array{turns:int, admissions:int, auto_rejections:int, releases:int, handoffs:int, blocked_sends:int, generation_errors:int, delivery_errors:int, suspensions:int} */
     public function counters(CarbonInterface $since): array
@@ -75,6 +84,7 @@ class OperationsMetrics
             ->where('source_type', UltronSource::INBOUND_MESSAGE)
             ->where('created_at', '>=', $since)
             ->whereNotNull('metadata->blocked_reason')
+            ->whereNotIn('metadata->blocked_reason', self::NOT_A_BLOCK)
             ->count();
         $salientes = MarketingMessage::query()
             ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
