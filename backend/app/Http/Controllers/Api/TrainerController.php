@@ -269,25 +269,6 @@ class TrainerController extends Controller
      */
     private function deletionBlocker(Trainer $trainer): ?array
     {
-        // Sus asignaciones de socios son la trazabilidad de a quién atendió;
-        // la llave es CASCADE y el borrado las perdería. Se da de baja.
-        if (MemberTrainerAssignment::query()->where('trainer_id', $trainer->id)->exists()) {
-            return [
-                'ok' => false,
-                'code' => 'trainer_has_members',
-                'message' => 'Este entrenador tiene o tuvo socios asignados. Dalo de baja y transfiere sus socios en lugar de eliminarlo.',
-            ];
-        }
-
-        // Sus acuerdos de piso arrastran cobros (CASCADE): es historia contable.
-        if (TrainerCommissionAgreement::query()->where('trainer_id', $trainer->id)->exists()) {
-            return [
-                'ok' => false,
-                'code' => 'trainer_has_agreements',
-                'message' => 'Este entrenador tiene acuerdos de personalizados con su historial de cobros. Dalo de baja en lugar de eliminarlo.',
-            ];
-        }
-
         // Sus valoraciones son historial de socios y la FK no deja borrarlo.
         if (ValuationAppointment::query()->where('trainer_id', $trainer->id)->exists()) {
             return [
@@ -310,6 +291,25 @@ class TrainerController extends Controller
                 'code' => 'trainer_has_reclassifications',
                 'message' => 'Este entrenador tiene un piso que salió de reclasificar un cobro, y esa constancia contable no se borra. '
                     .'Desactívalo en lugar de eliminarlo.',
+            ];
+        }
+
+        // Sus asignaciones de socios son la trazabilidad de a quién atendió;
+        // la llave es CASCADE y el borrado las perdería. Se da de baja.
+        if (MemberTrainerAssignment::query()->where('trainer_id', $trainer->id)->exists()) {
+            return [
+                'ok' => false,
+                'code' => 'trainer_has_members',
+                'message' => 'Este entrenador tiene o tuvo socios asignados. Dalo de baja y transfiere sus socios en lugar de eliminarlo.',
+            ];
+        }
+
+        // Sus acuerdos de piso arrastran cobros (CASCADE): es historia contable.
+        if (TrainerCommissionAgreement::query()->where('trainer_id', $trainer->id)->exists()) {
+            return [
+                'ok' => false,
+                'code' => 'trainer_has_agreements',
+                'message' => 'Este entrenador tiene acuerdos de personalizados con su historial de cobros. Dalo de baja en lugar de eliminarlo.',
             ];
         }
 
