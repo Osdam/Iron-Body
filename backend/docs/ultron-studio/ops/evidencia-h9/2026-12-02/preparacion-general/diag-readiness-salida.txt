@@ -1,0 +1,27 @@
+cache_store=database cache_conn_es_la_de_por_defecto=si
+transaction_read_only=on
+ahora_utc=2026-12-02T00:07:09+00:00 app_tz=UTC
+ITEM brake_released                 ok       | El freno de ULTRON está suelto | El freno está suelto.
+ITEM no_orphans                     ok       | El vigía no ve turnos mudos en su ventana | Ningún turno sin desenlace en las últimas 6 horas.
+ITEM published_version              fail     | Hay una versión PUBLISHED verificada para el resto y el compilador coincide | No hay ninguna versión PUBLISHED: el resto recibiría Legacy.
+ITEM catalog_benefits               ok       | El catálogo da beneficios en todos los planes vendibles | 12 planes vendibles con beneficios legibles.
+ITEM budgets_configured             fail     | Presupuesto de turnos por hora y por día configurado | Falta fijar el presupuesto por hora o por día.
+ITEM descent_thresholds_configured  fail     | Umbrales de bajada automática configurados | Faltan los umbrales de bajada automática.
+ITEM security_declarations          fail     | Clave de OpenAI rotada e IRON GUARD revisado (declarados) | Falta declarar: openai_key_rotated, iron_guard_reviewed.
+ITEM forbidden_phrases_evaluated    fail     | Frases prohibidas evaluadas en los canarios (declarado) | Falta declarar la evaluación de las frases prohibidas.
+ITEM no_serious_incidents           fail     | Ningún incidente grave abierto en IRON GUARD | 4 incidente(s) alto(s) o crítico(s) abierto(s).
+ITEM human_rules_active             ok       | Las reglas de atención humana están activas | Exclusiones fijas (relevo, persona asignada, revisión) y ventana de cortesía de 1440 min.
+ITEM operations_code                ok       | El vigía y la guarda automática están en marcha | Última pasada del vigía y de la guarda hace menos de 15 min.
+READY=false hash8=e5d837c5
+ceiling_marketing.ultron.enabled=true studio_prompts_key=canary studio_config_scope=canary effective_mode=canary
+AJUSTES {"paused":false,"paused_at":"2026-10-07T21:44:31+00:00","resumed_at":"2026-10-07T21:44:33+00:00","scope":"canary","general_activated_at":null,"operations_version":2,"canary_capacity":1,"canary_auto_assign":false,"canary_auto_max_per_hour":5,"canary_auto_recent_hours":72,"canary_idle_minutes":1440,"canary_long_occupancy_minutes":4320,"human_cooldown_minutes":1440,"general_recency_minutes":15,"general_budget_turns_per_hour":null,"general_budget_turns_per_day":null,"general_descent_thresholds":null,"general_declarations":[]}
+PLAZAS_ACTIVAS=1 [{"id":1,"conversation_id":991,"origin":"migrated","suspended":false}]
+APROBACIONES ["brake_release/approved=1"]
+STUDIO_VERSIONS {"canary":{"version8":"d11d7485","label":"Prueba de aceptación 7 · profesional 200 · c9.8","status":"CANARY"},"published":null,"head_seq":7,"compiler_ok":true,"unavailable_reason":null}
+vigia_ultima_pasada=2026-12-02T00:05:04+00:00 guarda_ultima_pasada=2026-12-02T00:05:04+00:00
+MEDIDAS_ULTIMA_HORA {"silent_turns":0,"blocked_sends":0,"delivery_errors":0,"generation_errors":0,"handoffs":0}
+INCIDENTES_ALTOS_ABIERTOS=4 [[4,"ultron.turn.orphaned","high","open","2026-09-21T18:45:03+00:00"],[8,"integrations_drift","high","open","2026-11-24T15:30:06+00:00"],[9,"voice_brake","high","open","2026-11-24T18:10:06+00:00"],[10,"ultron.critic.unhandled","high","open","2026-11-29T16:49:28+00:00"]]
+VOLUMEN {"entrantes_24h":75,"conversaciones_con_entrante_24h":14,"eventos_turno_24h":10,"entrantes_7d":607,"conversaciones_con_entrante_7d":93,"eventos_turno_7d":18,"pico_entrantes_por_hora_7d":{"hora":"2026-11-27 13:00:00","n":26},"pico_entrantes_por_dia_7d":{"dia":"2026-11-30 00:00:00","n":152}}
+ATENCION_HUMANA_7D {"total":93,"relevo":0,"asignada":0,"revision":54,"alguna_humana":54,"ia_apagada":0,"cerradas":4}
+TITULARES_LLAVES {"ultron.operations_view":4,"ultron.operations_manage":4,"ultron.brake_engage":4,"ultron.brake_release":4,"ultron.mode_general":4,"marketing.agent.manage":5} roles_con_mode_general={"Super Admin":4}
+FIN rollBack hecho

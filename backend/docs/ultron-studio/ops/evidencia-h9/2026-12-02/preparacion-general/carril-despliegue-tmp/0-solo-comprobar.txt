@@ -1,0 +1,33 @@
+[1] LOCAL · 01:49:45 UTC · P = 4be7838 (lo que sirve producción) · N = 2c3eeaa (main con el cambio de carril)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (15 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app solo cambian el job del carril y la métrica
+   ✓ el job cambia SOLO el carril (2 líneas de código; el resto, comentarios)
+   ✓ la métrica cambia SOLO en excluir superseded (2 líneas de código añadidas; el resto, comentarios)
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6
+   origin/main remoto: 2c3eeaaa63d270c2b98226042c53e7777f3bf97b
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   workers agent RUNNING: 4
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: 538ddcd56dcc0d4c6dbf49ee1899bd6b818d214a backend/app/Jobs/SendUltronEventToN8n.php
+   en disco: e5751cac1c43bbe73010ee73a64f106bb1816208 backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php
+   ✓ producción sirve P (4be7838)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ los 4 workers del carril agent en marcha
+   ✓ SendUltronEventToN8n.php en disco = el de P (538ddcd56dcc)
+   ✓ OperationsMetrics.php en disco = el de P (e5751cac1c43)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como se aceptó (una plaza, la #991; General y automática apagados; 0 frenos)
+   ✓ ningún turno de ULTRON esperando en commercial y 0 fallidos en la última hora
+   ✓ 0 errores y 0 respuestas 5xx desde 2026-12-02 01:40:00 UTC
+   ✓ en ventana: arranque 0150 UTC y fin del plazo de 3 min 0153 UTC
+SOLO COMPROBAR: TODO EN VERDE (no se ha subido ni lanzado nada)

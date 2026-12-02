@@ -1,0 +1,9 @@
+1. fichero válido: formato sk-…, distinta de la actual
+0. copia previa del .env: /root/env-pre-rotacion-lab-20261202-013913 (600 root)
+2. línea de la clave escrita en el .env
+3. la configuración efectiva lleva la clave nueva: sí
+4. worker del laboratorio reiniciado (es el único que usa esta clave)
+5. OpenAI con la clave nueva → HTTP 200 (200 = válida)
+6. workers RUNNING: 14 de 14 · laboratorio: RUNNING 
+7. fichero de la clave nueva borrado con shred
+CLAVE NUEVA INSTALADA Y VÁLIDA. Ahora el propietario revoca la ANTIGUA en OpenAI; después: shred -u /root/env-pre-rotacion-lab-20261202-013913

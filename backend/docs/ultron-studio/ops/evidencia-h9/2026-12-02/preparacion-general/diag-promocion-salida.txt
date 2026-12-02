@@ -1,0 +1,9 @@
+[0] 2026-12-02 00:31:15 UTC
+[1] llaves: marketing.ultron.studio_config="canary" · marketing.ultron.studio_prompts="canary" · StudioPublishing::engineScope()=canary · publishing_enabled=true
+[2] versión d11d7485 · estado CANARY · integridad true · creada por admin #32 · cambio de estado 2026-11-29 21:47:02
+[3] puerta de estado (llave del motor, CANARY, integridad): RECHAZA · scope_not_allowed · Promover exige que el motor lea la cadena en todas las conversaciones (su llave en «all»). Hoy solo la lee en la canaria.
+[4] evidencia del canario: horas 50 · pasa false · falla en ["brakes"] · huella a8b252eae3fd170c…
+    deriva (declarado frente al motor): []
+[5] freno del Studio: released · ventana {"start":420,"end":1140,"label":"07:00–19:00"} · abierta ahora false
+[6] puerta de evidencia, freno y ventana: RECHAZA · canary_evidence_insufficient · La evidencia del canario todavía no basta para promover. Revisa qué falta.
+FIN (solo lectura)

@@ -1,0 +1,40 @@
+[1] LOCAL · 03:32:08 UTC · P = d12c81e (lo que sirve producción) · N = 7c8fc26 (main con G-1 y el freno de voz)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (15 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app cambian exactamente los ficheros de esperados-app.txt
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: d12c81e50d74b30ff76aea7deb2e8f023afa8a36
+   origin/main remoto: 7c8fc263f360b03558dd64dc8f9542e9df3ddee4
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   workers agent RUNNING: 4
+   caché de rutas: bf9e8e3831068b05e68668a8c8ed1375cd2fd9cd43535f5585604d824205c5b9
+   en disco: 9fdcfeb796a9396ab98c52eb8a95dbde9e9a8c23 backend/app/Jobs/ProcessMetaWebhookEvent.php
+   en disco: 860a1d2f4df1b3f3c9776cc97124c9284c91d05e backend/app/Services/Marketing/Ultron/Operations/GeneralReadiness.php
+   en disco: f0f4789f8038f003682bd4e6ed9473c890becc0a backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php
+   en disco: d2027d9459fd7bdf3f80d32ba42d1214d10a7fdf backend/app/Services/Marketing/Ultron/UltronDecideService.php
+   en disco: b13a1106d43f890f70bbd7839fcaa8f038158acc backend/app/Services/Meta/MetaConversationService.php
+   en disco: f5ca44d63aa1aab49ffe027302cbb87143edecf5 backend/app/Services/Meta/MetaWebhookService.php
+   en disco:  backend/app/Services/UltronOperations/VoiceBrakeReadingsBridge.php
+   ✓ producción sirve P (d12c81e)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ los 4 workers del carril agent en marcha
+   ✓ ProcessMetaWebhookEvent.php en disco = el de P (9fdcfeb796a9)
+   ✓ GeneralReadiness.php en disco = el de P (860a1d2f4df1)
+   ✓ OperationsMetrics.php en disco = el de P (f0f4789f8038)
+   ✓ UltronDecideService.php en disco = el de P (d2027d9459fd)
+   ✓ MetaConversationService.php en disco = el de P (b13a1106d43f)
+   ✓ MetaWebhookService.php en disco = el de P (f5ca44d63aa1)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como se aceptó (una plaza, la #991; General y automática apagados; 0 frenos)
+   ✓ ningún turno de ULTRON esperando en commercial y 0 fallidos en la última hora
+   ✓ 0 errores y 0 respuestas 5xx desde 2026-12-02 03:00:00 UTC
+   ✓ en ventana: arranque 0332 UTC y fin del plazo de 3 min 0335 UTC
+SOLO COMPROBAR: TODO EN VERDE (no se ha subido ni lanzado nada)

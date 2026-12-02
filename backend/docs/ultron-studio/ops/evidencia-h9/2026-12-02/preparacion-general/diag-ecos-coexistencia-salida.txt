@@ -1,0 +1,5 @@
+[0] 2026-12-02 00:47:54 UTC
+[1] eventos crudos de Meta en 30 días: 3360 (el primero, 2026-11-02 02:56)
+    field account_update: 1
+    field messages: 3359
+FIN (solo lectura)

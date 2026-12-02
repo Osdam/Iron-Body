@@ -1,0 +1,3 @@
+clave ANTIGUA (copia previa) → HTTP 200 (401 = revocada)
+clave NUEVA (configuración efectiva) → HTTP 200 (200 = válida)
+NO COMPLETA: la copia previa se conserva (/root/env-pre-rotacion-lab-20261202-013913); si la antigua no da 401, todavía no está revocada

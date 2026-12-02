@@ -1,0 +1,77 @@
+[1] LOCAL · 01:50:11 UTC · P = 4be7838 (lo que sirve producción) · N = 2c3eeaa (main con el cambio de carril)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (15 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app solo cambian el job del carril y la métrica
+   ✓ el job cambia SOLO el carril (2 líneas de código; el resto, comentarios)
+   ✓ la métrica cambia SOLO en excluir superseded (2 líneas de código añadidas; el resto, comentarios)
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: 4be7838631c8382d08cbaef53f9413b29b803fe6
+   origin/main remoto: 2c3eeaaa63d270c2b98226042c53e7777f3bf97b
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   workers agent RUNNING: 4
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   en disco: 538ddcd56dcc0d4c6dbf49ee1899bd6b818d214a backend/app/Jobs/SendUltronEventToN8n.php
+   en disco: e5751cac1c43bbe73010ee73a64f106bb1816208 backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php
+   ✓ producción sirve P (4be7838)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ los 4 workers del carril agent en marcha
+   ✓ SendUltronEventToN8n.php en disco = el de P (538ddcd56dcc)
+   ✓ OperationsMetrics.php en disco = el de P (e5751cac1c43)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como se aceptó (una plaza, la #991; General y automática apagados; 0 frenos)
+   ✓ ningún turno de ULTRON esperando en commercial y 0 fallidos en la última hora
+   ✓ 0 errores y 0 respuestas 5xx desde 2026-12-02 01:40:00 UTC
+   ✓ en ventana: arranque 0150 UTC y fin del plazo de 3 min 0153 UTC
+[3] SUBIDA Y LANZAMIENTO · 01:50:27 UTC
+   ✓ lista.txt: ead6e3f1512938aa… igual en local y en el servidor
+   ✓ hotfix-backend.sh: cc00d2df103f41d4… igual en local y en el servidor
+   ✓ lanzar.sh: b916ae3595b447fb… igual en local y en el servidor
+   ✓ en ventana: arranque 0150 UTC y fin del plazo 0153 UTC
+   · desde ahora y hasta que termine: NO escribir a la #991 ni soltar el freno de voz
+0. producción 4be7838 limpia · origin/main 2c3eeaa · 4 commit(s) · ficheros: backend/app/Jobs/SendUltronEventToN8n.php backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php backend/docs/ultron-studio
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=2c3eeaa
+   root 644 backend/app/Jobs/SendUltronEventToN8n.php
+   root 644 backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ops/RUNBOOK_MODO_GENERAL.md
+   root 644 backend/docs/ultron-studio/plans/informes-h9/general-prep-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/general-prep-1-manifiesto-autorizado.json
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-despliegue-y-aceptacion-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-despliegue-y-aceptacion-1-manifiesto-autorizado.json
+   root 644 backend/docs/ultron-studio/plans/informes-h9/o-u7-1-correccion-datos-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/o-u7-1-correccion-datos-1-manifiesto-autorizado.json
+   root 644 backend/tests/Feature/Marketing/UltronEventBridgeTest.php
+   root 644 backend/tests/Feature/Marketing/UltronGeneralModeEndToEndTest.php
+   root 644 backend/tests/Feature/Marketing/UltronOperationsApiTest.php
+   root 644 backend/tests/Feature/Marketing/UltronOperationsApprovalsTest.php
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3326 → 3326
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach 4be7838 ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+CÓDIGO DE SALIDA DE hotfix-backend.sh: 0
+[4] DESPUÉS (solo lectura)
+   sirve: 2c3eeaaa63d270c2b98226042c53e7777f3bf97b
+   caché de rutas: a515f812a17b30142a4faf9315e1ffb36dc09883767ea39210e58563c60fe012
+   workers agent RUNNING: 4
+   en disco: 50439f11e5ca87087782dfa693ef9ae8b4d97392 backend/app/Jobs/SendUltronEventToN8n.php
+   en disco: f0f4789f8038f003682bd4e6ed9473c890becc0a backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php
+   ✓ producción sirve N
+   ✓ la caché de rutas no cambió (E.1 no la toca; P y N tienen las mismas rutas)
+   ✓ los 4 workers del carril agent en marcha
+   ✓ SendUltronEventToN8n.php en disco = el de N (50439f11e5ca)
+   ✓ OperationsMetrics.php en disco = el de N (f0f4789f8038)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde con N (el Centro de Operaciones no cambia)
+CARRIL Y MÉTRICA DESPLEGADOS SIN DESVÍOS · prueba real: un mensaje a la #991 y después carril-latido.php (el latido de agent tiene que moverse) y vigilancia a los 5 y 15 minutos

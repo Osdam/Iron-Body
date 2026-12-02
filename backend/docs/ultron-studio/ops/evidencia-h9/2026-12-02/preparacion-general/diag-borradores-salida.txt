@@ -1,0 +1,6 @@
+[0] 2026-12-02 00:36:56 UTC
+[1] d11d7485: huella 24b291735606 · catálogo 2026-10-19.1 (hoy 2026-10-19.1) · borrador de origen rev 6 · formato 2 · reglas 12 · paquete 863bc1f6
+[2] reglas vivas hoy: 12 · iguales a las de d11d7485: true
+  borrador del admin #27 · rev 3 · actualizado 2026-11-25 06:05 · huella d2361ab59e79 · IDÉNTICA a d11d7485: false · partes iguales {"definition":true,"configs":false,"layout":false} · paquete 3f6a5674
+  borrador del admin #32 · rev 6 · actualizado 2026-11-11 19:17 · huella 24b291735606 · IDÉNTICA a d11d7485: true · partes iguales {"definition":true,"configs":true,"layout":true} · paquete 863bc1f6
+FIN (solo lectura)

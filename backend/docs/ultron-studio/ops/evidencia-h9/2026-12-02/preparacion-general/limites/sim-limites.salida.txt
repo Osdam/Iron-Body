@@ -1,0 +1,78 @@
+transaction_read_only=on
+ventana_utc=2026-11-02T00:35:00+00:00 .. 2026-12-02T00:35:00+00:00 app_tz=UTC
+ajustes cooldown_min=1440 recency_min=15 scope=canary supported=["text","interactive","button"]
+entrantes_lead_desde_calentamiento=2750 conversaciones=319
+marcas_revision_120d={"unsupported_message":1532}
+conversaciones_con_turnos_reales=7 plazas_activas=1 (solo esas son turnos reales; quedan fuera de los candidatos del General)
+TASAS_CANARIA_30D {"turnos":39,"pendientes":0,"fallidos_generacion":2,"mudos_aprox":2,"superseded_en_decide":0,"bloqueos_commit":[],"staff_review_ultron":0,"relevos_human_takeover_canaria":0,"salientes_ia_canaria":37,"errores_entrega_canaria":0,"r_generacion":0.0513,"r_mudo":0.0513,"r_bloqueo_no_superseded":0,"r_entrega":0,"r_relevo":0,"r_staff_review":0}
+TASAS_CANARIA_7D {"turnos":18,"pendientes":0,"fallidos_generacion":2,"mudos_aprox":2,"superseded_en_decide":0,"bloqueos_commit":[],"staff_review_ultron":0,"relevos_human_takeover_canaria":0,"salientes_ia_canaria":16,"errores_entrega_canaria":0,"r_generacion":0.1111,"r_mudo":0.1111,"r_bloqueo_no_superseded":0,"r_entrega":0,"r_relevo":0,"r_staff_review":0}
+LATENCIA_EVENTO_A_COMMIT_s {"n":37,"p50":12,"p90":16,"p95":19,"max":26}
+VALIDACION_SUPERSEDED_CANARIA real_commit=0 real_decide=0 modelo_L50=0 modelo_L90=0
+EXCLUSIONES_ALTO (sin revision/asignacion/relevo (solo cortesia exacta)) {"CANDIDATO":2040,"medio_sin_texto_va_a_revision":558,"canaria_turno_real":47,"reaction":35}
+EXCLUSIONES_CENTRAL (revision reconstruida por marcas (aprox.)) {"staff_review_pending":1104,"CANDIDATO":936,"medio_sin_texto_va_a_revision":558,"canaria_turno_real":47,"reaction":35}
+EXCLUSIONES_BAJO (estado actual congelado 30 dias) {"staff_review_pending":1413,"CANDIDATO":627,"medio_sin_texto_va_a_revision":558,"canaria_turno_real":47,"reaction":35}
+TRAFICO_ALTO {"turnos_general_sin_presupuesto_30d":2040,"conversaciones":282,"hora_calendario":{"horas_con_trafico":335,"p50_activas":4,"p95_activas":18,"p99_todas":20,"max":35},"max_ventana_deslizante_60min_incl_canaria":43,"dia_utc":{"p50":64,"p95":104,"max":121},"presupuesto_30_200":{"denegados_por_hora":15,"horas_con_corte":3,"denegados_por_dia":0,"dias_con_corte":0}}
+PRESUPUESTO_SENSIBILIDAD_ALTO {"15/200":{"neg_h":257,"horas":47,"neg_d":0,"dias":0},"20/200":{"neg_h":108,"horas":22,"neg_d":0,"dias":0},"30/200":{"neg_h":15,"horas":3,"neg_d":0,"dias":0},"40/200":{"neg_h":3,"horas":1,"neg_d":0,"dias":0},"30/100":{"neg_h":15,"horas":3,"neg_d":130,"dias":10},"30/150":{"neg_h":15,"horas":3,"neg_d":0,"dias":0},"60/300":{"neg_h":0,"horas":0,"neg_d":0,"dias":0}}
+TOP5_HORAS_ALTO [["2026-11-02 15:00",35],["2026-11-23 14:00",29],["2026-11-15 16:00",25],["2026-12-02 00:00",25],["2026-11-24 20:00",23]]
+TRAFICO_CENTRAL {"turnos_general_sin_presupuesto_30d":936,"conversaciones":211,"hora_calendario":{"horas_con_trafico":239,"p50_activas":3,"p95_activas":11,"p99_todas":14,"max":28},"max_ventana_deslizante_60min_incl_canaria":36,"dia_utc":{"p50":24,"p95":59,"max":67},"presupuesto_30_200":{"denegados_por_hora":6,"horas_con_corte":1,"denegados_por_dia":0,"dias_con_corte":0}}
+PRESUPUESTO_SENSIBILIDAD_CENTRAL {"15/200":{"neg_h":57,"horas":12,"neg_d":0,"dias":0},"20/200":{"neg_h":22,"horas":5,"neg_d":0,"dias":0},"30/200":{"neg_h":6,"horas":1,"neg_d":0,"dias":0},"40/200":{"neg_h":0,"horas":0,"neg_d":0,"dias":0},"30/100":{"neg_h":6,"horas":1,"neg_d":0,"dias":0},"30/150":{"neg_h":6,"horas":1,"neg_d":0,"dias":0},"60/300":{"neg_h":0,"horas":0,"neg_d":0,"dias":0}}
+TOP5_HORAS_CENTRAL [["2026-11-02 15:00",28],["2026-12-02 00:00",19],["2026-11-02 16:00",18],["2026-11-05 14:00",18],["2026-11-09 21:00",17]]
+TRAFICO_BAJO {"turnos_general_sin_presupuesto_30d":627,"conversaciones":143,"hora_calendario":{"horas_con_trafico":187,"p50_activas":2,"p95_activas":8,"p99_todas":9,"max":22},"max_ventana_deslizante_60min_incl_canaria":31,"dia_utc":{"p50":19,"p95":40,"max":43},"presupuesto_30_200":{"denegados_por_hora":1,"horas_con_corte":1,"denegados_por_dia":0,"dias_con_corte":0}}
+PRESUPUESTO_SENSIBILIDAD_BAJO {"15/200":{"neg_h":36,"horas":7,"neg_d":0,"dias":0},"20/200":{"neg_h":16,"horas":4,"neg_d":0,"dias":0},"30/200":{"neg_h":1,"horas":1,"neg_d":0,"dias":0},"40/200":{"neg_h":0,"horas":0,"neg_d":0,"dias":0},"30/100":{"neg_h":1,"horas":1,"neg_d":0,"dias":0},"30/150":{"neg_h":1,"horas":1,"neg_d":0,"dias":0},"60/300":{"neg_h":0,"horas":0,"neg_d":0,"dias":0}}
+TOP5_HORAS_BAJO [["2026-11-02 15:00",22],["2026-12-02 00:00",19],["2026-11-23 22:00",16],["2026-11-03 18:00",14],["2026-11-18 17:00",14]]
+TABLA_DIA_UTC dia | entrantes_lead | turnos_ALTO | turnos_CENTRAL | turnos_BAJO
+DIA 2026-11-02 |  100 |   87 |   67 |   37
+DIA 2026-11-03 |  162 |  121 |   66 |   40
+DIA 2026-11-04 |   83 |   48 |   24 |   18
+DIA 2026-11-05 |   74 |   64 |   34 |   16
+DIA 2026-11-06 |  105 |   85 |   47 |   38
+DIA 2026-11-07 |   37 |   19 |   14 |   13
+DIA 2026-11-08 |   36 |   24 |   16 |    4
+DIA 2026-11-09 |  112 |   86 |   53 |   33
+DIA 2026-11-10 |   86 |   60 |   29 |   28
+DIA 2026-11-11 |  115 |   87 |   45 |   15
+DIA 2026-11-12 |  138 |   94 |   23 |    6
+DIA 2026-11-13 |   71 |   60 |   34 |   19
+DIA 2026-11-14 |   50 |   41 |   21 |   13
+DIA 2026-11-15 |   94 |   72 |   21 |   11
+DIA 2026-11-16 |   55 |   43 |   12 |    4
+DIA 2026-11-17 |   91 |   50 |   17 |   10
+DIA 2026-11-18 |   69 |   57 |   22 |   22
+DIA 2026-11-19 |   85 |   68 |   20 |   20
+DIA 2026-11-20 |  119 |  102 |   39 |   33
+DIA 2026-11-21 |   74 |   59 |   41 |   23
+DIA 2026-11-22 |   66 |   50 |   26 |   10
+DIA 2026-11-23 |  136 |  104 |   46 |   43
+DIA 2026-11-24 |   94 |   79 |   26 |   18
+DIA 2026-11-25 |   88 |   73 |   21 |   19
+DIA 2026-11-26 |  116 |   95 |   59 |   41
+DIA 2026-11-27 |  114 |   86 |   23 |   22
+DIA 2026-11-28 |   34 |   18 |    0 |    0
+DIA 2026-11-29 |   28 |   17 |   11 |   11
+DIA 2026-11-30 |  152 |  117 |   38 |   24
+DIA 2026-12-01 |   71 |   49 |   22 |   17
+DIA 2026-12-02 |   25 |   25 |   19 |   19
+SALIENTES_IA_30D_POR_DESTINO {"canaria":37,"otras":0} RELEVOS_HUMAN_TAKEOVER_30D_POR_ORIGEN []
+FONDO_REAL_30D {"blocked":0,"delivery":0,"generation":2,"handoffs":0,"silent":2}
+SIM_CENTRAL_30D_L50 tasas_por_turno={"silent":0.0513,"blocked":0,"delivery":0,"generation":0.0513,"handoffs":0} superseded_simulados_30d=199 L_s=12
+UMBRALES_CENTRAL_30D_L50 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":67,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":7,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":6.31,"blocked":5,"delivery":0,"generation":0.19,"handoffs":0},"p_bajada_por_dia":{"p50":0.16,"p90":1,"max":1,"dias_mayor_50pct":4},"p_bajada_por_semana":[1,1,0.682,1],"p_al_menos_una_bajada_30d":1}
+VARIANTES_CENTRAL_30D {"max_silent_turns_per_hour":[{"horas_esp":41.15,"p_bajada_30d":1},{"horas_esp":6.31,"p_bajada_30d":0.999},{"horas_esp":1.02,"p_bajada_30d":0.649},{"horas_esp":0.17,"p_bajada_30d":0.159}],"max_blocked_sends_per_hour":{"5":{"horas_esp":5,"p_bajada_30d":1},"8":{"horas_esp":2,"p_bajada_30d":1},"10":{"horas_esp":2,"p_bajada_30d":1},"15":{"horas_esp":0,"p_bajada_30d":0}},"max_delivery_errors_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_generation_errors_per_hour":{"3":{"horas_esp":0.19,"p_bajada_30d":0.174},"5":{"horas_esp":0.01,"p_bajada_30d":0.005},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_handoffs_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}}}
+SIM_CENTRAL_30D_L90 tasas_por_turno={"silent":0.0513,"blocked":0,"delivery":0,"generation":0.0513,"handoffs":0} superseded_simulados_30d=231 L_s=16
+UMBRALES_CENTRAL_30D_L90 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":67,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":7,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":6.31,"blocked":5,"delivery":0,"generation":0.19,"handoffs":0},"p_bajada_por_dia":{"p50":0.16,"p90":1,"max":1,"dias_mayor_50pct":4},"p_bajada_por_semana":[1,1,0.682,1],"p_al_menos_una_bajada_30d":1}
+SIM_CENTRAL_7D_L50 tasas_por_turno={"silent":0.1111,"blocked":0,"delivery":0,"generation":0.1111,"handoffs":0} superseded_simulados_30d=199 L_s=12
+UMBRALES_CENTRAL_7D_L50 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":67,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":7,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":20.59,"blocked":5,"delivery":0,"generation":1.84,"handoffs":0},"p_bajada_por_dia":{"p50":0.514,"p90":1,"max":1,"dias_mayor_50pct":16},"p_bajada_por_semana":[1,1,0.989,1],"p_al_menos_una_bajada_30d":1}
+VARIANTES_CENTRAL_7D {"max_silent_turns_per_hour":[{"horas_esp":73.9,"p_bajada_30d":1},{"horas_esp":20.59,"p_bajada_30d":1},{"horas_esp":5.97,"p_bajada_30d":0.999},{"horas_esp":1.83,"p_bajada_30d":0.858}],"max_blocked_sends_per_hour":{"5":{"horas_esp":5,"p_bajada_30d":1},"8":{"horas_esp":2,"p_bajada_30d":1},"10":{"horas_esp":2,"p_bajada_30d":1},"15":{"horas_esp":0,"p_bajada_30d":0}},"max_delivery_errors_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_generation_errors_per_hour":{"3":{"horas_esp":1.84,"p_bajada_30d":0.863},"5":{"horas_esp":0.18,"p_bajada_30d":0.17},"8":{"horas_esp":0.01,"p_bajada_30d":0.006}},"max_handoffs_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}}}
+SIM_CENTRAL_7D_L90 tasas_por_turno={"silent":0.1111,"blocked":0,"delivery":0,"generation":0.1111,"handoffs":0} superseded_simulados_30d=231 L_s=16
+UMBRALES_CENTRAL_7D_L90 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":67,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":7,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":20.59,"blocked":5,"delivery":0,"generation":1.84,"handoffs":0},"p_bajada_por_dia":{"p50":0.514,"p90":1,"max":1,"dias_mayor_50pct":16},"p_bajada_por_semana":[1,1,0.989,1],"p_al_menos_una_bajada_30d":1}
+SIM_ALTO_30D_L50 tasas_por_turno={"silent":0.0513,"blocked":0,"delivery":0,"generation":0.0513,"handoffs":0} superseded_simulados_30d=462 L_s=12
+UMBRALES_ALTO_30D_L50 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":158,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":18,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":17.9,"blocked":12,"delivery":0,"generation":0.77,"handoffs":0},"p_bajada_por_dia":{"p50":0.569,"p90":1,"max":1,"dias_mayor_50pct":18},"p_bajada_por_semana":[1,1,1,1],"p_al_menos_una_bajada_30d":1}
+VARIANTES_ALTO_30D {"max_silent_turns_per_hour":[{"horas_esp":82,"p_bajada_30d":1},{"horas_esp":17.9,"p_bajada_30d":1},{"horas_esp":3.75,"p_bajada_30d":0.979},{"horas_esp":0.74,"p_bajada_30d":0.526}],"max_blocked_sends_per_hour":{"5":{"horas_esp":12,"p_bajada_30d":1},"8":{"horas_esp":4,"p_bajada_30d":1},"10":{"horas_esp":3,"p_bajada_30d":1},"15":{"horas_esp":0,"p_bajada_30d":0}},"max_delivery_errors_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_generation_errors_per_hour":{"3":{"horas_esp":0.77,"p_bajada_30d":0.541},"5":{"horas_esp":0.02,"p_bajada_30d":0.024},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_handoffs_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}}}
+SIM_ALTO_30D_L90 tasas_por_turno={"silent":0.0513,"blocked":0,"delivery":0,"generation":0.0513,"handoffs":0} superseded_simulados_30d=535 L_s=16
+UMBRALES_ALTO_30D_L90 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":209,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":21,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":17.9,"blocked":18,"delivery":0,"generation":0.77,"handoffs":0},"p_bajada_por_dia":{"p50":0.728,"p90":1,"max":1,"dias_mayor_50pct":19},"p_bajada_por_semana":[1,1,1,1],"p_al_menos_una_bajada_30d":1}
+SIM_ALTO_7D_L50 tasas_por_turno={"silent":0.1111,"blocked":0,"delivery":0,"generation":0.1111,"handoffs":0} superseded_simulados_30d=462 L_s=12
+UMBRALES_ALTO_7D_L50 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":158,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":18,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":53.24,"blocked":12,"delivery":0,"generation":7.36,"handoffs":0},"p_bajada_por_dia":{"p50":0.961,"p90":1,"max":1,"dias_mayor_50pct":28},"p_bajada_por_semana":[1,1,1,1],"p_al_menos_una_bajada_30d":1}
+VARIANTES_ALTO_7D {"max_silent_turns_per_hour":[{"horas_esp":139.85,"p_bajada_30d":1},{"horas_esp":53.24,"p_bajada_30d":1},{"horas_esp":19.99,"p_bajada_30d":1},{"horas_esp":7.29,"p_bajada_30d":1}],"max_blocked_sends_per_hour":{"5":{"horas_esp":12,"p_bajada_30d":1},"8":{"horas_esp":4,"p_bajada_30d":1},"10":{"horas_esp":3,"p_bajada_30d":1},"15":{"horas_esp":0,"p_bajada_30d":0}},"max_delivery_errors_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}},"max_generation_errors_per_hour":{"3":{"horas_esp":7.36,"p_bajada_30d":1},"5":{"horas_esp":0.85,"p_bajada_30d":0.58},"8":{"horas_esp":0.02,"p_bajada_30d":0.023}},"max_handoffs_per_hour":{"3":{"horas_esp":0,"p_bajada_30d":0},"5":{"horas_esp":0,"p_bajada_30d":0},"8":{"horas_esp":0,"p_bajada_30d":0}}}
+SIM_ALTO_7D_L90 tasas_por_turno={"silent":0.1111,"blocked":0,"delivery":0,"generation":0.1111,"handoffs":0} superseded_simulados_30d=535 L_s=16
+UMBRALES_ALTO_7D_L90 {"deterministico_fondo_real_mas_superseded":{"pasadas_5min_que_superan":{"silent":11,"blocked":209,"delivery":0,"generation":0,"handoffs":0},"dias_distintos":{"silent":1,"blocked":21,"delivery":0,"generation":0,"handoffs":0}},"horas_esperadas_superando_30d":{"silent":53.24,"blocked":18,"delivery":0,"generation":7.36,"handoffs":0},"p_bajada_por_dia":{"p50":0.993,"p90":1,"max":1,"dias_mayor_50pct":28},"p_bajada_por_semana":[1,1,1,1],"p_al_menos_una_bajada_30d":1}
+DETECCION_CENTRAL {"horas_con_algun_turno":233,"horas_con_mas_de_1":173,"mas_de_3":92,"mas_de_5":49,"p50_turnos_hora_activa":3}
+FIN rollBack hecho

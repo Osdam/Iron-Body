@@ -1,0 +1,12 @@
+ITEM brake_released                 ok       | El freno de ULTRON está suelto | El freno está suelto.
+ITEM no_orphans                     ok       | El vigía no ve turnos mudos en su ventana | Ningún turno sin desenlace en las últimas 6 horas.
+ITEM published_version              fail     | Hay una versión PUBLISHED verificada para el resto y el compilador coincide | No hay ninguna versión PUBLISHED: el resto recibiría Legacy.
+ITEM catalog_benefits               ok       | El catálogo da beneficios en todos los planes vendibles | 12 planes vendibles con beneficios legibles.
+ITEM budgets_configured             fail     | Presupuesto de turnos por hora y por día configurado | Falta fijar el presupuesto por hora o por día.
+ITEM descent_thresholds_configured  fail     | Umbrales de bajada automática configurados | Faltan los umbrales de bajada automática.
+ITEM security_declarations          fail     | Clave de OpenAI rotada e IRON GUARD revisado (declarados) | Falta declarar: openai_key_rotated, iron_guard_reviewed.
+ITEM forbidden_phrases_evaluated    fail     | Frases prohibidas evaluadas en los canarios (declarado) | Falta declarar la evaluación de las frases prohibidas.
+ITEM no_serious_incidents           ok       | Ningún incidente grave abierto en IRON GUARD que afecte al agente de texto | Sin incidentes altos o críticos abiertos que afecten al agente de texto. Aparte: #9, del freno de la voz p
+ITEM human_rules_active             ok       | Las reglas de atención humana están activas | Exclusiones fijas (relevo, persona asignada, revisión) y ventana de cortesía de 1440 min.
+ITEM operations_code                ok       | El vigía y la guarda automática están en marcha | Última pasada del vigía y de la guarda hace menos de 15 min.
+READY=false hash8=d8ca3442

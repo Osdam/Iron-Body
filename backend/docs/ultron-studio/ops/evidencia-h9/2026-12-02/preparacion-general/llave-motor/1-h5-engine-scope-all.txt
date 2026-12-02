@@ -1,0 +1,8 @@
+0. desde canary · copia previa del fichero de entorno: /root/env-pre-scope-all-20261202-015355 (600, root)
+1. llaves → motor=all publicar=true (permisos www-data 600)
+2. caché: www-data 600
+   {"engine_scope":"all","publishing_enabled":true,"lab_gate":"required","canary_set":true,"ultron_enabled":true}
+3. workers RUNNING: 14 · BACKOFF/FATAL: 0 (esperado 14 y 0)
+4. status sin token → 401
+5. publication-check: 0 (cuadra)
+ALCANCE all APLICADO (copia previa borrada; vuelta atrás: bash h5-engine-scope.sh canary all)

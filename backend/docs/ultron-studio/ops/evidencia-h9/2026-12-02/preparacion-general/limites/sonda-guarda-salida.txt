@@ -1,0 +1,11 @@
+[0] 2026-12-02 02:40:33 UTC
+[1] última pasada de la guarda: 2026-12-02T02:40:05+00:00 (hace 28 s)
+[1] última pasada de la vigía: 2026-12-02T02:40:04+00:00 (hace 29 s)
+[2] medidas de la última hora (lo que compararía la guarda):
+    silent_turns       0 · umbral propuesto 1 · dentro
+    blocked_sends      0 · umbral propuesto 5 · dentro
+    delivery_errors    0 · umbral propuesto 3 · dentro
+    generation_errors  0 · umbral propuesto 3 · dentro
+    handoffs           0 · umbral propuesto 5 · dentro
+[3] guardado hoy: modo canary · presupuesto [null,null] · umbrales null · General activo false
+FIN (solo lectura)

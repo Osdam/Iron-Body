@@ -1,0 +1,14 @@
+[0] 2026-12-02 02:28:02 UTC · modo=RESOLVER
+  firmante=lead:orden-del-propietario-2026-12-02 (quien lo ejecuta de verdad; lo dice también la nota)
+[1] COMPROBACIÓN PREVIA (READ ONLY)
+  #4 OK: {"source":"ultron","kind":"ultron.turn.orphaned","severity":"high","status":"open","occurrences":47,"last_seen_at":"2026-11-29 20:50:04"} · huerfanos_ventana_vigia=0
+  #8 OK: {"source":"ultron_studio","kind":"integrations_drift","severity":"high","status":"open","occurrences":1,"last_seen_at":"2026-11-24 15:30:06"} · monitor_integrations_ok=true problems=[]
+  #10 OK: {"source":"ultron","kind":"ultron.critic.unhandled","severity":"high","status":"open","occurrences":6,"last_seen_at":"2026-11-29 16:51:53"} · huerfanos_ventana_vigia=0
+[2] CIERRE
+  #4 OK: {"source":"ultron","kind":"ultron.turn.orphaned","severity":"high","status":"open","occurrences":47,"last_seen_at":"2026-11-29 20:50:04"} · huerfanos_ventana_vigia=0
+  #4 RESUELTO (firmante lead:orden-del-propietario-2026-12-02)
+  #8 OK: {"source":"ultron_studio","kind":"integrations_drift","severity":"high","status":"open","occurrences":1,"last_seen_at":"2026-11-24 15:30:06"} · monitor_integrations_ok=true problems=[]
+  #8 RESUELTO (firmante lead:orden-del-propietario-2026-12-02)
+  #10 OK: {"source":"ultron","kind":"ultron.critic.unhandled","severity":"high","status":"open","occurrences":6,"last_seen_at":"2026-11-29 16:51:53"} · huerfanos_ventana_vigia=0
+  #10 RESUELTO (firmante lead:orden-del-propietario-2026-12-02)
+FIN: cerrados #4, #8, #10. Comprobar con la lista previa (no_serious_incidents) y que ninguno se reabra en las pasadas siguientes del vigía (5 min) y del monitor (:00/:30).
