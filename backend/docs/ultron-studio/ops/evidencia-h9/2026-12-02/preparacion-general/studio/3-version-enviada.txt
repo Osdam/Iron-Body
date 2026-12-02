@@ -1,0 +1,4 @@
+[0] 2026-12-02 04:30:18 UTC
+[1] versiones de #27 desde las 04:00 UTC: 1
+    5c6acd6c «c9.8 · republicada tras el simulacro AU-5» · estado REVIEW_REQUIRED · huella 24b291735606 · íntegra true · paquete 863bc1f6 · borrador de origen rev 4 · IGUAL a d11d7485: true
+FIN (solo lectura)

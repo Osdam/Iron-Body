@@ -49,10 +49,34 @@ motor → APTO. G-1 y `human_replied`: APTO sin bloqueantes.
 |---|---|
 | Freno suelto · Sin huérfanos · Beneficios del catálogo · Incidentes graves (con el #9 aparte) · Reglas humanas · Código de operaciones | Versión publicada (24 h de canario) · Presupuesto y umbrales (CRM) · Declaraciones de seguridad (clave revocada + IRON GUARD) · Frases evaluadas (CRM) |
 
+## 4 bis. Studio: la versión nueva (02-12-2026, 04:24–04:47 UTC)
+
+- **Por qué no la cuenta #32:** el borrador idéntico a `d11d7485` era el de «Studio smoke (temporal)» (#32), una cuenta
+  técnica de las pruebas automáticas, desactivada y sin permisos; «Crear versión» usa siempre el borrador de quien tiene
+  la sesión y el CRM no carga versiones en el borrador.
+- **Copia del contenido, por orden del propietario** («Procede a respaldar el borrador de #27 y preparar la copia exacta
+  de d11d7485, verificando huella y paquete»): el lead respaldó el borrador de Desarrolladores (#27, revisión 3) en
+  `/root` (600) y lo guardó con la definición, la configuración y la disposición de `d11d7485` por el mismo camino que el
+  CRM (`StudioDrafts::save`, revisión 4; agente de usuario «lead (servidor) por orden del propietario»). Comprobado de
+  forma independiente: el borrador daría la huella `24b29173` y el paquete `863bc1f6`; el borrador de #32, intacto.
+- **Separación de funciones:** Desarrolladores (#27) creó la versión **`5c6acd6c`** «c9.8 · republicada tras el
+  simulacro AU-5» (validada y enviada a revisión; huella `24b29173`, paquete `863bc1f6`, íntegra) y lanzó el laboratorio
+  **`87148fdd`** sobre la versión (real, 11 escenarios C-01–C-10 y C-12, 0,025 US$); QA ULTRON Revisor (#38) la
+  **aprobó** y registró el veredicto **«aprobada»**. Frente a la ejecución `0dfb2e5e` que aprobó `d11d7485`: 10 de 11
+  escenarios iguales; C-05 pasa de «aprobado» a «revisar» sin comprobaciones en rojo (el juez duda de R-09 con el mismo
+  contenido).
+- **Estado a las 04:47 UTC:** `APPROVED`, puerta del laboratorio en verde; publicar exige la ventana (07:00–19:00 Bogotá)
+  y revertir antes `d11d7485`, que ocupa el canario.
+- **Incidencia del lead:** a las 04:29:54 UTC una sonda de solo lectura del lead consultó una columna inexistente
+  (`version_id` en `ultron_studio_lab_runs`) y dejó **1 ERROR** en `laravel.log`, sin efecto en la plataforma; la sonda
+  se corrigió (columna `target_version_id` y lecturas dentro de try/catch).
+
 ## 5. Pendiente
 
-- **Propietario (CRM):** presupuesto y umbrales; las tres declaraciones (la de la clave, ya con su evidencia); los pasos del
-  Studio (crear, aprobar, laboratorio; publicar desde las 07:00 Bogotá; promover a las 24 h); una pregunta nueva a la #991
-  para ver el carril `agent` en un turno real.
+- **Hecho después (04:00–04:47 UTC):** clave antigua revocada (401) y copia borrada; presupuesto 30/200 y umbrales
+  1/5/3/3/5 guardados; las tres declaraciones registradas (lista previa 10/11); versión `5c6acd6c` creada, aprobada y con el
+  laboratorio aprobado (§4 bis).
+- **Propietario:** desde las 07:00 Bogotá, revertir `d11d7485` y publicar `5c6acd6c` (una persona con permiso de publicar
+  distinta de #27); 24 h de canario limpio con al menos 3 preguntas nuevas a la #991; promover a partir de las 24 h.
 - **Cliente (Meta):** suscribir `smb_message_echoes`; después, un eco real comprobado.
 - **Activación:** con la lista previa en verde, aprobación de dos personas (runbook §3).

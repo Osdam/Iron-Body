@@ -1,0 +1,6 @@
+[0] 2026-12-02 04:47:23 UTC
+[1] versión 5c6acd6c · estado APPROVED · íntegra true · creada por #27 · revisada por #38 · decisión "approved"
+[2] puerta del laboratorio (modo required): último veredicto "approved" · ejecución 87148fdd · PASA
+[3] ventana de publicación "07:00\u201319:00" (Bogotá) · abierta ahora false
+[4] en canario hoy: d11d7485 «Prueba de aceptación 7 · profesional 200 · c9.8» → para publicar la nueva hay que revertir antes esa versión
+FIN (solo lectura)

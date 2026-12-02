@@ -1,0 +1,5 @@
+[0] 2026-12-02 04:24:25 UTC · modo SOLO_COMPROBAR
+[1] d11d7485: íntegra · huella 24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122 → simulada hoy 24b291735606 · paquete 863bc1f6
+[2] borrador actual de #27: revisión 3, huella c1d5fff54345
+    respaldo: /tmp/studio-borrador-27-rev3-20261202-042425.json (3706 bytes; el lead lo mueve a /root y a su carpeta)
+SOLO_COMPROBAR: todo en verde; la copia guardaría el borrador de #27 sobre la revisión 3. No se ha escrito nada en la base.

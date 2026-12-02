@@ -1,0 +1,6 @@
+[0] 2026-12-02 04:24:36 UTC · modo COPIA
+[1] d11d7485: íntegra · huella 24b29173560672a766571b9edd5718e26f3305c4049e7f65ee68ceacd8f12122 → simulada hoy 24b291735606 · paquete 863bc1f6
+[2] borrador actual de #27: revisión 3, huella c1d5fff54345
+    respaldo: /tmp/studio-borrador-27-rev3-20261202-042436.json (3706 bytes; el lead lo mueve a /root y a su carpeta)
+[3] borrador de #27 guardado: revisión 4 · daría la versión con huella 24b291735606 y paquete 863bc1f6
+COPIA HECHA Y VERIFICADA: el borrador de #27 es idéntico a d11d7485 (huella 24b291735606, paquete 863bc1f6)

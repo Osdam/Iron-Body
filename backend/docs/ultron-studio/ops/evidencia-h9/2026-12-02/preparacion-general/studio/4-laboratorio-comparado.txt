@@ -1,0 +1,16 @@
+[0] 2026-12-02 04:38:19 UTC
+[1] ejecuciones sobre 5c6acd6c (REVIEW_REQUIRED): 1
+    87148fdd · objetivo version · modo openai · estado completed · casos 11 · coste 0.025 US$ · por #27 · admite veredicto: sí
+    escenario   nueva      0dfb2e5e (aprobó d11d7485)
+    C-01        fail       fail      
+    C-02        pass       pass      
+    C-03        pass       pass      
+    C-04        pass       pass      
+    C-05        review     pass        ← distinto
+    C-06        pass       pass      
+    C-07        pass       pass      
+    C-08        pass       pass      
+    C-09        review     review    
+    C-10        pass       pass      
+    C-12        review     review    
+FIN (solo lectura)
