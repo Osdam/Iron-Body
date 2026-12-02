@@ -50,7 +50,7 @@ class TrainerProfileService
      * sesiones profesionales y audita. Conserva miembro/membresía/historial.
      * Devuelve cuántas sesiones revocó.
      */
-    public function revokeOnDeactivation(Trainer $trainer, bool $wasActive, string $source): int
+    public function revokeOnDeactivation(Trainer $trainer, bool $wasActive, string $source, ?int $actorId = null, ?string $actorName = null, ?string $reason = null): int
     {
         if (! $wasActive || $trainer->fresh()->isActive()) {
             return 0;
@@ -62,7 +62,14 @@ class TrainerProfileService
             TrainerAuditLog::EVENT_DEACTIVATED,
             $trainer,
             actorType: TrainerAuditLog::ACTOR_ADMIN,
-            metadata: ['revoked_sessions' => $revoked, 'source' => $source],
+            actorId: $actorId,
+            metadata: array_filter([
+                'revoked_sessions' => $revoked,
+                'source' => $source,
+                'confirmed' => true,
+                'by' => $actorName,
+                'reason' => $reason !== null ? mb_substr(trim($reason), 0, 500) : null,
+            ], fn ($v) => $v !== null && $v !== ''),
         );
 
         return $revoked;

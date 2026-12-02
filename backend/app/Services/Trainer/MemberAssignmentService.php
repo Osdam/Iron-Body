@@ -29,6 +29,13 @@ class MemberAssignmentService
      */
     public function assign(Trainer $trainer, Member $member, ?string $assignedBy = null): bool
     {
+        // Un entrenador dado de baja no recibe socios nuevos (baja laboral).
+        // Los controladores lo comprueban antes y responden 422; esto es la
+        // red por si otro llamador se lo salta.
+        if (! $trainer->isActive()) {
+            throw new \DomainException(Trainer::INACTIVE_ASSIGNMENT_MESSAGE);
+        }
+
         // El portal solo lista clientes a quien tiene el rol que otorga
         // `members.view_assigned` (entrenador de planta). Como el alta de un
         // entrenador en el CRM no fija rol, al asignarle un miembro le

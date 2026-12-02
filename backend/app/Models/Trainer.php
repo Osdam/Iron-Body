@@ -183,6 +183,28 @@ class Trainer extends Model
         return in_array($status, ['active', 'activo'], true);
     }
 
+    /** Texto único de «no se le puede dar trabajo nuevo a un entrenador de baja». */
+    public const INACTIVE_ASSIGNMENT_MESSAGE = 'Ese entrenador está dado de baja: no se le pueden asignar socios, clases ni acuerdos nuevos.';
+
+    /**
+     * Regla de validación para un `trainer_id` que recibe trabajo nuevo: el
+     * entrenador tiene que estar activo. Si el valor es el que ya tenía el
+     * registro ($current), se deja pasar: editar algo que ya era suyo no es
+     * darle trabajo nuevo, y su historial no se reescribe.
+     */
+    public static function assignableRule(?int $current = null): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($current): void {
+            if ($value === null || $value === '' || ($current !== null && (int) $value === $current)) {
+                return;
+            }
+            $trainer = self::query()->find((int) $value);
+            if ($trainer !== null && ! $trainer->isActive()) {
+                $fail(self::INACTIVE_ASSIGNMENT_MESSAGE);
+            }
+        };
+    }
+
     public function certificationsArray(): array
     {
         $value = $this->certifications;

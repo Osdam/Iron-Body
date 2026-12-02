@@ -12,6 +12,9 @@ use App\Models\TrainerAuditLog;
 use App\Models\TrainerDeviceSession;
 use App\Services\Identity\IdentityLinkService;
 use App\Services\Trainer\MemberAssignmentService;
+use App\Services\Trainer\TrainerMemberTransfer;
+use App\Services\Trainer\TrainerOffboarding;
+use App\Services\Trainer\TransferRejected;
 use App\Services\Trainer\TrainerAuditService;
 use App\Services\Trainer\TrainerSessionService;
 use App\Services\Workforce\FaceReferenceService;
@@ -22,6 +25,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Administración del perfil PROFESIONAL de los entrenadores desde el CRM. Es
@@ -89,6 +93,10 @@ class TrainerAdminController extends Controller
             'member_ids.*' => ['integer', 'exists:members,id'],
             'admin_id' => ['nullable', 'integer'],
         ]);
+
+        if (! $trainer->isActive()) {
+            return response()->json(['ok' => false, 'code' => 'trainer_inactive', 'message' => Trainer::INACTIVE_ASSIGNMENT_MESSAGE], 422);
+        }
 
         $assigned = 0;
         foreach (Member::whereIn('id', $data['member_ids'])->get() as $member) {
@@ -272,9 +280,29 @@ class TrainerAdminController extends Controller
 
     private function setActive(Request $request, Trainer $trainer, bool $active): JsonResponse
     {
-        $data = $request->validate(['admin_id' => ['nullable', 'integer']]);
+        $data = $request->validate([
+            'admin_id' => ['nullable', 'integer'],
+            'confirm_deactivation' => ['sometimes', 'boolean'],
+            'deactivation_reason' => ['nullable', 'string', 'max:500'],
+        ]);
 
-        $trainer->forceFill(['status' => $active ? 'active' : 'inactive'])->save();
+        // Dar de baja borra rostro y PIN (retención) y no se deshace: sin la
+        // confirmación explícita no se toca nada (incidente del 30-11). Se
+        // decide bajo cerrojo de la fila para que dos clics no se crucen.
+        $wasActive = false;
+        $rechazo = DB::transaction(function () use ($trainer, $active, $data, &$wasActive): ?JsonResponse {
+            $fila = Trainer::query()->whereKey($trainer->getKey())->lockForUpdate()->firstOrFail();
+            $wasActive = $fila->isActive();
+            if (! $active && $wasActive && ! ($data['confirm_deactivation'] ?? false)) {
+                return self::confirmationRequired($fila);
+            }
+            $fila->forceFill(['status' => $active ? 'active' : 'inactive'])->save();
+
+            return null;
+        });
+        if ($rechazo !== null) {
+            return $rechazo;
+        }
 
         // Desactivar corta el acceso profesional de inmediato: además del status
         // (que ya lo rechaza), se revocan las sesiones de dispositivo activas.
@@ -289,8 +317,15 @@ class TrainerAdminController extends Controller
             $active ? TrainerAuditLog::EVENT_ACTIVATED : TrainerAuditLog::EVENT_DEACTIVATED,
             $trainer,
             actorType: TrainerAuditLog::ACTOR_ADMIN,
-            actorId: $data['admin_id'] ?? null,
-            metadata: $active ? [] : ['revoked_sessions' => $revoked],
+            actorId: AdminActor::id($request) ?? ($data['admin_id'] ?? null),
+            metadata: $active ? [] : array_filter([
+                'revoked_sessions' => $revoked,
+                // Solo si de verdad se dio de baja con confirmación: un
+                // /deactivate sobre alguien ya inactivo no confirma nada.
+                'confirmed' => $wasActive ? true : null,
+                'reason' => isset($data['deactivation_reason']) ? Str::limit(trim((string) $data['deactivation_reason']), 500, '') : null,
+                'by' => AdminActor::label($request),
+            ], fn ($v) => $v !== null && $v !== ''),
             request: $request,
         );
 
@@ -299,6 +334,73 @@ class TrainerAdminController extends Controller
             'message' => $active ? 'Entrenador activado.' : 'Entrenador desactivado.',
             'data' => new TrainerProfessionalResource($trainer),
         ]);
+    }
+
+    /**
+     * 409 común a las dos vías de desactivación (PATCH /trainers y
+     * /admin/trainers/{id}/deactivate) cuando falta `confirm_deactivation`.
+     */
+    public static function confirmationRequired(Trainer $trainer): JsonResponse
+    {
+        return response()->json([
+            'ok' => false,
+            'code' => 'deactivation_requires_confirmation',
+            'message' => "Dar de baja a {$trainer->full_name} borra su rostro y su PIN y no se puede deshacer. Confírmalo para continuar.",
+            'data' => app(TrainerOffboarding::class)->summary($trainer),
+        ], 409);
+    }
+
+    /** Qué arrastra dar de baja a este entrenador (para la confirmación del CRM). */
+    public function offboarding(Trainer $trainer, TrainerOffboarding $offboarding): JsonResponse
+    {
+        return response()->json(['ok' => true, 'data' => $offboarding->summary($trainer)]);
+    }
+
+    /** Vista previa de la transferencia de socios de este entrenador. */
+    public function transferPreview(Request $request, Trainer $trainer, TrainerMemberTransfer $transfers): JsonResponse
+    {
+        $data = $request->validate(['to_trainer_id' => ['nullable', 'integer', 'exists:trainers,id']]);
+        $to = isset($data['to_trainer_id']) ? Trainer::query()->with('roleAssignments')->find($data['to_trainer_id']) : null;
+
+        return response()->json(['ok' => true, 'data' => $transfers->preview($trainer, $to)]);
+    }
+
+    /** Transfiere socios de este entrenador a otro: todo o nada, idempotente por operation_id. */
+    public function transfer(Request $request, Trainer $trainer, TrainerMemberTransfer $transfers): JsonResponse
+    {
+        $data = $request->validate([
+            'to_trainer_id' => ['required', 'integer', 'exists:trainers,id'],
+            'member_ids' => ['required', 'array', 'min:1', 'max:500'],
+            'member_ids.*' => ['integer', 'distinct'],
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+            'operation_id' => ['required', 'uuid'],
+        ]);
+
+        try {
+            $receipt = $transfers->execute(
+                $trainer,
+                Trainer::query()->findOrFail($data['to_trainer_id']),
+                $data['member_ids'],
+                trim($data['reason']),
+                Str::lower($data['operation_id']),
+                $request,
+            );
+        } catch (TransferRejected $e) {
+            return response()->json(array_filter([
+                'ok' => false,
+                'code' => $e->errorCode,
+                'message' => $e->getMessage(),
+                'data' => $e->items !== [] ? ['items' => $e->items] : null,
+            ], fn ($v) => $v !== null), $e->status);
+        }
+
+        return response()->json(['ok' => true, 'data' => $receipt]);
+    }
+
+    /** Comprobantes de las transferencias donde este entrenador fue origen o destino. */
+    public function transfers(Trainer $trainer, TrainerMemberTransfer $transfers): JsonResponse
+    {
+        return response()->json(['ok' => true, 'data' => $transfers->history($trainer)]);
     }
 
     /** Dispositivos con sesión profesional activa (para el CRM). */

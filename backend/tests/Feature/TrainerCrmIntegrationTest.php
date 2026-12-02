@@ -131,7 +131,7 @@ class TrainerCrmIntegrationTest extends TestCase
             'trainer_id' => $id, 'device_id' => 'd1', 'token_hash' => hash('sha256', 'tok'),
         ]);
 
-        $this->adminPutJson("/api/trainers/{$id}", ['status' => 'inactive'])->assertOk();
+        $this->adminPutJson("/api/trainers/{$id}", ['status' => 'inactive', 'confirm_deactivation' => true])->assertOk();
 
         // Acceso profesional cortado…
         $this->assertNotNull($session->fresh()->revoked_at);

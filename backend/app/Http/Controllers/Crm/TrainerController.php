@@ -80,6 +80,11 @@ class TrainerController extends Controller
             'member_ids.*' => 'integer|exists:members,id',
         ]);
 
+        if (! $trainer->isActive()) {
+            return redirect()->route('crm.trainers.edit', ['trainer' => $trainer, 'tab' => 'miembros'])
+                ->with('error', Trainer::INACTIVE_ASSIGNMENT_MESSAGE);
+        }
+
         $assigned = 0;
         foreach (Member::whereIn('id', $data['member_ids'])->get() as $member) {
             if ($this->assignments->assign($trainer, $member, 'crm_blade')) {

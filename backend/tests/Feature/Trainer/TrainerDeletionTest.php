@@ -133,11 +133,16 @@ class TrainerDeletionTest extends TestCase
 
     public function test_si_se_cuela_una_reclasificacion_antes_del_borrado_tambien_es_409_sin_aviso(): void
     {
-        [$acuerdo, $entrenador, $socia] = $this->acuerdo();
-
-        // Lo que haría otra sesión justo entre la comprobación y el DELETE:
-        // reclasificar un cobro como piso de este acuerdo.
-        Event::listen('eloquent.deleting: '.Trainer::class, function () use ($socia, $acuerdo): void {
+        // Sin acuerdos al comprobar (un acuerdo ya impide borrar: baja laboral
+        // 01-12). Lo que haría otra sesión justo entre la comprobación y el
+        // DELETE: pactar un piso y reclasificar un cobro como ese piso.
+        $entrenador = $this->entrenador('Marta Entrenadora');
+        $socia = $this->persona('Ana Ruiz', '52999888', '3105550009');
+        Event::listen('eloquent.deleting: '.Trainer::class, function () use ($socia, $entrenador): void {
+            $acuerdo = TrainerCommissionAgreement::create([
+                'trainer_id' => $entrenador->id, 'member_id' => $socia->id, 'amount' => 50000,
+                'cycle_days' => 30, 'payer' => 'member', 'blocks_app' => false, 'active' => true,
+            ]);
             $this->constancia($socia, agreementId: $acuerdo->id);
         });
         $antes = $this->huella();
@@ -153,7 +158,7 @@ class TrainerDeletionTest extends TestCase
 
     public function test_si_el_borrado_falla_despues_se_deshace_entero_y_no_se_avisa(): void
     {
-        [, $entrenador] = $this->acuerdo();
+        $entrenador = $this->entrenador('Sin Historial');
         // Lo que corre al borrar (el observador de perfiles laborales y lo que
         // escriba) va dentro de la transacción: si falla, no queda nada.
         Event::listen('eloquent.deleted: '.Trainer::class, function (): void {
@@ -182,13 +187,28 @@ class TrainerDeletionTest extends TestCase
 
     // ── Lo de siempre ───────────────────────────────────────────────────────
 
-    public function test_sin_reclasificacion_se_borra_con_sus_acuerdos_y_se_avisa_una_vez_tras_el_commit(): void
+    public function test_con_acuerdos_y_cobros_no_se_borra_porque_es_historia_contable(): void
     {
+        // Antes del 01-12 el borrado se llevaba en cascada los acuerdos y sus
+        // cobros (incluso pagados en caja). La baja laboral exige conservar los
+        // registros financieros: se rechaza y se da de baja en su lugar.
         app(CashShiftService::class)->open($this->super, CashShiftType::GYM);
         [$acuerdo, $entrenador] = $this->acuerdo();
         $this->postJson("/api/admin/commissions/agreements/{$acuerdo->id}/charge",
             ['period' => now()->format('Y-m'), 'method' => 'cash'], $this->actingAsAdmin($this->super))->assertStatus(201);
         $cobro = TrainerCommissionCharge::query()->where('agreement_id', $acuerdo->id)->sole();
+        $antes = $this->huella();
+
+        $this->borrar($entrenador)->assertStatus(409)->assertJsonPath('code', 'trainer_has_agreements');
+
+        $this->assertSame($antes, $this->huella(), 'un 409 no toca nada');
+        $this->assertNotNull(TrainerCommissionCharge::query()->find($cobro->id));
+        $this->assertSame(0, $this->avisos());
+    }
+
+    public function test_sin_historial_se_borra_y_se_avisa_una_vez_tras_el_commit(): void
+    {
+        $entrenador = $this->entrenador('Marta Entrenadora');
 
         // Cuándo se pide el aviso. Se mira al LLAMAR y no al crear la fila:
         // `firstOrCreate` abre su propio punto de guardado y el nivel de ahí no
@@ -216,8 +236,6 @@ class TrainerDeletionTest extends TestCase
         $this->borrar($entrenador)->assertNoContent();
 
         $this->assertNull(Trainer::query()->find($entrenador->id));
-        $this->assertNull(TrainerCommissionAgreement::query()->find($acuerdo->id), 'sus acuerdos se van con él, como siempre');
-        $this->assertNull(TrainerCommissionCharge::query()->find($cobro->id));
 
         $this->assertSame(1, $this->avisos());
         $this->assertSame(['entrenador_existe' => false, 'nivel_de_transaccion' => $nivelBase], $alAvisar,
