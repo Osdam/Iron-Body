@@ -103,12 +103,22 @@ class BiometricAdminController extends Controller
         $lookalikes = $canManage
             ? $this->lookalikes->pairsOf((int) $person->getKey())->map(function (FaceLookalike $pair) use ($person): array {
                 $other = Identity::query()->findOrFail($pair->otherThan((int) $person->getKey()));
+                $exception = $this->lookalikes->liveException((int) $person->getKey(), (int) $other->getKey());
+                // El par se guarda para siempre, pero solo bloquea un registro
+                // mientras la otra persona tiene un rostro que verifica (el 1:N
+                // compara contra plantillas activas). Con su rostro revocado —una
+                // baja— es historia, y no debe parecer un bloqueo.
+                $otherRef = $this->faces->referenceForIdentity($other);
+                $otherVerifiable = $this->faces->verifiable($otherRef);
+                $otherBlocks = $otherRef !== null && $otherRef->isActive();
 
                 return [
                     'identity' => $other->uuid,
                     'name' => $this->directory->profile($other)->fullName,
                     'since' => $pair->first_detected_at?->toIso8601String(),
-                    'exception_expires_at' => $this->lookalikes->liveException((int) $person->getKey(), (int) $other->getKey())?->expires_at->toIso8601String(),
+                    'exception_expires_at' => $exception?->expires_at->toIso8601String(),
+                    'other_verifiable' => $otherVerifiable,
+                    'state' => $exception !== null ? 'exception' : ($otherBlocks ? 'blocking' : 'historical'),
                 ];
             })->values()
             : [];

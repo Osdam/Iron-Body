@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Admin\TrainerAdminController;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TrainerResource;
+use App\Models\MemberTrainerAssignment;
 use App\Models\PaymentReclassification;
 use App\Models\Trainer;
+use App\Models\TrainerCommissionAgreement;
 use App\Models\TrainerReview;
 use App\Models\TrainerRole;
 use App\Models\ValuationAppointment;
 use App\Services\NotificationService;
 use App\Services\RealtimeEvents;
 use App\Services\Trainer\TrainerProfileService;
+use App\Support\Access\AdminActor;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -123,16 +127,46 @@ class TrainerController extends Controller
     public function update(Request $request, Trainer $trainer)
     {
         $validated = $this->validateInput($request, false);
+        $confirm = $request->validate([
+            'confirm_deactivation' => 'sometimes|boolean',
+            'deactivation_reason' => 'sometimes|nullable|string|max:500',
+        ]);
         $wasActive = $trainer->isActive();
 
-        DB::transaction(function () use ($trainer, $validated) {
-            $trainer->fill($this->mapInput($validated))->save();
+        // Pasar a inactivo es la BAJA: la retención borra rostro y PIN y no
+        // se deshace. Sin `confirm_deactivation` se rechaza sin tocar nada
+        // (incidente del 30-11: dos toques en el botón de estado). Se decide
+        // bajo cerrojo de la fila, con el estado que hay en ese momento.
+        $rechazo = DB::transaction(function () use ($trainer, $validated, $confirm, &$wasActive): ?JsonResponse {
+            $fila = Trainer::query()->whereKey($trainer->getKey())->lockForUpdate()->firstOrFail();
+            $wasActive = $fila->isActive();
+            $attributes = $this->mapInput($validated);
+            if ($wasActive && array_key_exists('status', $attributes)
+                && ! (clone $fila)->forceFill(['status' => $attributes['status']])->isActive()
+                && ! ($confirm['confirm_deactivation'] ?? false)) {
+                return TrainerAdminController::confirmationRequired($fila);
+            }
+
+            $trainer->setRawAttributes($fila->getAttributes(), true);
+            $trainer->fill($attributes)->save();
             $this->syncProfessional($trainer, $validated);
+
+            return null;
         });
+        if ($rechazo !== null) {
+            return $rechazo;
+        }
 
         // Si la edición dejó al entrenador inactivo, se corta el acceso
         // profesional al instante (revoca sesiones). Conserva miembro/historial.
-        app(TrainerProfileService::class)->revokeOnDeactivation($trainer, $wasActive, 'api_trainers');
+        app(TrainerProfileService::class)->revokeOnDeactivation(
+            $trainer,
+            $wasActive,
+            'api_trainers',
+            AdminActor::id($request),
+            AdminActor::label($request),
+            $confirm['deactivation_reason'] ?? null,
+        );
 
         // Notificación de entrenador actualizado (ADITIVO; idempotente por hash).
         app(NotificationService::class)->notifyTrainerUpdated($trainer);
@@ -235,6 +269,25 @@ class TrainerController extends Controller
      */
     private function deletionBlocker(Trainer $trainer): ?array
     {
+        // Sus asignaciones de socios son la trazabilidad de a quién atendió;
+        // la llave es CASCADE y el borrado las perdería. Se da de baja.
+        if (MemberTrainerAssignment::query()->where('trainer_id', $trainer->id)->exists()) {
+            return [
+                'ok' => false,
+                'code' => 'trainer_has_members',
+                'message' => 'Este entrenador tiene o tuvo socios asignados. Dalo de baja y transfiere sus socios en lugar de eliminarlo.',
+            ];
+        }
+
+        // Sus acuerdos de piso arrastran cobros (CASCADE): es historia contable.
+        if (TrainerCommissionAgreement::query()->where('trainer_id', $trainer->id)->exists()) {
+            return [
+                'ok' => false,
+                'code' => 'trainer_has_agreements',
+                'message' => 'Este entrenador tiene acuerdos de personalizados con su historial de cobros. Dalo de baja en lugar de eliminarlo.',
+            ];
+        }
+
         // Sus valoraciones son historial de socios y la FK no deja borrarlo.
         if (ValuationAppointment::query()->where('trainer_id', $trainer->id)->exists()) {
             return [

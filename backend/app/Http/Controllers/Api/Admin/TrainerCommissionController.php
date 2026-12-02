@@ -107,7 +107,7 @@ class TrainerCommissionController extends Controller
     public function store(Request $request, TrainerCommissions $servicio): JsonResponse
     {
         $data = $request->validate([
-            'trainer_id' => ['required', 'integer', 'exists:trainers,id'],
+            'trainer_id' => ['required', 'integer', 'exists:trainers,id', Trainer::assignableRule()],
             'member_id' => ['required', 'integer', 'exists:members,id'],
             // El valor es del trato. 50.000 es lo habitual, no una regla.
             //

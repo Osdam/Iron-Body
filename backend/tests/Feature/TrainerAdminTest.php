@@ -118,7 +118,7 @@ class TrainerAdminTest extends TestCase
         $trainer->refresh();
         $this->assertSame($member->identity_id, $trainer->identity_id);
 
-        $this->adminPostJson("/api/admin/trainers/{$trainer->id}/deactivate", ['admin_id' => 9])
+        $this->adminPostJson("/api/admin/trainers/{$trainer->id}/deactivate", ['admin_id' => 9, 'confirm_deactivation' => true])
             ->assertOk()
             ->assertJsonPath('data.is_active', false)
             ->assertJsonPath('data.permissions', []);
@@ -152,7 +152,7 @@ class TrainerAdminTest extends TestCase
     {
         $trainer = $this->trainer();
 
-        $this->adminPostJson("/api/admin/trainers/{$trainer->id}/deactivate");
+        $this->adminPostJson("/api/admin/trainers/{$trainer->id}/deactivate", ['confirm_deactivation' => true]);
         $this->adminPostJson("/api/admin/trainers/{$trainer->id}/activate");
 
         $response = $this->adminGetJson("/api/admin/trainers/{$trainer->id}/audit")->assertOk();

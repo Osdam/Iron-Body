@@ -1973,6 +1973,11 @@ Route::put('admin/trainers/{trainer}/professional',        [\App\Http\Controller
 Route::post('admin/trainers/{trainer}/identity/link',      [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'linkIdentity']);
 Route::post('admin/trainers/{trainer}/activate',           [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'activate']);
 Route::post('admin/trainers/{trainer}/deactivate',         [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'deactivate']);
+// Baja laboral: qué arrastra la baja y transferencia de socios a otro entrenador.
+Route::get('admin/trainers/{trainer}/offboarding',         [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'offboarding']);
+Route::get('admin/trainers/{trainer}/transfer/preview',    [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'transferPreview']);
+Route::post('admin/trainers/{trainer}/transfer',           [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'transfer']);
+Route::get('admin/trainers/{trainer}/transfers',           [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'transfers']);
 Route::get('admin/trainers/{trainer}/devices',             [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'devices']);
 Route::post('admin/trainers/{trainer}/devices/{uuid}/revoke', [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'revokeDevice']);
 Route::post('admin/trainers/{trainer}/sessions/revoke-all', [\App\Http\Controllers\Api\Admin\TrainerAdminController::class, 'revokeAllSessions']);

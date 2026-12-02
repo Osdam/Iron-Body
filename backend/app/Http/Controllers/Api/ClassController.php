@@ -191,7 +191,7 @@ class ClassController extends Controller
             'max_capacity' => 'required|integer|min:1',
             'location' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,finished',
-            'trainer_id' => 'nullable|exists:trainers,id',
+            'trainer_id' => ['nullable', 'exists:trainers,id', Trainer::assignableRule()],
             'instructor' => 'nullable|string|max:255',
             'date_time' => 'nullable|date',
             'description' => 'nullable|string',
@@ -254,7 +254,9 @@ class ClassController extends Controller
             'enrolled_count' => 'missing',
             'location' => 'nullable|string|max:255',
             'status' => 'sometimes|string|in:active,inactive,finished',
-            'trainer_id' => 'nullable|exists:trainers,id',
+            // Una clase que ya era suya se sigue pudiendo editar; lo que no se
+            // puede es dársela ahora a un entrenador dado de baja.
+            'trainer_id' => ['nullable', 'exists:trainers,id', Trainer::assignableRule($myClass->trainer_id)],
             'instructor' => 'nullable|string|max:255',
             'date_time' => 'nullable|date',
             'description' => 'nullable|string',

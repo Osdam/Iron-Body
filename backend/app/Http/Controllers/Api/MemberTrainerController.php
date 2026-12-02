@@ -27,6 +27,9 @@ class MemberTrainerController extends Controller
         ]);
 
         $trainer = Trainer::findOrFail($data['trainer_id']);
+        if (! $trainer->isActive()) {
+            return response()->json(['ok' => false, 'code' => 'trainer_inactive', 'message' => Trainer::INACTIVE_ASSIGNMENT_MESSAGE], 422);
+        }
 
         // Cierra cualquier asignación activa previa (un entrenador vigente a la vez).
         MemberTrainerAssignment::where('member_id', $member->id)
