@@ -14,6 +14,7 @@ use App\Models\Plan;
 use App\Models\UltronAbort;
 use App\Models\UltronOperationApproval;
 use App\Models\UltronOperationEvent;
+use App\Models\Voice\VoiceBrakeEntry;
 use App\Services\Marketing\Ultron\Operations\GeneralReadiness;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Telephony\VoiceBrake;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Tests\Unit\Marketing\Ultron\Prompts\PromptPublications;
 
@@ -63,13 +65,13 @@ class UltronOperationsApprovalsTest extends TestCase
             'password' => 'secret-password', 'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
     }
 
-    private function pedir(Admin $quien, string $kind, array $extra = []): \Illuminate\Testing\TestResponse
+    private function pedir(Admin $quien, string $kind, array $extra = []): TestResponse
     {
         return $this->postJson(self::BASE.'/approvals', array_merge(['kind' => $kind, 'reason' => 'Lo revisamos y está bien',
             'client_request_id' => (string) Str::uuid()], $extra), $this->actingAsAdmin($quien));
     }
 
-    private function decidir(Admin $quien, string $uuid, string $decision = 'approve'): \Illuminate\Testing\TestResponse
+    private function decidir(Admin $quien, string $uuid, string $decision = 'approve'): TestResponse
     {
         return $this->postJson(self::BASE."/approvals/{$uuid}/decide", ['decision' => $decision, 'note' => 'Comprobado por la segunda persona'], $this->actingAsAdmin($quien));
     }
@@ -258,7 +260,7 @@ class UltronOperationsApprovalsTest extends TestCase
         $gestor = $this->adminWithPermissions(['ultron.operations_view', 'ultron.operations_manage']);
         $conLlaveDelGeneral = $this->actingAsAdmin($this->ana);
         $fila = fn (): array => (array) DB::table('marketing_agent_settings')->where('id', 1)->first();
-        $put = function (array $campos, array $cabeceras): \Illuminate\Testing\TestResponse {
+        $put = function (array $campos, array $cabeceras): TestResponse {
             $version = (int) DB::table('marketing_agent_settings')->where('id', 1)->value('operations_version');
 
             return $this->putJson(self::BASE.'/settings', ['operations_version' => $version, 'reason' => 'Ajuste con el General activo'] + $campos, $cabeceras);
@@ -448,7 +450,8 @@ class UltronOperationsApprovalsTest extends TestCase
 
         [$estado, $detalle, $lista] = $this->itemIncidentes();
         $this->assertSame('ok', $estado, $detalle);
-        $this->assertStringContainsString('freno de voz', $detalle, 'se dice que hay uno aparte; no se oculta');
+        $this->assertStringContainsString('Aparte: #'.Incident::where('kind', 'voice_brake')->value('id').', del freno de la voz por coste', $detalle,
+            'se dice cuál queda aparte; no se oculta');
         $this->assertTrue($lista);
 
         // Otro incidente alto de la voz (no el del freno) sí bloquea.
@@ -490,6 +493,46 @@ class UltronOperationsApprovalsTest extends TestCase
         [$estado, $detalle, $lista] = $this->itemIncidentes();
         $this->assertSame('fail', $estado, $detalle);
         $this->assertFalse($lista);
+    }
+
+    /**
+     * 02-12-2026 (revisión independiente del #9): lo que queda aparte falla CERRADO. Una evidencia rota o un `brake_uuid`
+     * que apunta a una apertura por otro motivo cuentan; y en un rearme (`:r2`) la evidencia sigue a la apertura viva.
+     */
+    public function test_el_freno_de_voz_aparte_falla_cerrado_y_sigue_al_rearme(): void
+    {
+        $this->listaEnVerde();
+        $incidente = Incident::create(['source' => 'voice', 'kind' => 'voice_brake', 'fingerprint' => str_repeat('d', 64),
+            'title' => 'Freno de voz echado: cost_cap', 'severity' => 'high', 'status' => 'open', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now(), 'evidence' => ['reason' => 'cost_cap', 'brake_uuid' => 'no-es-un-uuid']]);
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'evidencia rota: cuenta ('.$detalle.')');
+
+        // Un uuid válido de una apertura echada por OTRO motivo (deriva del número), aunque la evidencia diga coste: cuenta.
+        $otra = (new VoiceBrakeEntry)->forceFill(['kind' => 'open', 'reason' => 'agent_drift', 'open_key' => 'number_drift:prueba',
+            'actor_type' => 'system', 'actor_admin_id' => null, 'actor_name' => 'Sistema (freno automático)']);
+        $otra->save();
+        $incidente->forceFill(['evidence' => ['reason' => 'cost_cap', 'brake_uuid' => (string) $otra->uuid]])->save();
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'la apertura a la que apunta no es por coste');
+        $incidente->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+        VoiceBrake::release($this->beto, (string) $otra->uuid, 'Comprobado en la prueba', (string) Str::uuid());
+
+        // Rearme: la primera apertura por coste, soltada; la segunda (`:r2`) lleva la evidencia y deja el incidente aparte.
+        $a = VoiceBrake::open('cost_cap', 'cost_cap:2026-12-01');
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+        VoiceBrake::release($this->beto, (string) $a->uuid, 'Primera suelta de la prueba', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'soltada su apertura, cuenta');
+        $b = VoiceBrake::open('cost_cap', 'cost_cap:2026-12-01:r2');
+        $this->assertNotNull($b);
+        $this->assertSame(1, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count(), 'el mismo incidente, reaparecido');
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado, 'la evidencia sigue a la apertura viva ('.$detalle.')');
+        VoiceBrake::release($this->beto, (string) $b->uuid, 'Segunda suelta de la prueba', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
     }
 
     public function test_el_general_lo_pide_una_persona_y_lo_aprueba_otra_con_la_lista_en_verde(): void
