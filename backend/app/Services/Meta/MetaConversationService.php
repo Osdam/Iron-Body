@@ -5,6 +5,7 @@ namespace App\Services\Meta;
 use App\Models\MarketingConversation;
 use App\Models\MarketingMessage;
 use App\Models\MarketingMessageStatus;
+use App\Services\Marketing\MarketingMessageDispatcher;
 use App\Services\Observability\ChannelLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Context;
@@ -80,6 +81,58 @@ class MetaConversationService
             'last_inbound_at' => now(),
             'unread_count' => (int) $conversation->getAttribute('unread_count') + 1,
         ])->save();
+
+        return $message;
+    }
+
+    /**
+     * Guarda lo que una persona del equipo escribió FUERA del CRM, desde la app WhatsApp Business o WhatsApp Web, y que
+     * Meta devuelve como eco (`smb_message_echoes`, coexistencia): un saliente HUMANO ya enviado, sin autor del CRM.
+     *
+     * Devuelve null si ese id ya existe —un saliente nuestro por la Cloud API (de ULTRON o del CRM) o una reentrega—:
+     * nunca se registra dos veces ni se convierte en humano lo que escribió la máquina. Como en el entrante, el índice
+     * único de la columna resuelve la carrera de dos entregas simultáneas.
+     *
+     * El bookkeeping del Inbox es el de un saliente ({@see MarketingMessageDispatcher}): no
+     * suma no-leídos ni toca `last_inbound_at`, porque no escribió el cliente.
+     */
+    public function recordEcho(
+        MarketingConversation $conversation,
+        string $metaMessageId,
+        ?string $body,
+        array $metadata = [],
+    ): ?MarketingMessage {
+        if (MarketingMessage::where('meta_message_id', $metaMessageId)->exists()) {
+            return null;
+        }
+
+        try {
+            $message = MarketingMessage::create([
+                'conversation_id' => $conversation->id,
+                'direction' => MarketingMessage::DIRECTION_OUTBOUND,
+                'sender_type' => MarketingMessage::SENDER_HUMAN,
+                'body' => $body,
+                'meta_message_id' => $metaMessageId,
+                'status' => 'sent',
+                'metadata' => $metadata ?: null,
+                'correlation_id' => Context::get('correlation_id'),
+            ]);
+        } catch (Throwable $e) {
+            // Choque contra el índice único → otra entrega ganó la carrera.
+            if (MarketingMessage::where('meta_message_id', $metaMessageId)->exists()) {
+                ChannelLog::info('meta.echo.race_resolved', ['conversation_id' => $conversation->id]);
+
+                return null;
+            }
+
+            throw $e;
+        }
+
+        $changes = ['last_message_at' => now(), 'last_outbound_at' => now()];
+        if ($conversation->getAttribute('first_response_at') === null) {
+            $changes['first_response_at'] = now();
+        }
+        $conversation->forceFill($changes)->save();
 
         return $message;
     }

@@ -14,13 +14,16 @@ use App\Models\Plan;
 use App\Models\UltronAbort;
 use App\Models\UltronOperationApproval;
 use App\Models\UltronOperationEvent;
+use App\Models\Voice\VoiceBrakeEntry;
 use App\Services\Marketing\Ultron\Operations\GeneralReadiness;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
+use App\Services\Telephony\VoiceBrake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Tests\Unit\Marketing\Ultron\Prompts\PromptPublications;
 
@@ -62,13 +65,13 @@ class UltronOperationsApprovalsTest extends TestCase
             'password' => 'secret-password', 'role' => Admin::ROLE_SUPER_ADMIN, 'status' => 'active']);
     }
 
-    private function pedir(Admin $quien, string $kind, array $extra = []): \Illuminate\Testing\TestResponse
+    private function pedir(Admin $quien, string $kind, array $extra = []): TestResponse
     {
         return $this->postJson(self::BASE.'/approvals', array_merge(['kind' => $kind, 'reason' => 'Lo revisamos y está bien',
             'client_request_id' => (string) Str::uuid()], $extra), $this->actingAsAdmin($quien));
     }
 
-    private function decidir(Admin $quien, string $uuid, string $decision = 'approve'): \Illuminate\Testing\TestResponse
+    private function decidir(Admin $quien, string $uuid, string $decision = 'approve'): TestResponse
     {
         return $this->postJson(self::BASE."/approvals/{$uuid}/decide", ['decision' => $decision, 'note' => 'Comprobado por la segunda persona'], $this->actingAsAdmin($quien));
     }
@@ -257,7 +260,7 @@ class UltronOperationsApprovalsTest extends TestCase
         $gestor = $this->adminWithPermissions(['ultron.operations_view', 'ultron.operations_manage']);
         $conLlaveDelGeneral = $this->actingAsAdmin($this->ana);
         $fila = fn (): array => (array) DB::table('marketing_agent_settings')->where('id', 1)->first();
-        $put = function (array $campos, array $cabeceras): \Illuminate\Testing\TestResponse {
+        $put = function (array $campos, array $cabeceras): TestResponse {
             $version = (int) DB::table('marketing_agent_settings')->where('id', 1)->value('operations_version');
 
             return $this->putJson(self::BASE.'/settings', ['operations_version' => $version, 'reason' => 'Ajuste con el General activo'] + $campos, $cabeceras);
@@ -421,6 +424,115 @@ class UltronOperationsApprovalsTest extends TestCase
         $estados = array_column($r->json('details.readiness.items'), 'status', 'key');
         $this->assertSame('fail', $estados['catalog_benefits']);
         $this->assertSame(1, count(array_filter($estados, fn ($e) => $e !== 'ok')), 'solo falla el catálogo');
+    }
+
+    /** El ítem de incidentes de la lista previa, leído por la API (estado y detalle). */
+    private function itemIncidentes(): array
+    {
+        $lista = $this->getJson(self::BASE.'/general/readiness', $this->actingAsAdmin($this->ana))->assertOk();
+        $item = collect($lista->json('data.items'))->firstWhere('key', 'no_serious_incidents');
+
+        return [$item['status'], $item['detail'], $lista->json('data.ready')];
+    }
+
+    /**
+     * 02-12-2026 (#9 de Sofía): el freno de voz ECHADO (la voz parada a propósito) es el estado seguro de un canal que el
+     * agente de texto no usa; su incidente no bloquea el General de WhatsApp mientras siga echado, y la lista lo dice. Si
+     * se suelta con el incidente abierto, vuelve a contar; ningún otro incidente (ni otro de la voz) se descuenta.
+     */
+    public function test_el_freno_de_voz_echado_no_bloquea_el_general_de_texto_y_se_dice(): void
+    {
+        $this->listaEnVerde();
+        $apertura = VoiceBrake::open('cost_cap', 'cost_cap:2026-11-24', ['day' => '2026-11-24']);
+        $this->assertNotNull($apertura);
+        $this->assertTrue(VoiceBrake::isOpen());
+        $this->assertSame(1, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count());
+
+        [$estado, $detalle, $lista] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado, $detalle);
+        $this->assertStringContainsString('Aparte: #'.Incident::where('kind', 'voice_brake')->value('id').', del freno de la voz por coste', $detalle,
+            'se dice cuál queda aparte; no se oculta');
+        $this->assertTrue($lista);
+
+        // Otro incidente alto de la voz (no el del freno) sí bloquea.
+        $otro = Incident::create(['source' => 'voice', 'kind' => 'voice.unknown_provider_call', 'fingerprint' => str_repeat('b', 64),
+            'title' => 'Llamada desconocida', 'severity' => 'high', 'status' => 'open', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now()]);
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
+        $otro->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+
+        // Un freno de voz echado por OTRO motivo (el número es el de WhatsApp) bloquea aunque siga echado: solo el coste se
+        // descuenta (revisión de seguridad del 02-12).
+        $deriva = VoiceBrake::open('number_is_messaging', 'number_is_messaging:2026-12-02', ['check' => 'prueba']);
+        $this->assertNotNull($deriva);
+        $this->assertSame(2, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count());
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, $detalle);
+        $this->assertStringContainsString('1 incidente', $detalle);
+        Incident::where('source', 'voice')->where('kind', 'voice_brake')->get()
+            ->filter(fn (Incident $i) => ($i->evidence['reason'] ?? null) === 'agent_drift')
+            ->each(fn (Incident $i) => $i->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save());
+        VoiceBrake::release($this->beto, (string) $deriva->uuid, 'Comprobado: el número no cambió', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+
+        // Y uno alto de otra fuente, también.
+        $ultron = Incident::create(['source' => 'ultron', 'kind' => 'ultron.turn.orphaned', 'fingerprint' => str_repeat('c', 64),
+            'title' => 'Turno mudo', 'severity' => 'high', 'status' => 'acknowledged', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now()]);
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
+        $ultron->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+
+        // Soltado el freno, su incidente abierto vuelve a contar.
+        VoiceBrake::release($this->beto, (string) $apertura->uuid, 'Comprobado: la voz sigue apagada', (string) Str::uuid());
+        $this->assertFalse(VoiceBrake::isOpen());
+        [$estado, $detalle, $lista] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, $detalle);
+        $this->assertFalse($lista);
+    }
+
+    /**
+     * 02-12-2026 (revisión independiente del #9): lo que queda aparte falla CERRADO. Una evidencia rota o un `brake_uuid`
+     * que apunta a una apertura por otro motivo cuentan; y en un rearme (`:r2`) la evidencia sigue a la apertura viva.
+     */
+    public function test_el_freno_de_voz_aparte_falla_cerrado_y_sigue_al_rearme(): void
+    {
+        $this->listaEnVerde();
+        $incidente = Incident::create(['source' => 'voice', 'kind' => 'voice_brake', 'fingerprint' => str_repeat('d', 64),
+            'title' => 'Freno de voz echado: cost_cap', 'severity' => 'high', 'status' => 'open', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now(), 'evidence' => ['reason' => 'cost_cap', 'brake_uuid' => 'no-es-un-uuid']]);
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'evidencia rota: cuenta ('.$detalle.')');
+
+        // Un uuid válido de una apertura echada por OTRO motivo (deriva del número), aunque la evidencia diga coste: cuenta.
+        $otra = (new VoiceBrakeEntry)->forceFill(['kind' => 'open', 'reason' => 'agent_drift', 'open_key' => 'number_drift:prueba',
+            'actor_type' => 'system', 'actor_admin_id' => null, 'actor_name' => 'Sistema (freno automático)']);
+        $otra->save();
+        $incidente->forceFill(['evidence' => ['reason' => 'cost_cap', 'brake_uuid' => (string) $otra->uuid]])->save();
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'la apertura a la que apunta no es por coste');
+        $incidente->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+        VoiceBrake::release($this->beto, (string) $otra->uuid, 'Comprobado en la prueba', (string) Str::uuid());
+
+        // Rearme: la primera apertura por coste, soltada; la segunda (`:r2`) lleva la evidencia y deja el incidente aparte.
+        $a = VoiceBrake::open('cost_cap', 'cost_cap:2026-12-01');
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+        VoiceBrake::release($this->beto, (string) $a->uuid, 'Primera suelta de la prueba', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, 'soltada su apertura, cuenta');
+        $b = VoiceBrake::open('cost_cap', 'cost_cap:2026-12-01:r2');
+        $this->assertNotNull($b);
+        $this->assertSame(1, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count(), 'el mismo incidente, reaparecido');
+        [$estado, $detalle] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado, 'la evidencia sigue a la apertura viva ('.$detalle.')');
+        VoiceBrake::release($this->beto, (string) $b->uuid, 'Segunda suelta de la prueba', (string) Str::uuid());
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
     }
 
     public function test_el_general_lo_pide_una_persona_y_lo_aprueba_otra_con_la_lista_en_verde(): void

@@ -229,9 +229,28 @@ class UltronOperationsApiTest extends TestCase
         $turno('guarda', 'guardrail_blocked');
         $turno('alcance', 'not_canary_conversation');
         $turno('enviado', null);
+        // G-1: una persona contestó después del entrante; tampoco es un envío bloqueado.
+        $turno('persona', 'human_replied');
 
         $this->getJson(self::BASE, $this->as($this->owner))->assertOk()
             ->assertJsonPath('data.counters_24h.blocked_sends', 2);
+    }
+
+    /**
+     * 02-12-2026 (G-1): un envío diferido cancelado porque la persona volvió a escribir (`superseded`) o porque una
+     * persona del equipo contestó (`human_replied`) queda en `dead` con ese motivo; no es ni un bloqueo ni un error de
+     * entrega. Un `dead` de verdad sí cuenta como error de entrega.
+     */
+    public function test_un_envio_diferido_cancelado_por_sustitucion_o_respuesta_humana_no_es_error_de_entrega(): void
+    {
+        foreach (['superseded', 'human_replied', 'delivery_outcome_unknown'] as $codigo) {
+            MarketingMessage::create(['conversation_id' => $this->conversation->id, 'direction' => 'outbound', 'sender_type' => 'ai',
+                'body' => 'respuesta', 'status' => 'dead', 'last_error_message' => $codigo]);
+        }
+
+        $this->getJson(self::BASE, $this->as($this->owner))->assertOk()
+            ->assertJsonPath('data.counters_24h.delivery_errors', 1)
+            ->assertJsonPath('data.counters_24h.blocked_sends', 0);
     }
 
     /**

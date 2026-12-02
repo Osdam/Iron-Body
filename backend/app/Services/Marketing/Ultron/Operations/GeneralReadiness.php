@@ -8,6 +8,7 @@ use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Observability\ChannelLog;
 use App\Services\UltronOperations\StudioReadingsBridge;
+use App\Services\UltronOperations\VoiceBrakeReadingsBridge;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -47,6 +48,7 @@ class GeneralReadiness
         private readonly SilentTurns $silentTurns,
         private readonly StudioReadingsBridge $studio,
         private readonly UltronCommercialCatalog $catalog,
+        private readonly VoiceBrakeReadingsBridge $voiceBrake,
     ) {}
 
     /**
@@ -111,13 +113,22 @@ class GeneralReadiness
                 return $this->declared($ajustes, 'forbidden_phrases_evaluated')
                     ? [self::STATUS_OK, 'Declarado.'] : [self::STATUS_FAIL, 'Falta declarar la evaluación de las frases prohibidas.'];
             }),
-            $this->item('no_serious_incidents', 'Ningún incidente grave abierto en IRON GUARD', function () {
-                $n = Incident::query()
+            $this->item('no_serious_incidents', 'Ningún incidente grave abierto en IRON GUARD que afecte al agente de texto', function () {
+                // Una sola lectura: lo que se cuenta y lo que se deja aparte salen de las MISMAS filas.
+                $abiertos = Incident::query()
                     ->whereIn('status', [Incident::STATUS_OPEN, Incident::STATUS_ACKNOWLEDGED])
                     ->whereIn('severity', [Incident::SEVERITY_HIGH, Incident::SEVERITY_CRITICAL])
-                    ->count();
+                    ->get(['id', 'source', 'kind', 'evidence']);
+                // 02-12-2026 (#9 de Sofía): solo queda aparte el incidente de un freno de voz por COSTE cuya propia
+                // apertura sigue echada (el puente de solo lectura, fuera del motor: protección 5), y se dice cuál.
+                $aparte = $this->voiceBrake->apartFromText($abiertos);
+                $bloquean = $abiertos->count() - count($aparte);
+                $nota = $aparte === [] ? '' : ' Aparte: '.implode(', ', array_map(static fn (int $id) => "#{$id}", $aparte))
+                    .', del freno de la voz por coste, que sigue echado; no afecta al agente de texto.';
 
-                return $n === 0 ? [self::STATUS_OK, 'Sin incidentes altos o críticos abiertos.'] : [self::STATUS_FAIL, "{$n} incidente(s) alto(s) o crítico(s) abierto(s)."];
+                return $bloquean === 0
+                    ? [self::STATUS_OK, 'Sin incidentes altos o críticos abiertos que afecten al agente de texto.'.$nota]
+                    : [self::STATUS_FAIL, "{$bloquean} incidente(s) alto(s) o crítico(s) abierto(s) que bloquean.".$nota];
             }),
             $this->item('human_rules_active', 'Las reglas de atención humana están activas', function () use ($ajustes) {
                 if ($ajustes === null) {

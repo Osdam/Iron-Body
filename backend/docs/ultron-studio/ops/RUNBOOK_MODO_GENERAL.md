@@ -30,7 +30,8 @@ propietario).
 - **El presupuesto** cuenta todos los eventos de entrante creados en la hora o el día (`UltronScope::admittedTurnsSince`),
   también los de las conversaciones con plaza y los que luego quedan `skipped`: es una medida conservadora. Las
   conversaciones con plaza no se quedan sin servicio por él (probado).
-- **La atención humana** (cortesía, relevo, asignación) solo ve lo que pasa por el CRM. Ver §11, G-1.
+- **La atención humana** (cortesía, relevo, asignación) ve lo que pasa por el CRM y, con los ecos suscritos en Meta, lo
+  que el equipo escribe desde la app WhatsApp Business o WhatsApp Web (§11). Sin esa suscripción, solo el CRM (§12, G-1).
 
 ## 2. Preparación (una sola vez, antes de pedir el General)
 
@@ -117,13 +118,29 @@ Solo con la autorización expresa del propietario y sin activar el General:
 | Incidentes resueltos | Se reabren solos si la condición vuelve (IRON GUARD por huella). |
 | Declaraciones | No se retiran (diseño): una declaración falsa obliga a parar el General y abrir incidente. |
 | Métrica de bloqueos (`superseded` fuera) | La misma vuelta atrás E.1 del carril (los dos cambios van juntos). |
+| G-1, el freno de voz en la lista previa y `human_replied` en la métrica (A4-26) | `g1-vuelta-atras.sh` (E.1 a la versión anterior, encadenada a su comprobación). |
 
-## 11. Impedimentos conocidos para activar el General (02-12-2026)
+## 11. Las respuestas del equipo desde la app WhatsApp Business (G-1)
+
+- **Qué hace:** con el campo `smb_message_echoes` suscrito en la app de Meta del cliente, cada mensaje que el equipo envía
+  desde la app WhatsApp Business o WhatsApp Web llega como «eco» y se guarda como respuesta humana en la conversación.
+  Desde ese momento ULTRON no contesta esa conversación durante la cortesía (`human_cooldown_minutes`, 1 440 min) y un
+  turno que ya estaba en marcha no sale (`human_replied`).
+- **Lo que el equipo debe saber:** contestar desde la app a un prospecto deja a ULTRON 24 h fuera de esa conversación,
+  también en la canaria (no contestar desde la app a la #991 durante sus 24 h de observación). WhatsApp para Windows y
+  WearOS no generan eco: usar la app del teléfono o WhatsApp Web. Editar o borrar un mensaje en la app no cambia lo
+  guardado. Una reacción (👍) enviada desde la app, si llega como eco, también cuenta como respuesta humana. Un turno
+  cortado así llega a n8n como `422 not_eligible`, igual que un relevo.
+- **Validación en producción:** pendiente de que el cliente suscriba el campo. Después, una persona del equipo responde
+  una vez desde la app a una conversación de prueba y se comprueba que el eco queda guardado como respuesta humana (log
+  `meta.echo.saved`). Hasta entonces G-1 no se da por validado en producción.
+
+## 12. Impedimentos conocidos para activar el General (02-12-2026)
 
 | Id | Impedimento | Evidencia | Qué lo resuelve | Decide |
 |---|---|---|---|---|
-| G-1 | **El CRM no ve al personal.** El número está en coexistencia: el personal contesta desde la app WhatsApp Business y esas respuestas no entran al CRM. En General, ULTRON contestaría en paralelo al personal y la cortesía, el relevo y la asignación nunca se activarían. | 30 días: 2 680 entrantes de prospectos en 314 conversaciones y 0 salientes humanos en el CRM (el último, del 07-08); 3 360 eventos de Meta, 0 de `smb_message_echoes`; el código no los procesa; `UltronScope::recentHumanIntervention()` solo mira salientes `human` del CRM. | (a) Recibir los ecos de la app (suscripción `smb_message_echoes` en Meta + registrarlos como salientes humanos + pruebas + E.1); o (b) regla operativa: con el General activo, el personal atiende a los prospectos solo desde el CRM. | Propietario |
+| G-1 | **El CRM no veía al personal.** El número está en coexistencia: el personal contesta desde la app WhatsApp Business y esas respuestas no entraban al CRM. **Desarrollado, probado y desplegado (A4-26);** falta la suscripción de `smb_message_echoes` por el cliente y comprobar un eco real (§11). | 30 días: 2 680 entrantes de prospectos en 314 conversaciones y 0 salientes humanos en el CRM; 3 450 eventos de Meta, 0 ecos; el campo no está suscrito en la app `…9342` (comprobado en solo lectura el 02-12). | El cliente suscribe el campo; se comprueba un eco real. | Cliente |
 | G-2 | **Tasas de fallo medidas con muy pocos turnos.** Con las tasas de la canaria (39 turnos del propietario, con el episodio del 29-11), los umbrales de turnos mudos (1/h) y de errores de generación (3/h) bajarían el General con alta probabilidad. | Simulación del 02-12 (`limites/INFORME.md`). | Medir con ≥100 turnos en 2–3 canarios supervisados antes de activar (su propia estrategia). | Propietario |
 | G-3 | **Revisión pendiente sin resolver.** 163 de 314 conversaciones tienen revisión pendiente y nunca se ha resuelto ninguna: en General quedan excluidas para siempre (conservador; reduce la cobertura a la mitad). | Misma simulación. | Resolver las revisiones en el CRM o aceptarlo. | Propietario |
-| — | `openai_key_rotated` (O-U7-3) | Aplazada por el propietario. | Rotar la clave del laboratorio y declararlo. | Propietario |
-| — | Incidente #9 (freno de voz echado) | Sigue activo a propósito; el presupuesto diario de voz está en 0. | Soltar el freno de Sofía cuando se autorice (con presupuesto de voz), o cambiar el criterio del ítem (código, con architect). | Propietario |
+| — | `openai_key_rotated` (O-U7-3) | Clave nueva instalada y verificada el 02-12 (01:39 UTC); falta revocar la antigua en OpenAI. | Revocar la antigua, comprobar que da 401 (`verificar-revocacion.sh`) y declararlo. | Propietario |
+| — | Incidente #9 (freno de voz por coste) | Sigue abierto con el freno echado y la voz apagada. **Ya no bloquea el General de texto** (A4-26): la lista previa lo deja aparte y lo dice, solo mientras su propia apertura siga echada. | Nada para el General; Sofía se reactiva aparte. | — |
