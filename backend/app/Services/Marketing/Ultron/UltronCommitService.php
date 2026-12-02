@@ -5840,7 +5840,7 @@ class UltronCommitService
              * la ficha, porque el proceso escrito solo estaba en el otro respaldo ({@see respaldoSemantico()}). Es el
              * mismo texto aprobado, de usted, ajustado al tope y por el guard; si no pasa, la ficha, como hoy.
              */
-            if (($turno['studio'] ?? false) === true && $this->preguntaComoEmpezar($conversation, $inbound)
+            if (($turno['studio'] ?? false) === true && $this->preguntaComoEmpezar($conversation, $inbound, enLaPolitica: true)
                 && ($proceso = $seguro($alTope(UltronFormalReplies::segun($tono, $this->replies->paymentPendingReply())))) !== null) {
                 return $proceso;
             }
@@ -6051,12 +6051,14 @@ class UltronCommitService
      * hago para cancelar?» es `how_to_start` para el resolutor y no pide el
      * proceso de inscripción. Y las otras formas de pedirlo ({@see esComoEmpezar()}).
      * Solo para los respaldos: `HOW_TO_START` no cambia.
+     *
+     * @param  bool  $enLaPolitica  la rama de la política ({@see esComoEmpezar()})
      */
-    private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound): bool
+    private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound, bool $enLaPolitica = false): bool
     {
         $resolucion = $this->references->resolve($inbound, $this->memoryService->load($conversation), $this->memoryService->sellablePlansForMemory());
 
-        return $this->esComoEmpezar($inbound, $resolucion);
+        return $this->esComoEmpezar($inbound, $resolucion, $enLaPolitica);
     }
 
     /**
@@ -6071,25 +6073,26 @@ class UltronCommitService
      * hasta ahora: si además lleva una intención de empezar. Y desde el 02-12-2026 (turno 3 de la canaria #991), las
      * formas que esa regla no tiene ({@see ReferenceResolver::pideEmpezarConOtraForma()}: «¿cómo puedo inscribirme?»,
      * «quiero registrarme», «quiero comenzar a entrenar»…), solo donde ella habría ganado: si el resolutor no se quedó
-     * antes en un precio, un «mándamelo», una persona pedida o rechazada, ni eligió o rechazó un plan; y si el entrante no
-     * nombra un plan vendible, que tiene su respaldo (IM-OC-1 (a)), como hoy. En las DOS rutas, nunca si el mensaje
-     * pregunta o pide otra cosa ({@see ReferenceResolver::preguntaPorOtraCosa()}: precios, horarios, qué plan, otro
-     * trámite, la app, una lesión, quien ya se inscribió o una persona).
+     * antes en un precio, un «mándamelo», una persona pedida o rechazada, ni eligió o rechazó un plan; si el entrante no
+     * nombra un plan vendible, que tiene su respaldo (IM-OC-1 (a)), como hoy; y si no pregunta o pide otra cosa
+     * ({@see ReferenceResolver::preguntaPorOtraCosa()}: precios, horarios, qué plan, otro trámite, la app, una lesión,
+     * quien ya se inscribió, una clase o una persona).
      *
      * @param  array<string,mixed>  $resolucion  la del resolutor sobre este entrante
+     * @param  bool  $enLaPolitica  la rama de la política ({@see respaldoPorIntencion()}), donde hasta el 02-12 salía siempre
+     *                              la ficha: ahí también la regla estricta pasa por `preguntaPorOtraCosa()`. En el respaldo
+     *                              ({@see respaldoSemantico()}) y en la guarda del dato de un plan, la regla estricta queda
+     *                              exactamente como estaba (cierre de la revisión, B-1: lo que ya contestaba no cambia).
      */
-    private function esComoEmpezar(string $inbound, array $resolucion): bool
+    private function esComoEmpezar(string $inbound, array $resolucion, bool $enLaPolitica = false): bool
     {
-        $tipo = $resolucion['type'] ?? null;
-        if (! in_array($tipo, [ReferenceResolver::HOW_TO_START, ReferenceResolver::NONE, ReferenceResolver::MORE_INFO], true)
-            || $this->references->preguntaPorOtraCosa($inbound)) {
-            return false;
-        }
-
-        return $tipo === ReferenceResolver::HOW_TO_START
-            ? preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1
-            : $this->references->pideEmpezarConOtraForma($inbound)
-                && CommercialTurnPolicy::plansNamedIn($inbound, $this->knowledge->activePlans()) === [];
+        return match ($resolucion['type'] ?? null) {
+            ReferenceResolver::HOW_TO_START => preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1
+                && (! $enLaPolitica || ! $this->references->preguntaPorOtraCosa($inbound)),
+            ReferenceResolver::NONE, ReferenceResolver::MORE_INFO => $this->references->pideEmpezarConOtraForma($inbound)
+                && CommercialTurnPolicy::plansNamedIn($inbound, $this->knowledge->activePlans()) === [],
+            default => false,
+        };
     }
 
     /**

@@ -128,7 +128,6 @@ class ImOc1InscripcionRespaldoTest extends TestCase
         '¿Qué horarios tienen?',
         'Quiero empezar, ¿qué horario tienen?',
         '¿Hasta qué hora abren?',
-        '¿Cómo hago para empezar? ¿Qué horario tienen?',
         'Quiero empezar, ¿atienden los festivos?',
         'Quiero arrancar a las 6 am',
         // pagos
@@ -143,24 +142,52 @@ class ImOc1InscripcionRespaldoTest extends TestCase
         '¿Qué planes tienen?',
         '¿Cuál plan me recomienda para empezar?',
         'Quiero empezar, ¿qué plan me recomienda?',
-        '¿Cómo hago para cambiar la fecha de inicio de mi plan?',
         // negaciones, otros trámites, la app, una lesión, una clase, una persona
         'No quiero inscribirme todavía.',
         'Ya no quiero empezar.',
         'Quiero cancelar mi inscripción.',
-        '¿Cómo hago para cancelar mi inscripción?',
         'Quiero iniciar el proceso de cancelación',
         'Quiero iniciar un reclamo',
         '¿Cómo puedo iniciar sesión en la app?',
-        '¿Cómo hago para iniciar sesión en la app?',
         'Quiero iniciar mi sesión',
-        'Ya me inscribí, ¿cómo hago para entrar?',
         'Quiero empezar a entrenar pero tengo una lesión en la rodilla',
-        '¿Cómo me inscribo a la clase de spinning?',
         'Quiero unirme al grupo de WhatsApp',
         '¿Qué rutina me recomiendan para empezar?',
         'Quiero inscribirme, pásame con un asesor',
         'Quiero inscribirme, ¿me comunica con un asesor?',
+    ];
+
+    /**
+     * La regla estricta (`HOW_TO_START`) con otra cosa en el mensaje. En la rama de la política, donde hasta ahora salía
+     * siempre la ficha, no reciben el proceso. En el respaldo quedan como en producción (ver `test_4c`).
+     */
+    private const REGLA_ESTRICTA_CON_OTRA_COSA = [
+        '¿Cómo hago para cancelar mi inscripción?',
+        '¿Cómo hago para iniciar sesión en la app?',
+        '¿Cómo hago para empezar? ¿Qué horario tienen?',
+        'Ya me inscribí, ¿cómo hago para entrar?',
+        '¿Cómo me inscribo a la clase de spinning?',
+        '¿Cómo hago para cambiar la fecha de inicio de mi plan?',
+    ];
+
+    /**
+     * Inscripciones legítimas por la regla estricta que producción (`fb653e44`) ya contesta con el proceso cuando el
+     * revisor rechaza el borrador, aunque nombren WhatsApp, un grupo, clases, una hora, un día, una promoción, un código
+     * o algo que ya se hizo (cierre de la revisión, B-1). No pueden cambiar.
+     */
+    private const REGLA_ESTRICTA_COMO_HOY = [
+        '¿Cómo me inscribo por WhatsApp?',
+        '¿Cómo hago para inscribirme por aquí por WhatsApp?',
+        '¿Cuáles son los pasos para inscribirme? Ya me registré en la app',
+        '¿Qué tengo que hacer para inscribirme? Ya me inscribí en la app y no sé cómo pagar',
+        '¿Cómo me inscribo? Somos un grupo de amigos',
+        '¿Cómo hago para inscribirme? Me interesan las clases de rumba',
+        '¿Cómo empiezo? Puedo ir a las 6 am',
+        '¿Cómo hago para empezar el sábado?',
+        '¿Cómo me inscribo? Vi la promoción en Instagram',
+        '¿Cómo me inscribo? Tengo un código de referido',
+        '¿Qué debo hacer para inscribirme? Trabajo hasta las 6 pm',
+        '¿Cómo hago para iniciar? Me retiré de otro gimnasio',
     ];
 
     private MarketingConversation $conversation;
@@ -312,6 +339,24 @@ class ImOc1InscripcionRespaldoTest extends TestCase
             $this->assertSame($borrador, $this->ultimoSaliente()?->body, "«{$entrante}»: sale el borrador del modelo");
             $this->assertArrayNotHasKey('policy_violations', $this->ultimaAccion()->metadata, $entrante);
         }
+    }
+
+    public function test_3d_la_regla_estricta_con_otra_cosa_no_recibe_el_proceso_en_la_rama_de_la_politica(): void
+    {
+        foreach (self::REGLA_ESTRICTA_CON_OTRA_COSA as $entrante) {
+            $this->nuevaConversacion();
+            [$m, $token] = $this->turno($entrante, true);
+            $this->commit($m, $token, self::BORRADOR_LARGO, self::REVISOR_A_FAVOR)->assertOk();
+
+            $sale = (string) $this->ultimoSaliente()?->body;
+            $this->assertStringNotContainsString('El pago lo hace', $sale, "política · «{$entrante}»\n{$sale}");
+            $this->assertLessThanOrEqual(200, mb_strlen($sale), "política · «{$entrante}»: dentro del tope");
+        }
+    }
+
+    public function test_4c_la_regla_estricta_en_el_respaldo_contesta_como_hoy(): void
+    {
+        $this->assertCadaUnaRecibeElProceso(self::REGLA_ESTRICTA_COMO_HOY, 'Para empezar solo tiene que venir al gimnasio. ¿Le cuento más?', self::REVISOR_EN_CONTRA, 'respaldo');
     }
 
     public function test_4b_en_legacy_sigue_la_ficha_como_hoy(): void
