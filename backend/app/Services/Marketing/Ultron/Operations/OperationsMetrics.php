@@ -21,7 +21,8 @@ use Carbon\CarbonInterface;
  *    salientes de la IA que el alcance retuvo antes de la red (bloque A: el outbox y el envío diferido los dejan en
  *    `dead` con el código en `last_error_message`, ver {@see BLOCKED_SEND_CODES});
  *  - errores de generación: eventos de entrante que no llegaron a n8n (`failed`);
- *  - errores de entrega: salientes de la IA en `failed` o `dead` que NO son un bloqueo del alcance;
+ *  - errores de entrega: salientes de la IA en `failed` o `dead` que NO son un bloqueo del alcance ni un motivo de
+ *    {@see NOT_A_BLOCK};
  *  - relevos humanos: acciones `human_takeover`.
  */
 class OperationsMetrics
@@ -36,13 +37,16 @@ class OperationsMetrics
     ];
 
     /**
-     * Motivos de `metadata.blocked_reason` que NO son un envío bloqueado (02-12-2026, simulación de los límites del
-     * General con 30 días reales): `superseded` es el comportamiento correcto cuando la persona vuelve a escribir antes
-     * de la respuesta; ese turno no sale y contesta el de su mensaje más reciente (`UltronCommitService`,
-     * `supersededBy`). Contarlo hacía que una ráfaga normal de mensajes superara el umbral de bloqueos y bajara sola el
-     * General a Canarios.
+     * Motivos que NO son ni un envío bloqueado ni un error de entrega, sino el comportamiento correcto (02-12-2026):
+     *  - `superseded` (simulación de los límites del General con 30 días reales): la persona volvió a escribir antes de
+     *    la respuesta; ese turno no sale y contesta el de su mensaje más reciente (`UltronCommitService`, `supersededBy`).
+     *  - `human_replied` (G-1): una persona del equipo contestó después del entrante del turno (desde el CRM o, en
+     *    coexistencia, desde la app WhatsApp Business); la respuesta de la máquina no sale a la vez que la suya.
+     * Valen igual en el commit (`metadata.blocked_reason`) y en el envío diferido, que guarda el motivo en
+     * `last_error_message`. Contarlos hacía que una ráfaga normal de mensajes, o el personal contestando, superara un
+     * umbral y bajara sola el General a Canarios.
      */
-    public const NOT_A_BLOCK = ['superseded'];
+    public const NOT_A_BLOCK = ['superseded', 'human_replied'];
 
     /** @return array{turns:int, admissions:int, auto_rejections:int, releases:int, handoffs:int, blocked_sends:int, generation_errors:int, delivery_errors:int, suspensions:int} */
     public function counters(CarbonInterface $since): array
@@ -112,8 +116,10 @@ class OperationsMetrics
             ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
             ->where('sender_type', MarketingMessage::SENDER_AI)
             ->whereIn('status', [WhatsappOutboxService::STATUS_FAILED, WhatsappOutboxService::STATUS_DEAD])
-            // Un bloqueo del alcance no es un error de entrega: se cuenta en los bloqueados, no aquí dos veces.
-            ->where(fn ($q) => $q->whereNull('last_error_message')->orWhereNotIn('last_error_message', self::BLOCKED_SEND_CODES))
+            // Un bloqueo del alcance no es un error de entrega: se cuenta en los bloqueados, no aquí dos veces. Y lo de
+            // NOT_A_BLOCK (un envío diferido cancelado por `superseded` o `human_replied`) no es ninguna de las dos cosas.
+            ->where(fn ($q) => $q->whereNull('last_error_message')
+                ->orWhereNotIn('last_error_message', array_merge(self::BLOCKED_SEND_CODES, self::NOT_A_BLOCK)))
             ->where('updated_at', '>=', $since)
             ->count();
     }
