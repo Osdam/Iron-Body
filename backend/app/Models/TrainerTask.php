@@ -41,6 +41,14 @@ class TrainerTask extends Model
 
     public const PRIORITY_HIGH = 'high';
 
+    /** Estados abiertos: pendiente o vista. Hecha y descartada son finales. */
+    public const OPEN_STATUSES = [self::STATUS_PENDING, self::STATUS_SEEN];
+
+    public function isOpen(): bool
+    {
+        return in_array($this->status, self::OPEN_STATUSES, true);
+    }
+
     protected $fillable = [
         'trainer_id', 'member_id', 'automation_event_id', 'type', 'title',
         'body', 'priority', 'status', 'action_route', 'metadata',

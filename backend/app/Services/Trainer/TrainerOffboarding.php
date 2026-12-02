@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\MemberTrainerAssignment;
 use App\Models\Trainer;
 use App\Models\TrainerCommissionAgreement;
+use App\Models\TrainerTask;
 use App\Models\ValuationAppointment;
 use App\Models\Workday;
 use App\Models\WorkforcePin;
@@ -78,6 +79,11 @@ class TrainerOffboarding
         $sessions = $this->sessions->activeSessions($trainer)->count();
         $workdayOpen = $identity !== null
             && Workday::query()->open()->where('identity_id', $identity->getKey())->exists();
+        $openTasks = TrainerTask::query()
+            ->where('trainer_id', $trainer->getKey())
+            ->whereIn('status', TrainerTask::OPEN_STATUSES)
+            ->where('type', '!=', 'receivable_due')
+            ->count();
 
         return [
             'trainer' => [
@@ -100,7 +106,8 @@ class TrainerOffboarding
                 'portal_sessions' => $sessions,
             ],
             'workday' => ['open' => $workdayOpen],
-            'consequences' => $this->consequences($memberIds->count(), count($agreements), count($valuations), $face, $pin, $sessions, $workdayOpen),
+            'open_tasks' => $openTasks,
+            'consequences' => $this->consequences($memberIds->count(), count($agreements), count($valuations), $face, $pin, $sessions, $workdayOpen, $openTasks),
         ];
     }
 
@@ -149,7 +156,7 @@ class TrainerOffboarding
     }
 
     /** @return list<string> */
-    private function consequences(int $members, int $agreements, int $valuations, string $face, string $pin, int $sessions, bool $workdayOpen): array
+    private function consequences(int $members, int $agreements, int $valuations, string $face, string $pin, int $sessions, bool $workdayOpen, int $openTasks = 0): array
     {
         $out = ['Pierde el acceso al portal de entrenadores'.($sessions > 0 ? " y se cierran sus {$sessions} sesiones abiertas." : '.')];
         if ($face === 'active' || $face === 'pending') {
@@ -169,6 +176,9 @@ class TrainerOffboarding
         }
         if ($valuations > 0) {
             $out[] = "Tiene {$valuations} valoraciones abiertas en la agenda: reprográmalas o ciérralas.";
+        }
+        if ($openTasks > 0) {
+            $out[] = "Tiene {$openTasks} tareas de seguimiento abiertas: después de transferir sus socios, entrégalas desde «Tareas del entrenador» (las vigentes pasan al nuevo entrenador; el resto se cierra con motivo). No recibirá tareas nuevas.";
         }
         $out[] = 'Reactivarlo más tarde no recupera el rostro ni el PIN. Su historial (valoraciones, cobros, jornadas) se conserva.';
 

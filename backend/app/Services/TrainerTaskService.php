@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AutomationEvent;
 use App\Models\MemberTrainerAssignment;
+use App\Models\Trainer;
 use App\Models\TrainerTask;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\Log;
  * tiene un entrenador ACTIVO, se crea una tarea accionable para ese entrenador.
  *
  * Reglas:
- *  - Sin entrenador activo → no se crea nada.
+ *  - Sin entrenador activo → no se crea nada. Tampoco si el de la asignación
+ *    está dado de baja: un retirado no recibe tareas nuevas (sus socios sin
+ *    transferir siguen asignados a él como historial).
  *  - Idempotente por idempotency_key (no duplica por el mismo evento).
  *  - Anti-spam por tipo/miembro/entrenador (ventana 12h, máx 1 por tipo·día).
  *  - Algunos tipos (ONE_OPEN_PER_MEMBER): una sola tarea abierta por socio.
@@ -85,6 +88,12 @@ class TrainerTaskService
         return array_key_exists($eventType, self::EVENT_MAP);
     }
 
+    /** ¿El entrenador está en operación (no dado de baja)? */
+    public function trainerIsActive(int $trainerId): bool
+    {
+        return (bool) Trainer::query()->find($trainerId)?->isActive();
+    }
+
     /** Id del entrenador ACTIVO del miembro (o null si no tiene). */
     public function activeTrainerIdForMember(int $memberId): ?int
     {
@@ -105,8 +114,8 @@ class TrainerTaskService
                 return null;
             }
             $trainerId = $this->activeTrainerIdForMember($event->member_id);
-            if ($trainerId === null) {
-                return null; // el miembro no tiene entrenador asignado
+            if ($trainerId === null || ! $this->trainerIsActive($trainerId)) {
+                return null; // sin entrenador asignado, o el asignado está de baja
             }
 
             $map = self::EVENT_MAP[$event->event_type];
@@ -159,6 +168,11 @@ class TrainerTaskService
         // El entrenador debe ser el entrenador ACTIVO del miembro.
         if ($this->activeTrainerIdForMember($memberId) !== $trainerId) {
             return ['task' => null, 'status' => 'skipped_no_assignment'];
+        }
+        // Y no estar dado de baja: no es un error de quien llama (n8n), así
+        // que se responde como un «no hacía falta», igual que el anti-spam.
+        if (! $this->trainerIsActive($trainerId)) {
+            return ['task' => null, 'status' => 'skipped_trainer_inactive'];
         }
 
         return $this->create(
@@ -262,9 +276,17 @@ class TrainerTaskService
         });
     }
 
+    /**
+     * Completar y descartar son FINALES y no se pisan: una tarea hecha no pasa
+     * a descartada ni al revés (antes cualquiera sobrescribía a la otra y se
+     * perdía qué pasó). Repetir la misma acción no cambia nada.
+     */
     public function markDone(int $taskId, ?int $trainerId = null): ?TrainerTask
     {
         return $this->transition($taskId, $trainerId, function (TrainerTask $t) {
+            if (! $t->isOpen()) {
+                return;
+            }
             $t->update([
                 'status' => TrainerTask::STATUS_DONE,
                 'completed_at' => now(),
@@ -273,10 +295,24 @@ class TrainerTaskService
         });
     }
 
-    public function markDismissed(int $taskId, ?int $trainerId = null): ?TrainerTask
+    /** Descartar = ya no aplica. El motivo, si lo hay, queda en la tarea. */
+    public function markDismissed(int $taskId, ?int $trainerId = null, ?string $reason = null, ?string $by = null): ?TrainerTask
     {
-        return $this->transition($taskId, $trainerId, function (TrainerTask $t) {
-            $t->update(['status' => TrainerTask::STATUS_DISMISSED, 'seen_at' => $t->seen_at ?? now()]);
+        return $this->transition($taskId, $trainerId, function (TrainerTask $t) use ($reason, $by) {
+            if (! $t->isOpen()) {
+                return;
+            }
+            $reason = $reason !== null ? mb_substr(trim($reason), 0, 500) : null;
+            $t->update([
+                'status' => TrainerTask::STATUS_DISMISSED,
+                'seen_at' => $t->seen_at ?? now(),
+                'metadata' => array_filter([
+                    ...($t->metadata ?? []),
+                    'dismiss_reason' => $reason ?: null,
+                    'dismissed_by' => $by,
+                    'dismissed_at' => now()->toIso8601String(),
+                ], fn ($v) => $v !== null),
+            ]);
         });
     }
 

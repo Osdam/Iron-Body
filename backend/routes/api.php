@@ -1959,6 +1959,9 @@ Route::middleware(['automation.internal', 'throttle:120,1'])->prefix('internal/m
 // por eso el consumo principal es el CRM/admin. Ver TrainerTaskController.
 Route::get('admin/trainers/{trainer}/tasks',              [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'index']);
 Route::get('admin/trainers/{trainer}/tasks/unread-count', [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'unreadCount']);
+// Entrega de tareas tras transferir socios o dar de baja: vista previa y ejecución.
+Route::get('admin/trainers/{trainer}/tasks/handover',     [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'handoverPreview']);
+Route::post('admin/trainers/{trainer}/tasks/handover',    [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'handover']);
 Route::post('admin/trainer-tasks/{id}/seen',     [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'seen'])->where('id', '[0-9]+');
 Route::post('admin/trainer-tasks/{id}/complete', [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'complete'])->where('id', '[0-9]+');
 Route::post('admin/trainer-tasks/{id}/dismiss',  [\App\Http\Controllers\Api\Admin\TrainerTaskController::class, 'dismiss'])->where('id', '[0-9]+');

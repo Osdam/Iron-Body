@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\Trainer;
 use App\Models\TrainerTask;
+use App\Services\Trainer\TrainerTaskHandover;
 use App\Services\TrainerTaskService;
+use App\Support\Access\AdminActor;
+use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -81,10 +84,34 @@ class TrainerTaskController extends Controller
         return $this->respond($this->service->markDone($id));
     }
 
-    /** POST /api/admin/trainer-tasks/{id}/dismiss */
-    public function dismiss(int $id): JsonResponse
+    /** POST /api/admin/trainer-tasks/{id}/dismiss — motivo opcional («ya no aplica porque…»). */
+    public function dismiss(Request $request, int $id): JsonResponse
     {
-        return $this->respond($this->service->markDismissed($id));
+        $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
+
+        return $this->respond($this->service->markDismissed($id, null, $data['reason'] ?? null, AdminActor::label($request)));
+    }
+
+    /** GET /api/admin/trainers/{trainer}/tasks/handover — qué pasaría con sus tareas abiertas (solo lee). */
+    public function handoverPreview(Trainer $trainer, TrainerTaskHandover $handover): JsonResponse
+    {
+        return response()->json(['ok' => true, 'data' => $handover->preview($trainer)]);
+    }
+
+    /** POST /api/admin/trainers/{trainer}/tasks/handover — reasigna o cierra con motivo; idempotente. */
+    public function handover(Request $request, Trainer $trainer, TrainerTaskHandover $handover): JsonResponse
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:300'],
+            'operation_id' => ['required', 'uuid'],
+        ]);
+
+        return response()->json(['ok' => true, 'data' => $handover->execute(
+            $trainer,
+            trim($data['reason']),
+            Str::lower($data['operation_id']),
+            $request,
+        )]);
     }
 
     /** GET /api/admin/members/{member}/coach-timeline — historial coach del miembro. */
