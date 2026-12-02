@@ -1,0 +1,2 @@
+ANTIGUA (la expuesta, a revocar) · tipo sk-proj-… · termina en «IYIA» · GET /v1/models → HTTP 200 · proyecto proj_BEfg6MDtiTUheXULdw7jeiNp · organización user-b99jgpzjl1qsys7uhjwdltrw
+NUEVA (la de hoy, NO tocar)     · tipo sk-proj-… · termina en «5mUA» · GET /v1/models → HTTP 200 · proyecto proj_BEfg6MDtiTUheXULdw7jeiNp · organización user-b99jgpzjl1qsys7uhjwdltrw

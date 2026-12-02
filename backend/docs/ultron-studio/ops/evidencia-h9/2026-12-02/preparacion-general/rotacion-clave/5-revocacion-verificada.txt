@@ -1,0 +1,3 @@
+clave ANTIGUA (copia previa) → HTTP 401 (401 = revocada)
+clave NUEVA (configuración efectiva) → HTTP 200 (200 = válida)
+ROTACIÓN COMPLETA: la antigua está revocada, la nueva funciona y la copia previa se borró con shred

@@ -23,7 +23,7 @@ motor → APTO. G-1 y `human_replied`: APTO sin bloqueantes.
 
 | Qué | Cuándo (UTC) | Evidencia |
 |---|---|---|
-| Clave del laboratorio (`ULTRON_STUDIO_LAB_OPENAI_API_KEY`) rotada: la nueva la dejó el propietario en un fichero del servidor; el guion la instaló sin imprimirla (copia previa, caché, worker del laboratorio) | 01:39 | OpenAI → 200 con la nueva; configuración efectiva con la nueva: sí; 14/14 workers. La antigua seguía respondiendo 200 a las 02:16: **no está revocada todavía**; la copia previa que la contiene se conserva hasta comprobarlo |
+| Clave del laboratorio (`ULTRON_STUDIO_LAB_OPENAI_API_KEY`) rotada: la nueva la dejó el propietario en un fichero del servidor; el guion la instaló sin imprimirla (copia previa, caché, worker del laboratorio) | 01:39 | OpenAI → 200 con la nueva; configuración efectiva con la nueva: sí; 14/14 workers. La antigua (`sk-proj-…IYIA`, proyecto `proj_BEfg6MDtiTUheXULdw7jeiNp`) la revocó el propietario en OpenAI y a las 04:01 UTC responde **401**; la nueva (`…5mUA`) sigue en **200**; la copia previa que guardaba la antigua se borró con `shred` y en `/root` no queda ninguna copia de claves. **O-U7-3 técnicamente cerrada**; falta la declaración «Clave de OpenAI rotada» del propietario en el CRM |
 | Llave del motor `MARKETING_ULTRON_STUDIO_CONFIG` de `canary` a `all` (`h5-engine-scope.sh all canary`), requisito para promover | 01:53 | 14 workers, 0 BACKOFF; status 401; publication-check 0; el Centro de Operaciones sigue igual (solo la #991) |
 | IRON GUARD #4, #8 y #10 resueltos con evidencia (guion fail-closed: estado, ocurrencias y última vez exactos y la condición comprobada en vivo) | 02:28 | Actor `lead:orden-del-propietario-2026-12-02` (el CRM no tiene pantalla para resolver y el propietario no tiene cuenta del CRM con su correo); siguen resueltos tras las pasadas siguientes del vigía y del monitor |
 
@@ -51,7 +51,7 @@ motor → APTO. G-1 y `human_replied`: APTO sin bloqueantes.
 
 ## 5. Pendiente
 
-- **Propietario (CRM y OpenAI):** revocar la clave antigua; presupuesto y umbrales; las tres declaraciones; los pasos del
+- **Propietario (CRM):** presupuesto y umbrales; las tres declaraciones (la de la clave, ya con su evidencia); los pasos del
   Studio (crear, aprobar, laboratorio; publicar desde las 07:00 Bogotá; promover a las 24 h); una pregunta nueva a la #991
   para ver el carril `agent` en un turno real.
 - **Cliente (Meta):** suscribir `smb_message_echoes`; después, un eco real comprobado.
