@@ -7,6 +7,7 @@ use App\Models\MarketingAgentSetting;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronCommercialCatalog;
 use App\Services\Observability\ChannelLog;
+use App\Services\Telephony\VoiceBrake;
 use App\Services\UltronOperations\StudioReadingsBridge;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -112,12 +113,23 @@ class GeneralReadiness
                     ? [self::STATUS_OK, 'Declarado.'] : [self::STATUS_FAIL, 'Falta declarar la evaluación de las frases prohibidas.'];
             }),
             $this->item('no_serious_incidents', 'Ningún incidente grave abierto en IRON GUARD', function () {
-                $n = Incident::query()
+                $graves = Incident::query()
                     ->whereIn('status', [Incident::STATUS_OPEN, Incident::STATUS_ACKNOWLEDGED])
-                    ->whereIn('severity', [Incident::SEVERITY_HIGH, Incident::SEVERITY_CRITICAL])
-                    ->count();
+                    ->whereIn('severity', [Incident::SEVERITY_HIGH, Incident::SEVERITY_CRITICAL]);
+                $n = (clone $graves)->count();
+                // 02-12-2026 (#9 de Sofía): el freno de voz ECHADO es el estado seguro de un canal que el agente de texto
+                // no usa (la voz no envía ni recibe por WhatsApp). Mientras siga echado, su incidente no bloquea el General
+                // de WhatsApp, y se dice aquí; en cuanto se suelte, si el incidente sigue abierto, vuelve a contar. Ningún
+                // otro incidente de la voz se descuenta.
+                $voz = VoiceBrake::isOpen()
+                    ? (clone $graves)->where('source', VoiceBrake::INCIDENT_SOURCE)->where('kind', VoiceBrake::INCIDENT_KIND)->count()
+                    : 0;
+                $bloquean = $n - $voz;
+                $aparte = $voz > 0 ? " Aparte, {$voz} del freno de voz, echado a propósito (Sofía parada); no afecta al agente de texto." : '';
 
-                return $n === 0 ? [self::STATUS_OK, 'Sin incidentes altos o críticos abiertos.'] : [self::STATUS_FAIL, "{$n} incidente(s) alto(s) o crítico(s) abierto(s)."];
+                return $bloquean === 0
+                    ? [self::STATUS_OK, 'Sin incidentes altos o críticos abiertos que afecten al agente de texto.'.$aparte]
+                    : [self::STATUS_FAIL, "{$bloquean} incidente(s) alto(s) o crítico(s) abierto(s).".$aparte];
             }),
             $this->item('human_rules_active', 'Las reglas de atención humana están activas', function () use ($ajustes) {
                 if ($ajustes === null) {

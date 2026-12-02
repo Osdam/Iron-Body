@@ -16,6 +16,7 @@ use App\Models\UltronOperationApproval;
 use App\Models\UltronOperationEvent;
 use App\Services\Marketing\Ultron\Operations\GeneralReadiness;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
+use App\Services\Telephony\VoiceBrake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -421,6 +422,59 @@ class UltronOperationsApprovalsTest extends TestCase
         $estados = array_column($r->json('details.readiness.items'), 'status', 'key');
         $this->assertSame('fail', $estados['catalog_benefits']);
         $this->assertSame(1, count(array_filter($estados, fn ($e) => $e !== 'ok')), 'solo falla el catálogo');
+    }
+
+    /** El ítem de incidentes de la lista previa, leído por la API (estado y detalle). */
+    private function itemIncidentes(): array
+    {
+        $lista = $this->getJson(self::BASE.'/general/readiness', $this->actingAsAdmin($this->ana))->assertOk();
+        $item = collect($lista->json('data.items'))->firstWhere('key', 'no_serious_incidents');
+
+        return [$item['status'], $item['detail'], $lista->json('data.ready')];
+    }
+
+    /**
+     * 02-12-2026 (#9 de Sofía): el freno de voz ECHADO (la voz parada a propósito) es el estado seguro de un canal que el
+     * agente de texto no usa; su incidente no bloquea el General de WhatsApp mientras siga echado, y la lista lo dice. Si
+     * se suelta con el incidente abierto, vuelve a contar; ningún otro incidente (ni otro de la voz) se descuenta.
+     */
+    public function test_el_freno_de_voz_echado_no_bloquea_el_general_de_texto_y_se_dice(): void
+    {
+        $this->listaEnVerde();
+        $apertura = VoiceBrake::open('cost_cap', 'cost_cap:2026-11-24', ['day' => '2026-11-24']);
+        $this->assertNotNull($apertura);
+        $this->assertTrue(VoiceBrake::isOpen());
+        $this->assertSame(1, Incident::where('source', 'voice')->where('kind', 'voice_brake')->where('status', 'open')->count());
+
+        [$estado, $detalle, $lista] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado, $detalle);
+        $this->assertStringContainsString('freno de voz', $detalle, 'se dice que hay uno aparte; no se oculta');
+        $this->assertTrue($lista);
+
+        // Otro incidente alto de la voz (no el del freno) sí bloquea.
+        $otro = Incident::create(['source' => 'voice', 'kind' => 'voice.unknown_provider_call', 'fingerprint' => str_repeat('b', 64),
+            'title' => 'Llamada desconocida', 'severity' => 'high', 'status' => 'open', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now()]);
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
+        $otro->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+
+        // Y uno alto de otra fuente, también.
+        $ultron = Incident::create(['source' => 'ultron', 'kind' => 'ultron.turn.orphaned', 'fingerprint' => str_repeat('c', 64),
+            'title' => 'Turno mudo', 'severity' => 'high', 'status' => 'acknowledged', 'occurrences' => 1,
+            'first_seen_at' => now(), 'last_seen_at' => now()]);
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado);
+        $ultron->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
+        [$estado] = $this->itemIncidentes();
+        $this->assertSame('ok', $estado);
+
+        // Soltado el freno, su incidente abierto vuelve a contar.
+        VoiceBrake::release($this->beto, (string) $apertura->uuid, 'Comprobado: la voz sigue apagada', (string) Str::uuid());
+        $this->assertFalse(VoiceBrake::isOpen());
+        [$estado, $detalle, $lista] = $this->itemIncidentes();
+        $this->assertSame('fail', $estado, $detalle);
+        $this->assertFalse($lista);
     }
 
     public function test_el_general_lo_pide_una_persona_y_lo_aprueba_otra_con_la_lista_en_verde(): void
