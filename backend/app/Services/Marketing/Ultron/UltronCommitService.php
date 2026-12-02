@@ -5834,6 +5834,17 @@ class UltronCommitService
         }
         $curado = fn (): ?string => $porRegistro ? $this->textoCuradoTrasElRegistro($conversation, $intent, $policy, $turno, $inbound) : null;
         if ($intent === SalesIntents::GENERAL_INFO) {
+            /*
+             * IM-OC-1 (b) también en esta rama (02-12-2026, turno 3 de la canaria #991): el revisor aprobó, el borrador
+             * no cupo en el tope tras dos reescrituras y la política lo descartó; a quien pregunta cómo empezar le salía
+             * la ficha, porque el proceso escrito solo estaba en el otro respaldo ({@see respaldoSemantico()}). Es el
+             * mismo texto aprobado, de usted, ajustado al tope y por el guard; si no pasa, la ficha, como hoy.
+             */
+            if (($turno['studio'] ?? false) === true && $this->preguntaComoEmpezar($conversation, $inbound)
+                && ($proceso = $seguro($alTope(UltronFormalReplies::segun($tono, $this->replies->paymentPendingReply())))) !== null) {
+                return $proceso;
+            }
+
             return $seguro($this->respuestaConHechos($tope, $tono)) ?? $curado() ?? $this->ultimoRecurso($conversation, $intent, $tope, $tono);
         }
         if ($precios !== null && $intent === SalesIntents::PRICING_QUESTION
@@ -6023,7 +6034,7 @@ class UltronCommitService
          * la app, el pago y el gimnasio); no la ficha. Pasa por la medida y el
          * guard de {@see safeFallback()} como cualquier otro.
          */
-        if ($studio && $intent === SalesIntents::GENERAL_INFO && self::esComoEmpezar($inbound, $resolucion)) {
+        if ($studio && $intent === SalesIntents::GENERAL_INFO && $this->esComoEmpezar($inbound, $resolucion)) {
             return UltronFormalReplies::segun($tono, $this->replies->paymentPendingReply());
         }
         if ($intent === SalesIntents::GENERAL_INFO) {
@@ -6038,23 +6049,38 @@ class UltronCommitService
      * ({@see ReferenceResolver::HOW_TO_START}, con su negación) y, además,
      * una intención de empezar ({@see self::INTENCION_DE_EMPEZAR}): «¿Cómo
      * hago para cancelar?» es `how_to_start` para el resolutor y no pide el
-     * proceso de inscripción. Solo para este respaldo: `HOW_TO_START` no cambia.
+     * proceso de inscripción. Y las otras formas de pedirlo ({@see esComoEmpezar()}).
+     * Solo para los respaldos: `HOW_TO_START` no cambia.
      */
     private function preguntaComoEmpezar(MarketingConversation $conversation, string $inbound): bool
     {
         $resolucion = $this->references->resolve($inbound, $this->memoryService->load($conversation), $this->memoryService->sellablePlansForMemory());
 
-        return self::esComoEmpezar($inbound, $resolucion);
+        return $this->esComoEmpezar($inbound, $resolucion);
     }
 
-    /** Empezar, comenzar, iniciar, inscribirse, afiliarse, matricularse, unirse, arrancar o anotarse (sin tildes, como `normalize()`). */
-    private const INTENCION_DE_EMPEZAR = '/\b(empez|empiez|empec|comenz|comienz|comenc|inici|inscrib|inscripc|afili|matricul|unirme|unirse|me uno|arranc|anotarme|me anoto)/u';
+    /**
+     * Empezar, comenzar, iniciar, inscribirse, registrarse (solo de uno mismo: «¿cómo hago para registrar mi pago?» no
+     * es empezar), afiliarse, matricularse, unirse, arrancar o anotarse (sin tildes, como `normalize()`).
+     */
+    private const INTENCION_DE_EMPEZAR = '/\b(empez|empiez|empec|comenz|comienz|comenc|inici|inscrib|inscripc|registrarme|registrarse|registrarnos|me registr|afili|matricul|unirme|unirse|me uno|arranc|anotarme|me anoto)/u';
 
-    /** @param array<string,mixed> $resolucion la del resolutor sobre este entrante */
-    private static function esComoEmpezar(string $inbound, array $resolucion): bool
+    /**
+     * ¿Pregunta cómo empezar? (IM-OC-1 (b).) Con la regla estricta del resolutor (`HOW_TO_START`, con su negación), como
+     * hasta ahora: si además lleva una intención de empezar. Y desde el 02-12-2026 (turno 3 de la canaria #991), las
+     * formas que esa regla no tiene ({@see ReferenceResolver::pideEmpezarConOtraForma()}: «¿cómo puedo inscribirme?»,
+     * «quiero registrarme», «quiero comenzar a entrenar»…), solo donde ella habría ganado: si el resolutor no se quedó
+     * antes en un precio, un «mándamelo», una persona pedida o rechazada, ni eligió o rechazó un plan.
+     *
+     * @param  array<string,mixed>  $resolucion  la del resolutor sobre este entrante
+     */
+    private function esComoEmpezar(string $inbound, array $resolucion): bool
     {
-        return ($resolucion['type'] ?? null) === ReferenceResolver::HOW_TO_START
-            && preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1;
+        return match ($resolucion['type'] ?? null) {
+            ReferenceResolver::HOW_TO_START => preg_match(self::INTENCION_DE_EMPEZAR, SalesAgentDecisionSchema::normalize($inbound)) === 1,
+            ReferenceResolver::NONE, ReferenceResolver::MORE_INFO => $this->references->pideEmpezarConOtraForma($inbound),
+            default => false,
+        };
     }
 
     /**

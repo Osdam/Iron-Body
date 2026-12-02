@@ -78,6 +78,20 @@ final class ReferenceResolver
 
     private const COMO_EMPIEZO = '/\b(como (hago|empiezo|inicio|arranco|me inscribo|me anoto|pago|seria|es el proceso)|que (tengo que|debo|hay que) hacer|cuales son los pasos|como funciona para empezar)\b/u';
 
+    /**
+     * PEDIR EMPEZAR CON OTRA FORMA (IM-OC-1 (b), turno 3 de la canaria #991, 02-12-2026). Una forma de pedir o de
+     * querer («cómo puedo», «cómo podría», «quiero», «quisiera», «me gustaría», «necesito»…) y, JUSTO detrás, el verbo
+     * de empezar que se pide: empezar, comenzar, iniciar (no «iniciar sesión»), arrancar, inscribirse, registrarse
+     * (solo de uno mismo: «registrar mi pago» no), afiliarse, matricularse, unirse o anotarse. Un verbo cualquiera no
+     * entra («¿cómo puedo pagar?», «quiero cancelar mi inscripción»), ni uno que no va justo detrás («¿a qué hora puedo
+     * empezar?»). Con el pronombre delante, el verbo va sin él: «¿cómo me puedo registrar?», «me quiero inscribir».
+     * Solo lo lee {@see pideEmpezarConOtraForma()}: {@see self::COMO_EMPIEZO} y `resolve()` no cambian.
+     */
+    private const PIDE_EMPEZAR = '/\b((como (puedo|podria|podemos|se puede|le hago para|es para)|quiero|quisiera|queremos|quisieramos|me gustaria|nos gustaria|deseo|deseamos|necesito|necesitamos|me interesa|nos interesa)( (ya|poder|volver a))? (empezar|comenzar|iniciar(?! sesion)|arrancar|inscribirme|inscribirse|inscribirnos|inscribir a|registrarme|registrarse|registrarnos|afiliarme|afiliarse|afiliarnos|matricularme|matricularse|matricularnos|unirme|unirse|unirnos|anotarme|anotarse|anotarnos)|(como )?(me|nos) (puedo|podria|podemos|quiero|quisiera|queremos) (inscribir|registrar|afiliar|matricular|unir|anotar))\b/u';
+
+    /** Si el mismo mensaje pregunta además por precios, horarios o planes, la pregunta es esa: no se contesta con cómo empezar. */
+    private const OTRA_PREGUNTA = '/\b(cuanto|cuesta|cuestan|precio|precios|valor|costo|costos|tarifa|tarifas|horario|horarios|a que hora|que hora|hasta que hora|que dias|abren|cierran|plan|planes|recomienda|recomiendan|recomiendas)\b/u';
+
     private const MANDAMELO = '/\b(mandamelo|mandame(lo)?|enviamelo|enviame(lo)?|pasamelo|pasame el (link|enlace)|mandame el (link|enlace)|manda el (link|enlace)|quiero el (link|enlace)|dame el (link|enlace)|envia(me)? el (link|enlace)|el link|el enlace)\b/u';
 
     private const ELECCION_DESNUDA = '/^(quiero|me quedo con|dame|voy con|prefiero|me interesa|si|el|la)?\s*(el|la)?\s*(ese|esa|eso|aquel|el mismo|la misma)(\s+(si|por favor|porfa|dale|pues))*$/u';
@@ -106,6 +120,33 @@ final class ReferenceResolver
     public static function isCalendarWord(string $core): bool
     {
         return preg_match(self::NOMBRE_DE_CALENDARIO, SalesAgentDecisionSchema::normalize(trim($core))) === 1;
+    }
+
+    /**
+     * ¿El mensaje PIDE EMPEZAR con una forma que {@see self::COMO_EMPIEZO} no tiene («¿cómo puedo inscribirme?»,
+     * «quiero registrarme», «quiero comenzar a entrenar»…)? Solo para el respaldo de inscripción del commit
+     * (IM-OC-1 (b)): la referencia (`resolve()`, `HOW_TO_START`) no cambia, porque también la leen la estrategia y la
+     * inteligencia del cliente. Con la normalización del resolutor (tildes, signos, mayúsculas, letras alargadas). La
+     * negación cuenta JUSTO antes de la forma («no quiero inscribirme», «ya no quiero empezar»), no en cualquier punto
+     * de la ventana como en las respuestas cortas: aquí es una oración entera, y «No tengo experiencia, ¿cómo puedo
+     * empezar?» sí pide empezar. Quien pide una persona tampoco: como en `resolve()`, eso no es cosa de este resolutor.
+     * Ante un error de la expresión, no (falla hacia la ficha, como hoy).
+     */
+    public function pideEmpezarConOtraForma(string $inbound): bool
+    {
+        $t = $this->normalize($inbound);
+        if ($t === '' || $this->matchNotNegated(self::PIDE_HUMANO, $t) !== null || preg_match(self::OTRA_PREGUNTA, $t) !== 0
+            || ! preg_match_all(self::PIDE_EMPEZAR, $t, $mm, PREG_OFFSET_CAPTURE)) {
+            return false;
+        }
+        foreach ($mm[0] as [, $offset]) {
+            $antes = mb_substr($t, max(0, $offset - self::VENTANA_NEGACION), min($offset, self::VENTANA_NEGACION));
+            if (preg_match(self::NEGACION, $antes) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function resolve(string $inbound, ConversationMemory $memory, array $sellablePlans): array
