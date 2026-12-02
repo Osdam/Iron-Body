@@ -2,11 +2,13 @@
 
 namespace App\Jobs;
 
+use App\Models\MarketingMessage;
 use App\Models\MetaWebhookEvent;
 use App\Models\WhatsappBusinessIntegration;
 use App\Services\Marketing\LeadAttributionService;
 use App\Services\Marketing\MarketingInboundMessageRouter;
 use App\Services\Marketing\MarketingMessageDispatcher;
+use App\Services\Marketing\Ultron\UltronDecideService;
 use App\Services\Meta\MetaAuthService;
 use App\Services\Meta\MetaConversationService;
 use App\Services\Meta\MetaLeadService;
@@ -203,6 +205,12 @@ class ProcessMetaWebhookEvent implements ShouldQueue
                 continue;
             }
 
+            if ($parsed['kind'] === 'echo') {
+                $this->handleEcho($event, $parsed, $leads, $conversations, $dispatcher);
+
+                continue;
+            }
+
             // Solo mensajes con remitente identificable.
             if ($parsed['kind'] !== 'message' || empty($parsed['meta_user_id'])) {
                 ChannelLog::info('meta.event.skipped', [
@@ -239,6 +247,106 @@ class ProcessMetaWebhookEvent implements ShouldQueue
             'applied' => $applied,
             'error_code' => $parsed['status_error']['code'] ?? null,
         ]);
+    }
+
+    /**
+     * Coexistencia (G-1): lo que una persona del equipo escribió desde la app WhatsApp Business o WhatsApp Web
+     * (`smb_message_echoes`). Se guarda como saliente HUMANO en la conversación del cliente, que se busca —y si no
+     * existe, se crea— exactamente como la de un entrante, para que su próxima respuesta también quede protegida. Así
+     * las reglas de atención humana de ULTRON (la cortesía de la admisión y la revalidación del turno en vuelo,
+     * {@see UltronDecideService::ineligibleReason()}) ven también al personal que
+     * contesta fuera del CRM.
+     *
+     * Un eco NO es un entrante: no suma no-leídos, no crea evento `marketing.message.received` ni turno de ULTRON y no
+     * pasa por el enrutador. Un `id` que ya existe (un saliente nuestro por la Cloud API —de ULTRON o del CRM— o una
+     * reentrega) no se registra. `edit` y `revoke` modifican un mensaje anterior, cuyo propio eco ya cuenta: se saltan.
+     * Una forma inesperada se registra en el log y se salta; nunca rompe el job.
+     */
+    private function handleEcho(
+        MetaWebhookEvent $event,
+        array $parsed,
+        MetaLeadService $leads,
+        MetaConversationService $conversations,
+        MarketingMessageDispatcher $dispatcher,
+    ): void {
+        $cliente = (string) ($parsed['meta_user_id'] ?? '');
+        $id = (string) ($parsed['message_id'] ?? '');
+        $type = (string) ($parsed['message_type'] ?? '');
+
+        if ($cliente === '' || $id === '' || $type === '') {
+            ChannelLog::warning('meta.echo.skipped', [
+                'reason' => 'malformed_echo',
+                'event_id' => $event->id,
+                'has_recipient' => $cliente !== '',
+                'has_id' => $id !== '',
+                'has_type' => $type !== '',
+            ]);
+
+            return;
+        }
+
+        if (in_array($type, ['edit', 'revoke'], true)) {
+            ChannelLog::info('meta.echo.skipped', ['reason' => 'edit_or_revoke', 'event_id' => $event->id, 'message_type' => $type]);
+
+            return;
+        }
+
+        // Antes de tocar leads: el eco de un saliente nuestro no debe crear ni actualizar nada.
+        if (MarketingMessage::query()->where('meta_message_id', $id)->exists()) {
+            // Sin el wamid en el log: lleva el teléfono del cliente codificado. El event_id basta para trazarlo.
+            ChannelLog::info('meta.echo.skipped', ['reason' => 'already_recorded', 'event_id' => $event->id]);
+
+            return;
+        }
+
+        $lead = $leads->resolveLead('whatsapp', $cliente, null);
+
+        // Asegura el teléfono del lead, igual que con un entrante.
+        if (empty($lead->phone)) {
+            $phone = $dispatcher->normalizePhone($cliente);
+            if ($phone !== null) {
+                $lead->forceFill(['phone' => $phone])->save();
+            }
+        }
+
+        $conversation = $leads->ensureConversation($lead, 'whatsapp');
+        Context::add('conversation_id', $conversation->id);
+
+        // Bajo el cerrojo de la conversación, el mismo de la ingesta y del commit de ULTRON: el eco queda registrado
+        // antes de que un commit en curso revalide, o después de que termine (y entonces lo ve el envío diferido).
+        $message = Cache::lock('marketing:conversation:'.$conversation->id, 30)->block(
+            10,
+            fn () => $conversations->recordEcho($conversation, $id, $parsed['text'], $this->echoMetadata($event, $parsed)),
+        );
+
+        ChannelLog::info($message === null ? 'meta.echo.skipped' : 'meta.echo.saved', array_filter([
+            'reason' => $message === null ? 'already_recorded' : null,
+            'message_id' => $message?->id,
+            'conversation_id' => $conversation->id,
+            'lead_id' => $lead->id,
+            'message_type' => $type,
+        ], fn ($v) => $v !== null));
+    }
+
+    /** Metadatos saneados del eco: su origen y lo mismo que guarda un entrante, sin el cuerpo crudo salvo que se pida. */
+    private function echoMetadata(MetaWebhookEvent $event, array $parsed): array
+    {
+        $meta = array_filter([
+            'origin' => 'business_app',
+            'wa_id' => $parsed['wa_id'] ?? null,
+            'phone_number_id' => $parsed['phone_number_id'] ?? null,
+            'display_phone_number' => $parsed['display_phone_number'] ?? null,
+            'message_type' => $parsed['message_type'] ?? null,
+            'timestamp' => $parsed['timestamp'] ?? null,
+            'correlation_id' => $event->correlation_id,
+            'webhook_event_id' => $event->id,
+        ], fn ($v) => $v !== null && $v !== []);
+
+        if ((bool) config('marketing.inbound.store_raw_payload', false)) {
+            $meta['raw_event'] = $parsed['raw'] ?? null;
+        }
+
+        return $meta;
     }
 
     private function handleMessage(

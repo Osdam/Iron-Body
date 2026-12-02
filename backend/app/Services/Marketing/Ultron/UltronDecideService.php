@@ -135,12 +135,38 @@ class UltronDecideService
          * persona. Por esta misma función pasan el decide (422), el commit
          * (turno bloqueado, con fila: un reintento recibe 409) y el vigía.
          *
-         * Va la ÚLTIMA a propósito: si sale este motivo, ningún otro aplica, y
-         * el vigía puede decidir solo con la pausa si fue ella la que cortó el
-         * turno o si el turno ya estaba muerto antes.
+         * Va la ÚLTIMA de los hechos de la conversación a propósito: si sale
+         * este motivo, ninguno de ellos aplica, y el vigía puede decidir solo
+         * con la pausa si fue ella la que cortó el turno o si el turno ya
+         * estaba muerto antes. Solo la sigue `human_replied`, que no la tapa.
          */
         if ($this->agentSwitch->pausedSince($message->created_at)) {
             return MarketingAgentSwitch::REASON;
+        }
+
+        /*
+         * Una persona del equipo contestó DESPUÉS de este entrante (G-1): desde
+         * el Inbox o, en coexistencia, desde la app WhatsApp Business o WhatsApp
+         * Web (el eco `smb_message_echoes`, que se guarda como saliente humano).
+         * La respuesta de la máquina saldría a la vez que la suya: no sale. Es
+         * el hecho que mira la cortesía de la admisión
+         * (`UltronScope::recentHumanIntervention()`), aplicado al turno que ya
+         * estaba en vuelo; por aquí pasan el decide, el commit (turno
+         * bloqueado, con fila) y el envío diferido.
+         *
+         * Por id y no por reloj: solo cuenta lo escrito después del mensaje
+         * que este turno contesta. Va DETRÁS de la pausa: con las dos, el
+         * motivo sigue siendo la pausa y su constancia. El vigía no necesita
+         * este motivo: un saliente posterior ya excusa el turno
+         * (`SilentTurns::respondidaDespues()`).
+         */
+        if (MarketingMessage::query()
+            ->where('conversation_id', $conversation->id)
+            ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
+            ->where('sender_type', MarketingMessage::SENDER_HUMAN)
+            ->where('id', '>', (int) $message->id)
+            ->exists()) {
+            return 'human_replied';
         }
 
         return null;
