@@ -1,0 +1,69 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "GENERAL-PREP-1",
+  "status": "AUTHORIZED_INTEGRATION_AND_DEPLOY",
+  "recordedAtUtc": "2026-12-02T01:42:31Z",
+  "authorization": {
+    "source": "Mensaje expreso del propietario: cambio definitivo de prioridad (texto pegado y palabras propias)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-02 01:22:19",
+    "verbatim": "Claude, CAMBIO DEFINITIVO DE PRIORIDAD.\n\nNecesito ULTRON STUDIO TOTALMENTE OPERATIVO EN MODO GENERAL para la entrega qu practicamente para ya pronto.\n\nNO quiero entregar una plataforma con General bloqueado, ni un diagnóstico con pendientes. Necesito que resolvamos los requisitos reales y completemos su activación segura.\n\nOBJETIVO NO NEGOCIABLE:\nGENERAL FUNCIONAL, PUBLICADO, CONFIGURADO, PROBADO Y OPERATIVO EN PRODUCCIÓN.\n\nEjecuta el trabajo en este orden, paralelizando lo independiente cuando sea seguro:\n\n1. G-1: implementa y prueba la detección de respuestas humanas desde WhatsApp Business en coexistencia con Meta. Evita respuestas simultáneas y protege las conversaciones atendidas por personas.\n\n2. Integra los cambios ya preparados del carril agent, la métrica superseded y las pruebas E2E. Ejecuta la regresión y prepara el despliegue E.1.\n\n3. Inicia cuanto antes el procedimiento legítimo de publicación de la nueva versión desde el borrador #32, incluyendo aprobación, laboratorio y observación canaria. No retrases este proceso por trabajos independientes. No falsifiques ni elimines la validación de 24 horas.\n\n4. Configura los presupuestos y umbrales de General según las simulaciones aprobadas.\n\n5. Resuelve los incidentes de IRON GUARD con evidencia. Determina el tratamiento correcto del #9 de Sofía sin activar llamadas no autorizadas. Completa la evaluación real de frases prohibidas.\n\n6. Prepara el procedimiento seguro de rotación de la clave de OpenAI y solicítame los pasos que debo realizar. Acepto que debemos resolver O-U7-3 para activar General; no expongas secretos.\n\n7. Una vez resueltos los requisitos, ejecuta las pruebas finales y prepara la activación real de General, con autorización a cuatro ojos, monitoreo y reversión.\n\nAUTORIZACIÓN:\nAutorizo el desarrollo local, las correcciones necesarias, las pruebas y la preparación de todos estos trabajos.\n\nPara integraciones, cambios en producción, rotación de credenciales y activación de General, preséntame las operaciones concretas que requieren mi autorización y las ejecutamos por etapas, sin repetir diagnósticos generales.\n\nNO elimines controles de seguridad.\nNO declares requisitos cumplidos sin pruebas.\nNO abras funcionalidades adicionales.\nNO alteres las funciones ya aceptadas sin necesidad comprobada.\n\nNecesito que avancemos directamente hacia la ejecución y que al final obtengamos un veredicto real de GENERAL ACTIVO Y OPERATIVO.\n\nSi alguna dependencia impide cumplir el plazo, identifícala inmediatamente y explica la alternativa segura más rápida, sin ocultarla.\n\nEste es el último frente del desarrollo comercial. Prioriza terminarlo completamente.",
+    "ownWords": "necesito terminar todo ya, no hay mas tiempo asi que termina y ya me pongo a cambiar al key de Open IA para que podamos terminar esa parte de seguirdad necesito que termines y despligues todo ya no hay mas que esperar lo mas dificil ya lo hicimos"
+  },
+  "originAuthorization": {
+    "source": "Fase A local (extracto de las decisiones aplicables)",
+    "atUtc": "2026-12-02 ≈00:15",
+    "verbatim": "Autorizo continuar con la fase A local: prueba E2E de General, pruebas de la cola agent, runbook, guion de incidentes y preparación de la documentación comercial. […] 2. Los presupuestos de 30 turnos/hora y 200/día y los cinco umbrales quedan como propuesta. Antes de aplicarlos, simula su comportamiento con el tráfico histórico y las condiciones de operación General. […] 6. Si el cambio de cola agent resulta beneficioso y supera las pruebas, prepara el kit E.1 con reversión."
+  },
+  "integrated": {
+    "base": "9bc5263e4773008a8f2ceff83094bd0a9779fc28",
+    "branch": "fix/turno-carril-agent"
+  },
+  "files": {
+    "code": [
+      "backend/app/Jobs/SendUltronEventToN8n.php",
+      "backend/app/Services/Marketing/Ultron/Operations/OperationsMetrics.php"
+    ],
+    "h9Zone": [
+      "backend/app/Jobs/SendUltronEventToN8n.php"
+    ],
+    "newTests": [
+      "backend/tests/Feature/Marketing/UltronGeneralModeEndToEndTest.php"
+    ],
+    "existingTestsChanged": [
+      "backend/tests/Feature/Marketing/UltronEventBridgeTest.php (la del carril: agent y no commercial)",
+      "backend/tests/Feature/Marketing/UltronOperationsApiTest.php (+1)",
+      "backend/tests/Feature/Marketing/UltronOperationsApprovalsTest.php (+1)"
+    ],
+    "docs": [
+      "backend/docs/ultron-studio/ops/RUNBOOK_MODO_GENERAL.md"
+    ]
+  },
+  "cause": [
+    "En General el turno compartiría los 2 workers de commercial con las oleadas de avisos; agent tiene 4 propios y ociosos.",
+    "blockedSends() contaba los superseded (199–535 en 30 días reales): con 5/h la guarda bajaría el General sin fallo real."
+  ],
+  "testsBeforeAfter": {
+    "lane": "test_delivery_is_dispatched_to_the_agent_lane_not_the_commercial_one: rojo con 9bc5263e, verde con el cambio",
+    "metric": "2 pruebas nuevas: rojo con 9bc5263e (5 frente a 2; la guarda bajaba por seis superseded), verde con el cambio",
+    "e2eGeneral": "9/9 (528 aserciones) en SQLite y PostgreSQL con los dos cambios"
+  },
+  "battery": {
+    "staticGuards": "149/150, con la puerta de diff del H9 en rojo por construcción antes de subir (solo SendUltronEventToN8n.php)",
+    "marketing": 3912,
+    "chaos": 108,
+    "ultronStudio": "1860, con el único rojo esperado de la puerta de diff",
+    "postgresql": "Operaciones 37/37 (UltronOperationsApiTest y UltronOperationsApprovalsTest); E2E del General 9/9"
+  },
+  "risks": "Sin watch_reserved en agent (lo cubre el vigía de turnos); reintento a 360 s en vez de 300 s; auto_analyze compartiría carril si se enciende.",
+  "deployKit": {
+    "path": "_checkpoints/general-20261202/kit-carril-agent/",
+    "via": "E.1 hotfix-backend.sh (cc00d2df…)",
+    "rollbackTo": "4be7838631c8382d08cbaef53f9413b29b803fe6"
+  },
+  "notDispensed": [
+    "Activar el modo General",
+    "Ampliar canarios",
+    "Cambios en n8n, c9.8, Sofía Voice o la versión del Studio"
+  ]
+}
