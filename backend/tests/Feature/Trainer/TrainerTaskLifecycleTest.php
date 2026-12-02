@@ -5,6 +5,7 @@ namespace Tests\Feature\Trainer;
 use App\Models\AutomationEvent;
 use App\Models\Member;
 use App\Models\MemberTrainerAssignment;
+use App\Models\RoutineCompletion;
 use App\Models\Trainer;
 use App\Models\TrainerAuditLog;
 use App\Models\TrainerRole;
@@ -290,5 +291,52 @@ class TrainerTaskLifecycleTest extends TestCase
         [$juan] = $this->escenario();
 
         $this->adminGetJson("/api/admin/trainers/{$juan->id}/offboarding")->assertOk()->assertJsonPath('data.open_tasks', 4);
+    }
+
+    // ── Claridad en el CRM: procedencia y última actividad (sin inventar) ────
+
+    public function test_la_lista_distingue_generadas_y_transferidas_con_su_procedencia(): void
+    {
+        [$juan, $camilo, $ana] = $this->escenario();
+        $propia = $this->task($camilo, $this->member('Carla'), 'nutrition.missing', '2026-12-02 08:00');
+        $this->adminPostJson("/api/admin/trainers/{$juan->id}/tasks/handover", ['reason' => 'Baja de Juan', 'operation_id' => (string) Str::uuid()])->assertOk();
+
+        $todas = collect($this->adminGetJson("/api/admin/trainers/{$camilo->id}/tasks")->assertOk()->json('data'));
+        $this->assertCount(3, $todas);
+        $transferida = $todas->firstWhere('origin', 'transferred');
+        $this->assertSame(['id' => $juan->id, 'name' => 'Juan'], $transferida['transfer']['from']);
+        $this->assertSame(['id' => $camilo->id, 'name' => 'Camilo'], $transferida['transfer']['to']);
+        $this->assertSame('Baja de Juan', $transferida['transfer']['reason']);
+        $this->assertNotNull($transferida['transfer']['at']);
+
+        // Sin procedencia guardada no hay «entrenador anterior»: generada, sin transfer.
+        $generada = $todas->firstWhere('id', $propia->id);
+        $this->assertSame('generated', $generada['origin']);
+        $this->assertNull($generada['transfer']);
+
+        $this->assertCount(2, $this->adminGetJson("/api/admin/trainers/{$camilo->id}/tasks?origin=transferred")->json('data'));
+        $this->assertSame([$propia->id], collect($this->adminGetJson("/api/admin/trainers/{$camilo->id}/tasks?origin=generated")->json('data'))->pluck('id')->all());
+    }
+
+    public function test_sin_entrenamientos_muestra_el_ultimo_registrado_en_la_app_o_nada(): void
+    {
+        $camilo = $this->trainer('Camilo');
+        $ana = $this->member('Ana');
+        $beto = $this->member('Beto');
+        $this->assign($camilo, $ana);
+        $this->assign($camilo, $beto);
+        RoutineCompletion::create(['member_id' => $ana->id, 'routine_id' => 1, 'completed_at' => Carbon::parse('2026-11-27 18:30', 'America/Bogota')->utc(), 'source' => 'app']);
+        RoutineCompletion::create(['member_id' => $ana->id, 'routine_id' => 1, 'completed_at' => Carbon::parse('2026-11-20 07:00', 'America/Bogota')->utc(), 'source' => 'app']);
+        $deAna = $this->task($camilo, $ana, 'workout.missed', '2026-12-01 19:00');
+        $deBeto = $this->task($camilo, $beto, 'workout.missed', '2026-12-01 19:00');
+        $deAna->forceFill(['title' => 'Alumno sin entrenar'])->saveQuietly();
+
+        $data = collect($this->adminGetJson("/api/admin/trainers/{$camilo->id}/tasks")->assertOk()->json('data'))->keyBy('id');
+
+        $this->assertTrue(Carbon::parse($data[$deAna->id]['last_workout_at'])->equalTo(Carbon::parse('2026-11-27 18:30', 'America/Bogota')));
+        $this->assertNull($data[$deBeto->id]['last_workout_at'], 'sin registros no se inventa una fecha');
+        // El título guardado no se reescribe; se muestra con el texto que dice lo que es.
+        $this->assertSame('Alumno sin entrenar', $deAna->fresh()->title);
+        $this->assertSame('Sin entrenamientos registrados en la app', $data[$deAna->id]['display_title']);
     }
 }

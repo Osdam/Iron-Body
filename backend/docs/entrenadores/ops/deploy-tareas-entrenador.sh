@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Despliegue de SOLO CÓDIGO + RUTAS (sin migraciones): tareas de seguimiento y ciclo de vida del
-# entrenador (un retirado no recibe tareas; entrega con vista previa). Lista cerrada abajo.
+# entrenador (un retirado no recibe tareas; entrega con vista previa). Segunda ola, 02-12: procedencia, filtro de
+# origen, título claro y último entrenamiento registrado. Lista cerrada abajo; uso: <commit> <respaldo>.
 # Derivado de docs/iron-ia/ops/deploy-codigo-chat-rutinas.sh (mismas guardas; route:cache incluido).
 #
 # Se ejecuta EN EL SERVIDOR como root, DESPUÉS del respaldo (que va justo antes):
@@ -35,10 +36,7 @@ NGX=/var/log/nginx/access.log
 # Los ÚNICOS ficheros que se ejecutan y pueden cambiar con esta ola.
 LISTA_CERRADA="backend/app/Http/Controllers/Api/Admin/TrainerTaskController.php
 backend/app/Models/TrainerTask.php
-backend/app/Services/Trainer/TrainerOffboarding.php
-backend/app/Services/Trainer/TrainerTaskHandover.php
-backend/app/Services/TrainerTaskService.php
-backend/routes/api.php"
+backend/app/Services/TrainerTaskService.php"
 
 aborta() { echo "ABORTA: $*"; exit 1; }
 cd "$API_DIR"

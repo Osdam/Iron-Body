@@ -51,7 +51,9 @@ class TrainerTaskService
      */
     private const EVENT_MAP = [
         'workout.missed' => [
-            'title' => 'Alumno sin entrenar',
+            // No registra entrenamientos EN LA APP (routine_completions); no
+            // significa que no haya venido al gimnasio.
+            'title' => TrainerTask::TITLE_WORKOUT_MISSED,
             'priority' => TrainerTask::PRIORITY_HIGH,
             'route' => '/trainer/members/',
         ],

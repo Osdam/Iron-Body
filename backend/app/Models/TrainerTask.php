@@ -41,6 +41,9 @@ class TrainerTask extends Model
 
     public const PRIORITY_HIGH = 'high';
 
+    /** «Alumno sin entrenar» decía de más: es no registrar entrenamientos en la app. */
+    public const TITLE_WORKOUT_MISSED = 'Sin entrenamientos registrados en la app';
+
     /** Estados abiertos: pendiente o vista. Hecha y descartada son finales. */
     public const OPEN_STATUSES = [self::STATUS_PENDING, self::STATUS_SEEN];
 
@@ -87,6 +90,9 @@ class TrainerTask extends Model
             'member_name' => $this->relationLoaded('member') ? $this->member?->full_name : null,
             'type' => $this->type,
             'title' => $this->title,
+            // Para mostrar: las antiguas guardan «Alumno sin entrenar» y no se
+            // reescriben; se enseñan con el texto que dice lo que es.
+            'display_title' => $this->type === 'workout.missed' ? self::TITLE_WORKOUT_MISSED : $this->title,
             'body' => $this->body,
             'priority' => $this->priority,
             'status' => $this->status,
