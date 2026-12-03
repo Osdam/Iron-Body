@@ -1,0 +1,5 @@
+[0] 2026-12-03 21:19:38 UTC · General activado: 2026-12-03T15:42:25+00:00 · pausado: SÍ · cuenta desde la REANUDACIÓN 2026-12-03T20:40:04+00:00 · minutos: 39.583226966667
+    modo efectivo off · General activo true · techo true · freno de ULTRON false · freno de la voz echado true
+[3] 5c6acd6c · PUBLISHED · íntegra true · cabeza seq 10 (promote, firma true) · canario "5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c" · resto "5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e
+[5] desde la activación: entrantes 15 en 4 conversaciones · salientes de ULTRON 0 en 0 conversaciones · salientes humanos 18 · longitud de ULTRON máx - · media - · estado
+[9] voz (Sofía): freno echado true · llamadas creadas desde la activación 0 · llamadas en las últimas 24 h 1

@@ -1,0 +1,24 @@
+docs(ultron-studio): actas y evidencias del 02-12 y del 03-12: General activado, Sofía Voice y cierre técnico del Centro de Operaciones
+
+Commit autorizado por el propietario el 03-12-2026 (≈21:10 UTC): «AUTORIZO realizar el commit
+de las actas y evidencias».
+
+- evidencia-h9/2026-12-02: el acta de la preparación del General con el paso 5 (5c6acd6c
+  publicada en canario el 02-12) y sus evidencias pendientes (bloqueos, G-1, publicación y
+  pruebas de c9.8), con SHA256SUMS. En la copia versionada de diag-bloqueos-general.php van
+  tapados los dos correos de las cuentas demo; la original queda fuera del repositorio.
+- evidencia-h9/2026-12-02/im-oc-1b: evidencias y kit E.1 de IM-OC-1 (b), desplegado el 02-12.
+  Sin la salida de la batería en un solo proceso (4,5 MB); van sus cuatro salidas por proceso.
+- evidencia-h9/2026-12-03: índice, General (promoción de 5c6acd6c, activación, supervisión y
+  pausa), Sofía Voice (acta de la primera llamada, AUT-VOZ-3D y procedimiento del 04-12),
+  cierre del Centro de Operaciones (despliegue de b00d21d1 por E.1, incidentes #11 y #12,
+  lista previa 11/11, reanudación a las 20:40:04 UTC y supervisión de 15 minutos) y el
+  diagnóstico de Campañas automáticas, con SHA256SUMS.
+
+Acta definitiva del Centro de Operaciones: definitiva en lo técnico, con el cierre técnico
+confirmado por el propietario. Queda pendiente un punto administrativo (M-0): la aprobación
+del General desde #39 la ejecutó el propietario, con autorización verbal y en persona de
+Óscar según su declaración, y no se presenta como aprobación independiente.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01X8FX3k99KGLKfgiKShUNUF

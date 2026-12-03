@@ -26,6 +26,8 @@ fe2c2954f00828c472ea4f1d0dd98a571e09fde7076dafeab7e7281b41696f6e  ./cierre-oc/21
 72aba700b2d58254f3d46b12de71588329bf74269516927d1534308b3267e1c6  ./cierre-oc/21-supervision-T5.txt
 4cc14b0607ec91dd7519f065723afb6eadd1690b46bc1132fe6448e4c3704d61  ./cierre-oc/22-pasada-2100-general-activo.txt
 f7c45c8d96b9d8ccbf03e595e5d86cc793620c3f9ebe071dd88d7bee0fe022fc  ./cierre-oc/23-motivos-abstencion.txt
+3f2d7c2b52553edf82a2c9fa1f464c7631fbb7c87380fa27d620341611671905  ./cierre-oc/24-estado-final.txt
+9854f6aac14d98c3e22502ba14cc327cce829cc6f6f1a75d6f076cdd97c35a29  ./cierre-oc/25-pausa-2111.txt
 de9c9f53a47c9581a8fbdec2ade1986c2707d0de4032f89eff24ea13e0461331  ./cierre-oc/3-pruebas-cambiadas.txt
 761ea6c73bc059957f5b5cd7212414e2eb470cb89ca99177f4f8c1751094bb00  ./cierre-oc/4-solo-comprobar.txt
 accd4d810b54461f41ae4379d6117e6ff96335d776567fed543b124725b33404  ./cierre-oc/5-despliegue-lanzador.txt
@@ -44,6 +46,7 @@ f0335dbcfac3153dba45bd8df1d4166b881e1aba817526c73662a21f1b8c35b1  ./cierre-oc/ba
 7185448121ab6a017879bc7433ae4c1caafedea90393aa1c87f249e567f36b3d  ./cierre-oc/commit-2-enmienda-monitor.txt
 475035d6618c3df46754b89fbcab6cc00f4407d6392f6ebdb2da2e90a202428e  ./cierre-oc/commit-3-voz.txt
 0c9eae865a1041d040165bf06d3d69c4ea54113aa1d9e356356de0d812e8f64f  ./cierre-oc/commit-4-enmienda-voz.txt
+e4bb237e78d21d64938e5fd91baebf8a2bc439a16508ad63998f799cfba4756a  ./cierre-oc/commit-actas.txt
 1afc2de58dab846672e0eaace1124db412d28ed58a6bf397c1e1fc2f296dc3e4  ./cierre-oc/datos-enmiendas.json
 231825865cd6f70010d6cfa7b37df08e0a50d45521f98b8adedab862503d8cdd  ./cierre-oc/despliegue-tmp/occ-despliegue.txt
 06f20a125fda7d62778ed7366f3ada7a72095a6812c5b20e0711efe2046708fe  ./cierre-oc/despliegue-tmp/occ-diff.txt
@@ -62,6 +65,7 @@ cb8e4eb3d3f5c62e5f294f7a5c2289ce0a3d1de896a1cabb059d0211777c49d4  ./cierre-oc/de
 5c82ed58532e7b60389a39eb31868ae69a5403929ba027bd9a18bc83ac851706  ./cierre-oc/esperar-pasada-2000.sh
 338b68abfbcb443e9dd40f2ecb3d5f97126e683c9f119e4b5f9920c211eadb8d  ./cierre-oc/esperar-reanudacion.sh
 66c0826146e873a5143127e42b0b1958e4d63a4790e0db30269f4f388b90a5b4  ./cierre-oc/esperar-suelta-guard.sh
+aa0d6a5330804faa15f612a3fa3d0f80c10840c25710babf6c896328249817fc  ./cierre-oc/kit-despliegue/LEEME.md
 bfb53738d368b877546f9be9bb758b058265145513702ff4a82682b194ae5813  ./cierre-oc/kit-despliegue/errores-desde.sh
 7eb651d6f0d8841e5c09ccd1c547e961eab8e4646d6745d4278b240d54dd0171  ./cierre-oc/kit-despliegue/esperados-app.txt
 6607b820ab63c3a276c023c5b26f5682ecb6eeb603ec58f2d47be2990e423c61  ./cierre-oc/kit-despliegue/latido.php
@@ -73,16 +77,18 @@ c1bed62194a0fae9bd8bd8945ace4a90e1dca15c2226e865533b5f6137a10c51  ./cierre-oc/ki
 880dcc0c46f0d5e93552347b132464e99112e9769184ce13f07c6ce14376a24a  ./cierre-oc/kit-despliegue/occ-desplegar.sh
 ec793e258ffdf8e38a91985a30204535cd400eb4a34e309cc5106e5805bc0afe  ./cierre-oc/kit-despliegue/occ-vuelta-atras.sh
 08d9fee4ee0d3eef9ca64cb2b31b2215bc978d663715aab47417775d4a82819a  ./cierre-oc/literal-autorizacion.txt
+a18221f4745a59d30f225bbf11308ed491c01ad4b69b9fee5d59580cf19f917a  ./cierre-oc/notas-de-los-agentes/NOTA_ENMIENDA-monitor.md
+442ed58078adab73d20cd8db40ab6be4d693dbe6c4b613ea7192c210e2fa86fc  ./cierre-oc/notas-de-los-agentes/NOTA_ENMIENDA-voz.md
 a9f0559d37abcb012a330925ac68652f5fed23a1ebe03ad9914fe8fb89cc3080  ./cierre-oc/resolver-incidentes-11-12.php
 dfbbdfe24ae0f791e67f94fc77bab736738c49a5fe3f8d83e20abc7064a30d09  ./cierre-oc/sonda-config-log.php
-64756720970ed5644cbe2f6bdff2496cd7fdc30315e24592492c683f2b9694fc  ./cierre-oc/sonda-eventos-operacion.php
+38a48b93e430fadcef33e9b3b18dc17e4903522c894f1aa9c5812685e9ec765a  ./cierre-oc/sonda-eventos-operacion.php
 5a15e5215d7c2ec714878affa8bcab5db8f6b332507d02cde931497d2e307991  ./cierre-oc/sonda-motivos-abstencion.php
 970c971207886998cfa7106dbf55b281817e4781902787b48a9394e60e61962d  ./cierre-oc/sonda-sello-turnos.php
 3ce498df25cb3ae252423d5eac7ab540a5f69ee716b5d5fc82046cd4c5e6ec50  ./cierre-oc/sonda-supervision-reanudacion.php
 836e9648207213618abb069e5eb91138b66d21a71c3b48a3e5879fdf76dcd70a  ./cierre-oc/sonda-voz-cuerpo.php
 bdb06d6715c925b0e54dd938b61418d3748653690fd3c8bf5fde2f50cd67aea0  ./cierre-oc/supervision-15min.sh
 8688443161e158c4ef4612598d0a735041fccaca626ce7ee28938fe58b7d1efc  ./general/ACTA_CIERRE_DEFINITIVO_ULTRON_STUDIO.md
-2674f20db028e73dfea260487a6cae3bf6cb7fc92b110a9106855589962e87f1  ./general/ACTA_DEFINITIVA_CENTRO_DE_OPERACIONES.md
+4e1a73f8f2ceed1efbe986828e1f941510f4cf00b8d4df1723989111fd71dbe9  ./general/ACTA_DEFINITIVA_CENTRO_DE_OPERACIONES.md
 d7b6e27f2036d248bec71aaebc0c8b5160840248fc82d08ba450342afaee0a5c  ./general/PLAN_04-12_VOLVER_A_GENERAL.md
 42927962d43e3baa72237316961128104d65724b7cedd01ed283b601673ca8ab  ./general/g1/0-G1-CERRADO.md
 8a8f943531f34bb0dc748c72dd1014d60875cd2da8df616d6dd7ab68ee548da7  ./general/g1/1-evidencia-g1-991.txt

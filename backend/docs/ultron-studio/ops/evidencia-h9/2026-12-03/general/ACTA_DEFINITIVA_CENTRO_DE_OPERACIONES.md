@@ -8,7 +8,7 @@
 
 **Queda PENDIENTE un punto ADMINISTRATIVO, no técnico: la condición 13 (M-0, los cuatro ojos).** No se declara cumplida una aprobación independiente que no ocurrió (§2).
 
-El General está activo desde las 20:40:04 UTC. Sofía Voice queda desplegada, verificada y con su freno `cost_cap` echado hasta AUT-VOZ-3D (04-12-2026).
+El General estuvo activo de las 20:40:04 a las 21:11:04 UTC (supervisión de 15 minutos aprobada). **A las 21:11:04 UTC la cuenta #27 lo puso en pausa** (modo `off`, evento 14), con el motivo «listo ya trabajo lo que era». La aprobación `6bebb588` se conserva y la lista previa sigue en 11/11 (21:19 UTC). Se reanuda desde el CRM (Operación → Modo → General) con la autorización de una persona con `ultron.mode_general`. Sofía Voice queda desplegada, verificada y con su freno `cost_cap` echado hasta AUT-VOZ-3D (04-12-2026).
 
 **Conversaciones que esperan a una persona** (ULTRON no responde en ellas, por las reglas de atención humana o porque entraron en pausa): #796, #655 y #1031 (entrantes durante la pausa) y #113 y #263 (revisión del personal pendiente).
 

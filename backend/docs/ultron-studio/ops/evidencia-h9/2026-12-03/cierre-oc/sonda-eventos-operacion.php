@@ -17,7 +17,7 @@ DB::statement('SET TRANSACTION READ ONLY');
 echo '[0] '.gmdate('Y-m-d H:i:s')." UTC\n";
 $cols = Schema::getColumnListing('ultron_operation_events');
 echo '[C] columnas: '.implode(',', $cols)."\n";
-$quiero = array_values(array_intersect(['id', 'type', 'kind', 'event', 'actor_admin_id', 'admin_id', 'actor_type', 'created_at'], $cols));
+$quiero = array_values(array_intersect(['id', 'type', 'kind', 'event', 'mode', 'actor_admin_id', 'admin_id', 'actor_type', 'reason', 'created_at'], $cols));
 foreach (DB::table('ultron_operation_events')->orderByDesc('id')->limit(6)->get(array_merge($quiero, in_array('payload', $cols, true) ? ['payload'] : [])) as $e) {
     $p = json_decode((string) ($e->payload ?? 'null'), true);
     $modo = is_array($p) ? array_intersect_key($p, array_flip(['from', 'to', 'mode', 'previous', 'next', 'reason', 'source'])) : null;
