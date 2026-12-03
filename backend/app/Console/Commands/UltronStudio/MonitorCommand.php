@@ -25,7 +25,8 @@ use Throwable;
  * reglas sobre sus mismos servicios (una prueba de paridad lo vigila):
  *
  *  - `publication`: la de `ultron-studio:publication-check` (la cabeza de la
- *    cadena verifica y lo que declara es lo que lee el motor);
+ *    cadena verifica y lo que declara es lo que lee el motor), salvo la
+ *    deriva esperada del General (abajo);
  *  - `integrations`: la de `ultron-studio:integrations-doctor --expect=…` con
  *    la expectativa de `ultron_studio.monitor.expect`, y la deriva de la
  *    configuración autorizada por una persona (`GET integrations/config`, H6
@@ -43,6 +44,18 @@ use Throwable;
  *
  * No lanza esos comandos por dentro: `Artisan::call` pisaría la salida de
  * quien llamó al monitor con `Artisan::call`.
+ *
+ * LA DERIVA ESPERADA DEL GENERAL (03-12-2026): con el General en vigor el
+ * motor lee `governance.canaryOnly = false` y la versión publicada declara
+ * `true`. Es la deriva documentada del modo General (RUNBOOK_MODO_GENERAL
+ * §1): por ella el Studio no puede publicar ni promover, y eso sigue así
+ * (`publication-check`, las puertas y la evidencia la siguen viendo). El
+ * monitor la da por cuadrada, con la nota «deriva esperada del General», SOLO
+ * si es exactamente {@see GENERAL_DRIFT}, sola, y el General sigue en vigor
+ * al decidir ({@see generalInForce()}). Otro parámetro a su lado, la de
+ * `canaryOnly` en otro sentido o una lectura caída (`engine: null`) siguen
+ * siendo deriva. La deriva no se esconde: sale en `driftParams`, en
+ * `expectedDrift` y en el registro.
  *
  * Sale 0 si todo cuadra, 1 si algo no cuadra o no se pudo comprobar, y 2 con
  * una opción mal escrita. Una comprobación que revienta no tumba a las demás.
@@ -103,6 +116,9 @@ class MonitorCommand extends Command
     /** Lo que significa «no se pudo comprobar» (distinto de «comprobado y no cuadra»). */
     private const UNCHECKED = ['check_failed', 'expectation_invalid'];
 
+    /** La deriva esperada del General: esta entrada de `StudioPublications::state()['drift']`, exactamente y sola. */
+    private const GENERAL_DRIFT = ['param' => 'governance.canaryOnly', 'declared' => true, 'engine' => false];
+
     /** Un identificador que se puede enseñar tal cual (estados, clasificaciones, códigos). */
     private const SAFE = '/^[A-Za-z0-9_.\-]{1,60}$/D';
 
@@ -162,8 +178,11 @@ class MonitorCommand extends Command
         foreach ($resultados as $check => $r) {
             $resumen[$check] = $r['ok'] ? 'ok' : implode(',', $r['problems']);
         }
+        // La deriva que se dio por esperada (la del General) también queda en el registro: nunca en silencio.
+        $esperada = $resultados['publication']['expectedDrift'] ?? [];
         try {
-            Log::log($ok ? 'info' : 'warning', 'ultron_studio.monitor', ['ok' => $ok, 'checks' => $resumen, 'incidents' => array_column($incidentes, 'id'), 'dry_run' => (bool) $this->option('dry-run')]);
+            Log::log($ok ? 'info' : 'warning', 'ultron_studio.monitor', ['ok' => $ok, 'checks' => $resumen, 'incidents' => array_column($incidentes, 'id'), 'dry_run' => (bool) $this->option('dry-run')]
+                + ($esperada === [] ? [] : ['expected_drift' => $esperada]));
         } catch (Throwable) {
             // Un log que no se puede escribir no cambia el veredicto.
         }
@@ -195,20 +214,24 @@ class MonitorCommand extends Command
      * La cadena de publicaciones, con las reglas de
      * `ultron-studio:publication-check` sobre el mismo servicio: la cabeza no
      * verifica (`head_invalid`) o lo declarado no es lo que lee el motor
-     * (`drift`; una lectura caída cuenta como deriva, Q-5 del H5). Una lectura
-     * de la cadena que falla la recoge `handle()` como `check_failed`.
+     * (`drift`; una lectura caída cuenta como deriva, Q-5 del H5), salvo la
+     * deriva esperada del General (`expectedDrift`, ver el docblock de la
+     * clase). Una lectura de la cadena que falla la recoge `handle()` como
+     * `check_failed`.
      *
      * @return array<string,mixed>
      */
     private function publication(): array
     {
         $estado = app(StudioPublications::class)->state();
+        // Sola y con el General confirmado ahora; si no, es deriva como cualquier otra.
+        $esperada = $estado['drift'] === [self::GENERAL_DRIFT] && $this->generalInForce();
 
         $problemas = [];
         if ($estado['head'] !== null && $estado['head']['signatureOk'] !== true) {
             $problemas[] = 'head_invalid';
         }
-        if ($estado['drift'] !== []) {
+        if ($estado['drift'] !== [] && ! $esperada) {
             $problemas[] = 'drift';
         }
         $cabeza = $estado['head'];
@@ -222,7 +245,26 @@ class MonitorCommand extends Command
             'head' => $cabeza === null ? null : ['seq' => (int) $cabeza['seq'], 'action' => self::safe($cabeza['action'] ?? null), 'signatureOk' => $cabeza['signatureOk'] === true],
             // Solo el NOMBRE del parámetro que deriva, nunca lo declarado ni lo que lee el motor.
             'driftParams' => array_values(array_unique(array_map(static fn ($d): string => self::safe(is_array($d) ? ($d['param'] ?? null) : null), $estado['drift']))),
+            // La deriva que se da por esperada (solo la del General), también por su nombre.
+            'expectedDrift' => $esperada ? [self::GENERAL_DRIFT['param']] : [],
         ];
+    }
+
+    /**
+     * ¿El General está en vigor AHORA? Con lo que lee el motor para
+     * `governance.canaryOnly`, por su lector ({@see StudioEngineReadings}:
+     * `! UltronScope::generalActive()`, o sea `scope = general` con
+     * `general_activated_at`). La pausa (`mode off`) y el freno no retiran la
+     * aprobación; bajar a Canarios, a mano o por la guarda, sí. Se vuelve a
+     * leer al decidir: si entre la deriva y esta lectura el General dejó de
+     * estar en vigor, o la lectura no está disponible, no lo está (falla
+     * cerrado).
+     */
+    private function generalInForce(): bool
+    {
+        $lectura = app(StudioEngineReadings::class)->only([self::GENERAL_DRIFT['param']])['params'][self::GENERAL_DRIFT['param']] ?? null;
+
+        return is_array($lectura) && ($lectura['available'] ?? false) === true && ($lectura['value'] ?? null) === false;
     }
 
     /**
@@ -456,7 +498,8 @@ class MonitorCommand extends Command
     private static function details(string $check, array $r): string
     {
         return match ($check) {
-            'publication' => isset($r['state']) ? " · llave del motor {$r['envScope']} · estado {$r['state']}".($r['head'] === null ? ' · sin cabeza (Legacy)' : " · cabeza {$r['head']['seq']} ".($r['head']['signatureOk'] ? 'verifica' : 'NO verifica')) : '',
+            'publication' => isset($r['state']) ? ($r['expectedDrift'] === [] ? '' : ' · deriva esperada del General: '.implode(', ', $r['expectedDrift']))
+                ." · llave del motor {$r['envScope']} · estado {$r['state']}".($r['head'] === null ? ' · sin cabeza (Legacy)' : " · cabeza {$r['head']['seq']} ".($r['head']['signatureOk'] ? 'verifica' : 'NO verifica')) : '',
             'integrations' => isset($r['configStates']) ? ' · configuración: '.implode(', ', array_map(static fn ($p, $e) => "{$p} {$e}", array_keys($r['configStates']), $r['configStates'])) : '',
             'queues' => isset($r['lanes']) ? " · {$r['lanes']} carriles" : '',
             'prompts' => isset($r['window']) ? " · llave de prompts {$r['key']} · ventana {$r['window']['from']} a {$r['window']['to']}".(
