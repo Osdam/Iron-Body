@@ -14,6 +14,7 @@ use App\Services\Telephony\VoiceCostGuard;
 use App\Services\Telephony\VoiceNumberGuard;
 use App\Services\Voice\Dto\OutboundCallRequest;
 use App\Services\Voice\Dto\OutboundCallResult;
+use App\Services\Voice\ElevenLabs\ElevenLabsCallStarter;
 use App\Services\Voice\VoiceCallStarter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
 use ReflectionMethod;
 use Tests\Feature\Telephony\Support\VoiceFixtures;
 use Tests\TestCase;
+use Tests\Unit\Voice\Support\FreshHttpFake;
 
 /**
  * El job REPITE el destino y el calendario de la puerta justo antes de marcar
@@ -41,10 +43,14 @@ use Tests\TestCase;
  */
 class PlaceOutboundVoiceCallRecheckTest extends TestCase
 {
+    use FreshHttpFake;
     use RefreshDatabase;
     use VoiceFixtures;
 
     private const REST_AGENT = 'agent_h8fx_rest_0001';
+
+    /** El proveedor falso del iniciador de verdad (como en `PlaceOutboundVoiceCallDeadlineTest`). */
+    private const SIM = 'http://127.0.0.1:8096';
 
     private const CONTACT_PHONE = '+573000000071';
 
@@ -166,6 +172,48 @@ class PlaceOutboundVoiceCallRecheckTest extends TestCase
             [$delContacto->peticiones[0]->agentId, $delContacto->peticiones[0]->toArray()['toLast4'], $delContacto->peticiones[0]->dynamicVariables['version_label']]);
         $this->assertSame('dialing', VoiceCall::query()->findOrFail($deContacto->id)->status);
         Http::assertNothingSent();
+    }
+
+    /**
+     * Enmienda 23 del H8 (03-12-2026, P-10 y E1-8): con todo en regla, la
+     * saliente al REGISTRO CANARIO sale SIN detección de contestador y la de
+     * otro destino (aquí, un contacto) la lleva como siempre. El job de verdad
+     * con el iniciador de verdad: solo se finge la red y se mira el cuerpo que
+     * de verdad sale.
+     */
+    public function test_con_todo_en_regla_el_canario_sale_sin_deteccion_de_contestador_y_otro_destino_con_ella(): void
+    {
+        // ElevenLabs con todas las piezas, contra el proveedor falso.
+        config(['voice.elevenlabs.enabled' => true, 'voice.elevenlabs.api_key' => 'xi-centinela-AMD-0123456789', 'voice.elevenlabs.agent_id' => 'agent_verify_0001',
+            'voice.elevenlabs.region' => 'default', 'voice.elevenlabs.base_url' => self::SIM, 'voice.elevenlabs.timeout_seconds' => 10]);
+        self::freshFake([self::SIM.ElevenLabsCallStarter::PATH => Http::sequence()
+            ->push(['success' => true, 'conversation_id' => 'conv_h8fx_0121', 'callSid' => 'CA000000000000000000000000a8000121'], 200)
+            ->push(['success' => true, 'conversation_id' => 'conv_h8fx_0122', 'callSid' => 'CA000000000000000000000000a8000122'], 200)]);
+
+        $canaria = $this->canaryCall();
+        $this->assertSame('dialing', (new PlaceOutboundVoiceCall((int) $canaria->id))->run(new ElevenLabsCallStarter));
+        [$deContacto] = $this->contactCall();
+        $this->assertSame('dialing', (new PlaceOutboundVoiceCall((int) $deContacto->id))->run(new ElevenLabsCallStarter));
+
+        Http::assertSentCount(2);
+        [$alCanario] = Http::recorded()[0];
+        [$alContacto] = Http::recorded()[1];
+        $this->assertSame([self::SEALED_AGENT, self::REST_AGENT], [$alCanario->data()['agent_id'], $alContacto->data()['agent_id']], 'primero el canario, después el contacto');
+
+        // El canario, sin la clave. El contacto, con la detección que cuelga ante una máquina o un fax, la de siempre (E1-8).
+        $this->assertArrayNotHasKey('twilio_machine_detection', $alCanario->data()['telephony_call_config']);
+        $this->assertSame(['mode' => 'enable', 'actions' => [['action' => 'hang_up', 'answered_by' => ['fax', 'machine_start']]]],
+            $alContacto->data()['telephony_call_config']['twilio_machine_detection']);
+
+        // Lo demás, igual en los dos: las mismas claves, la grabación apagada en los dos sitios [P-7] y el timbre [P-10].
+        $this->assertSame(array_keys($alContacto->data()), array_keys($alCanario->data()));
+        foreach ([$alCanario, $alContacto] as $enviada) {
+            $this->assertFalse($enviada->data()['call_recording_enabled']);
+            $this->assertSame(['ringing_timeout_secs' => 30, 'twilio_call_recording_enabled' => false],
+                array_diff_key($enviada->data()['telephony_call_config'], ['twilio_machine_detection' => true]));
+        }
+        $this->assertSame(['dialing', 'conv_h8fx_0121'], [VoiceCall::query()->findOrFail($canaria->id)->status, VoiceCall::query()->findOrFail($canaria->id)->provider_conversation_id]);
+        $this->assertSame(['dialing', 'conv_h8fx_0122'], [VoiceCall::query()->findOrFail($deContacto->id)->status, VoiceCall::query()->findOrFail($deContacto->id)->provider_conversation_id]);
     }
 
     public function test_el_consentimiento_revocado_tras_encolar_cancela_con_no_voice_consent(): void

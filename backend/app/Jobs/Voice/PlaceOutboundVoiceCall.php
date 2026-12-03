@@ -333,6 +333,8 @@ class PlaceOutboundVoiceCall implements ShouldQueue
             ],
             ringingTimeoutSeconds: (int) config('voice.outbound.ringing_timeout_seconds', 30),
             voicemailPolicy: VoiceAgentSpec::VOICEMAIL_HANG_UP,
+            // Enmienda 23 del H8 (03-12-2026, P-10 y E1-8): al registro canario, sin detección de contestador.
+            canaryRegistry: $llamada->target_source === VoiceCallContext::SOURCE_CANARY_REGISTRY,
         );
     }
 

@@ -92,6 +92,12 @@ final class ElevenLabsCallStarter implements VoiceCallStarter
      * El cuerpo de la petición (puro). LLEVA EL NÚMERO EN CLARO: se construye
      * al enviar y no se guarda.
      *
+     * La detección de contestador va en toda saliente salvo en la del registro
+     * canario (`canaryRegistry`; Enmienda 23 del H8, P-10 y E1-8,
+     * 03-12-2026): ahí la clave se OMITE, que es como la apaga la referencia
+     * del proveedor («Omit or set to null to disable it»; su `mode` no tiene un
+     * `disable`). El resto del cuerpo no cambia.
+     *
      * @return array<string, mixed>
      */
     public static function requestBody(OutboundCallRequest $request): array
@@ -104,9 +110,10 @@ final class ElevenLabsCallStarter implements VoiceCallStarter
             'telephony_call_config' => [
                 'ringing_timeout_secs' => $request->ringingTimeoutSeconds,
                 'twilio_call_recording_enabled' => false,
+            ] + ($request->canaryRegistry ? [] : [
                 // El único buzón del H8 es colgar (E1-8): la petición no se construye con otro.
                 'twilio_machine_detection' => ['mode' => 'enable', 'actions' => [['action' => 'hang_up', 'answered_by' => self::MACHINE_ANSWERS]]],
-            ],
+            ]),
             'conversation_initiation_client_data' => [
                 'user_id' => $request->callRef,
                 'dynamic_variables' => $request->dynamicVariables,

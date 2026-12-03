@@ -21,8 +21,9 @@ use Tests\Unit\Voice\Support\FreshHttpFake;
  *    nada (`not_configured`), aunque la clase se instancie a mano.
  *  - El cuerpo (puro): el agente sellado, el número importado, el destino, la
  *    grabación apagada en los dos sitios [P-7], la detección de contestador
- *    que cuelga (el único buzón, [P-10] y E1-8), `user_id = call_ref` y las
- *    variables de la puerta.
+ *    que cuelga (el único buzón, [P-10] y E1-8) salvo en la saliente al
+ *    registro canario, que va sin ella (Enmienda 23 del H8, 03-12-2026),
+ *    `user_id = call_ref` y las variables de la puerta.
  *  - La tabla de resultados (pura): `started` solo con éxito y los dos ids;
  *    nunca un «no se marcó» cuando no se sabe (`ambiguous`).
  *  - Ningún resultado lleva el número.
@@ -117,6 +118,36 @@ class ElevenLabsCallStarterTest extends TestCase
         // Enmienda 1 (E1-8, E1-9): el buzón solo admite colgar; con otro, la petición ni se construye.
         $this->expectException(\InvalidArgumentException::class);
         self::peticion('leave_message');
+    }
+
+    /**
+     * El registro canario (Enmienda 23 del H8, P-10 y E1-8, 03-12-2026): su
+     * saliente va SIN detección de contestador. La clave se OMITE —es como la
+     * apaga la referencia del proveedor («Omit or set to null to disable it»),
+     * y su `mode` no tiene un `disable`— y todo lo demás del cuerpo es idéntico
+     * y en el mismo orden. Cualquier otro destino la lleva como hasta hoy,
+     * también sin decirlo (el valor por defecto).
+     */
+    public function test_el_registro_canario_va_sin_deteccion_de_contestador_y_el_resto_del_cuerpo_no_cambia(): void
+    {
+        $variables = ['call_direction' => 'saliente', 'call_ref' => self::REF, 'caller_authorized' => 'si', 'version_label' => 'v12'];
+        $alCanario = ElevenLabsCallStarter::requestBody(new OutboundCallRequest('agent_sealed_0001', 'phnum_0001', self::DESTINO, self::REF, $variables, 30, 'hang_up', canaryRegistry: true));
+        $aOtro = ElevenLabsCallStarter::requestBody(new OutboundCallRequest('agent_sealed_0001', 'phnum_0001', self::DESTINO, self::REF, $variables, 30, 'hang_up', canaryRegistry: false));
+
+        // Otro destino: la detección que cuelga ante una máquina o un fax, la de siempre (E1-8); sin decirlo, igual.
+        $this->assertSame(['mode' => 'enable', 'actions' => [['action' => 'hang_up', 'answered_by' => ['fax', 'machine_start']]]], $aOtro['telephony_call_config']['twilio_machine_detection']);
+        $this->assertSame(ElevenLabsCallStarter::requestBody(self::peticion()), $aOtro, 'sin decirlo, la petición no es al registro canario');
+
+        // El canario: sin la clave y sin un valor inventado en su lugar.
+        $this->assertArrayNotHasKey('twilio_machine_detection', $alCanario['telephony_call_config']);
+        $this->assertStringNotContainsString('machine', (string) json_encode($alCanario), 'ni la clave ni un `disable` en otro sitio');
+
+        // El resto, idéntico y en el mismo orden: la grabación apagada en los dos sitios [P-7], el timbre [P-10], user_id y las variables.
+        $sinDeteccion = $aOtro;
+        unset($sinDeteccion['telephony_call_config']['twilio_machine_detection']);
+        $this->assertSame($sinDeteccion, $alCanario);
+        $this->assertSame([false, false, 30, self::REF], [$alCanario['call_recording_enabled'], $alCanario['telephony_call_config']['twilio_call_recording_enabled'],
+            $alCanario['telephony_call_config']['ringing_timeout_secs'], $alCanario['conversation_initiation_client_data']['user_id']]);
     }
 
     /** @return iterable<string, array{0:int, 1:string, 2:string, 3:?string, 4:?string, 5:?int}> */

@@ -25,6 +25,11 @@ use SensitiveParameterValue;
  *    dirección, la plantilla elige el saludo de las salientes).
  *  - `ringingTimeoutSeconds` y `voicemailPolicy`: [P-10] (el buzón solo admite
  *    `hang_up`: Enmienda 1, E1-8).
+ *  - `canaryRegistry`: el destino es el registro de canarios
+ *    (`VoiceCallContext::SOURCE_CANARY_REGISTRY`). Esa saliente va SIN
+ *    detección de contestador (Enmienda 23 del H8, P-10 y E1-8,
+ *    03-12-2026), así que en ella `voicemailPolicy` no llega a aplicarse. Por
+ *    defecto `false`: cualquier otro destino, como siempre.
  *
  * La grabación no es un campo: en el H8 va siempre apagada [P-7], en el
  * proveedor y en el operador.
@@ -55,6 +60,7 @@ final class OutboundCallRequest
         array $dynamicVariables,
         public readonly int $ringingTimeoutSeconds,
         public readonly string $voicemailPolicy,
+        public readonly bool $canaryRegistry = false,
     ) {
         if (! VoiceIds::isProviderId($agentId)) {
             throw new InvalidArgumentException('agentId no tiene la forma de un id del proveedor.');
