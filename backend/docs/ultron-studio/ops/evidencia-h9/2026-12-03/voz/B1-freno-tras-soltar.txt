@@ -1,0 +1,3 @@
+{"brakeOpen": false, "todayBrake": false, "flags": {"inbound": false, "outbound": false, "twilioVoice": false, "lab": true, "monitor": true, "contacts": false}, "limits": {"outboundDailyCap": 0, "dailyBudgetMicros": 0, "perCallMaxSeconds": 300}}
+  VoiceBrake::isOpen = false
+  apertura id=1 uuid8=bfd40a04 reason=cost_cap clave=cost_cap:2026-11-24 at=2026-11-24 18:10:06 actor=system suelta=true suelta_at=2026-12-03 16:20:24 por=admin evidencia={"day":"2026-11-24","committedMicros":960500,"budgetMicros":0}

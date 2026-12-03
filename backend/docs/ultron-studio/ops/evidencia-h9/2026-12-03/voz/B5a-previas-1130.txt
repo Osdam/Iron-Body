@@ -1,0 +1,16 @@
+B5-A1 · Thu Dec  3 16:17:52 UTC 2026 · Bogotá Thu Dec  3 11:17:52 -05 2026
+=== B5-A2 estado
+   código desplegado: HEAD 22f655d · constante de llamadas: abierta
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   identidad compartida (VOICE_NUMBER_SHARED_WITH_MESSAGING, enmienda 20): DECLARADA · TWILIO_VOICE_FROM es el visible de WhatsApp: sí
+   contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=2 cadena=canary:ok,rest:none freno=echado cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+=== B5-A3 doctor
+{"callsEnabledInCode": true, "flags": {"inbound": false, "outbound": false, "twilioVoice": false, "lab": true, "monitor": true, "contacts": false}, "providerVerification": "valid", "numberCheck": "verified", "observedAt": "2026-12-03T16:00:20Z", "shared": true, "webhook": "ok", "publicationCanary": "ok", "brakeOpen": true, "limits": {"maxConcurrentCalls": 1, "perCallMaxSeconds": 300, "outboundDailyCap": 0, "inboundDailyCap": 0, "dailyBudgetMicros": 0, "rneValidityDays": 0}, "today": {"live": 0, "committed": 0}}
+=== B5-A5 conciliación en seco
+{"carrier": "listed", "known": 0, "unknown": 0, "drift": {"canary": "ok", "rest": "none"}, "costCap": false, "wouldOpenBrake": false, "stuckDialing": 0}

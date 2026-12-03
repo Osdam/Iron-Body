@@ -1,0 +1,5 @@
+[0] 2026-12-03 20:03:37 UTC · modo=SOLO_COMPROBAR
+  firmante=lead:orden-del-propietario-2026-12-03 (quien lo ejecuta de verdad; lo dice también la nota)
+[1] COMPROBACIÓN PREVIA (READ ONLY)
+  #11 OK: {"source":"ultron_studio","kind":"publication_drift","severity":"high","status":"open","occurrences":8,"last_seen_at":"2026-12-03 19:30:07"} · monitor_publication codigo=0 ok=true problems=[] expectedDrift=["governance.canaryOnly"]
+SOLO_COMPROBAR: todo en verde; APLICARÍA el cierre de #11. No se ha escrito nada.

@@ -1,0 +1,23 @@
+fix(ultron-studio): el monitor del H7 da por esperada la deriva del General (A4-28)
+
+Con el General aprobado (03-12-2026, 15:42:25 UTC) el motor lee governance.canaryOnly = false
+y la versión publicada 5c6acd6c declara true: es la deriva documentada del General
+(RUNBOOK_MODO_GENERAL §1). El monitor la trataba como cualquier deriva: salía con 1 en cada
+pasada (un production.ERROR a :00 y :30 desde las 16:00:17 UTC) y mantenía abierto el #11
+publication_drift, que deja la lista previa del General en 10/11.
+
+- MonitorCommand: la comprobación publication da la deriva por cuadrada solo si es
+  exactamente {governance.canaryOnly, true, false}, sola, y el General sigue en vigor
+  releído con el lector del motor (lectura disponible y false). Lo dice en texto, en JSON
+  (expectedDrift) y en la línea ultron_studio.monitor (expected_drift). Cualquier otra
+  deriva, la de canaryOnly sin el General o una lectura caída siguen abriendo
+  publication_drift.
+- UltronStudioMonitorDriftAndFailuresH7Test: 8 pruebas nuevas (12/12); sobre 22f655d5
+  fallan 8 de 12.
+
+No cambian drift()/state(), las puertas de publicar y promover, GeneralReadiness,
+StudioCanaryEvidence ni publication-check. Revisión independiente: APTO CON OBSERVACIONES,
+sin bloqueantes. Autorizado por el propietario el 03-12-2026 (enmienda A4-28/L9-144).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01X8FX3k99KGLKfgiKShUNUF

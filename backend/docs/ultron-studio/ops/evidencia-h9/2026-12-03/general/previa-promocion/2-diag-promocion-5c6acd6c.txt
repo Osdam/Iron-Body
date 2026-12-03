@@ -1,0 +1,11 @@
+[0] 2026-12-03 13:57:22 UTC
+[1] llaves: marketing.ultron.studio_config="all" · marketing.ultron.studio_prompts="canary" · StudioPublishing::engineScope()=all · publishing_enabled=true
+[2] versión 5c6acd6c · estado CANARY · integridad true · creada por admin #27 · cambio de estado 2026-12-02 13:07:36
+[3] puerta de estado (llave del motor, CANARY, integridad): PASA
+[4] evidencia del canario: horas 24 · pasa true · falla en [] · huella a42034f58254cec4…
+    deriva (declarado frente al motor): []
+[5] freno del Studio: released · ventana {"start":420,"end":1140,"label":"07:00–19:00"} · abierta ahora true
+[6] puerta de evidencia, freno y ventana: PASA
+[7] cuatro ojos (creada por #27), cuentas activas con ultron.publish:
+ERROR de la sonda: Illuminate\Database\QueryException · SQLSTATE[25P02]: In failed sql transaction: 7 ERROR:  current transaction is aborted, commands ignored until end of transaction block (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: ironbody, SQL: select "role", "permission", "granted" from "role_permissions") · Connection.php:838
+FIN (solo lectura)

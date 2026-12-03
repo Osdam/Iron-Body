@@ -1,0 +1,7 @@
+[0] 2026-12-02 13:48:11 UTC
+[1] evento #11534: phone_number_id …7717 (el del canal: -, coincide false) · número del negocio …5483 · destinatario …4076 · tipo text · 141 car. · ¿texto de muestra de Meta? false
+[2] conversación #999: creada 2026-12-02 13:44:30 UTC · canal whatsapp · estado open · ai_enabled true · lead #983 creado 2026-12-02 13:44:30 · teléfono …4076 · ¿la creó este eco? true
+[3] mensajes de #999: 1 · #9562 outbound/human 12-02 13:44
+[4] cortesía de la admisión: human_cooldown_minutes 1440 · intervención humana reciente en #999 true · plaza activa false
+[5] #999 no tiene ningún entrante anterior al eco: no hay turno en vuelo que comprobar
+FIN (solo lectura)

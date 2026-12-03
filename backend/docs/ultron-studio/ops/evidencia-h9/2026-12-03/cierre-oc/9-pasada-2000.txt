@@ -1,0 +1,9 @@
+== 20:02:02 UTC · pasada de las 20:00 (primera tras el despliegue)
+errores desde 2026-12-03 19:44:00 UTC: total 0 · del monitor (firma exacta) 0 · otros 0
+  #11 ["ultron_studio","publication_drift","high","open",8,"2026-12-03 19:30:07"]
+  #12 ["voice","voice_brake","high","resolved",1,"2026-12-03 17:11:52"]
+  altos_o_criticos_abiertos=[9,11]
+[F] freno de voz echado: true
+[F] cost_cap         abierto 2026-12-03T17:20:06+00:00 · suelto false
+[F] guard_violation  abierto 2026-12-03T17:11:52+00:00 · suelto true 2026-12-03T19:54:32+00:00
+[F] cost_cap         abierto 2026-11-24T18:10:06+00:00 · suelto true 2026-12-03T16:20:24+00:00

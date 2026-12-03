@@ -1,0 +1,9 @@
+[0] 2026-12-03 19:26:37 UTC
+[A] ElevenLabsCallStarter.php: sha256 0247f2e32b7c5196 · OutboundCallRequest.php: sha256 cc08b3f2ee07d601
+[B] el código servido no construye la petición del canario: Error · Unknown named parameter $canaryRegistry (esperado ANTES de desplegar)
+[C] voice.limits.per_call_max_seconds = 300 (esperado ≥ 300) · salientes false · cupo diario 0
+[F] freno de voz echado: true
+[F] cost_cap         abierto 2026-12-03T17:20:06+00:00 · suelto false
+[F] guard_violation  abierto 2026-12-03T17:11:52+00:00 · suelto false
+[F] cost_cap         abierto 2026-11-24T18:10:06+00:00 · suelto true 2026-12-03T16:20:24+00:00
+FIN (solo lectura, sin red)

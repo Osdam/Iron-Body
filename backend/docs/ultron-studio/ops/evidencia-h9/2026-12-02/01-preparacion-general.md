@@ -71,12 +71,113 @@ motor → APTO. G-1 y `human_replied`: APTO sin bloqueantes.
   (`version_id` en `ultron_studio_lab_runs`) y dejó **1 ERROR** en `laravel.log`, sin efecto en la plataforma; la sonda
   se corrigió (columna `target_version_id` y lecturas dentro de try/catch).
 
+## 4 ter. Paso 5: `d11d7485` revertida y `5c6acd6c` publicada en canario (02-12-2026, 13:06–13:07 UTC)
+
+Lo ejecutó la administradora (#26) desde su cuenta del CRM, dentro de la ventana; el propietario lo avisó con «publicada».
+Verificado por el lead **en solo lectura** a las 13:10–13:11 UTC con `preparacion-general/studio/sonda-publicada.php`
+(transacción READ ONLY explícita, un punto de guardado por bloque; salida en `studio/6-publicada.txt`).
+
+- **Cadena:** seq 8 `rollback` de `d11d7485` por #26 a las **13:06:45 UTC**; seq 9 `publish` de `5c6acd6c` por #26 a
+  las **13:07:36 UTC**. Cuatro ojos: la creó #27, la aprobó #38 y la publicó #26.
+- **Versiones:** `d11d7485` → `ROLLED_BACK`; `5c6acd6c` → `CANARY`; las dos íntegras.
+- **Lo que lee el motor:** llave `all`, prompts `canary`, cabeza seq 9 con firma verificada, canario = `5c6acd6c`, resto
+  = Legacy, deriva `[]`, sello `applied`. La oferta de prompts a la canaria (#991) es `5c6acd6c` con el paquete
+  **`863bc1f6`**, el mismo que servía `d11d7485` (contenido idéntico, como se pretendía).
+- **Operación:** techo encendido, freno suelto, modo Canarios; plaza 1 = #991, fijada, sin suspender.
+- **Evidencia del canario de `5c6acd6c`:** `since` = **2026-12-02T13:07:36Z** (inicio de las 24 h); 0 h, 0 turnos,
+  0 frenos, acta salida 0 y total 0, deriva `[]`, firma correcta; falla solo en `hours` y `turns`.
+- **Salud:** ningún trabajo fallido desde la publicación; ningún ERROR nuevo en `laravel.log` (el único del día sigue
+  siendo el de la sonda de las 04:29:54, §4 bis).
+- **Promover:** no antes del **03-12-2026 a las 13:07:36 UTC (08:07 Bogotá)**, dentro de la ventana, con al menos 3 turnos
+  sellados con `5c6acd6c`, cero frenos, acta limpia, sin deriva y firma correcta; la promueve una persona con
+  `ultron.publish` distinta de quien la creó (#27).
+
+## 4 quater. Primeras pruebas reales con `5c6acd6c` (#991, 13:15–13:17 UTC)
+
+El propietario envió tres preguntas nuevas seguidas. Verificado por el lead en solo lectura a las 13:30–13:32 UTC
+(`preparacion-general/studio/sonda-pruebas-c98.php` y `sonda-turno3-c98.php`; salidas `7-pruebas-c98.txt` y
+`8-turno3-c98.txt`).
+
+| Turno | Pregunta | Texto enviado | Revisor | Comprobación del servidor |
+|---|---|---|---|---|
+| 1 (13:15:27 → 13:15:47) | «Hola, estoy empezando a entrenar. ¿Qué plan me recomendarías?» | del modelo (`beginner_fear`) | pass 0,9, intento 1 | 1 borrador, sin reescrituras |
+| 2 (13:16:24 → 13:16:48) | «¿Qué horarios tienen los domingos?» | del modelo (`schedule_question`) | pass 0,95, intento 2 | 1 reescritura pedida por longitud (`length_over_cap`) y corregida |
+| 3 (13:17:19 → 13:17:39) | «¿Cómo puedo inscribirme si es mi primera vez en Iron Body?» | **respaldo del servidor: la ficha** (`general_info`) | pass 0,95, intento 3 | 2 reescrituras por longitud; el tercer borrador (207 caracteres de texto, 237 con el bloque de enlaces de la app) superó el tope de 200 → `policy_length_exceeded` → reemplazado |
+
+- **Los tres:** sello `applied` de `5c6acd6c` (seq 9, parte canario); prompts ofrecidos y observados `863bc1f6`, flujo S3;
+  `SendUltronEventToN8n` solo en `worker-agent.log` (20–24 s cada uno; 0 líneas en los demás workers); eventos `sent` en
+  el primer intento; trato de usted; ningún trabajo fallido ni ERROR nuevo. Las filas `inbound_skipped` son del cerebro
+  legado (`auto_analyze_disabled`), no un bloqueo.
+- **Horario del domingo:** correcto. Fuente oficial (ítem activo #20 de la base de conocimiento, categoría `schedule`):
+  «Domingos de 8:00 a. m. a 2:00 p. m.», ventana `domingo 08:00–14:00`.
+- **Turno 3, causa:** el borrador del modelo explicaba bien la inscripción (app, cuenta, contrato digital, pago) y pedía
+  enviar los enlaces de la app, pero no cupo en 200 caracteres en tres intentos. El respaldo de IM-OC-1 (b) solo da el
+  proceso documentado si el resolutor clasifica `HOW_TO_START`, y su patrón (`ReferenceResolver::COMO_EMPIEZO`) reconoce
+  «cómo me inscribo», «cómo hago», «cómo empiezo»… pero **no «cómo puedo inscribirme»** (`reference_resolution = none`
+  en el turno): salió la ficha. **No es una regresión:** esos ficheros no cambian desde el cierre de IM-OC-1 (38ac140d) y
+  su respaldo nunca se ejercitó en real (acta de IM-OC-1, línea 34). Es un hueco de cobertura que aflora al combinarse
+  con el tope de 200.
+- **Evidencia del canario:** 3 turnos, 3 sellados, 3 `applied`; 0 frenos; acta salida 0 y total 0; 0 recuperaciones;
+  deriva `[]`; firma correcta; falla solo en `hours`. **Las 24 h siguen desde 2026-12-02T13:07:36Z.**
+
+## 4 quinquies. G-1: suscripción de los ecos y primer eco real (02-12-2026, 13:44 UTC)
+
+El propietario suscribió `smb_message_echoes` v27.0 en la app de Meta …9342 a las 13:44 UTC (08:44 Bogotá). Verificado por
+el lead en solo lectura a las 13:47–13:49 UTC (`preparacion-general/g1/`: `sonda-suscripcion-ecos-2.php`,
+`sonda-eco-999.php`, `sonda-numero-canal.php` y sus salidas; GET a Graph con las credenciales del servidor, sin
+imprimirlas, y la base en transacción READ ONLY).
+
+- **Suscripción:** `GET /…9342/subscriptions` → objeto `whatsapp_business_account`, activo, callback
+  `api.ironbodyneiva.cloud/api/webhooks/meta`, campos de siempre en v25.0 y **`smb_message_echoes@v27.0`**.
+  `GET /…7733/subscribed_apps` → la app …9342 recibe los eventos de la WABA (sin `override_callback_uri`).
+- **Primer eco real:** evento #11534 a las 13:44:30 UTC, `smb_message_echoes`, un texto de 141 caracteres (no es la
+  muestra del panel de Meta) enviado desde la app con el número del canal (integración #1: WABA …7733,
+  `phone_number_id` …7717, número …5483) a un contacto terminado en …4076. Guardado como saliente humano #9562
+  (`origin: business_app`, estado `sent`); `meta.echo.saved` en `channel-2026-12-02.log`; 0 `meta_message_id`
+  duplicados; 0 trabajos fallidos; ningún ERROR nuevo.
+- **Efecto por diseño:** el contacto no existía en el CRM, así que el eco creó el lead #983 y la conversación #999
+  (`resolveLead` + `ensureConversation`, como un entrante). Desde ahora, cada contacto nuevo al que se escriba desde la
+  app aparece en el CRM.
+- **Estado de atención de #999:** intervención humana dentro de la cortesía (1440 min) → excluida de ULTRON hasta el
+  03-12 a las 13:44 UTC; sin plaza canaria.
+- **Canaria intacta:** 0 salientes humanos en #991 desde la publicación; sin cortesía activa allí.
+- **Lo que este eco NO demuestra:** que ULTRON se abstenga. En Canarios no atiende a #999 en ningún caso. Falta la prueba
+  de la abstención (`human_replied` del turno en vuelo y `recent_human_intervention` de la admisión) con un contacto
+  controlado y, de extremo a extremo, una conversación donde ULTRON sí respondería.
+
+## 4 sexies. Plan de cierre de G-1 y bloqueos del General (02-12-2026, 13:55 UTC)
+
+Plan del propietario: hoy, G-1 con un contacto controlado distinto de la #991; la #991 intacta hasta las 24 h; mañana,
+después de promover, la abstención real en la #991 todavía en Canarios; con G-1 aceptado, la lista previa 11/11 y la
+petición del General a dos personas. Revisado contra el código de `main` y en solo lectura
+(`preparacion-general/diag-bloqueos-general.php` y su salida).
+
+- **Validez del plan (código):** la admisión de una conversación con plaza pasa por `UltronScope::slotExclusion()`, que
+  niega el turno con `recent_human_intervention` si hay un saliente humano en los últimos 1440 min (`UltronScope.php:404-418`);
+  el emisor entonces no crea evento y solo anota `ultron.event.skipped` (`UltronEventEmitter.php:69-71`, `:124-134`); el
+  vigía solo mira eventos sin desenlace (`SilentTurns.php:58-76`), así que la abstención no produce turnos mudos, ni
+  suspensión de la plaza, ni freno. La prueba de hoy demuestra recepción y, sobre filas reales, `human_replied`
+  (`UltronDecideService::ineligibleReason`) y `recent_human_intervention`; la de mañana, la abstención real.
+- **Ajustes:** Canarios, capacidad 1, asignación automática apagada, cortesía 1440 min, presupuesto 30/200: un contacto
+  controlado fuera de la #991 no entra en ULTRON (`not_canary_conversation`).
+- **Lista previa:** 10/11; solo falta `published_version` (se cumple al promover).
+- **Llave `ultron.mode_general` (pedir y aprobar el General):** #2 Admin, #27 Desarrolladores, #31 Fredy y #39
+  OscarPajoy, los cuatro Super Admin. La administradora (#26) no la tiene.
+- **Seguridad administrativa:**
+  - La cuenta **#2 «Admin»** es la del bloque «Credenciales de prueba» del login: **Super Admin activo** con
+    `mode_general`, `brake_release`, `publish`, `rollback` y `approve`; último acceso 2026-09-30. No se comprobó si su
+    contraseña sigue siendo la que enseña el login. La #1 (la otra cuenta del bloque) existe y está inactiva.
+  - El rol «Administrativo» recibe por filas de `role_permissions` 26 llaves de ULTRON y de la automatización (entre
+    ellas `publish`, `rollback`, `voice_publish`, `lab_run`, `strategies_publish`); hoy solo una cuenta activa (#26).
+  - `TRAINER_OTP_DEV_BYPASS=true` sigue en producción (acceso de entrenadores sin segundo factor, visto el 10-10).
+
 ## 5. Pendiente
 
 - **Hecho después (04:00–04:47 UTC):** clave antigua revocada (401) y copia borrada; presupuesto 30/200 y umbrales
   1/5/3/3/5 guardados; las tres declaraciones registradas (lista previa 10/11); versión `5c6acd6c` creada, aprobada y con el
   laboratorio aprobado (§4 bis).
-- **Propietario:** desde las 07:00 Bogotá, revertir `d11d7485` y publicar `5c6acd6c` (una persona con permiso de publicar
-  distinta de #27); 24 h de canario limpio con al menos 3 preguntas nuevas a la #991; promover a partir de las 24 h.
+- **Hecho (13:06–13:07 UTC):** `d11d7485` revertida y `5c6acd6c` publicada en canario por #26 (§4 ter).
+- **Propietario:** 24 h de canario limpio con al menos 3 preguntas nuevas a la #991 (sin contestar desde la app WhatsApp
+  Business en esa conversación); promover desde el 03-12 a las 08:07 Bogotá.
 - **Cliente (Meta):** suscribir `smb_message_echoes`; después, un eco real comprobado.
 - **Activación:** con la lista previa en verde, aprobación de dos personas (runbook §3).

@@ -1,0 +1,16 @@
+0. expectativa-llamadas · copia previa: /root/env-pre-voice-expectativa-llamadas-20261203-163223 (600, root) · fichero www-data:www-data 600 · programador 55 3 5 · workers 14 0 · constante abierta
+   ULTRON_STUDIO_MONITOR_EXPECT sustituida
+1. claves escritas (sin valores): ULTRON_STUDIO_MONITOR_EXPECT · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): expect: "twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED" → "twilio:connected_otp_only,twilio_voice:connected_voice,elevenlabs:ELEVENLABS_VERIFIED"
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 1 clave(s) de la orden
+4. programador (total · del Studio · de voz): 55 3 5 → 55 3 5 (esperado 55 3 5)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3330 → 3330
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=4 cadena=canary:ok,rest:none freno=suelto cupos=1/0/2000000 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-expectativa-llamadas-20261203-163223 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+MANDO expectativa-llamadas APLICADO (copia previa: /root/env-pre-voice-expectativa-llamadas-20261203-163223)
+codigo=0

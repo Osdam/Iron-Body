@@ -1,0 +1,22 @@
+fix(voz): la saliente al registro canario va sin detección de contestador (Enmienda 23 del H8)
+
+En la llamada canaria del 03-12-2026 se contestó y no hubo audio: la detección de contestador
+de Twilio dio unknown, Insights marcó silencio y el teléfono cortó a los 10 s. Con la
+detección síncrona Twilio retiene la llamada hasta tener el veredicto; es la sospecha
+principal, no una causa demostrada.
+
+- OutboundCallRequest: campo canaryRegistry, false por defecto.
+- PlaceOutboundVoiceCall: lo pone con el origen sellado (target_source = canary_registry),
+  el mismo que decide de dónde se descifra el número.
+- ElevenLabsCallStarter::requestBody(): con el registro canario omite
+  telephony_call_config.twilio_machine_detection; el resto del cuerpo, y el de cualquier
+  otro destino, no cambian.
+- ElevenLabsCallStarterTest y PlaceOutboundVoiceCallRecheckTest: una prueba nueva en cada
+  uno; sobre 22f655d5 fallan las dos.
+
+Revisión independiente (seguridad): APTO CON OBSERVACIONES, sin bloqueantes. No llama ni
+suelta frenos: la prueba real es AUT-VOZ-3D (04-12-2026). Autorizado por el propietario el
+03-12-2026 (Enmienda 23 del contrato H8).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01X8FX3k99KGLKfgiKShUNUF

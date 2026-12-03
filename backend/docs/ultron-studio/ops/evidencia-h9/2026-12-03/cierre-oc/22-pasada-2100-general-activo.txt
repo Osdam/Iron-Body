@@ -1,0 +1,19 @@
+== pasada de las 21:00 con el General activo · 21:01:47 UTC
+  2026-12-03 21:00:10 Running ['artisan' ultron-studio:monitor]  427.89ms DONE
+errores desde 2026-12-03 19:44:00 UTC: total 0 · del monitor (firma exacta) 0 · otros 0
+  #9 ["voice","voice_brake","high","open",1,"2026-12-03 17:20:06"]
+  #11 ["ultron_studio","publication_drift","high","resolved",8,"2026-12-03 19:30:07"]
+  #12 ["voice","voice_brake","high","resolved",1,"2026-12-03 17:11:52"]
+  altos_o_criticos_abiertos=[9]
+ITEM brake_released                 ok       | El freno de ULTRON está suelto | El freno está suelto.
+ITEM no_orphans                     ok       | El vigía no ve turnos mudos en su ventana | Ningún turno sin desenlace en las últimas 6 horas.
+ITEM published_version              ok       | Hay una versión PUBLISHED verificada para el resto y el compilador coincide | PUBLISHED «c9.8 · republicada tras el simulacro AU-5» en la entrada 10, compilador 9.
+ITEM catalog_benefits               ok       | El catálogo da beneficios en todos los planes vendibles | 12 planes vendibles con beneficios legibles.
+ITEM budgets_configured             ok       | Presupuesto de turnos por hora y por día configurado | 30 turnos por hora y 200 por día.
+ITEM descent_thresholds_configured  ok       | Umbrales de bajada automática configurados | Los cinco umbrales están fijados.
+ITEM security_declarations          ok       | Clave de OpenAI rotada e IRON GUARD revisado (declarados) | Declarados los dos hechos.
+ITEM forbidden_phrases_evaluated    ok       | Frases prohibidas evaluadas en los canarios (declarado) | Declarado.
+ITEM no_serious_incidents           ok       | Ningún incidente grave abierto en IRON GUARD que afecte al agente de texto | Sin incidentes altos o críticos abiertos que afecten al agente de texto. Aparte: #9, del freno de la voz por coste, que sigue echado; no afecta al agente de texto.
+ITEM human_rules_active             ok       | Las reglas de atención humana están activas | Exclusiones fijas (relevo, persona asignada, revisión) y ventana de cortesía de 1440 min.
+ITEM operations_code                ok       | El vigía y la guarda automática están en marcha | Última pasada del vigía y de la guarda hace menos de 15 min.
+READY=true hash8=f6a31b7d

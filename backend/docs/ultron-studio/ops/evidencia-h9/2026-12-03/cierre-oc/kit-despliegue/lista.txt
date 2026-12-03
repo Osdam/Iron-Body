@@ -1,0 +1,14 @@
+backend/app/Console/Commands/UltronStudio/MonitorCommand.php
+backend/app/Jobs/Voice/PlaceOutboundVoiceCall.php
+backend/app/Services/Voice/Dto/OutboundCallRequest.php
+backend/app/Services/Voice/ElevenLabs/ElevenLabsCallStarter.php
+backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+backend/docs/ultron-studio/ULTRON_STUDIO_H8_CONTRACT.md
+backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+backend/docs/ultron-studio/plans/informes-h8/voz-amd-canario-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h8/voz-amd-canario-1-manifiesto-autorizado.json
+backend/docs/ultron-studio/plans/informes-h9/monitor-deriva-general-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h9/monitor-deriva-general-1-manifiesto-autorizado.json
+backend/tests/Feature/Telephony/PlaceOutboundVoiceCallRecheckTest.php
+backend/tests/Feature/UltronStudio/UltronStudioMonitorDriftAndFailuresH7Test.php
+backend/tests/Unit/Voice/ElevenLabsCallStarterTest.php

@@ -1,0 +1,16 @@
+[0] 2026-12-03 19:47:25 UTC · turnos desde 2026-12-03 15:42:25 UTC
+[1] acciones: 12
+    #9423 · 15:55:54 · conv 921 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9424 · 17:29:03 · conv 1028 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9425 · 17:29:16 · conv 1028 · reply · sello sí · 5c6acd6c sí · 863bc1f6 sí · {"studio":{"v":1,"env":"all","seq":10,"part":"rest","entry":"fd3469a7-c70c-4c48-87ec-8455afdea3f9","state":"applied","reason":null,"version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","contentHash":"24b…a766571b9edd5718e26f3
+    #9426 · 17:38:34 · conv 991 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9427 · 17:38:58 · conv 991 · no_reply · sello sí · 5c6acd6c sí · 863bc1f6 no · {"studio":{"v":1,"env":"all","seq":10,"part":"canary","entry":"fd3469a7-c70c-4c48-87ec-8455afdea3f9","state":"applied","reason":null,"version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","contentHash":"24b…a766571b9edd5718e26
+    #9428 · 17:44:55 · conv 796 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9429 · 18:02:27 · conv 796 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9430 · 18:45:50 · conv 655 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9431 · 18:50:46 · conv 655 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9432 · 19:03:03 · conv 1031 · unsupported_message · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9433 · 19:03:17 · conv 1031 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+    #9434 · 19:03:55 · conv 1031 · inbound_skipped · sello NO · 5c6acd6c no · 863bc1f6 no · {"studio":null,"studio_prompts":null}
+[2] con sello: 2 de 12 · con versión 5c6acd6c y paquete 863bc1f6: 1
+FIN (solo lectura)

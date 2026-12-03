@@ -1,0 +1,15 @@
+[0] 2026-12-02 13:47:34 UTC
+[1] app …9342 · GET subscriptions → HTTP 200
+    objeto whatsapp_business_account · activo true · callback api.ironbodyneiva.cloud/api/webhooks/meta
+    campos: account_alerts@v25.0, account_review_update@v25.0, account_update@v25.0, calls@v25.0, message_template_quality_update@v25.0, message_template_status_update@v25.0, messages@v25.0, phone_number_name_update@v25.0, phone_number_quality_update@v25.0, security@v25.0, smb_message_echoes@v27.0
+    → smb_message_echoes: SUSCRITO (smb_message_echoes@v27.0)
+[2] WABA …7733 · GET subscribed_apps → HTTP 200
+    app …9342 (= la del Embedded Signup) · override_callback_uri false
+[3] eventos crudos con smb_message_echoes desde la suscripción (13:44 UTC): 1
+    evento #11534 · 13:44:30 UTC · ecos 1 · tipos text
+[4] salientes humanos desde los ecos (origin business_app): 1 en 1 conversaciones · por tipo {"text":1} · meta_message_id duplicados: 0
+    msg #9562 · conversación #999 · 2026-12-02 13:44:30 UTC · estado sent
+[5] channel-2026-12-02.log: {"saved":1}
+[6] canaria #991: salientes humanos desde la publicación: 0 · intervención humana en la cortesía (1440 min): false
+[7] ERROR de hoy en laravel.log: 1 (últimos: 04:29:54) · trabajos fallidos desde la suscripción: 0
+FIN (solo lectura)

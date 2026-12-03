@@ -1,0 +1,17 @@
+docs(voz): Enmienda 23 del contrato H8, la saliente al registro canario sin detección de contestador
+
+Registro de la opción B de Sofía Voice (4404abcd sobre 22f655d5, junto con A4-28), por
+decisión expresa del propietario del 03-12-2026. El número 22 no se usa: los protocolos
+AUT-VOZ-3B, 3C y 3D citan «E22-8» y «E22-11» con otro sentido.
+
+- ULTRON_STUDIO_H8_CONTRACT.md: Enmienda 23 (E23-1 a E23-6): qué pasó en la llamada canaria
+  del 03-12, qué cambia en la petición (D8-12 y [P-10] en el canario; E1-8 solo en la
+  petición), el efecto que se acepta y su coste acotado, lo que no cambia, pruebas y
+  revisión, y despliegue, verificación y vuelta atrás.
+- plans/informes-h8: manifiesto autorizado (literales completos) y sello de sumas.
+
+Por orden del propietario no se llama ni se sueltan frenos por esta enmienda: la prueba real
+es AUT-VOZ-3D (04-12-2026).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01X8FX3k99KGLKfgiKShUNUF

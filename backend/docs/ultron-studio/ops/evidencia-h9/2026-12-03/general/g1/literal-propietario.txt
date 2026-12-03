@@ -1,0 +1,4 @@
+Literal del propietario (03-12-2026, ≈14:25 UTC, conversación con el lead):
+Confirmo que ya realicé la prueba G-1 y funciona: después de la intervención humana, ULTRON se abstuvo de responder.
+Registra G-1 como cerrado con mi validación funcional, deja constancia en el checkpoint y conserva la evidencia técnica disponible. La comprobación funcional la realicé yo.
+Continúa desde este punto, sin repetir la prueba ni reiniciar la espera de 24 horas. Indícame el siguiente cambio concreto de permisos necesario para que #26 pueda aprobar la activación de General.

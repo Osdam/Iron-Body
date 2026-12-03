@@ -1,0 +1,6 @@
+[0] 2026-12-02 15:11:23 UTC
+[1] scope canary · activado [null,null,null]
+[2] presupuestos [30,200]
+[3] umbrales (claves) ["max_silent_turns_per_hour","max_blocked_sends_per_hour","max_delivery_errors_per_hour","max_generation_errors_per_hour","max_handoffs_per_hour"] · declaraciones (claves) ["iron_guard_reviewed","forbidden_phrases_evaluated","openai_key_rotated"]
+[4] huella bc76ae3b537f5a55
+FIN (solo lectura)

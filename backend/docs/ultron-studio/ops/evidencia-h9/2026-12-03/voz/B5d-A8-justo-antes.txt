@@ -1,0 +1,8 @@
+[0] 2026-12-03 16:36:23 UTC
+[1] números importados: HTTP 200 · 1
+  #1 · termina en 5483 · proveedor twilio · entrantes false · salientes true · agente asignado false · id phnum_7001m8…
+[2] secretos: HTTP 200 · 3 · ¿más páginas? null
+  #1 · tipo stored · nombre «twilio_token_account_AC9…» · lo usan: {"tools":0,"agents":0,"phone_numbers":1,"mcp_servers":0,"others":0}
+  #2 · tipo stored · nombre «ironbody-voz-herramienta…» · lo usan: {"tools":14,"agents":0,"phone_numbers":0,"mcp_servers":0,"others":0}
+  #3 · tipo stored · nombre «ironbody-voz-iniciacion…» · lo usan: {"tools":0,"agents":6,"phone_numbers":0,"mcp_servers":0,"others":0}
+FIN (solo lectura, solo GET)

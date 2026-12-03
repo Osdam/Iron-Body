@@ -1,0 +1,12 @@
+[0] 2026-12-03 19:44:46 UTC
+[A] ElevenLabsCallStarter.php: sha256 a32c10b0dcfc72b1 · OutboundCallRequest.php: sha256 05a2766e85c3739b
+[B] registro canario: lleva detección de contestador = false (esperado false)
+[B] otro destino:     lleva detección de contestador = true (esperado true) · valor {"mode":"enable","actions":[{"action":"hang_up","answered_by":["fax","machine_start"]}]}
+[B] el resto del cuerpo es idéntico en los dos: true
+[B] VEREDICTO: ENMIENDA 23 SERVIDA
+[C] voice.limits.per_call_max_seconds = 300 (esperado ≥ 300) · salientes false · cupo diario 0
+[F] freno de voz echado: true
+[F] cost_cap         abierto 2026-12-03T17:20:06+00:00 · suelto false
+[F] guard_violation  abierto 2026-12-03T17:11:52+00:00 · suelto false
+[F] cost_cap         abierto 2026-11-24T18:10:06+00:00 · suelto true 2026-12-03T16:20:24+00:00
+FIN (solo lectura, sin red)

@@ -1,0 +1,75 @@
+[0] 2026-12-03 15:00:32 UTC
+[1] #26 · últimos cambios de contraseña por Usuarios (cualquier fecha): 
+    2026-12-02 13:04:03 UTC · la cambió #27 (Super Admin) · modo custom · sesiones cerradas 1
+    orden admin:password (sesiones revocadas con password_rotated): 0 · última - · admins.updated_at 2026-12-03 14:11:32
+    auditoría de Usuarios sobre #26 hoy: []
+[1] #27 · últimos cambios de contraseña por Usuarios (cualquier fecha): 
+    2026-10-17 05:04:07 UTC · la cambió #27 (Super Admin) · modo custom · sesiones cerradas null
+    2026-09-30 13:49:35 UTC · la cambió #27 (Super Admin) · modo custom · sesiones cerradas null
+    orden admin:password (sesiones revocadas con password_rotated): 0 · última - · admins.updated_at 2026-12-03 14:38:20
+    auditoría de Usuarios sobre #27 hoy: []
+[2] filas del rol Administrativo actualizadas hoy: 14
+    14:45:49 · ultron.publish                     concedida · por #27
+    14:45:54 · ultron.rollback                    concedida · por #27
+    14:49:59 · ultron.operations_view             concedida · por #27
+    14:50:11 · ultron.brake_release               concedida · por #27
+    14:50:37 · telephony.view                     concedida · por #27
+    14:50:40 · telephony.call_place               concedida · por #27
+    14:50:42 · telephony.contacts_manage          concedida · por #27
+    14:50:49 · commercial_automation.stop         concedida · por #27
+    14:50:53 · commercial_automation.release      concedida · por #27
+    14:54:49 · ultron.mode_general                concedida · por #27
+    14:54:59 · commercial_automation.view         concedida · por #27
+    14:55:15 · commercial_automation.timeline_view concedida · por #27
+    14:55:19 · commercial_automation.simulate_real concedida · por #27
+    14:55:24 · commercial_automation.assisted_work concedida · por #27
+    auditoría Roles/permiso de hoy: 48 cambios
+    14:44:43 · por #27 · null · {"role":"Administrativo","permission":"ultron.edit_draft","granted":false}
+    14:44:45 · por #27 · null · {"role":"Administrativo","permission":"ultron.manage_rules","granted":false}
+    14:44:50 · por #27 · null · {"role":"Administrativo","permission":"ultron.lab_manage","granted":false}
+    14:44:51 · por #27 · null · {"role":"Administrativo","permission":"ultron.approve","granted":false}
+    14:44:53 · por #27 · null · {"role":"Administrativo","permission":"ultron.lab_run","granted":false}
+    14:44:55 · por #27 · null · {"role":"Administrativo","permission":"ultron.rollback","granted":false}
+    14:44:56 · por #27 · null · {"role":"Administrativo","permission":"ultron.integrations_manage","granted":false}
+    14:44:57 · por #27 · null · {"role":"Administrativo","permission":"ultron.campaigns_manage","granted":false}
+    14:44:58 · por #27 · null · {"role":"Administrativo","permission":"ultron.canary_manage","granted":false}
+    14:44:59 · por #27 · null · {"role":"Administrativo","permission":"ultron.voice_manage","granted":false}
+    14:45:00 · por #27 · null · {"role":"Administrativo","permission":"ultron.canary_authorize","granted":false}
+    14:45:02 · por #27 · null · {"role":"Administrativo","permission":"ultron.publish","granted":false}
+    14:45:05 · por #27 · null · {"role":"Administrativo","permission":"ultron.voice_lab_run","granted":false}
+    14:45:07 · por #27 · null · {"role":"Administrativo","permission":"ultron.strategies_edit","granted":false}
+    14:45:08 · por #27 · null · {"role":"Administrativo","permission":"ultron.strategies_edit","granted":true}
+    14:45:10 · por #27 · null · {"role":"Administrativo","permission":"ultron.strategies_edit","granted":false}
+    14:45:11 · por #27 · null · {"role":"Administrativo","permission":"ultron.voice_publish","granted":false}
+    14:45:13 · por #27 · null · {"role":"Administrativo","permission":"ultron.strategies_rollback","granted":false}
+    14:45:14 · por #27 · null · {"role":"Administrativo","permission":"ultron.meta_templates_submit","granted":false}
+    14:45:15 · por #27 · null · {"role":"Administrativo","permission":"ultron.strategies_publish","granted":false}
+    14:45:16 · por #27 · null · {"role":"Administrativo","permission":"ultron.person_bindings_manage","granted":false}
+    14:45:18 · por #27 · null · {"role":"Administrativo","permission":"telephony.view","granted":false}
+    14:45:19 · por #27 · null · {"role":"Administrativo","permission":"ultron.canary_authorize","granted":true}
+    14:45:21 · por #27 · null · {"role":"Administrativo","permission":"ultron.canary_authorize","granted":false}
+    14:45:23 · por #27 · null · {"role":"Administrativo","permission":"telephony.call_place","granted":false}
+    14:45:26 · por #27 · null · {"role":"Administrativo","permission":"telephony.contacts_manage","granted":false}
+    14:45:28 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.view","granted":false}
+    14:45:29 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.simulate_real","granted":false}
+    14:45:30 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.assisted_work","granted":false}
+    14:45:31 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.timeline_view","granted":false}
+    14:45:33 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.release","granted":false}
+    14:45:37 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.stop","granted":false}
+    14:45:49 · por #27 · null · {"role":"Administrativo","permission":"ultron.publish","granted":true}
+    14:45:54 · por #27 · null · {"role":"Administrativo","permission":"ultron.rollback","granted":true}
+    14:49:59 · por #27 · null · {"role":"Administrativo","permission":"ultron.operations_view","granted":true}
+    14:50:11 · por #27 · null · {"role":"Administrativo","permission":"ultron.brake_release","granted":true}
+    14:50:37 · por #27 · null · {"role":"Administrativo","permission":"telephony.view","granted":true}
+    14:50:40 · por #27 · null · {"role":"Administrativo","permission":"telephony.call_place","granted":true}
+    14:50:42 · por #27 · null · {"role":"Administrativo","permission":"telephony.contacts_manage","granted":true}
+    14:50:49 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.stop","granted":true}
+    14:50:53 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.release","granted":true}
+    14:54:49 · por #27 · null · {"role":"Administrativo","permission":"ultron.mode_general","granted":true}
+    14:54:59 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.view","granted":true}
+    14:55:04 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.timeline_view","granted":true}
+    14:55:09 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.timeline_view","granted":false}
+    14:55:15 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.timeline_view","granted":true}
+    14:55:19 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.simulate_real","granted":true}
+    14:55:24 · por #27 · null · {"role":"Administrativo","permission":"commercial_automation.assisted_work","granted":true}
+FIN (solo lectura)

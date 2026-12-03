@@ -1,0 +1,8 @@
+backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+backend/app/Services/Marketing/Ultron/UltronCommitService.php
+backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+backend/docs/ultron-studio/plans/informes-h9/im-oc-1-inscripcion-1-enmienda.sha256
+backend/docs/ultron-studio/plans/informes-h9/im-oc-1-inscripcion-1-manifiesto-autorizado.json
+backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php
+backend/tests/Unit/Marketing/Ultron/ReferenceResolverPideEmpezarTest.php

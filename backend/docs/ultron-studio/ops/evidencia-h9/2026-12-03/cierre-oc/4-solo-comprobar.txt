@@ -1,0 +1,38 @@
+[1] LOCAL · 19:43:17 UTC · P = 22f655d (lo que sirve producción) · N = b00d21d (main con el monitor A4-28 y la voz E23)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (14 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app cambian exactamente los ficheros de esperados-app.txt
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: 22f655d5bba80e422f612a7d14419a222e4fd587
+   origin/main remoto: b00d21d1b8e7164a2ec68963783dec0b9f2d564d
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   workers agent RUNNING: 4
+   caché de rutas: 2f9d5bd845a8c88b508f43ab0f4642129c7dd98a4421aa4c27fa4dfcff3728c1
+   en disco: 1ed0541f5ebf0022a52526e251fc8a8e9584c31f backend/app/Console/Commands/UltronStudio/MonitorCommand.php
+   en disco: e4ed4988cc6b000c419fd24b756044d66923d7bc backend/app/Jobs/Voice/PlaceOutboundVoiceCall.php
+   en disco: 889637881d77b1ec76f269873c1d553e036bcdb6 backend/app/Services/Voice/Dto/OutboundCallRequest.php
+   en disco: 90c7a83f5dfbec2816c04f5ac6dd52ed426404d5 backend/app/Services/Voice/ElevenLabs/ElevenLabsCallStarter.php
+   ✓ producción sirve P (22f655d)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ los 4 workers del carril agent (los turnos de ULTRON) en marcha
+   ✓ MonitorCommand.php en disco = el de P (1ed0541f5ebf)
+   ✓ PlaceOutboundVoiceCall.php en disco = el de P (e4ed4988cc6b)
+   ✓ OutboundCallRequest.php en disco = el de P (889637881d77)
+   ✓ ElevenLabsCallStarter.php en disco = el de P (90c7a83f5dfb)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como está (General aprobado y en pausa; una plaza, la #991; automática apagada; 0 frenos)
+   ✓ ningún turno de ULTRON esperando (carriles agent y commercial) y 0 fallidos en la última hora
+   ✓ 0 respuestas 5xx desde 2026-12-03 17:44:19 UTC
+   errores desde 2026-12-03 17:44:19 UTC: total 4 · del monitor (firma exacta) 4 · otros 0
+   horas del monitor: [2026-12-03 18:00:11] [2026-12-03 18:31:28] [2026-12-03 19:00:57] [2026-12-03 19:30:07] 
+   ✓ 0 ERROR desde 2026-12-03 17:44:19 UTC fuera de la firma exacta del monitor (exclusión estrecha aprobada; los del monitor se cuentan aparte)
+   ✓ en ventana: arranque 1943 UTC y fin del plazo de 3 min 1946 UTC
+SOLO COMPROBAR: TODO EN VERDE (no se ha subido ni lanzado nada)

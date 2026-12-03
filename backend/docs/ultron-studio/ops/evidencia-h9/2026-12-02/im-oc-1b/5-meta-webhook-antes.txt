@@ -1,0 +1,33 @@
+[0] 2026-12-02 15:14:09 UTC
+[1] app …9342 · GET subscriptions → HTTP 200
+    objeto whatsapp_business_account · activo true · callback api.ironbodyneiva.cloud/api/webhooks/meta
+    campos: account_alerts@v25.0, account_review_update@v25.0, account_update@v25.0, calls@v25.0, message_template_quality_update@v25.0, message_template_status_update@v25.0, messages@v25.0, phone_number_name_update@v25.0, phone_number_quality_update@v25.0, security@v25.0, smb_message_echoes@v27.0
+    → smb_message_echoes: SUSCRITO (smb_message_echoes@v27.0)
+[2] WABA …7733 · GET subscribed_apps → HTTP 200
+    app …9342 (= la del Embedded Signup) · override_callback_uri false
+[3] eventos crudos con smb_message_echoes desde la suscripción (13:44 UTC): 12
+    evento #11538 · 13:51:45 UTC · ecos 1 · tipos text
+    evento #11539 · 13:52:22 UTC · ecos 1 · tipos text
+    evento #11540 · 13:53:55 UTC · ecos 1 · tipos text
+    evento #11541 · 14:07:14 UTC · ecos 1 · tipos text
+    evento #11542 · 14:07:53 UTC · ecos 1 · tipos text
+    evento #11543 · 14:08:42 UTC · ecos 1 · tipos text
+    evento #11544 · 14:09:33 UTC · ecos 1 · tipos text
+    evento #11545 · 14:15:18 UTC · ecos 1 · tipos text
+    evento #11546 · 15:11:16 UTC · ecos 1 · tipos text
+    evento #11547 · 15:12:53 UTC · ecos 1 · tipos text
+[4] salientes humanos desde los ecos (origin business_app): 12 en 11 conversaciones · por tipo {"text":12} · meta_message_id duplicados: 0
+    msg #9562 · conversación #999 · 2026-12-02 13:44:30 UTC · estado sent
+    msg #9565 · conversación #756 · 2026-12-02 13:49:57 UTC · estado sent
+    msg #9566 · conversación #902 · 2026-12-02 13:51:45 UTC · estado sent
+    msg #9567 · conversación #1000 · 2026-12-02 13:52:22 UTC · estado sent
+    msg #9568 · conversación #1001 · 2026-12-02 13:53:55 UTC · estado sent
+    msg #9569 · conversación #1002 · 2026-12-02 14:07:14 UTC · estado sent
+    msg #9570 · conversación #1003 · 2026-12-02 14:07:53 UTC · estado sent
+    msg #9571 · conversación #1004 · 2026-12-02 14:08:42 UTC · estado sent
+    msg #9572 · conversación #1005 · 2026-12-02 14:09:33 UTC · estado sent
+    msg #9573 · conversación #756 · 2026-12-02 14:15:18 UTC · estado sent
+[5] channel-2026-12-02.log: {"saved":12}
+[6] canaria #991: salientes humanos desde la publicación: 0 · intervención humana en la cortesía (1440 min): false
+[7] ERROR de hoy en laravel.log: 1 (últimos: 04:29:54) · trabajos fallidos desde la suscripción: 0
+FIN (solo lectura)

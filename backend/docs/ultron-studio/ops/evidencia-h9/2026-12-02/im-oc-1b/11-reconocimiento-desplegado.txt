@@ -1,0 +1,16 @@
+[0] 2026-12-02 16:35:23 UTC · PHP 8.3.31 · PCRE 10.39 2021-10-29
+[1] firma: esComoEmpezar($inbound, $resolucion, $enLaPolitica)
+    ✓ respaldo sí   política sí   · ¿Cómo puedo inscribirme si es mi primera vez en Iron Body?
+    ✓ respaldo sí   política sí   · ¿Cómo me inscribo?
+    ✓ respaldo sí   política sí   · Quiero registrarme.
+    ✓ respaldo sí   política sí   · Quiero comenzar a entrenar.
+    ✓ respaldo sí   política sí   · ¿Qué necesito para inscribirme?
+    ✓ respaldo no    política no    · ¿Cuánto cuesta inscribirme?
+    ✓ respaldo no    política no    · Quiero empezar, ¿qué horario tienen?
+    ✓ respaldo no    política no    · ¿Cómo puedo pagar?
+    ✓ respaldo no    política no    · ¿Qué planes tienen?
+    ✓ respaldo no    política no    · Quiero cancelar mi inscripción.
+    ✓ respaldo sí   política no    · ¿Cómo me inscribo por WhatsApp?
+[2] casos como en las pruebas: 11 de 11
+[3] avisos de PHP: 0
+FIN (solo lectura)

@@ -1,0 +1,2 @@
+errores desde 2026-12-03 17:44:19 UTC: total 4 · del monitor (firma exacta) 4 · otros 0
+horas del monitor: [2026-12-03 18:00:11] [2026-12-03 18:31:28] [2026-12-03 19:00:57] [2026-12-03 19:30:07] 

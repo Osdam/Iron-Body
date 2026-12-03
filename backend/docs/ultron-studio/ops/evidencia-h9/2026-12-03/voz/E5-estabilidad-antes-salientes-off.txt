@@ -1,0 +1,7 @@
+[0] 2026-12-03 17:15:02 UTC (ventana: últimos 15 min)
+[G] modo general · General true · freno false · pausado false · contadores {"turns":0,"admissions":0,"auto_rejections":0,"releases":0,"handoffs":0,"blocked_sends":0,"generation_errors":0,"delivery_errors":0,"suspensions":0} · admitidos 1 h 0/30 · salientes de ULTRON 0 []
+[W] eventos de Meta 0 por estado [] · fallidos/muertos totales en 15 min 0 · el más viejo sin procesar ninguno · entrantes 0 · salientes por remitente/estado []
+[Q] colas pendientes [] · fallidos en 15 min [] · ERROR/CRITICAL en 15 min 1
+FIN (solo lectura)
+[S] workers: 14 RUNNING de 14 · BACKOFF/FATAL: 0 · arranque más reciente hace uptime 0:42:37
+[S] API /up 200 · /api/health 200

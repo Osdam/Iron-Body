@@ -1,0 +1,69 @@
+[1] LOCAL · 16:34:04 UTC · P = fb653e4 (lo que sirve producción) · N = 22f655d (main con IM-OC-1 (b) y la enmienda A4-27)
+   ✓ origin/main = N (subido)
+   ✓ N desciende de P (avance rápido)
+   ✓ lista.txt = git diff P..N (8 ficheros)
+   ✓ el diff no toca database, routes, config, bootstrap ni composer
+   ✓ de backend/app cambian exactamente los ficheros de esperados-app.txt
+   ✓ hotfix-backend.sh de N: cc00d2df103f41d4…
+[2] EL SERVIDOR, ANTES (solo lectura; git ls-remote, sin fetch)
+   sirve: fb653e440724bd69eb2d58e9bcc692d34d58460e
+   origin/main remoto: 22f655d5bba80e422f612a7d14419a222e4fd587
+   cambios con seguimiento: 0
+   tmux: 0
+   workers RUNNING: 14 de 14
+   workers agent RUNNING: 4
+   caché de rutas: 2f9d5bd845a8c88b508f43ab0f4642129c7dd98a4421aa4c27fa4dfcff3728c1
+   en disco: 142b34e5933bc430c268b542d1be9991760b16aa backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+   en disco: b3e7e43400376b4f541b662cc4c5109961c13d88 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   ✓ producción sirve P (fb653e4)
+   ✓ el servidor ve origin/main = N
+   ✓ árbol del servidor limpio
+   ✓ ninguna sesión de tmux
+   ✓ 14 de 14 workers
+   ✓ los 4 workers del carril agent (los turnos de ULTRON) en marcha
+   ✓ ReferenceResolver.php en disco = el de P (142b34e5933b)
+   ✓ UltronCommitService.php en disco = el de P (b3e7e4340037)
+   ✓ voz: 0 llamadas vivas, cola voice vacía y freno ECHADO (queue:restart reinicia también el worker de la voz)
+   ✓ oc-posterior.php en verde: el Centro de Operaciones sigue como se aceptó (una plaza, la #991; General y automática apagados; 0 frenos)
+   ✓ ningún turno de ULTRON esperando (carriles agent y commercial) y 0 fallidos en la última hora
+   ✓ 0 errores y 0 respuestas 5xx desde 2026-12-02 13:07:36 UTC
+   ✓ en ventana: arranque 1634 UTC y fin del plazo de 3 min 1637 UTC
+[3] SUBIDA Y LANZAMIENTO · 16:34:19 UTC
+   ✓ lista.txt: ba676843dcf14f07… igual en local y en el servidor
+   ✓ hotfix-backend.sh: cc00d2df103f41d4… igual en local y en el servidor
+   ✓ lanzar.sh: 732ca357b7db15be… igual en local y en el servidor
+   ✓ en ventana: arranque 1634 UTC y fin del plazo 1637 UTC
+   · desde ahora y hasta que termine: NO escribir a la #991 ni soltar el freno de voz
+0. producción fb653e4 limpia · origin/main 22f655d · 4 commit(s) · ficheros: backend/app/Services/Marketing/Ultron/ReferenceResolver.php backend/app/Services/Marketing/Ultron/UltronCommitService.php backend/docs/ultr
+   constante de llamadas (VoiceCallPolicy): abierta, sin cambios (el fichero no cambia)
+   constante de envíos (OutreachSendGate): cerrada → cerrada
+1. código: HEAD=22f655d
+   root 644 backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+   root 644 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H5_CONTRACT.md
+   root 644 backend/docs/ultron-studio/ULTRON_STUDIO_H9_CONTRACT.md
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-inscripcion-1-enmienda.sha256
+   root 644 backend/docs/ultron-studio/plans/informes-h9/im-oc-1-inscripcion-1-manifiesto-autorizado.json
+   root 644 backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php
+   root 644 backend/tests/Unit/Marketing/Ultron/ReferenceResolverPideEmpezarTest.php
+2. workers RUNNING: 14 → 14 (otros: 0)
+3. admin/voice/status sin token → 401 (esperado 401)
+4. production.ERROR en laravel*.log: 3327 → 3327
+   vuelta atrás: ( cd /var/www/api && umask 022 && git checkout -q --detach fb653e4 ) && cd /var/www/api/backend && sudo -u www-data php artisan queue:restart
+CORRECCIÓN DESPLEGADA SIN DESVÍOS
+CÓDIGO DE SALIDA DE hotfix-backend.sh: 0
+[4] DESPUÉS (solo lectura)
+   sirve: 22f655d5bba80e422f612a7d14419a222e4fd587
+   caché de rutas: 2f9d5bd845a8c88b508f43ab0f4642129c7dd98a4421aa4c27fa4dfcff3728c1
+   workers agent RUNNING: 4
+   en disco: 8a0a6082ebba0e06e0f1616e305f188850dcecd4 backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+   en disco: e0e04b20111090e6c8c35b3bfd269585f1d71245 backend/app/Services/Marketing/Ultron/UltronCommitService.php
+   ✓ producción sirve N
+   ✓ la caché de rutas no cambió (E.1 no la toca; P y N tienen las mismas rutas)
+   ✓ los 4 workers del carril agent en marcha
+   ✓ ReferenceResolver.php en disco = el de N (8a0a6082ebba)
+   ✓ UltronCommitService.php en disco = el de N (e0e04b201110)
+RESULTADO: EN VERDE (solo lectura)
+   ✓ oc-posterior.php en verde con N (el Centro de Operaciones no cambia)
+   ✓ umbrales y declaraciones del General sin cambios (bc76ae3b537f5a55)
+IM-OC-1 (b) DESPLEGADO SIN DESVÍOS · vigilancia a los 5 y 15 minutos y la sonda del canario

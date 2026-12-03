@@ -1,0 +1,21 @@
+== 20:40:20 UTC · GENERAL REANUDADO (T0 de la supervisión)
+[0] 2026-12-03 20:40:19 UTC · General activado: 2026-12-03T15:42:25+00:00 · pausado: no · cuenta desde la REANUDACIÓN 2026-12-03T20:40:04+00:00 · minutos: 0.26133585
+[1] ajustes: scope general · pausado false · operations_version 9 · presupuesto [30,200] · umbrales {"max_silent_turns_per_hour":1,"max_blocked_sends_per_hour":5,"max_delivery_errors_per_hour":3,"max_generation_errors_per_hour":3,"max_handoffs_per_hour":5} · recencia 15 min · cortesía 1440 min
+    modo efectivo general · General activo true · techo true · freno de ULTRON false · freno de la voz echado true
+[2] aprobación 6bebb588 · estado approved · pedida 15:31:48 UTC por #27 (Super Admin · active · mode_general true · operations_view true)
+    decidida 15:42:25 UTC por #39 (Super Admin · active · mode_general true · operations_view true) · personas distintas por cuenta true · caducaba 2026-12-04 15:31
+    sesión de quien pidió (inicio 15:15:28) frente a la de quien aprobó (inicio 15:41:02): MISMO navegador · MISMA red
+[3] 5c6acd6c · PUBLISHED · íntegra true · cabeza seq 10 (promote, firma true) · canario "5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c" · resto "5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c" · deriva [{"param":"governance.canaryOnly","declared":true,"engine":false}] · sello applied · oferta {"modo":"studio","version8":"5c6acd6c","paquete8":"863bc1f6"}
+[4] contadores desde la activación {"turns":0,"admissions":0,"auto_rejections":0,"releases":0,"handoffs":0,"blocked_sends":0,"generation_errors":0,"delivery_errors":0,"suspensions":0}
+    últimos 15 min {"turns":0,"admissions":0,"auto_rejections":0,"releases":0,"handoffs":0,"blocked_sends":0,"generation_errors":0,"delivery_errors":0,"suspensions":0}
+    presupuesto: admitidos en 1 h 0 / 30 · en 24 h 2 / 200
+    guarda (medidas de bajada) {"silent_turns":0,"blocked_sends":0,"delivery_errors":0,"generation_errors":0,"handoffs":0}
+[5] desde la activación: entrantes 0 en 0 conversaciones · salientes de ULTRON 0 en 0 conversaciones · salientes humanos 0 · longitud de ULTRON máx - · media - · estados de envío []
+    sello de los salientes de ULTRON (estado/versión/paquete): [] · conversaciones: []
+[6] G-1: salientes de ULTRON en conversaciones con atención humana en las 1440 min previas: 0
+    entrantes desde la activación en conversaciones con atención humana reciente (ULTRON debe abstenerse): 0
+[7] ERROR/CRITICAL del log desde la activación: 0
+    trabajos fallidos desde la activación: [] · pendientes por cola: []
+[8] frenos de ULTRON: echados desde la activación 0 · abiertos ahora 0 · titulares de brake_engage ["#31","#39","#27","#2"] · de brake_release ["#31","#39","#26","#27","#2"]
+[9] voz (Sofía): freno echado true · llamadas creadas desde la activación 0 · llamadas en las últimas 24 h 1
+FIN (solo lectura)

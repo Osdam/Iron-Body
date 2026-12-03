@@ -1,0 +1,4 @@
+[0] 2026-12-03 13:57:24 UTC
+[1] paradas desde 2026-12-02 13:07:36 UTC: 0
+[2] abiertas ahora: 0
+FIN (solo lectura)

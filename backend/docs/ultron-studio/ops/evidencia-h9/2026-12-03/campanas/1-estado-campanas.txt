@@ -1,0 +1,58 @@
+[0] 2026-12-03 18:20:27 UTC
+[K] OutreachSendGate::SENDS_ENABLED_IN_CODE = false
+    outreach.enabled                                     true
+    outreach.mode                                        "shadow"
+    outreach.scheduler.enabled                           true
+    outreach.monitor.enabled                             true
+    outreach.monitor.opt_out_threshold_permille          50
+    outreach.monitor.failure_threshold_permille          200
+    outreach.monitor.min_sample                          5
+    outreach.monitor.classifier_failures                 5
+    outreach.assisted.enabled                            false
+    outreach.assisted.daily_cap                          0
+    outreach.whatsapp.enabled                            false
+    outreach.whatsapp.daily_cap                          0
+    outreach.whatsapp.daily_budget_usd                   "0"
+    outreach.voice.enabled                               false
+    outreach.voice.daily_cap                             0
+    outreach.voice.daily_budget_usd                      "0"
+    outreach.voice.reserve_usd_per_call                  "0"
+    outreach.classifier.enabled                          false
+    outreach.classifier.daily_cap                        0
+    outreach.classifier.daily_budget_usd                 "0"
+    outreach.own_hours                                   ""
+    outreach.limits.min_hours_between                    null
+    ultron_studio.strategies.enabled                        true
+    ultron_studio.strategies.publishing_enabled             true
+    ultron_studio.strategies.window                         "07:00-19:00"
+    ultron_studio.strategies.canary_min_hours               24
+    ultron_studio.strategies.canary_min_touches             3
+    ultron_studio.strategies.simulation_gate                "required"
+    ultron_studio.meta_templates.enabled                        true
+    ultron_studio.meta_templates.submit_enabled                 true
+    ultron_studio.meta_templates.sync_enabled                   true
+    ultron_studio.meta_templates.driver                         "fake"
+    ultron_studio.meta_templates.graph_version                  "v25.0"
+    ultron_studio.meta_templates.graph_base                     ""
+    ultron_studio.meta_templates.phone_button                   false
+    commercial.events_enabled                         true
+    outreach_consents: textos/versiones legales configurados {"version":0,"text":0}
+[S] no se pudo leer: Error · Class "App\Support\Time\RelativeTime" not found
+[D] ultron_studio_strategies               0
+[D] ultron_studio_strategy_versions        0 []
+[D] ultron_studio_strategy_publications    0
+[D] ultron_studio_message_templates        0 []
+[D] ultron_studio_person_bindings          0
+[D] outreach_consents                      0
+[D] outreach_enrollments                   0 []
+[D] outreach_jobs                          0 []
+[D] outreach_decisions                     0
+[D] outreach_outcomes                      0
+[D] outreach_brakes                        0
+[D] outreach_runs                          71462 {"completed":71462}
+[D] vínculos: []
+[D] outreach_enrollments por modo: []
+[D] outreach_jobs por modo: []
+[D] outreach_decisions por modo: []
+[D] últimas pasadas: [{"kind":"monitor","status":"completed","started_at":"2026-12-03 18:20:08","finished_at":"2026-12-03 18:20:08","mode":"shadow"},{"kind":"dispatch","status":"completed","started_at":"2026-12-03 18:20:07","finished_at":"2026-12-03 18:20:07","mode":"shadow"},{"kind":"reconcile","status":"completed","started_at":"2026-12-03 18:20:07","finished_at":"2026-12-03 18:20:07","mode":"shadow"},{"kind":"ingest","status":"completed","started_at":"2026-12-03 18:20:07","finished_at":"2026-12-03 18:20:07","mode":"shadow"},{"kind":"dispatch","status":"completed","started_at":"2026-12-03 18:19:02","finished_at":"2026-12-03 18:19:02","mode":"shadow"}]
+FIN (solo lectura)

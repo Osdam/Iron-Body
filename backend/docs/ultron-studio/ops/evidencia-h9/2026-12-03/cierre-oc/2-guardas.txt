@@ -1,0 +1,3 @@
+ficheros de guardas: 17
+OK (150 tests, 207001 assertions)
+OK (150 tests, 207001 assertions)

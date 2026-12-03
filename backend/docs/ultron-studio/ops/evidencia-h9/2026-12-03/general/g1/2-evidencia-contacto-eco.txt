@@ -1,0 +1,10 @@
+[0] 2026-12-03 14:29:30 UTC
+[1] eco #11778 a las 13:45:32 UTC · destinatario …1764 · conversaciones de ese contacto: 1
+    #200 · creada 2026-09-18 23:47:58 · lead #199 creado 2026-09-18 23:47:58 · canal whatsapp · estado open · ai_enabled true · plaza null · pertenencia null
+[2] #200 · mensajes desde 2026-12-03 13:00:00 UTC: 1
+    #9744 · 13:45:32 · outbound/human · estado read · origen "business_app"
+[3] #200 · cortesía (1440 min): intervención humana reciente AHORA true
+    primer saliente humano: #9744 a las 13:45:32
+    ningún entrante después del saliente humano
+    salientes que NO son humanos después del humano: 0
+FIN (solo lectura)

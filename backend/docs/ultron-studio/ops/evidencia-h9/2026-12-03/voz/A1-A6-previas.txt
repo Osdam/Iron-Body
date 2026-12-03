@@ -1,0 +1,228 @@
+A-1 · Thu Dec  3 15:56:39 UTC 2026 · Bogotá Thu Dec  3 10:56:39 -05 2026
+=== A-2 estado
+== estado de la voz (configuración efectiva del proceso CLI, la misma caché que el web; sin valores de secretos)
+   código desplegado: HEAD 22f655d · constante de llamadas: abierta
+   salientes: no · alcance canary · cupo/día 0 · presupuesto/día 0 US$ · Twilio Voice no
+   entrantes: no · cupo/día 0
+   laboratorio hablado: sí · driver elevenlabs · presupuesto/día 3.00 US$ · por sesión 1.00 US$ · 300 s · 5 sesiones/día
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED)
+   piezas no secretas: VOICE_WEBHOOK_BASE_URL https://api.ironbodyneiva.cloud · ELEVENLABS_AGENT_PHONE_NUMBER_ID phnum_7001m85v3p76erpb31haf8z2gd0w · TWILIO_VOICE_FROM …5483 · TWILIO_VOICE_ACCOUNT_SID AC…2dca
+   referencias (ids, no secretos): herramientas kamkGnyTO6r2B9cO3EzP · iniciación uLQzXuYqc3n8loCO3uZA · webhook post-llamada 8782487b46c14b00835a53d9a02deb42
+   secretos (solo presencia): ELEVENLABS_API_KEY presente · ELEVENLABS_WEBHOOK_SECRET presente · ELEVENLABS_TOOL_SECRET presente · ELEVENLABS_INITIATION_SECRET presente · TWILIO_VOICE_API_KEY_SID presente · TWILIO_VOICE_API_KEY_SECRET presente · TWILIO_VOICE_SIGNING_TOKEN falta
+   número de voz igual a uno de WhatsApp: SÍ (la política deniega por nombre salvo la identidad compartida ADMITIDA por el servidor, abajo) · ElevenLabs según el Studio: ELEVENLABS_VERIFIED
+   identidad compartida (VOICE_NUMBER_SHARED_WITH_MESSAGING, enmienda 20): DECLARADA · TWILIO_VOICE_FROM es el visible de WhatsApp: sí
+   el número admite entrantes (VOICE_NUMBER_INBOUND_CAPABLE): NO: «Outbound Only» declarado
+   reserva por saliente (VoiceCostGuard): 0.6105 US$ a un móvil sin transferencia · 1.1220 US$ a un fijo con transferencia
+   contactos de voz (alta y consentimiento, VOICE_CONTACTS_ENABLED, B-T4): no (409 voice_contacts_disabled; revocar, excluir y el RNE siguen)
+   veredicto del servidor sobre la identidad compartida (VoiceNumberGuard::sharedIdentity()): ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=2 cadena=canary:ok,rest:none freno=echado cupos=0/0/0 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   hechos de consultar_horarios (huellas, nunca el texto): sede: 31 bytes, sha256 f219af8ac5fd… · horario: 150 bytes, sha256 d2aa16e9f9cf… · líneas en el fichero: VOICE_FACTS_SITE 1, VOICE_FACTS_HOURS 1 · la herramienta los dice: sí (bash /root/h8-voice-scope.sh hechos …)
+   programador (total · del Studio · de voz): 55 3 5 (de voz: 5 con el monitor de voz encendido, 0 apagado)
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+codigo=0
+=== A-3 doctor
+{
+    "provider": "elevenlabs",
+    "state": "ELEVENLABS_UNVERIFIED",
+    "enabled": true,
+    "missing": [],
+    "region": "default",
+    "telefonia": {
+        "callsEnabledInCode": true,
+        "flags": {
+            "inbound": false,
+            "outbound": false,
+            "twilioVoice": false,
+            "lab": true,
+            "monitor": true,
+            "contacts": false
+        },
+        "scopes": {
+            "inbound": "canary",
+            "outbound": "canary"
+        },
+        "provider": "ELEVENLABS_VERIFIED",
+        "providerVerification": {
+            "state": "valid",
+            "verifiedAt": "2026-11-30T12:20:07Z",
+            "expiresAt": "2026-12-30T12:20:07Z"
+        },
+        "number": {
+            "configured": true,
+            "collidesWithMessaging": true,
+            "importedNumberIdConfigured": true,
+            "inboundCapable": false,
+            "observed": {
+                "at": "2026-12-03T15:00:16Z",
+                "matchesConfigured": true,
+                "matchesFrom": true,
+                "collides": true
+            },
+            "check": "verified",
+            "checkReason": null,
+            "sharedWithMessaging": {
+                "declared": true,
+                "admitted": true,
+                "reason": null
+            }
+        },
+        "carrierConfigured": true,
+        "webhookHealth": {
+            "state": "ok",
+            "problems": [],
+            "checkedAt": "2026-12-03T15:05:05Z",
+            "webhook": {
+                "outcome": "observed",
+                "httpStatus": 200,
+                "found": true,
+                "urlMatches": true,
+                "disabled": false,
+                "autoDisabled": false,
+                "authType": "hmac"
+            },
+            "secrets": {
+                "outcome": "observed",
+                "httpStatus": 200,
+                "truncated": false,
+                "toolFound": true,
+                "initiationFound": true
+            },
+            "lastGoodDeliveryAt": "2026-11-24T17:33:30Z"
+        },
+        "publication": {
+            "canary": {
+                "status": "ok",
+                "seq": 1,
+                "reason": null,
+                "providerAgentId": "agent_8901m875jreaf778yyj56pqn1cr8"
+            },
+            "rest": {
+                "status": "none",
+                "seq": null,
+                "reason": null,
+                "providerAgentId": null
+            }
+        },
+        "brakeOpen": true,
+        "limits": {
+            "maxConcurrentCalls": 1,
+            "perCallMaxSeconds": 300,
+            "outboundDailyCap": 0,
+            "inboundDailyCap": 0,
+            "dailyBudgetMicros": 0,
+            "rneValidityDays": 0
+        },
+        "schedule": {
+            "ownHours": "legal_only",
+            "staffHours": "none"
+        },
+        "facts": {
+            "hoursConfigured": true
+        },
+        "transferDirectory": {
+            "canary": 0,
+            "rest": null
+        },
+        "today": {
+            "budgetDay": "2026-12-03",
+            "byStatus": [],
+            "cost": {
+                "committedMicros": 0,
+                "budgetMicros": 0,
+                "pricesAsOf": "2026-11-03"
+            },
+            "live": 0,
+            "ambiguous": 0,
+            "stuckDialing": 0,
+            "lastWebhookAt": "2026-11-24T17:33:30+00:00",
+            "brakeOpen": true,
+            "publications": {
+                "canary": {
+                    "part": "canary",
+                    "seq": 1,
+                    "sealedCalls": 1,
+                    "completedCalls": 0,
+                    "sealVerified": 1,
+                    "sealMismatches": 0,
+                    "guardViolations": 0,
+                    "unknownProviderCalls": 0,
+                    "committedMicros": 960500,
+                    "firstCallAt": "2026-11-24T17:32:32+00:00",
+                    "lastCallAt": "2026-11-24T17:32:32+00:00",
+                    "hoursObserved": 214,
+                    "brakeOpen": true
+                },
+                "rest": {
+                    "part": "rest",
+                    "status": "none"
+                }
+            }
+        }
+    }
+}
+codigo=0
+=== A-4 twilio
+== h8-twilio-check · cuenta de voz AC…2dca · número …5483 · ventana de llamadas 7 días (desde 2026-11-26 UTC)
+OK      credencial: API key SK… con su secreto (las de ElevenLabs y el OTP no se leen)
+INFO    TWILIO_VOICE_SIGNING_TOKEN vacío: el aviso de gasto de Twilio de la voz falla cerrado (401); no lo necesitan las salientes
+INFO    el número de voz es el VISIBLE de WhatsApp como identidad compartida declarada (enmienda 20 del 22-11-2026): solo saliente, caller ID verificado y entrantes apagadas. La ADMISIÓN no se decide aquí: la da el servidor cuando voice:reconcile --numbers lo ve importado en ElevenLabs solo saliente y sin agente (h8-voice-scope.sh estado)
+AVISO   la key no puede leer la cuenta (HTTP 401; permiso /twilio/iam/accounts/read): no se sabe si es subcuenta salvo por la comparación con el OTP
+INFO    la cuenta de voz ES LA DEL OTP (cuenta madre)
+OK      CALLER ID VERIFICADO de esta cuenta (en ElevenLabs, «Outbound Only»): sirve para SALIENTES sin comprar nada
+AVISO   no recibe llamadas por Twilio ni se asigna a un agente: la fase 3 (entrantes) exige un número comprado o portado
+AVISO   declararlo ANTES de publicar: «h8-voice-scope.sh fase 2 set VOICE_NUMBER_INBOUND_CAPABLE=false» (código de B8-g/S8-d). Sin la declaración, publicar el canario intenta asignarle el agente y la deriva del número (voice:reconcile --numbers) echaría el freno con el monitor de voz encendido
+OK      la key NO puede leer mensajes (HTTP 401): no tiene permisos de mensajería
+INFO    una key podría tener messages/create sin messages/list: la prueba definitiva es su lista de permisos en la consola (API keys → la key)
+INFO    llamadas en la cuenta: 0 (con el número de voz 0 · ajenas 0) · por dirección: — · por estado: —
+INFO    NO comprueba que el teléfono de destino vea este número: Twilio no garantiza en Colombia el identificador de una llamada nacional («Domestic: Local (Non-guaranteed)»); se observa en la primera llamada canaria
+INFO    NO comprueba con qué credencial importó ElevenLabs el número (API key SK… restringida, nunca el Auth Token: A-1), ni la lista exacta de permisos de la key (una key podría crear mensajes sin poder listarlos), ni los permisos geográficos de voz (solo Colombia): los confirma el propietario en las consolas
+INFO    NO hace entrantes: un caller ID verificado solo presenta una identidad al llamar; quien devuelva la llamada llama a la línea del gimnasio, no a Sofía
+
+VEREDICTO: APTA · cuenta principal (enmienda del 22-11-2026, E20-1): la voz en la cuenta MADRE (la del OTP) con una API key restringida solo de voz,
+  caller ID verificado, mensajes denegados, 0 llamadas ajenas en la ventana y TWILIO_VOICE_SIGNING_TOKEN vacío. Lo que asume esta opción (contrato H8, D8-4/D8-5 enmendadas):
+  · la conciliación ve TODAS las llamadas de la cuenta: cualquier llamada de voz que no pida Laravel echa el freno (unknown_provider_call);
+  · sin avisos de gasto de Twilio para la voz (sin token de firma: 401, falla cerrado); quedan VoiceCostGuard, el cupo y el freno por coste;
+  · el saldo es el mismo que paga los SMS del inicio de sesión (C-6);
+  · el nivel 3 de la vuelta atrás NUNCA es suspender la cuenta (tumbaría el OTP): se revocan las keys de voz y se quita la importación de ElevenLabs.
+AVISO   la importación del número en ElevenLabs tiene que estar hecha con una API key SK… restringida, como «Outbound Only» y sin agente: desde aquí no se ve; lo confirma el propietario por escrito (consola de ElevenLabs → Phone numbers → el número) y lo observa voice:reconcile --numbers
+codigo=0
+=== A-5 conciliación en seco
+{
+    "staleRequested": 0,
+    "carrier": "listed",
+    "known": 0,
+    "legs": 0,
+    "unknown": 0,
+    "pages": 1,
+    "truncated": false,
+    "drift": {
+        "canary": "ok",
+        "rest": "none"
+    },
+    "stuckDialing": 0,
+    "costCap": false,
+    "ambiguous": {
+        "resolved": 0,
+        "held": []
+    },
+    "dryRun": true,
+    "wouldOpenBrake": false,
+    "would": {
+        "brakes": [],
+        "incidents": 0,
+        "events": [],
+        "transitions": 0,
+        "costs": 0
+    }
+}
+codigo=0
+=== A-6 monitor
+configuración efectiva del monitor (proceso CLI, la misma caché que el programador): monitor=on
+{"monitor_enabled":true,"monitor_expect_default":false}
+schedule:list (total · del monitor): 55 2 (encendido: sus 2, ultron-studio:monitor e integrations-snapshot; apagado: 0) · otras ultron-studio:* que no cuentan: 2 (ultron-studio:integrations-snapshot --verify-voice, ultron-studio:meta-templates-sync)
+expectativa del monitor: twilio:connected_otp_only,twilio_voice:disabled,elevenlabs:ELEVENLABS_VERIFIED · la confirma el estado de hoy (monitor en seco, integraciones): sí
+schedule:run (B-4), usuario efectivo de cada línea activa (crontab de root y de www-data, /etc/crontab y /etc/cron.d; root con «sudo -u www-data» cuenta como www-data): www-data=1 · correcto: sí, nada corre como root
+fichero de entorno: www-data:www-data 600 (C-14: www-data 600 o root:www-data 640)
+codigo=0

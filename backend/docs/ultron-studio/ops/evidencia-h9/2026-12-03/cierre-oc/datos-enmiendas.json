@@ -1,0 +1,14 @@
+{
+  "autorizacion_utc": "≈18:58",
+  "autorizacion_utc_completa": "2026-12-03T18:58Z (aproximada: llegó junto al resultado de la orden del lead de las 18:57:49 UTC)",
+  "contexto_utc_completa": "2026-12-03T18:45Z (aproximada: llegó antes de la orden del lead de las 18:57:49 UTC)",
+  "seleccion_utc": "≈19:20",
+  "seleccion_utc_completa": "2026-12-03T19:20Z (aproximada: respuestas recibidas antes de las 19:21:50 UTC)",
+  "registrado_utc": "2026-12-03T19:37:00Z",
+  "commit_monitor": "`4745ee5c` (4745ee5cfe9ea6a59033a76ca09af344b51cbd46)",
+  "commit_voz": "`4404abcd` (4404abcd00d19af96c984d03df3ee7840b900cce)",
+  "bateria": "Batería completa del árbol integrado (las dos correcciones sobre 22f655d5), en cuatro procesos a la vez: 22 959 pruebas; Unit 10 151 en verde; Marketing 3 944 en verde (16 omitidas); resto 6 996 en verde (410 omitidas); UltronStudio 1 868 con 1 fallo de tiempo bajo carga (`UltronStudioHardeningTest::test_una_lista_por_encima_de_su_tope_es_422_solo_por_el_tope_y_sin_recorrerla`: 153,6 ms frente a un tope de 150 ms), que repetido aislado pasa 3 de 3 (10/10).",
+  "guardas": "Guardas estáticas (17 ficheros) 150/150 y las tres pruebas cambiadas 45/45 sobre el código final.",
+  "revision_monitor": "revisor independiente (03-12-2026): APTO CON OBSERVACIONES, sin bloqueantes; 76/76 en SQLite (la prueba ampliada, `UltronStudioEngineReadOnlyTest`, `UltronEngineIsolationTest`, `StudioPlainTextInvisiblesTest`, `UltronStudioLabNoEngineEffectsTest`, `OutreachStaticGuardsTest`, `UltronStudioMonitorTest` y `UltronStudioMonitorPromptsTest`), `pint --test` y `git diff --check` limpios. Confirmó que falla cerrado (comparación estricta, lectura caída = `engine: null`), que nadie consume `expectedDrift`/`expected_drift`, que ningún proceso resuelve incidentes solo y que los guiones de despliegue solo miran el código de salida. O-1 (el riesgo residual 3 estaba sobredimensionado) queda recogida en A428-9; O-3 (faltaban estos documentos) la cierra esta enmienda.",
+  "revision_voz": "revisor independiente con mirada de seguridad (03-12-2026): APTO CON OBSERVACIONES, sin bloqueantes; 156 pruebas y 187 045 aserciones en 14 ficheros (las cambiadas, `PlaceOutboundVoiceCall*`, `OutboundCanaryTargetTest`, `VoiceIsolationTest`, `TelephonyIsolationTest`, `ElevenLabsClosedCopyTest`, `VoiceDtoTest`, `TelephonyFixtureParityTest` y `OutreachIsolationTest`), `pint --test` y `git diff --check` limpios. Confirmó que `canaryRegistry = true` solo llega con el número de un canario de voz activo idéntico al sellado y que el cuerpo de cualquier otro destino no cambia. Sus observaciones (comprobar el reinicio del worker de la voz, que la llamada salga sin detección y el tope por llamada en producción) quedan en E23-3 y E23-6."
+}

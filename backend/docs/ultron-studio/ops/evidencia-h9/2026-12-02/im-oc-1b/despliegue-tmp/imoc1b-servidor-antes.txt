@@ -1,0 +1,9 @@
+sirve: fb653e440724bd69eb2d58e9bcc692d34d58460e
+origin/main remoto: 22f655d5bba80e422f612a7d14419a222e4fd587
+cambios con seguimiento: 0
+tmux: 0
+workers RUNNING: 14 de 14
+workers agent RUNNING: 4
+caché de rutas: 2f9d5bd845a8c88b508f43ab0f4642129c7dd98a4421aa4c27fa4dfcff3728c1
+en disco: 142b34e5933bc430c268b542d1be9991760b16aa backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+en disco: b3e7e43400376b4f541b662cc4c5109961c13d88 backend/app/Services/Marketing/Ultron/UltronCommitService.php

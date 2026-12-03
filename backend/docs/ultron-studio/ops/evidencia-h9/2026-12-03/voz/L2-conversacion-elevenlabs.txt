@@ -1,0 +1,5 @@
+[0] 2026-12-03 17:14:26 UTC
+[1] HTTP 200 · estado "done" · duración 10 s · motivo del fin "Call ended by remote party" · coste 70 · inicio "17:11:39" · éxito (análisis) "success"
+    llamada telefónica: {"direction":"outbound","type":"twilio","tipo":"twilio"}
+  turno 0 · agent · t=0s · «Hola, te habla el asistente virtual de Iron Body Workout, un sistema de inteligencia artificial. Te atiendo para informarte sobre nuestros planes y...» · INTERRUMPIDO
+FIN (solo lectura, solo GET)

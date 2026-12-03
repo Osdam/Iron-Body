@@ -1,0 +1,6 @@
+[0] 2026-12-03 17:48:34 UTC
+[1] #9762 · 17:29:16 UTC · conversación #1028 · estado delivered · origen "ultron" · sello null
+    texto: «Buenas tardes, gracias por su interés en nuestros planes. Para orientarle mejor, ¿podría contarme qué objetivo busca alcanzar con el entrenamiento?»
+    entrante que contesta: #9761 · 17:29:02 · «Hola buena tarde, para averiguar los planes que manejan»
+[2] salientes de ULTRON DESPUÉS de la pausa (17:44:19): 0 · entrantes después de la pausa: 1
+FIN (solo lectura)

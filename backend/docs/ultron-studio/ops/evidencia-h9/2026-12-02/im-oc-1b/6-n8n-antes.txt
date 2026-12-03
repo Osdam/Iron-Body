@@ -1,0 +1,11 @@
+n8n · flujos de ULTRON antes del despliegue de IM-OC-1 (b) (02-12-2026 ≈15:15 UTC; MCP search_workflows, solo metadatos,
+sin abrir ejecuciones). Los 8 actualizados más recientemente, de 13 en total:
+
+PT17C9S3C1e01463 · Iron Body - ULTRON - Commercial Advisor (Studio S3 · revisión .8 · corrección 1) · activo true  · actualizado 2026-11-29T21:05:11.529Z
+PT17C9S3RB0943da · … (Studio S3 · contrato inicial · RESPALDO)                                 · activo false · actualizado 2026-11-29T16:29:50.601Z
+PT17C9S3R833ad2c · … (Studio S3 · revisión .8)                                                  · activo false · actualizado 2026-11-29T16:29:46.549Z
+PT17C9S3cebafe46 · … (Studio S3 · contrato inicial)                                             · activo false · actualizado 2026-11-25T05:03:20.880Z
+4CIwgGbPRneqUjLF · … (Studio S2)                                                                · activo false · actualizado 2026-11-22T03:24:32.380Z
+QSklqHlsDIxucRfk · … (Studio S1)                                                                · activo false · actualizado 2026-11-11T11:46:38.860Z
+YspRwsXnqt33NouP · Iron Body - ULTRON - Commercial Advisor                                      · activo false · actualizado 2026-09-30T02:28:21.125Z
+DaJ0v1QWTASuxmWH · Iron Body - ULTRON - Error Handler                                           · activo true  · actualizado 2026-09-17T00:38:22.896Z

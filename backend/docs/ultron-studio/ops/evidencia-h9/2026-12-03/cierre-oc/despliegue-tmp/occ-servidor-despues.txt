@@ -1,0 +1,7 @@
+sirve: b00d21d1b8e7164a2ec68963783dec0b9f2d564d
+caché de rutas: 2f9d5bd845a8c88b508f43ab0f4642129c7dd98a4421aa4c27fa4dfcff3728c1
+workers agent RUNNING: 4
+en disco: c330ac1d8acbca55425c7102f6d05da3f2a03c5f backend/app/Console/Commands/UltronStudio/MonitorCommand.php
+en disco: b073f16fd0446b29a50ec6a487226bd8c7db5af8 backend/app/Jobs/Voice/PlaceOutboundVoiceCall.php
+en disco: 7542d1bc8550513f7d918e0d1802bfc976723429 backend/app/Services/Voice/Dto/OutboundCallRequest.php
+en disco: c749d2db937aaf607faa424eca9e119cce3dadd9 backend/app/Services/Voice/ElevenLabs/ElevenLabsCallStarter.php

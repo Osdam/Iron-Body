@@ -1,0 +1,6 @@
+sirve: fb653e440724bd69eb2d58e9bcc692d34d58460e
+cambios con seguimiento: 0
+tmux: 0
+P en el repositorio: sí
+fichero de P disponible: backend/app/Services/Marketing/Ultron/ReferenceResolver.php
+fichero de P disponible: backend/app/Services/Marketing/Ultron/UltronCommitService.php

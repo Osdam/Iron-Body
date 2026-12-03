@@ -1,0 +1,25 @@
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente) (VoiceNumberGuard::sharedIdentity())
+   reserva de la puerta por saliente (OutboundGate → VoiceCostGuard, 300 s con un tramo de transferencia a fijo, SIEMPRE; precios del 2026-11-03): 0.9605 US$ a un móvil colombiano (+573…) · 1.1220 US$ a cualquier otro destino · peor caso 1.1220 US$ (presupuesto mínimo: 1.13); el presupuesto (2.00 US$) la cubre
+0. salientes-on · copia previa: /root/env-pre-voice-salientes-on-20261203-163136 (600, root) · fichero www-data:www-data 600 · programador 55 3 5 · workers 14 0 · constante abierta
+   TWILIO_VOICE_DAILY_CALL_CAP sustituida
+   TWILIO_VOICE_ENABLED sustituida
+   VOICE_DAILY_BUDGET_USD sustituida
+   VOICE_OUTBOUND_ENABLED sustituida
+   VOICE_OUTBOUND_SCOPE sustituida
+1. claves escritas (sin valores): TWILIO_VOICE_DAILY_CALL_CAP TWILIO_VOICE_ENABLED VOICE_DAILY_BUDGET_USD VOICE_OUTBOUND_ENABLED VOICE_OUTBOUND_SCOPE · fichero www-data:www-data 600
+2. el fichero parsea · caché: www-data 600
+3. configuración efectiva, antes → después (sin valores de secretos): budget: "0" → "2.00" · outbound: false → true · outbound_cap: 0 → 1 · twilio_voice: false → true
+   número de voz = el visible de WhatsApp: ADMITIDA por el servidor: el visible de WhatsApp puede ser el origen de las salientes (solo saliente y sin agente)
+   motor, H4–H7 y ElevenLabs (proveedor y Studio) sin cambios
+   el fichero de entorno es la copia previa salvo 5 clave(s) de la orden
+4. programador (total · del Studio · de voz): 55 3 5 → 55 3 5 (esperado 55 3 5)
+5. workers (RUNNING · BACKOFF/FATAL), dos lecturas: [14 0] y [14 0] (esperado 14 0 las dos veces)
+6. admin/voice/status sin token → 401
+7. production.ERROR en laravel*.log: 3330 → 3330
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=4 cadena=canary:ok,rest:none freno=suelto cupos=1/0/2000000 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   AVISO (H-25, OPS8-d): salientes on/off cambian la huella de voz del Studio (twilioVoice.enabled y dailyCallCap): reconocer otra vez la configuración autorizada (CRM → Studio → Integraciones → Voz) o, con el monitor del H7 encendido, saltará config_drift:voice
+   AVISO: la puerta deniega igualmente sin una publicación de voz en canary, con el freno echado, sin canarios de voz activos o con ElevenLabs sin verificar en la telefonía (E4-6); la primera saliente, a un canario y desde el CRM («Voz y telefonía»)
+   vuelta atrás exacta (el fichero de antes): install -m 600 -o www-data -g www-data /root/env-pre-voice-salientes-on-20261203-163136 /var/www/api/backend/.env && cd /var/www/api/backend && sudo -u www-data sh -c 'umask 077; php artisan config:cache -q' && sudo -u www-data chmod 600 bootstrap/cache/config.php && sudo -u www-data php artisan queue:restart -q
+   vuelta atrás funcional: bash /root/h8-voice-scope.sh salientes off
+MANDO salientes-on APLICADO (copia previa: /root/env-pre-voice-salientes-on-20261203-163136)
+codigo=0

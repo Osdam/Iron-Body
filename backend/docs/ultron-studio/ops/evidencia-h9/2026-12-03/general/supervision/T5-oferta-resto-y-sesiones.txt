@@ -1,0 +1,12 @@
+[0] 2026-12-03 15:48:34 UTC
+[1] #991 · pertenencia "canary" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[1] #263 · pertenencia "rest" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[1] #747 · pertenencia "rest" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[1] #775 · pertenencia "rest" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[1] #382 · pertenencia "rest" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[1] #1026 · pertenencia "rest" · oferta modo "studio" · motivo null · versión 5c6acd6c · paquete 863bc1f6
+[2] sesiones de #27 y #39 desde las 15:00 UTC (comparadas con la de #27 que pidió el General a las 15:31:48):
+    #27 · inicio 14:38:20 · último uso 15:05:59 · cierre 15:05:59 (logout) · mismo navegador · misma red
+    #27 · inicio 15:15:28 · último uso 15:40:01 · cierre 15:40:01 (logout) · mismo navegador · misma red ← la que pidió
+    #39 · inicio 15:41:02 · último uso 15:48:30 · cierre VIVA · mismo navegador · misma red
+FIN (solo lectura)

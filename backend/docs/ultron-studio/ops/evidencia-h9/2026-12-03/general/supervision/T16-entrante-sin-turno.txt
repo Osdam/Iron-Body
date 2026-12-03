@@ -1,0 +1,5 @@
+[0] 2026-12-03 15:58:36 UTC
+[1] entrantes desde la activación: 1
+    #9758 · 15:55:54 · conversación #921 · remitente lead · conversación {"lead_id":910,"channel":"whatsapp","status":"open","human_takeover":false,"ai_enabled":true,"staff_review_pending":true} · plaza null · pertenencia "rest" · en General → "staff_review_pending" · eventos de automatización 0
+    líneas del log de la admisión: 0
+FIN (solo lectura)

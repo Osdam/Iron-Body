@@ -1,0 +1,73 @@
+[1] CÓDIGO Y PROCESOS · 02-12-2026 16:37:33 UTC
+  sirve: 22f655d5bba80e422f612a7d14419a222e4fd587 · cambios con seguimiento: 0 · sin seguimiento: 89
+  workers por estado:  14 RUNNING
+    ironbody-agent ×4
+    ironbody-commercial ×2
+    ironbody-lab ×1
+    ironbody-media ×2
+    ironbody-voice ×1
+    ironbody-whatsapp ×4
+  facturación: active · sesiones de tmux: 0 · despliegues vivos: 0
+  production.ERROR desde 2026-12-02 16:34:19 UTC: 0 · 5xx: 0 · 429: 0
+  cachés: www-data 600 config.php;www-data 600 routes-v7.php · fichero de entorno: www-data:www-data 600, modificado 2026-12-02 01:
+[2] COLAS
+  failed_jobs desde 2026-12-02 16:34:19 UTC: 0 · en total: 4
+  trabajos en espera por cola: ninguno
+[3] BASE DE DATOS
+  migraciones registradas: 359 · último lote: 152 · la última: 2026_12_01_100005_seed_ultron_canary_slot_from_env
+  columna ultron_studio_lab_run_cases.engine: json, nula=YES, defecto=ninguno
+  columnas de ultron_studio_lab_run_cases: 25
+  ejecuciones del laboratorio por estado: completed=87 · en curso (queued, running): 0
+  índices no válidos: 0 · restricciones sin validar: 0 · transacciones abiertas hace más de 5 min: 0
+  privilegios de iron_app en ultron_studio_lab_run_cases: DELETE,INSERT,SELECT,UPDATE
+  filas por tabla del Studio (ultron_studio_*):
+    ultron_studio_audit_events                           90
+    ultron_studio_campaign_links                         0
+    ultron_studio_canary_numbers                         1
+    ultron_studio_drafts                                 2
+    ultron_studio_integration_snapshots                  14
+    ultron_studio_lab_events                             207
+    ultron_studio_lab_run_cases                          398
+    ultron_studio_lab_runs                               87
+    ultron_studio_lab_scenarios                          27
+    ultron_studio_lab_verdicts                           5
+    ultron_studio_message_templates                      0
+    ultron_studio_meta_template_submissions              0
+    ultron_studio_person_bindings                        0
+    ultron_studio_publications                           9
+    ultron_studio_rules                                  12
+    ultron_studio_strategies                             0
+    ultron_studio_strategy_publications                  0
+    ultron_studio_strategy_reviews                       0
+    ultron_studio_strategy_simulations                   0
+    ultron_studio_strategy_versions                      0
+    ultron_studio_template_meta_checks                   0
+    ultron_studio_version_reviews                        9
+    ultron_studio_versions                               10
+    ultron_studio_voice_agents                           6
+    ultron_studio_voice_lab_sessions                     5
+    ultron_studio_voice_profiles                         3
+    ultron_studio_voice_publications                     1
+  huella de la lista anterior: se compara antes y después
+[4] STUDIO, WHATSAPP Y LA CANARIA
+  ultron-studio:publication-check → salida 0
+    Llave del motor: all · estado: applied
+    Cabeza: entrada 9 (publish, 2026-12-02T13:07:36+00:00) · verifica
+    Canario: «c9.8 · republicada tras el simulacro AU-5» (5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c)
+    Resto: Legacy
+    La publicación vigente cuadra con el motor.
+  ultron:prompt-trace --last=3 --json → sha256 6c8df982e5514d60…
+    llave de prompts: canary · sello: all · canario configurado: True · base: n8n-29de5119 · compilador: 9
+    decide ofrecería ahora a la canaria: studio · versión 5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c · huella 863bc1f6 · motivo None
+    turno: {"at": "2026-12-02T13:15Z", "declared": {"state": "applied", "version8": "5c6acd6c"}, "offered": {"mode": "studio", "reason": null, "version8": "5c6acd6c", "bundle8": "863bc1f6"}, "observed": {"mode": "studio", "bundle8": "863bc1f
+    turno: {"at": "2026-12-02T13:16Z", "declared": {"state": "applied", "version8": "5c6acd6c"}, "offered": {"mode": "studio", "reason": null, "version8": "5c6acd6c", "bundle8": "863bc1f6"}, "observed": {"mode": "studio", "bundle8": "863bc1f
+    turno: {"at": "2026-12-02T13:17Z", "declared": {"state": "applied", "version8": "5c6acd6c"}, "offered": {"mode": "studio", "reason": null, "version8": "5c6acd6c", "bundle8": "863bc1f6"}, "observed": {"mode": "studio", "bundle8": "863bc1f
+[5] CONFIGURACIÓN EFECTIVA (la caché; solo valores que no son secretos)
+  laboratorio: enabled=true · driver=openai · modelo=gpt-4.1-mini · esfuerzo=[] · temperatura=null
+  precios (USD por millón): entrada=0.40 · salida=1.60
+  presupuestos y topes: diario=2 · por ejecución=0.50 · ejecuciones al día=20 · casos por ejecución=12 · espera=60 s
+  clave propia del laboratorio: PUESTA
+  puerta de publicar: lab_gate=required · lab_source=simulation
+  asesor de WhatsApp: driver=openai · modelo=gpt-4.1-mini · canario configurado=sí
+[6] LLAMADAS REALES DE n8n A /api/internal/ DESDE LAS 01:58 UTC (después de las sondas de la unidad 1)
+    ninguna

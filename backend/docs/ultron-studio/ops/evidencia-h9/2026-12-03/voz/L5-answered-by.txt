@@ -1,0 +1,4 @@
+[0] 2026-12-03 17:33:14 UTC
+[1] HTTP 200 · llamadas: 1
+    {"sid":"CAdc53…","estado":"completed","dirección":"outbound-api","answered_by":"unknown","duración":"10","precio":null,"moneda":"USD","inicio":"Thu, 03 Dec 2026 17:11:39 +0000","fin":"Thu, 03 Dec 2026 17:11:49 +0000","a":"6026","de":"5483","hijas":9}
+FIN (solo lectura, solo GET)

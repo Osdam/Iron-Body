@@ -1,0 +1,5 @@
+[0] 2026-12-02 16:34:13 UTC
+[1] carril agent (cola agent) · último latido 13:17:40 UTC, hace 11793 s · en cola 0 (de ellos, turnos de ULTRON: 0)
+[1] carril commercial (cola commercial) · último latido 16:15:14 UTC, hace 1139 s · en cola 0 (de ellos, turnos de ULTRON: 0)
+[2] SendUltronEventToN8n fallidos en la última hora: 0
+FIN (solo lectura)

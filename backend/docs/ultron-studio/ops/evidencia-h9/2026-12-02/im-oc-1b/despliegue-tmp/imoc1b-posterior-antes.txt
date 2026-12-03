@@ -1,0 +1,60 @@
+[0] 2026-12-02 16:34:12 UTC · sesión de base: solo lectura · «como antes»: pausa=false frenos=0 (los de oc-previa.php)
+[1] Migraciones del Centro de Operaciones
+   ✓ registradas: 5 de 5
+[2] Esquema
+   ✓ ultron_canary_slots: existe · dueño iron · iron_app con «rawd» (esperado rawd, lo declarado) · secuencias 1, con USAGE 1 (esperado 1 y 1)
+   ✓ ultron_operation_approvals: existe · dueño iron · iron_app con «rawd» (esperado rawd, lo declarado) · secuencias 1, con USAGE 1 (esperado 1 y 1)
+   ✓ ultron_operation_events: existe · dueño iron · iron_app con «rawd» (esperado rawd, lo declarado) · secuencias 1, con USAGE 1 (esperado 1 y 1)
+   ✓ marketing_agent_settings: las 17 columnas nuevas
+   ✓ CHECK mas_scope_valid: presente y validado
+   ✓ CHECK mas_canary_capacity_range: presente y validado
+   ✓ CHECK ucs_slot_no_range: presente y validado
+   ✓ CHECK ucs_origin_valid: presente y validado
+   ✓ CHECK uoa_kind_valid: presente y validado
+   ✓ CHECK uoa_status_valid: presente y validado
+   ✓ CHECK uoa_four_eyes: presente y validado
+   ✓ llave marketing_agent_settings_general_activated_by_foreign → admins · ON DELETE n · validada true (esperado admins · ON DELETE n · validada true)
+   ✓ llave marketing_agent_settings_general_approved_by_foreign → admins · ON DELETE n · validada true (esperado admins · ON DELETE n · validada true)
+   ✓ llave ultron_canary_slots_conversation_id_foreign → marketing_conversations · ON DELETE c · validada true (esperado marketing_conversations · ON DELETE c · validada true)
+   ✓ índice único parcial ucs_conversation_active: único true · parcial true
+   ✓ índice único parcial ucs_slot_no_active: único true · parcial true
+[3] Ajustes (fila 1 de marketing_agent_settings)
+   ✓ scope = 'canary' (esperado canary)
+   ✓ canary_capacity = 1 (esperado 1)
+   ✓ canary_auto_assign = false (esperado false: la automática, apagada)
+   ✓ General inactivo: activación y aprobación nulas (3 columnas)
+   ✓ presupuestos del General guardados el 02-12: 30/h y 200/día (esperado 30 y 200)
+   ✓ umbrales y declaraciones del General guardados
+   · huella de umbrales y declaraciones del General: bc76ae3b537f5a55
+   · por defecto: auto_max_per_hour 5 · auto_recent_hours 72 · idle 1440 min · ocupación larga 4320 min · cortesía humana 1440 min · recencia General 15 min · operations_version 6
+   ✓ paused = false (como antes: false)
+[4] Plazas canarias
+   ✓ filas 1 · activas 1 (esperado 1 y 1: ninguna otra plaza)
+   ✓ la variable de la canaria sigue en el entorno: marketing.ultron.canary_conversation_id = 991 (esperado 991 hasta aceptar todo)
+   ✓ plaza 1 · conversación 991 · fijada true · origen migrated · suspendida false · asignada por system (esperado 1 · 991 · true · migrated · false · system)
+   ✓ el lead de la plaza es el de la conversación: true
+[5] Historial y aprobaciones
+   ✓ evento slot.migrated de la conversación 991: 1 (esperado 1)
+   · eventos por tipo: brake.engaged 1 · brake.release_requested 1 · brake.released 1 · general.declaration 3 · settings.changed 1 · slot.migrated 1 (justo tras el paso 1: solo slot.migrated 1)
+   · aprobaciones: brake_release/approved 1 (justo tras el paso 1: ninguna)
+[6] Freno y alcance
+   ✓ frenos abiertos (ultron_aborts sin released_at): 0 (como antes: 0)
+   ✓ modo efectivo: canary (esperado canary)
+   ✓ conversación 991: ADMITIDA · admitted_canary_slot · modo canary · parte 'canary' (esperado ADMITIDA · admitted_canary_slot · canary: como hoy)
+   ✓ una conversación sin plaza (id 0): no admitida · not_canary_conversation (esperado no admitida)
+[7] Configuración (la caché que se sirve)
+   ✓ marketing.ultron.enabled = true (esperado true)
+   ✓ payment_canary_conversation_id = 991
+   ✓ payment_links_enabled = false (esperado false)
+   ✓ marketing.inbound.auto_analyze = false (esperado false)
+   ✓ llaves de llamadas y envíos: CALLS true · SENDS false (esperado true · false, como antes)
+[8] Rutas
+   ✓ bajo api/admin/ultron/operations: 20 rutas, exactamente las 20 de rutas.txt
+   · rutas registradas en total: 1078 (antes 1052; después 1072)
+[9] Programador y órdenes
+   ✓ schedule: «*/5 * * * * php artisan ultron:release-idle-slots»: 1 (esperado 1)
+   ✓ schedule: «*/5 * * * * php artisan ultron:operations-guard»: 1 (esperado 1)
+   ✓ schedule: «*/5 * * * * php artisan ultron:turn-watchdog»: 1 (esperado 1)
+   ✓ órdenes ultron:release-idle-slots y ultron:operations-guard registradas
+   ✓ la transacción de esta lectura: transaction_read_only = on (esperado on)
+RESULTADO: EN VERDE (solo lectura)

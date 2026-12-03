@@ -1,0 +1,1 @@
+driver configurado: "fake" · driver efectivo: "graph" · WABA presente: true · problema de configuración (sin red): null

@@ -1,0 +1,25 @@
+ahora_utc=2026-12-02T13:54:57+00:00
+ITEM brake_released                     ok       | El freno de ULTRON está suelto | El freno está suelto.
+ITEM no_orphans                         ok       | El vigía no ve turnos mudos en su ventana | Ningún turno sin desenlace en las últimas 6 horas.
+ITEM published_version                  fail     | Hay una versión PUBLISHED verificada para el resto y el compilador coincide | No hay ninguna versión PUBLISHED: el resto recibiría Legacy.
+ITEM catalog_benefits                   ok       | El catálogo da beneficios en todos los planes vendibles | 12 planes vendibles con beneficios legibles.
+ITEM budgets_configured                 ok       | Presupuesto de turnos por hora y por día configurado | 30 turnos por hora y 200 por día.
+ITEM descent_thresholds_configured      ok       | Umbrales de bajada automática configurados | Los cinco umbrales están fijados.
+ITEM security_declarations              ok       | Clave de OpenAI rotada e IRON GUARD revisado (declarados) | Declarados los dos hechos.
+ITEM forbidden_phrases_evaluated        ok       | Frases prohibidas evaluadas en los canarios (declarado) | Declarado.
+ITEM no_serious_incidents               ok       | Ningún incidente grave abierto en IRON GUARD que afecte al agente de texto | Sin incidentes altos o críticos abiertos que afecten al agente de texto. Aparte: #9, del freno de la voz por coste, que sigue echado; no afecta al agente de tex
+ITEM human_rules_active                 ok       | Las reglas de atención humana están activas | Exclusiones fijas (relevo, persona asignada, revisión) y ventana de cortesía de 1440 min.
+ITEM operations_code                    ok       | El vigía y la guarda automática están en marcha | Última pasada del vigía y de la guarda hace menos de 15 min.
+LISTA_PREVIA 10/11 READY=false
+AJUSTES {"scope":"canary","canary_capacity":1,"canary_auto_assign":false,"human_cooldown_minutes":1440,"general_budget_turns_per_hour":30,"general_budget_turns_per_day":200,"general_activated_at":null}
+LLAVE ultron.mode_general (4): #2 Admin [Super Admin] · #27 Desarrolladores [Super Admin] · #31 Fredy [Super Admin] · #39 OscarPajoy [Super Admin]
+LLAVE ultron.brake_release (4): #2 [Super Admin] · #27 [Super Admin] · #31 [Super Admin] · #39 [Super Admin]
+LLAVE ultron.publish (5): #2 [Super Admin] · #26 [Administrativo] · #27 [Super Admin] · #31 [Super Admin] · #39 [Super Admin]
+LLAVE ultron.rollback (5): #2 [Super Admin] · #26 [Administrativo] · #27 [Super Admin] · #31 [Super Admin] · #39 [Super Admin]
+LLAVE ultron.approve (7): #2 [Super Admin] · #26 [Administrativo] · #27 [Super Admin] · #31 [Super Admin] · #37 [QA de Ultron Studio] · #38 [QA ULTRON - Revisor] · #39 [Super Admin]
+ROL Administrativo · llaves ultron./commercial_automation. efectivas (origen): {"commercial_automation.assisted_work":"fila","commercial_automation.release":"fila","commercial_automation.simulate_real":"fila","commercial_automation.stop":"fila","commercial_automation.timeline_view":"fila","commercial_automation.view":"fila","ultron.approve":"fila","ultron.campaigns_manage":"fila","ultron.canary_authorize":"fila","ultron.canary_manage":"fila","ultron.edit_draft":"fila","ultron.integrations_manage":"fila","ultron.lab_manage":"fila","ultron.lab_run":"fila","ultron.manage_rules":"fila","ultron.meta_templates_submit":"fila","ultron.person_bindings_manage":"fila","ultron.publish":"fila","ultron.rollback":"fila","ultron.strategies_edit":"fila","ultron.strategies_publish":"fila","ultron.strategies_rollback":"fila","ultron.view":"fila","ultron.voice_lab_run":"fila","ultron.voice_manage":"fila","ultron.voice_publish":"fila"}
+ROL Administrativo · cuentas activas: 1 [26]
+CUENTA_DEMO Super Admin: EXISTE #1 rol Super Admin estado inactive último acceso 2026-06-25T00:24:08+00:00 creada 2026-06-19
+CUENTA_DEMO Admin: EXISTE #2 rol Super Admin estado active último acceso 2026-09-30T01:39:53+00:00 creada 2026-06-23
+TRAINER_OTP_DEV_BYPASS=true
+FIN rollBack hecho

@@ -1,0 +1,4 @@
+backend/app/Console/Commands/UltronStudio/MonitorCommand.php
+backend/app/Jobs/Voice/PlaceOutboundVoiceCall.php
+backend/app/Services/Voice/Dto/OutboundCallRequest.php
+backend/app/Services/Voice/ElevenLabs/ElevenLabsCallStarter.php

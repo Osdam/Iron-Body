@@ -1,0 +1,22 @@
+[0] 2026-12-02 16:35:38 UTC
+[1] llaves: studio_config="all" · studio_prompts="canary" · engineScope=all · canaria del motor=991
+[2] d11d7485 «Prueba de aceptación 7 · profesional 200 · c9.8» · estado ROLLED_BACK · íntegra true · cambio de estado 2026-12-02 13:06:45
+[2] 5c6acd6c «c9.8 · republicada tras el simulacro AU-5» · estado CANARY · íntegra true · cambio de estado 2026-12-02 13:07:36
+[3] cadena seq 9 · publish · versión 5c6acd6c · por #26 (Administrativo) · 2026-12-02T13:07:36+00:00
+[3] cadena seq 8 · rollback · versión d11d7485 · por #26 (Administrativo) · 2026-12-02T13:06:45+00:00
+[3] cadena seq 7 · publish · versión d11d7485 · por #27 (Super Admin) · 2026-11-29T21:47:02+00:00
+[3] cadena seq 6 · rollback · versión 39cfae9f · por #27 (Super Admin) · 2026-11-29T21:43:05+00:00
+[4] lo que lee el motor: envScope all · cabeza seq 9 (publish, firma true) · canario {"versionUuid":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","label":"c9.8 · republicada tras el simulacro AU-5"} · resto null · deriva [] · sello applied
+[5] prompts: llave canary · oferta actual {"mode":"studio","version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","bundleHash":"863bc1f617e179a7cd41201ac0cd44cd7b3e7beb1c40eead9d11e3c902ea9505","reason":null}
+    turno {"at":"2026-12-01T23:38Z","declared":{"state":"applied","version8":"d11d7485"},"offered":{"mode":"studio","reason":null,"version8":"d11d7485","bundle8":"863bc1f6"},"observed":{"mode":"studio","bundle8":"863bc1f6","flowRev":"S3"},"state":"applied"}
+    turno {"at":"2026-12-01T23:39Z","declared":{"state":"applied","version8":"d11d7485"},"offered":{"mode":"studio","reason":null,"version8":"d11d7485","bundle8":"863bc1f6"},"observed":{"mode":"studio","bundle8":"863bc1f6","flowRev":"S3"},"state":"applied"}
+    turno {"at":"2026-12-02T13:15Z","declared":{"state":"applied","version8":"5c6acd6c"},"offered":{"mode":"studio","reason":null,"version8":"5c6acd6c","bundle8":"863bc1f6"},"observed":{"mode":"studio","bundle8":"863bc1f6","flowRev":"S3"},"state":"applied"}
+    turno {"at":"2026-12-02T13:16Z","declared":{"state":"applied","version8":"5c6acd6c"},"offered":{"mode":"studio","reason":null,"version8":"5c6acd6c","bundle8":"863bc1f6"},"observed":{"mode":"studio","bundle8":"863bc1f6","flowRev":"S3"},"state":"applied"}
+    turno {"at":"2026-12-02T13:17Z","declared":{"state":"applied","version8":"5c6acd6c"},"offered":{"mode":"studio","reason":null,"version8":"5c6acd6c","bundle8":"863bc1f6"},"observed":{"mode":"studio","bundle8":"863bc1f6","flowRev":"S3"},"state":"applied"}
+[6] operación: techo true · freno false · modo efectivo canary
+    plazas activas: [{"slot_no":1,"conversation_id":991,"pinned":true,"suspended_at":null}]
+[7] evidencia de 5c6acd6c: horas 3 · pasa false · falla en ["hours"]
+    medidas: {"versionUuid":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","since":"2026-12-02T13:07:36Z","thresholds":{"minHours":24,"minTurns":3},"hours":3,"turns":3,"stamped":3,"byState":{"applied":3,"fallback/contract_unknown":0,"fallback/hash_mismatch":0,"fallback/malformed":0,"fallback/read_failed":0,"fallback/signature_invalid":0,"fallback/table_missing":0,"legacy":0,"out_of_scope":0,"unstamped":0},"brakes":{"count":0,"engaged":false},"acta":{"exitCode":0,"total":0,"counts":{"datos_personales":0,"enlaces_no_oficiales":0,"horarios_aplazados_en_una_persona":0,"negaciones_de_un_cobro_disponible":0,"planes_no_vendibles":0,"precios_que_no_son_del_catalogo":0,"traspasos_no_autorizados":0}},"recoveries":0,"drift":[],"signatureOk":true,"evidenceHash":"a42034f58254cec40971b9aaa84fe0a1b6309164d4b56ce9d0f6445d5129d4f8","passes":false,"failing":["hours"]}
+[8] ERROR de hoy en laravel.log: 1 · los 3 últimos a las 04:29:54 (hora del log)
+[9] trabajos fallidos desde la publicación (2026-12-02 13:07:36): []
+FIN (solo lectura)

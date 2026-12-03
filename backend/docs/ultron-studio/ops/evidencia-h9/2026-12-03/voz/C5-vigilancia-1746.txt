@@ -1,0 +1,21 @@
+[0] 2026-12-03 17:46:09 UTC (ventana: últimos 30 min)
+[O] códigos de socios: retos 0 · verificados 0 · de entrenadores: retos 0 · verificados 0 · último reto de socio 14:46:23 · último verificado 14:46:35
+    ERROR/WARNING de Twilio/Verify/OTP/SMS en el log: 0
+[C] llamada #2: {"status":"completed","reserved_micros":960500,"provider_cost_micros":null,"carrier_cost_micros":null,"duration_seconds":10,"budget_day":"2026-12-03"}
+    llamadas totales hoy: 1 · vivas: 0
+[F] freno #1 · cost_cap · cost_cap:2026-11-24 · 2026-11-24 18:10
+[F] freno #2 · - · - · 2026-12-03 16:20
+[F] freno #3 · guard_violation · guard:conv_9401m8ye7fqceccbrsq2wkxqdffq · 2026-12-03 17:11
+[F] freno #4 · cost_cap · cost_cap:2026-12-03 · 2026-12-03 17:20
+    VoiceBrake::isOpen = true
+FIN (solo lectura)
+[0] 2026-12-03 17:46:11 UTC (ventana: últimos 15 min)
+[G] modo off · General true · freno false · pausado true · contadores {"turns":1,"admissions":0,"auto_rejections":0,"releases":0,"handoffs":0,"blocked_sends":0,"generation_errors":0,"delivery_errors":0,"suspensions":0} · admitidos 1 h 2/30 · salientes de ULTRON 0 []
+[W] eventos de Meta 27 por estado {"processed":27} · fallidos/muertos totales en 15 min 0 · el más viejo sin procesar ninguno · entrantes 2 · salientes por remitente/estado {"human/delivered":6,"human/read":2,"human/sent":4}
+[Q] colas pendientes [] · fallidos en 15 min [] · ERROR/CRITICAL en 15 min 0
+FIN (solo lectura)
+[R] conciliación en seco: {"carrier": "listed", "known": 1, "unknown": 0, "costCap": true, "wouldOpenBrake": false, "stuckDialing": 0}
+INFO    llamadas en la cuenta: 1 (con el número de voz 1 · ajenas 0) · por dirección: outbound-api 1 · por estado: completed 1
+VEREDICTO: APTA · cuenta principal (enmienda del 22-11-2026, E20-1): la voz en la cuenta MADRE (la del OTP) con una API key restringida solo de voz,
+[S] workers: 14 RUNNING de 14
+[S] API /up 200

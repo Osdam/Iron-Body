@@ -1,0 +1,15 @@
+AUT-VOZ-3C firmada por el propietario en la conversación con el lead el 03-12-2026 (≈16:20 UTC). Texto recibido (resumen fiel de sus cláusulas; el literal completo está en el registro de la conversación):
+- Una llamada saliente de prueba de ULTRON («Sofía») desde el CRM; segundo intento tras el del 24-11-2026.
+- Origen …5483 (caller ID verificado, cuenta principal de Twilio, compartido con WhatsApp; importado en ElevenLabs solo salientes y sin agente).
+- Destino exclusivamente el canario …6026 («Movil prueba 1»), activo y con consentimiento registrado (#27 lo registró; #38 lo autorizó y activó el 24-11-2026).
+- Agente: publicación 1, agente 6, huella 2474d9e8821e, perfil «Sofia Medellin» rev. 3 aprobado por #38; si cambia la publicación o la huella, no se llama.
+- Planes: acepta la actualización de los planes #2 y #4 del 01-12-2026 (O-U7-1); no repetir el laboratorio solo por ese cambio.
+- Horario: 03-12-2026, 11:30–13:15 o 15:35–18:20 (Bogotá), respetando las ventanas operativas.
+- Una sola llamada; si no contesta / ocupado / buzón / fallo del proveedor, no se repite hoy.
+- 300 s máximo, 30 s de timbre, corte automático, sin grabación ni transferencias. Cupo 1 diario, solo el número autorizado.
+- Presupuesto máximo diario US$ 2,00; reserva US$ 0,9605; Twilio ≈ US$ 0,12/min (hasta ~0,61) más ElevenLabs.
+- Saldo confirmado en Twilio: US$ 11,61.
+- Ejecución autorizada: (1) soltar el freno cost_cap #9 desde #27; (2) salientes con cupo 1 y presupuesto 2,00, solo canario; (3) expectativa «llamadas» y reconocimiento por Super Admin; (4) reinicios ordenados de workers con comprobación de estabilidad de ULTRON General y WhatsApp antes y después; (5) llamada pedida desde el CRM cuando el lead diga «llame ahora»; (6) verificación de conexión, conversación, duración, coste y registros; (7) petición de comprobación que debe denegarse sin marcar; (8) salientes off, presupuesto y cupo a 0, expectativa «fase2» y reconocimiento final.
+- E22-8: renueva hasta el 31-12-2026 la aceptación temporal del Auth Token principal de Twilio en ElevenLabs, solo bajo el uso documentado; comprobación inmediatamente antes de llamar; si aparece otro uso, no se llama. Sustitución y rotación: autorización separada.
+- Constancias: E22-11 cerrada (EX-E22-11); acepta el fallo del smoke 4a (Enmienda 20) y la excepción; antes de llamar confirmará iPhone (llamadas desconocidas permitidas, sin «No molestar») y recepción avisada.
+- No autoriza: contactos adicionales, entrantes, campañas, subir cupos, modificar el agente, cambiar planes ni alterar el motor comercial. El freno por coste volverá a aplicarse según lo acordado.

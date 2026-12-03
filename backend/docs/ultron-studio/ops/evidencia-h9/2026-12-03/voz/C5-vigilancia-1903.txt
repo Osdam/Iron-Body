@@ -1,0 +1,11 @@
+[0] 2026-12-03 19:01:21 UTC (ventana: últimos 30 min)
+[O] códigos de socios: retos 0 · verificados 0 · de entrenadores: retos 0 · verificados 0 · último reto de socio 14:46:23 · último verificado 14:46:35
+    ERROR/WARNING de Twilio/Verify/OTP/SMS en el log: 0
+[C] llamada #2: {"status":"completed","reserved_micros":960500,"provider_cost_micros":null,"carrier_cost_micros":null,"duration_seconds":10,"budget_day":"2026-12-03"}
+    llamadas totales hoy: 1 · vivas: 0
+[F] freno #1 · cost_cap · cost_cap:2026-11-24 · 2026-11-24 18:10
+[F] freno #2 · - · - · 2026-12-03 16:20
+[F] freno #3 · guard_violation · guard:conv_9401m8ye7fqceccbrsq2wkxqdffq · 2026-12-03 17:11
+[F] freno #4 · cost_cap · cost_cap:2026-12-03 · 2026-12-03 17:20
+    VoiceBrake::isOpen = true
+FIN (solo lectura)

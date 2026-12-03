@@ -1,0 +1,11 @@
+[0] 2026-12-03 14:30:40 UTC
+[1] #756 · primer eco 12-02 13:49 · último entrante posterior #9592 12-02 16:07 · cortesía ahora true · en General → "staff_review_pending"
+[1] #677 · primer eco 12-02 15:36 · último entrante posterior #9585 12-02 15:39 · cortesía ahora true · en General → "staff_review_pending"
+[1] #263 · primer eco 12-02 16:48 · último entrante posterior #9672 12-02 19:05 · cortesía ahora true · en General → "staff_review_pending"
+[1] #772 · primer eco 12-02 17:46 · último entrante posterior #9706 12-02 19:28 · cortesía ahora true · en General → "staff_review_pending"
+[1] #775 · primer eco 12-02 18:58 · último entrante posterior #9739 12-03 10:27 · cortesía ahora true · en General → "recent_human_intervention"
+[1] #1019 · primer eco 12-02 19:04 · último entrante posterior #9669 12-02 19:04 · cortesía ahora true · en General → "staff_review_pending"
+[1] #786 · primer eco 12-02 19:13 · último entrante posterior #9722 12-02 22:39 · cortesía ahora true · en General → "staff_review_pending"
+[1] #382 · primer eco 12-02 23:52 · último entrante posterior #9729 12-02 23:55 · cortesía ahora true · en General → "staff_review_pending"
+[2] motivos: {"staff_review_pending":7,"recent_human_intervention":1}
+FIN (solo lectura)

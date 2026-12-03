@@ -1,0 +1,46 @@
+[0] 2026-12-03 14:59:09 UTC
+[1] role_permissions de Administrativo (sin fila = base del código, que no incluye ninguna de estas):
+    DEBE TENER
+      ultron.operations_view           CONCEDIDA · por #27 · 2026-12-03 14:49
+      ultron.mode_general              CONCEDIDA · por #27 · 2026-12-03 14:54
+      ultron.view                      CONCEDIDA · por #27 · 2026-11-17 14:03
+      ultron.publish                   CONCEDIDA · por #27 · 2026-12-03 14:45
+      ultron.rollback                  CONCEDIDA · por #27 · 2026-12-03 14:45
+      ultron.brake_release             CONCEDIDA · por #27 · 2026-12-03 14:50
+    NO DEBE TENER
+      users.manage                     CONCEDIDA · por #2 · 2026-09-23 21:50
+      roles.manage                     CONCEDIDA · por #27 · 2026-11-19 04:30
+      security.manage                  CONCEDIDA · por #27 · 2026-11-19 04:30
+      ultron.brake_engage              sin fila
+      ultron.approve                   sin fila
+      ultron.campaigns_manage          sin fila
+      ultron.canary_authorize          sin fila
+      ultron.canary_manage             sin fila
+      ultron.edit_draft                sin fila
+      ultron.integrations_manage       sin fila
+      ultron.lab_manage                sin fila
+      ultron.lab_run                   sin fila
+      ultron.manage_rules              sin fila
+      ultron.meta_templates_submit     sin fila
+      ultron.person_bindings_manage    sin fila
+      ultron.strategies_edit           sin fila
+      ultron.strategies_publish        sin fila
+      ultron.strategies_rollback       sin fila
+      ultron.voice_lab_run             sin fila
+      ultron.voice_manage              sin fila
+      ultron.voice_publish             sin fila
+    cambios de hoy en el rol: [{"por":"#27","concedida":true,"n":14,"primero":"14:45:49","ultimo":"14:55:24"}]
+[2] #26 · rol Administrativo · estado active · efectivas de las llaves en juego: ultron.operations_view ultron.mode_general ultron.view ultron.publish ultron.rollback ultron.brake_release users.manage roles.manage security.manage
+    faltan de las que DEBE tener: [] · sobran de las que NO debe tener: ["users.manage","roles.manage","security.manage"]
+[2] #27 · rol Super Admin · estado active · efectivas de las llaves en juego: ultron.operations_view ultron.mode_general ultron.view ultron.publish ultron.rollback ultron.brake_release users.manage roles.manage security.manage ultron.brake_engage ultron.approve ultron.campaigns_manage ultron.canary_authorize ultron.canary_manage ultron.edit_draft ultron.integrations_manage ultron.lab_manage ultron.lab_run ultron.manage_rules ultron.meta_templates_submit ultron.person_bindings_manage ultron.strategies_edit ultron.strategies_publish ultron.strategies_rollback ultron.voice_lab_run ultron.voice_manage ultron.voice_publish
+[3] cuentas activas con rol Administrativo: ["#26"]
+    titulares activos de ultron.mode_general      ["#2 (Super Admin)","#26 (Administrativo)","#27 (Super Admin)","#31 (Super Admin)","#39 (Super Admin)"]
+    titulares activos de ultron.operations_view   ["#2 (Super Admin)","#26 (Administrativo)","#27 (Super Admin)","#31 (Super Admin)","#39 (Super Admin)"]
+    titulares activos de ultron.brake_release     ["#2 (Super Admin)","#26 (Administrativo)","#27 (Super Admin)","#31 (Super Admin)","#39 (Super Admin)"]
+    titulares activos de users.manage             ["#2 (Super Admin)","#26 (Administrativo)","#27 (Super Admin)","#31 (Super Admin)","#39 (Super Admin)"]
+[4] cambios de contraseña de #26/#27 hoy (auditoría de Usuarios): 0
+    sesiones de #26: vivas 1 (iniciadas ["14:39"]) · cerradas hoy {"logout":1}
+    sesiones de #27: vivas 1 (iniciadas ["14:38"]) · cerradas hoy {"logout":1}
+[5] modo: scope canary · general_activated_at null · pausado false
+    aprobaciones pendientes: []
+FIN (solo lectura)

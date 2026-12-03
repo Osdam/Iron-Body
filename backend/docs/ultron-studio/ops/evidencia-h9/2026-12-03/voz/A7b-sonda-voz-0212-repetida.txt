@@ -1,0 +1,59 @@
+[0] 2026-12-03 15:56:37 UTC · transaction_read_only=on
+[1] CONFIGURACION DE VOZ (cache)
+  CALLS_ENABLED_IN_CODE = "true"
+  voice.twilio.enabled = "false"
+  voice.twilio.daily_call_cap = 0
+  voice.twilio.from_is_e164 = "true"
+  voice.outbound.enabled = "false"
+  voice.outbound.scope = "canary"
+  voice.inbound.enabled = "false"
+  voice.inbound.daily_cap = 0
+  voice.limits.daily_budget_usd = "0"
+  budgetMicros(voice) = 0
+  voice.limits.max_concurrent_calls = 1
+  voice.number.inbound_capable = "false"
+  voice.number.shared_with_messaging = "true"
+  voice.elevenlabs.enabled = "true"
+  voice.elevenlabs.agent_phone_number_id_set = "true"
+  voice.monitor.enabled = "true"
+  voice.contacts.enabled = "false"
+  voice.lab.enabled = "true"
+  voice.lab.driver = "elevenlabs"
+  voice.lab.daily_budget_usd = "3.00"
+  voice.lab.session_budget_usd = "1.00"
+  voice.lab.max_sessions_per_day = 5
+  voice.lab.max_session_seconds = 300
+  outreach.scheduler.enabled = "true"
+  outreach.voice.enabled = "false"
+  outreach.voice.daily_cap = 0
+  outreach.voice.daily_budget_usd = "0"
+  queue.default = "database"
+  providerState = "ELEVENLABS_VERIFIED"
+  numberPolicyCheck = "verified"
+  numberCollidesForPolicy = false
+  publicacion[canary] status="ok" policyState="ok" seq=1 agente_publicado=true
+  publicacion[rest] status="none" policyState="none" seq=null agente_publicado=false
+[2] FRENO DE VOZ
+  VoiceBrake::isOpen = true
+  apertura id=1 uuid8=bfd40a04 reason=cost_cap clave=cost_cap:2026-11-24 at=2026-11-24 18:10:06 actor=system suelta=false evidencia={"day":"2026-11-24","committedMicros":960500,"budgetMicros":0}
+[3] LLAMADAS (voice_calls, sin datos de personas)
+  ["outbound","hung_up",1,"2026-11-24 17:32:32","2026-11-24 17:32:32"]
+  no_finales(requested/dialing/active/ambiguous) = 0
+  desde_24-11_18:10 = 0
+  dia24 [1,"outbound","hung_up",null,960500,null,null,"2026-11-24 17:32:32"]
+  dia_bogota_hoy=2026-12-03 comprometido_hoy=0 comprometido_24-11=960500
+  por_dia ["2026-11-24",1,0]
+[4] LABORATORIO DE VOZ
+  ["2026-11-11","ended",4,288002]
+  ["2026-11-24","ended",1,221334]
+  hoy=2026-12-03 comprometido={"spent":0,"reserved":0}
+[5] COLA voice (trabajos de salientes pendientes o fallidos)
+  jobs_voice_pendientes=0 place_outbound_pendientes=0
+  failed_place_outbound=0
+[6] INCIDENTES
+  #9 {"status":"open","severity":"high","occ":1,"last":"2026-11-24 18:10:06","fp_ok":true}
+  voz #6 ["voice_webhook_unhealthy","medium","open",1,"2026-11-18 16:05:14"]
+  voz #7 ["voice_webhook_unhealthy","medium","open",1,"2026-11-18 17:05:24"]
+  voz #9 ["voice_brake","high","open",1,"2026-11-24 18:10:06"]
+  no_serious_incidents: altos/criticos abiertos o reconocidos = [9]
+FIN (solo lectura, rollBack hecho)

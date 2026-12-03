@@ -1,0 +1,9 @@
+[0] 2026-12-03 17:21:56 UTC
+[T1] llamada: HTTP 401 · {"status":401} · padre false
+[T2] notificaciones de la llamada: HTTP 401 · 0
+[T3] eventos de la llamada (peticiones de Twilio): HTTP 401 · 0
+[T4] Voice Insights: HTTP 401 · []
+[E1] audio: {"has_audio":false,"has_user_audio":false,"has_response_audio":false} · estado "done" · motivo del fin "Call ended by remote party" · error null · duración 10 · coste 70 · charging {"dev_discount":false,"is_burst":false,"tier":"creator","llm_usage":{"irreversible_generation":{"model_usage":[],"detailed_model_usage":[]},"initiated_generation":{"model_usage":[],"detailed_model_usa
+[E2] claves de metadata: start_time_unix_secs,accepted_time_unix_secs,call_duration_secs,queue_wait_secs,cost,deletion_settings,feedback,authorization_method,charging,phone_call,batch_call,termination_reason,error,warnings,main_language,rag_usage,text_only,features_usage,eleven_assistant,initiator_id,conversation_initiation_source,conversation_initiation_source_version,timezone,async_metadata,whatsapp,sms,agent_created_from,agent_last_updated_from,stream_state,voice_rewards,avatar_sessions,consultation,cost_fiat · phone_call: {"direction":"outbound","phone_number_id":"phnum_…","agent_…":"…","external_number":"…","call_result":"answered","type":"twilio","stream_sid":"MZ0095212c0157a7cbe7e86d17e9d937e6","call_sid":"CA…"}
+[E3] agente observado: tts.agent_output_audio_format "ulaw_8000" · asr.user_input_audio_format "ulaw_8000" · tts.model_id "eleven_flash_v2_5" · idioma "es" · primer mensaje 318 car. · max_duration 300
+FIN (solo lectura, solo GET)

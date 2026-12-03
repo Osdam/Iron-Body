@@ -1,0 +1,27 @@
+=== monitor en seco (integraciones)
+integrations: OK · configuración: meta_ads never_authorized, twilio never_authorized, voice authorized
+El Studio cuadra.
+=== registro de voz 17:11:00–17:12:30 (tapado)
+[2026-12-03 17:11:27] production.INFO: voice.outbound.requested {"call_uuid":"79dd161c-3c45-416f-927a-6c2bd9220b38","actor_admin_id":27} 
+[2026-12-03 17:11:28] production.INFO: voice.outbound.result {"call_uuid":"79dd161c-3c45-416f-927a-6c2bd9220b38","outcome":"started","reason":null,"http_status":200} 
+[2026-12-03 17:11:52] production.WARNING: voice.brake.opened {"reason":"guard_violation","brake_uuid":"c95bed5b-0d35-4883-b97f-f01f02fdecf7","call_id":2} 
+[2026-12-03 17:11:52] production.INFO: voice.post_call.transcription {"call_uuid":"79dd161c-3c45-416f-927a-6c2bd9220b38","seal_verified":true,"violations":1,"completed":true} 
+=== nginx: peticiones de webhooks de voz 17:11–17:12 (sin IP)
+17:11:09 OPTIONS /api/admin/voice/calls 204
+17:11:09 GET /api/admin/voice/calls 200
+17:11:23 OPTIONS /api/admin/ultron-studio/integrations/canaries 204
+17:11:23 GET /api/admin/ultron-studio/integrations/canaries 200
+17:11:27 OPTIONS /api/admin/voice/calls 204
+17:11:27 POST /api/admin/voice/calls 202
+17:11:27 GET /api/admin/voice/calls 200
+17:11:27 GET /api/admin/voice/status 200
+17:11:28 GET /api/admin/voice/calls 200
+17:11:30 GET /api/admin/voice/calls 200
+17:11:40 GET /api/admin/ultron-studio/stream 200
+17:11:52 POST /api/webhooks/voice/elevenlabs/post-call 200
+17:11:54 OPTIONS /api/admin/ultron-studio/voice/brakes 204
+17:11:54 GET /api/admin/voice/calls 200
+17:11:54 GET /api/admin/voice/status 200
+17:11:54 GET /api/admin/ultron-studio/integrations/voice 200
+17:11:54 GET /api/admin/ultron-studio/voice/brakes 200
+17:12:37 GET /api/admin/ultron-studio/stream 200

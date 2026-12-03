@@ -1,0 +1,20 @@
+docs(ultron-studio): enmienda A4-28/L9-144, el monitor y la deriva esperada del General, autorizada para integrar y desplegar
+
+Registro de la corrección del monitor del H7 (4745ee5c sobre 22f655d5): la comprobación
+publication da por esperada solo la deriva governance.canaryOnly y solo con el General en
+vigor. Estado AUTHORIZED_INTEGRATION_AND_DEPLOY.
+
+- ULTRON_STUDIO_H5_CONTRACT.md: enmienda A4-28 (MONITOR-DERIVA-GENERAL-1), con la causa, lo
+  que cambia y lo que no, lo que sigue alarmando, pruebas, revisión, riesgo residual y la vía
+  E.1 aprobada (exclusión estrecha del ERROR del monitor en la comprobación previa).
+- ULTRON_STUDIO_H9_CONTRACT.md: fila L9-144 con la autorización del propietario y su
+  aprobación formal.
+- plans/informes-h9: manifiesto autorizado (literales completos) y sello de sumas.
+
+Batería del árbol integrado: 22 959 pruebas; un único rojo, de tiempo bajo carga
+(UltronStudioHardeningTest), que aislado pasa 3 de 3. Guardas 150/150. Revisión
+independiente: APTO CON OBSERVACIONES, sin bloqueantes. No concede reanudar el General,
+publicar o promover ni cambiar 5c6acd6c.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01X8FX3k99KGLKfgiKShUNUF

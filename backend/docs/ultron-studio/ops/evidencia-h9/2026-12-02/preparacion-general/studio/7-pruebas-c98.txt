@@ -1,0 +1,110 @@
+[0] 2026-12-02 13:30:42 UTC · plaza 1 = #991 · desde 2026-12-02 13:07:36 UTC
+    msg #9553 · 2026-12-02 13:15:27 · inbound · lead · estado  · tipo - · origen - · 61 car.
+    msg #9554 · 2026-12-02 13:15:47 · outbound · ai · estado read · tipo reply · origen ultron · 170 car.
+    msg #9555 · 2026-12-02 13:16:24 · inbound · lead · estado  · tipo - · origen - · 34 car.
+    msg #9556 · 2026-12-02 13:16:48 · outbound · ai · estado read · tipo reply · origen ultron · 162 car.
+    msg #9557 · 2026-12-02 13:17:19 · inbound · lead · estado  · tipo - · origen - · 58 car.
+    msg #9558 · 2026-12-02 13:17:39 · outbound · ai · estado read · tipo reply · origen ultron · 154 car.
+    evento #223 · 2026-12-02 13:15:27 · marketing.message.received · estado sent · intentos 1 · mensaje 9553
+    evento #224 · 2026-12-02 13:16:24 · marketing.message.received · estado sent · intentos 1 · mensaje 9555
+    evento #225 · 2026-12-02 13:17:19 · marketing.message.received · estado sent · intentos 1 · mensaje 9557
+[1] acciones de ULTRON desde la publicación: 6
+
+======== acción #9345 · inbound_skipped · 2026-12-02 13:15:28 UTC · estado skipped ========
+ENTRANTE: -
+SALIENTE (0 car.; medida 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida -   · observada -  flujo -
+  claves de metadata: reason
+
+======== acción #9346 · reply · 2026-12-02 13:15:47 UTC · estado executed ========
+ENTRANTE: Hola, estoy empezando a entrenar. ¿Qué plan me recomendarías?
+SALIENTE (170 car.; medida 170): Le entiendo, empezar puede dar inseguridad, pero en Iron Body Neiva le acompañamos en cada paso. ¿Cuál es su objetivo principal para que pueda recomendarle el plan ideal?
+  intent = "beginner_fear"
+  origin = "ultron"
+  source = "external_draft"
+  tools_requested = []
+  risk_flags = ["discovery_question_to_ready_buyer"]
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":170,"cap":200,"from":170,"action":"fit","dropped":0}
+  regeneration = {"checks":1,"drafts":1,"critics":1,"rewrites":[],"consistent":true,"check_errors":0}
+  studio = {"seq":9,"part":"canary","state":"applied","reason":null,"version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c"}
+  studio_prompts: state=applied · ofrecida studio 5c6acd6c 863bc1f6 · observada studio 863bc1f6 flujo S3
+  CRITIC: verdict=pass · score=0.9 · attempt=1 · hard_fail=null · issues=["relevance","empathy","naturalness","context_use","sales_judgment","next_step","question_discipline"]
+  IM-OC-1 (b), evaluada hoy: resolutor "none" (HOW_TO_START=how_to_start) · intención de empezar true → ¿cómo empezar? false
+  claves de metadata: critic,intent,length,origin,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,main_barrier,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,recommended_plan_id,reference_resolution,novelty_max_similarity,commercial_delivery_context,commercial_delivery_receipt
+
+======== acción #9347 · inbound_skipped · 2026-12-02 13:16:25 UTC · estado skipped ========
+ENTRANTE: -
+SALIENTE (0 car.; medida 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida -   · observada -  flujo -
+  claves de metadata: reason
+
+======== acción #9348 · reply · 2026-12-02 13:16:48 UTC · estado executed ========
+ENTRANTE: ¿Qué horarios tienen los domingos?
+SALIENTE (162 car.; medida 162): Le confirmo que los domingos abrimos de 8:00 a.m. a 2:00 p.m. En Iron Body Neiva le acompañamos para que empiece con confianza. ¿Le cuento más sobre cómo iniciar?
+  intent = "schedule_question"
+  origin = "ultron"
+  source = "external_draft"
+  tools_requested = []
+  risk_flags = []
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":162,"cap":200,"from":162,"action":"fit","dropped":0}
+  regeneration = {"checks":2,"drafts":2,"critics":1,"rewrites":[{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]}],"consistent":true,"check_errors":0}
+  studio = {"seq":9,"part":"canary","state":"applied","reason":null,"version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c"}
+  studio_prompts: state=applied · ofrecida studio 5c6acd6c 863bc1f6 · observada studio 863bc1f6 flujo S3
+  CRITIC: verdict=pass · score=0.95 · attempt=2 · hard_fail=null · issues=["relevance","empathy","naturalness","context_use","next_step","question_discipline"]
+  IM-OC-1 (b), evaluada hoy: resolutor "none" (HOW_TO_START=how_to_start) · intención de empezar false → ¿cómo empezar? false
+  claves de metadata: critic,intent,length,origin,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,main_barrier,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,reference_resolution,novelty_max_similarity,commercial_delivery_context,commercial_delivery_receipt
+
+======== acción #9349 · inbound_skipped · 2026-12-02 13:17:20 UTC · estado skipped ========
+ENTRANTE: -
+SALIENTE (0 car.; medida 0): 
+  studio = []
+  studio_prompts: state=- · ofrecida -   · observada -  flujo -
+  claves de metadata: reason
+
+======== acción #9350 · reply · 2026-12-02 13:17:39 UTC · estado executed ========
+ENTRANTE: ¿Cómo puedo inscribirme si es mi primera vez en Iron Body?
+SALIENTE (154 car.; medida 154): Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?
+  intent = "general_info"
+  origin = "ultron"
+  source = "external_draft"
+  policy_violations = ["policy_length_exceeded"]
+  tools_requested = ["app_links_send"]
+  risk_flags = []
+  register = {"found":[],"action":"ok","expected":"usted"}
+  length = {"to":154,"cap":200,"from":237,"action":"replaced","dropped":0}
+  regeneration = {"checks":2,"drafts":3,"critics":1,"rewrites":[{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]},{"by":"server","codes":["length_over_cap"],"issues":["progressive_disclosure"]}],"consistent":true,"check_errors":0}
+  studio = {"seq":9,"part":"canary","state":"applied","reason":null,"version":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c"}
+  studio_prompts: state=applied · ofrecida studio 5c6acd6c 863bc1f6 · observada studio 863bc1f6 flujo S3
+  CRITIC: verdict=pass · score=0.95 · attempt=3 · hard_fail=null · issues=[]
+  IM-OC-1 (b), evaluada hoy: resolutor "none" (HOW_TO_START=how_to_start) · intención de empezar true → ¿cómo empezar? false
+  claves de metadata: critic,intent,length,origin,policy,source,studio,outbound,register,strategy,message_id,next_phase,risk_flags,main_barrier,regeneration,strategy_goal,previous_phase,price_enriched,strategy_hints,studio_prompts,tools_executed,plans_mentioned,tools_requested,lead_temperature,next_best_action,knowledge_version,policy_violations,commercial_catalog,customer_lifecycle,needs_staff_review,commercial_evidence,reference_resolution,novelty_max_similarity,policy_discarded_draft,commercial_delivery_context,commercial_delivery_receipt
+
+[2] horario oficial (GymFactsProvider): ["Horario general de atencion: Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00 a. m. a 2:00 p. m. Domingos de 8:00 a. m. a 2:00 p. m. Festivos de 8:00 a. m. a 2:00 p. m. Este es el horario de apertura del gimnasio, no el horario de las clases."]
+    ventanas (metadata.windows): {"lunes":["05:00","22:00"],"martes":["05:00","22:00"],"miercoles":["05:00","22:00"],"jueves":["05:00","22:00"],"viernes":["05:00","22:00"],"sabado":["08:00","14:00"],"domingo":["08:00","14:00"]}
+    ítem #19 · activo false · vigencia - → - · actualizado 2026-09-20 03:06:56 · «Horarios de atención»: Horario real confirmado de Iron Body Neiva.
+    ítem #20 · activo true · vigencia - → - · actualizado 2026-09-21 16:13:50 · «Horario general de atencion»: Lunes a viernes de 5:00 a. m. a 10:00 p. m. Sabados de 8:00 a. m. a 2:00 p. m. Domingos de 8:00 a. m. a 2:00 p. m. Festivos de 8:00 a. m. a 2:00 p. m. Este es el horario de apertura del gimnasio, no el horario de las clases.
+
+[3] evidencia de 5c6acd6c: horas 0 · pasa false · falla en ["hours"]
+    medidas: {"versionUuid":"5c6acd6c-d51e-43b2-b7f8-0e4e0dca9e0c","since":"2026-12-02T13:07:36Z","thresholds":{"minHours":24,"minTurns":3},"hours":0,"turns":3,"stamped":3,"byState":{"applied":3,"fallback/contract_unknown":0,"fallback/hash_mismatch":0,"fallback/malformed":0,"fallback/read_failed":0,"fallback/signature_invalid":0,"fallback/table_missing":0,"legacy":0,"out_of_scope":0,"unstamped":0},"brakes":{"count":0,"engaged":false},"acta":{"exitCode":0,"total":0,"counts":{"datos_personales":0,"enlaces_no_oficiales":0,"horarios_aplazados_en_una_persona":0,"negaciones_de_un_cobro_disponible":0,"planes_no_vendibles":0,"precios_que_no_son_del_catalogo":0,"traspasos_no_autorizados":0}},"recoveries":0,"drift":[],"signatureOk":true,"evidenceHash":"a42034f58254cec40971b9aaa84fe0a1b6309164d4b56ce9d0f6445d5129d4f8","passes":false,"failing":["hours"]}
+
+[4] carril (registros de los workers, hoy):
+    worker-agent.log: 6 líneas de SendUltronEventToN8n hoy
+      2026-12-02 13:15:27 App\Jobs\SendUltronEventToN8n .................. RUNNING
+      2026-12-02 13:15:48 App\Jobs\SendUltronEventToN8n ................. 20s DONE
+      2026-12-02 13:16:25 App\Jobs\SendUltronEventToN8n .................. RUNNING
+      2026-12-02 13:16:49 App\Jobs\SendUltronEventToN8n ................. 24s DONE
+      2026-12-02 13:17:20 App\Jobs\SendUltronEventToN8n .................. RUNNING
+      2026-12-02 13:17:40 App\Jobs\SendUltronEventToN8n ................. 20s DONE
+    worker-commercial.log: 0 líneas de SendUltronEventToN8n hoy
+    worker-lab.log: 0 líneas de SendUltronEventToN8n hoy
+    worker-media.log: 0 líneas de SendUltronEventToN8n hoy
+    worker-voice.log: 0 líneas de SendUltronEventToN8n hoy
+    worker-whatsapp.log: 0 líneas de SendUltronEventToN8n hoy
+
+[5] ERROR de hoy en laravel.log: 1 · los 3 últimos a las 04:29:54 (hora del log)
+    trabajos fallidos desde la publicación: []
+FIN (solo lectura)

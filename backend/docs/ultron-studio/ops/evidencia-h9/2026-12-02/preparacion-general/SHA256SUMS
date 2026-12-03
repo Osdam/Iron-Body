@@ -31,3 +31,16 @@ cb5ac7ad3c7dfa05862be02337551dd70a4cb20db77b5376c85f62c1ae942601  ./studio/2-cop
 e39d3ce0a59581d00292312cffefc7852e7da1b6eeebbd2845e65dfcb8b6f56e  ./studio/5-lista-para-publicar.txt
 4729a912726fb3e2ac169c9101dadd0f29a0d5b13a7af67faf9cc45b84dd40c0  ./voz-9/INFORME.md
 19d20495baf881ff3f2df15f91c8d2901861b143f6fcbd7e642c936df8a82cb4  ./voz-9/sonda-voz-salida.txt
+22b4f7a55a0c50454644f54c8fab141a06d63defeb089c781ecf3895c84710e9  ./studio/sonda-publicada.php
+1764a9d0baeddc0ff294ae395f2a507c722dfb5b8530532ba41989fe425cdade  ./studio/6-publicada.txt
+9686d096827e8ec5df7b22b875520886831453e4162355461f5587b7b29ade29  ./studio/sonda-pruebas-c98.php
+a153339f6722dd6fa3abdbaafc9b8af1f9d6706a5e79af219e0511e0283fa35e  ./studio/7-pruebas-c98.txt
+3d7a4c993b6f0b9f8bc7e40e1d504b93646fe67e2db9766e23ed2d8b5270dc92  ./studio/sonda-turno3-c98.php
+12a7b68352b0e334cabdd8504b67b9065c5dbdd751828298cb0abcb288f9db4b  ./studio/8-turno3-c98.txt
+d9159a43aa0c9ef41e0e8cdd5bc6d2b1b0969b360c4e8252916b55db054dff30  ./g1/sonda-suscripcion-ecos-2.php
+50e489e6a31659b32cbdd85182ec634da6bc4943b3668c57f59053cb92df939b  ./g1/sonda-suscripcion-ecos-2-salida.txt
+9a6edc6f58619552c2c271528e491bc02c8b9e7f71778e40ecea74e5bdd43dc5  ./g1/sonda-eco-999.php
+ed4450f82bd3c7bd085fbfdfafe0607ac300b17c1f5101b7c0b34c6d0fa937f6  ./g1/sonda-eco-999-salida.txt
+df55aef373637ab4d4955550d652cd3d682c4277f8c7d735812f6f701a4693ae  ./g1/sonda-numero-canal.php
+34427b3760968a27b1ec910de2711b97f356849964bc328d41f5842447461668  ./diag-bloqueos-general.php
+a93f8ace57f44e984f9af9c2c1bd0d39f6f865ead271a6bb040018b88c7e2b29  ./diag-bloqueos-general-salida.txt

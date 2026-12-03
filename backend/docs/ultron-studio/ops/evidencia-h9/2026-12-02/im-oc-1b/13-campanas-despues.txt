@@ -1,0 +1,5 @@
+[0] 2026-12-02 16:35:40 UTC
+[1] marketing_campaigns: 0 filas · por estado [] · última actualización -
+[1] notification_campaigns: 4 filas · por estado {"sent":4} · última actualización 2026-11-18 23:01:12
+[1] ultron_studio_versions: 10 filas · por estado {"APPROVED":4,"CANARY":1,"DRAFT":1,"ROLLED_BACK":4} · última actualización 2026-12-02 13:07:36
+FIN (solo lectura)

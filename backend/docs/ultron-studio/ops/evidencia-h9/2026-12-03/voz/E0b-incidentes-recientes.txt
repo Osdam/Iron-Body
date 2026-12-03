@@ -1,0 +1,5 @@
+[0] 2026-12-03 16:11:06 UTC
+[1] incidentes tocados desde las 15:30 UTC: 1
+    {"id":11,"kind":"publication_drift","severity":"high","status":"open","occurrences":1,"source":"ultron_studio","first":"2026-12-03 16:00:17","last":"2026-12-03 16:00:17"}
+[2] abiertos altos o críticos ahora: {"11":"publication_drift","9":"voice_brake"}
+FIN (solo lectura)

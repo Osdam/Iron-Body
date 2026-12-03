@@ -1,0 +1,170 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.33
+Configuration: /Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/phpunit.xml
+
+FFFF..F....                                                       11 / 11 (100%)
+
+Time: 00:06.082, Memory: 76.50 MB
+
+There were 5 failures:
+
+1) Tests\Feature\Marketing\ImOc1InscripcionRespaldoTest::test_1_reproduccion_del_turno_3_sale_el_proceso_escrito_no_la_ficha
+{
+    "sale": "Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?",
+    "policy_violations": [
+        "policy_length_exceeded"
+    ],
+    "length": {
+        "cap": 200,
+        "action": "replaced",
+        "from": 236,
+        "to": 154,
+        "dropped": 0
+    }
+}
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'El pago lo hace usted mismo desde la app Iron Body Workout: crea su cuenta con su documento y ahí paga con Nequi, PSE, tarjeta o Daviplata. ¿Quiere que le pase la app para descargarla?'
++'Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:250
+
+2) Tests\Feature\Marketing\ImOc1InscripcionRespaldoTest::test_2_las_consultas_de_inscripcion_con_el_borrador_por_encima_del_tope
+política: 8 de 8 no recibieron cómo inscribirse
+{
+    "¿Cómo puedo inscribirme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo me inscribo?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo puedo empezar?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo hago para iniciar?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero registrarme.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero comenzar a entrenar.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cuáles son los pasos para inscribirme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo puedo inscribirme si es mi primera vez en Iron Body?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic"
+}
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    '¿Cómo puedo inscribirme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo me inscribo?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo puedo empezar?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo hago para iniciar?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero registrarme.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero comenzar a entrenar.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cuáles son los pasos para inscribirme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo puedo inscribirme si es mi primera vez en Iron Body?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:399
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:258
+
+3) Tests\Feature\Marketing\ImOc1InscripcionRespaldoTest::test_2b_las_consultas_de_inscripcion_con_el_revisor_en_contra
+respaldo: 5 de 8 no recibieron cómo inscribirse
+{
+    "¿Cómo puedo inscribirme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo puedo empezar?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero registrarme.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero comenzar a entrenar.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo puedo inscribirme si es mi primera vez en Iron Body?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic"
+}
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    '¿Cómo puedo inscribirme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo puedo empezar?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero registrarme.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero comenzar a entrenar.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo puedo inscribirme si es mi primera vez en Iron Body?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:399
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:263
+
+4) Tests\Feature\Marketing\ImOc1InscripcionRespaldoTest::test_2c_tildes_signos_mayusculas_y_otras_formas_en_las_dos_ramas
+política: 26 de 26 no recibieron cómo inscribirse
+{
+    "como puedo inscribirme": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "COMO PUEDO EMPEZAR??": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿¿Cómo puedo inscribirme??": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "cómo me inscribo": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "CÓMO HAGO PARA INICIAR": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "quiero registrarme!!!": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero   comenzar   a entrenar": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "cuales son los pasos para inscribirme": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Hola, ¿cómo puedo empezar a entrenar con ustedes?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo hago para registrarme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Me gustaría inscribirme.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quisiera empezar el lunes.": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo podría inscribirme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Necesito inscribirme": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo me registro?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo me afilio?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Qué necesito para inscribirme?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cuál es el proceso de inscripción?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Dónde me inscribo?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Puedo inscribirme hoy?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quisiera saber cómo inscribirme": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero hacer la inscripción": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "¿Cómo hago para ser socio?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Hola buenas, para inscribirme qué hago?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "Quiero inscribirme en uno de sus planes": "Con gusto le cuento. Iron Body Neiva es un centro de acondic",
+    "No tengo experiencia, ¿cómo puedo empezar?": "Con gusto le cuento. Iron Body Neiva es un centro de acondic"
+}
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    'como puedo inscribirme' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'COMO PUEDO EMPEZAR??' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿¿Cómo puedo inscribirme??' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'cómo me inscribo' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'CÓMO HAGO PARA INICIAR' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'quiero registrarme!!!' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero   comenzar   a entrenar' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'cuales son los pasos para inscribirme' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Hola, ¿cómo puedo empezar a entrenar con ustedes?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo hago para registrarme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Me gustaría inscribirme.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quisiera empezar el lunes.' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo podría inscribirme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Necesito inscribirme' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo me registro?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo me afilio?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Qué necesito para inscribirme?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cuál es el proceso de inscripción?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Dónde me inscribo?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Puedo inscribirme hoy?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quisiera saber cómo inscribirme' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero hacer la inscripción' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    '¿Cómo hago para ser socio?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Hola buenas, para inscribirme qué hago?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'Quiero inscribirme en uno de sus planes' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++    'No tengo experiencia, ¿cómo puedo empezar?' => 'Con gusto le cuento. Iron Body Neiva es un centro de acondic',
++]
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:399
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:268
+
+5) Tests\Feature\Marketing\ImOc1InscripcionRespaldoTest::test_3c_pedir_informacion_para_inscribirse_y_la_regla_del_hecho
+respaldo: el proceso
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'El pago lo hace usted mismo desde la app Iron Body Workout: crea su cuenta con su documento y ahí paga con Nequi, PSE, tarjeta o Daviplata. ¿Quiere que le pase la app para descargarla?'
++'Con gusto le cuento. Iron Body Neiva es un centro de acondicionamiento físico en Neiva. ¿Qué le cuento más a fondo: los planes, las clases o cómo empezar?'
+
+/Users/alejodev/Documents/Dev/IRON_BODY/_worktrees/im-oc-1b-antes/backend/tests/Feature/Marketing/ImOc1InscripcionRespaldoTest.php:320
+
+FAILURES!
+Tests: 11, Assertions: 1345, Failures: 5.

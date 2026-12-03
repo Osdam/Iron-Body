@@ -1,0 +1,8 @@
+sirve: b00d21d1b8e7164a2ec68963783dec0b9f2d564d
+cambios con seguimiento: 0
+tmux: 0
+P en el repositorio: sí
+fichero de P disponible: backend/app/Console/Commands/UltronStudio/MonitorCommand.php
+fichero de P disponible: backend/app/Jobs/Voice/PlaceOutboundVoiceCall.php
+fichero de P disponible: backend/app/Services/Voice/Dto/OutboundCallRequest.php
+fichero de P disponible: backend/app/Services/Voice/ElevenLabs/ElevenLabsCallStarter.php

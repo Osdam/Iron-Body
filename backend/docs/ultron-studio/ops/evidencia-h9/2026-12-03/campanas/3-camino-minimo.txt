@@ -1,0 +1,25 @@
+[0] 2026-12-03 18:37:46 UTC
+[C] canarios por canal y estado: [{"channel":"voice","status":"active","n":1}]
+[C] banderas de integraciones y canarios: {"ultron_studio.integrations.writes_enabled":true,"ultron_studio.integrations.twilio_probe.enabled":true,"ultron_studio.integrations.twilio_probe.cooldown_seconds":300,"ultron_studio.integrations.canary.max_active":3,"ultron_studio.integrations.canary.max_live":10,"ultron_studio.integrations.campaign_links.max_active":50,"ultron_studio.integrations.twilio_aliases.sid_consistent":true}
+[P] cuentas activas: 8
+[P] commercial_automation.assisted_work          cuentas: 5   #27 true · #26 true
+[P] commercial_automation.complaints_dismiss     cuentas: 4   #27 true · #26 false
+[P] commercial_automation.complaints_record      cuentas: 4   #27 true · #26 false
+[P] commercial_automation.consents_confirm       cuentas: 4   #27 true · #26 false
+[P] commercial_automation.consents_record        cuentas: 4   #27 true · #26 false
+[P] commercial_automation.release                cuentas: 5   #27 true · #26 true
+[P] commercial_automation.simulate_real          cuentas: 5   #27 true · #26 true
+[P] commercial_automation.stop                   cuentas: 5   #27 true · #26 true
+[P] commercial_automation.timeline_view          cuentas: 5   #27 true · #26 true
+[P] commercial_automation.view                   cuentas: 5   #27 true · #26 true
+[P] ultron.meta_templates_submit                 cuentas: 4   #27 true · #26 false
+[P] ultron.person_bindings_manage                cuentas: 4   #27 true · #26 false
+[P] ultron.strategies_edit                       cuentas: 4   #27 true · #26 false
+[P] ultron.strategies_publish                    cuentas: 4   #27 true · #26 false
+[P] ultron.strategies_rollback                   cuentas: 4   #27 true · #26 false
+[I] perfiles laborales: 3
+[I] #27: perfiles con el mismo nombre completo: 0 []
+[I] #26: perfiles con el mismo nombre completo: 0 []
+[I] vínculos de personas: 0
+[W] no se pudo leer: Error · array_walk_recursive(): Argument #1 ($array) could not be passed by reference
+FIN (solo lectura)

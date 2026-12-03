@@ -1,0 +1,9 @@
+[0] 2026-12-03 13:58:10 UTC
+[1] 5c6acd6c creada por #27 · revisiones de frases copiadas en su contenido: 0
+[2] cuentas activas con ultron.publish:
+    #2 (Super Admin): puede promover
+    #26 (Administrativo): puede promover
+    #27 (Super Admin): NO puede (creó la versión)
+    #31 (Super Admin): puede promover
+    #39 (Super Admin): puede promover
+FIN (solo lectura)

@@ -1,0 +1,27 @@
+cache_store=database cache_conn_es_la_de_por_defecto=si
+transaction_read_only=on
+ahora_utc=2026-12-03T13:57:27+00:00 app_tz=UTC
+ITEM brake_released                 ok       | El freno de ULTRON está suelto | El freno está suelto.
+ITEM no_orphans                     ok       | El vigía no ve turnos mudos en su ventana | Ningún turno sin desenlace en las últimas 6 horas.
+ITEM published_version              fail     | Hay una versión PUBLISHED verificada para el resto y el compilador coincide | No hay ninguna versión PUBLISHED: el resto recibiría Legacy.
+ITEM catalog_benefits               ok       | El catálogo da beneficios en todos los planes vendibles | 12 planes vendibles con beneficios legibles.
+ITEM budgets_configured             ok       | Presupuesto de turnos por hora y por día configurado | 30 turnos por hora y 200 por día.
+ITEM descent_thresholds_configured  ok       | Umbrales de bajada automática configurados | Los cinco umbrales están fijados.
+ITEM security_declarations          ok       | Clave de OpenAI rotada e IRON GUARD revisado (declarados) | Declarados los dos hechos.
+ITEM forbidden_phrases_evaluated    ok       | Frases prohibidas evaluadas en los canarios (declarado) | Declarado.
+ITEM no_serious_incidents           ok       | Ningún incidente grave abierto en IRON GUARD que afecte al agente de texto | Sin incidentes altos o críticos abiertos que afecten al agente de texto. Aparte: #9, del freno de la voz por coste, que sigue echado; no afecta al agente de texto.
+ITEM human_rules_active             ok       | Las reglas de atención humana están activas | Exclusiones fijas (relevo, persona asignada, revisión) y ventana de cortesía de 1440 min.
+ITEM operations_code                ok       | El vigía y la guarda automática están en marcha | Última pasada del vigía y de la guarda hace menos de 15 min.
+READY=false hash8=b8092ee6
+ceiling_marketing.ultron.enabled=true studio_prompts_key=canary studio_config_scope=all effective_mode=canary
+AJUSTES {"paused":false,"paused_at":"2026-10-07T21:44:31+00:00","resumed_at":"2026-10-07T21:44:33+00:00","scope":"canary","general_activated_at":null,"operations_version":6,"canary_capacity":1,"canary_auto_assign":false,"canary_auto_max_per_hour":5,"canary_auto_recent_hours":72,"canary_idle_minutes":1440,"canary_long_occupancy_minutes":4320,"human_cooldown_minutes":1440,"general_recency_minutes":15,"general_budget_turns_per_hour":30,"general_budget_turns_per_day":200,"general_descent_thresholds":{"max_silent_turns_per_hour":1,"max_blocked_sends_per_hour":5,"max_delivery_errors_per_hour":3,"max_generation_errors_per_hour":3,"max_handoffs_per_hour":5},"general_declarations":{"iron_guard_reviewed":"declared_at=2026-12-02T04:10:42+00:00","forbidden_phrases_evaluated":"declared_at=2026-12-02T04:11:01+00:00","openai_key_rotated":"declared_at=2026-12-02T04:14:31+00:00"}}
+PLAZAS_ACTIVAS=1 [{"id":1,"conversation_id":991,"origin":"migrated","suspended":false}]
+APROBACIONES ["brake_release/approved=1"]
+STUDIO_VERSIONS {"canary":{"version8":"5c6acd6c","label":"c9.8 · republicada tras el simulacro AU-5","status":"CANARY"},"published":null,"head_seq":9,"compiler_ok":true,"unavailable_reason":null}
+vigia_ultima_pasada=2026-12-03T13:55:03+00:00 guarda_ultima_pasada=2026-12-03T13:55:04+00:00
+MEDIDAS_ULTIMA_HORA {"silent_turns":0,"blocked_sends":0,"delivery_errors":0,"generation_errors":0,"handoffs":0}
+INCIDENTES_ALTOS_ABIERTOS=1 [[9,"voice_brake","high","open","2026-11-24T18:10:06+00:00"]]
+VOLUMEN {"entrantes_24h":68,"conversaciones_con_entrante_24h":12,"eventos_turno_24h":0,"entrantes_7d":592,"conversaciones_con_entrante_7d":85,"eventos_turno_7d":21,"pico_entrantes_por_hora_7d":{"hora":"2026-12-02 00:00:00","n":27},"pico_entrantes_por_dia_7d":{"dia":"2026-11-30 00:00:00","n":152}}
+ATENCION_HUMANA_7D {"total":85,"relevo":0,"asignada":0,"revision":51,"alguna_humana":51,"ia_apagada":0,"cerradas":4}
+TITULARES_LLAVES {"ultron.operations_view":4,"ultron.operations_manage":4,"ultron.brake_engage":4,"ultron.brake_release":4,"ultron.mode_general":4,"marketing.agent.manage":5} roles_con_mode_general={"Super Admin":4}
+FIN rollBack hecho

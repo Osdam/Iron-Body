@@ -1,0 +1,7 @@
+inicio 19:05:13 UTC
+fin 19:31:34 UTC
+códigos: Unit=0 Marketing=0 UltronStudio=1 resto=0
+== Unit: OK (10151 tests, 373754 assertions)   sin fallos 
+== Marketing: OK, but some tests were skipped! Tests: 3944, Assertions: 55077, Skipped: 16. 
+== UltronStudio: Tests: 1868, Assertions: 30951, Failures: 1, Skipped: 278. 
+== resto: OK, but there were issues! Tests: 6996, Assertions: 334117, PHPUnit Deprecations: 8, Skipped: 410. 

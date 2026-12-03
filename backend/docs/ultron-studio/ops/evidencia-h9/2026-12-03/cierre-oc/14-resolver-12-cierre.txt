@@ -1,0 +1,8 @@
+[0] 2026-12-03 19:55:18 UTC · modo=RESOLVER
+  firmante=lead:orden-del-propietario-2026-12-03 (quien lo ejecuta de verdad; lo dice también la nota)
+[1] COMPROBACIÓN PREVIA (READ ONLY)
+  #12 OK: {"source":"voice","kind":"voice_brake","severity":"high","status":"open","occurrences":1,"last_seen_at":"2026-12-03 17:11:52"} · c95bed5b_es_la_del_12=true suelto=true otras_guard_abiertas=0 salientes_apagadas_y_cupo_0=true
+[2] CIERRE
+  #12 OK: {"source":"voice","kind":"voice_brake","severity":"high","status":"open","occurrences":1,"last_seen_at":"2026-12-03 17:11:52"} · c95bed5b_es_la_del_12=true suelto=true otras_guard_abiertas=0 salientes_apagadas_y_cupo_0=true
+  #12 RESUELTO (firmante lead:orden-del-propietario-2026-12-03)
+FIN: cerrados #12. Comprobar la lista previa (no_serious_incidents) y que ninguno se reabra en las pasadas siguientes del monitor.

@@ -1,0 +1,9 @@
+[0] 2026-12-03 14:27:58 UTC · ventana desde 2026-12-03 13:00:00 UTC · conversación #991
+[1] mensajes: 0
+[2] ecos de Meta en la ventana: 1 · contacto de #991 …6026
+    evento #11778 · 13:45:32 · tipo text · destinatario …1764 · ¿es el contacto de #991? false
+[3] eventos de automatización: 0
+[4] cortesía: human_cooldown_minutes 1440 · intervención humana reciente en #991 AHORA: false
+    no hay saliente humano en la ventana
+[5] líneas del log (eco / abstención) en la ventana: 0
+FIN (solo lectura)

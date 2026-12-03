@@ -1,0 +1,15 @@
+B5 · Thu Dec  3 16:36:16 UTC 2026 · Bogotá 11:36:16
+=== B-4 monitor en seco (integraciones)
+integrations: OK · configuración: meta_ads never_authorized, twilio never_authorized, voice authorized
+El Studio cuadra.
+codigo=0
+=== estado
+   salientes: sí · alcance canary · cupo/día 1 · presupuesto/día 2.00 US$ · Twilio Voice sí
+   monitor de voz: sí · publicar la voz (Studio): sí · monitor del H7: sí (expectativa: twilio:connected_otp_only,twilio_voice:connected_voice,elevenlabs:ELEVENLABS_VERIFIED)
+   voice:doctor --telefonia (sin red): estado=ELEVENLABS_UNVERIFIED constante=abierta encendidas=4 cadena=canary:ok,rest:none freno=suelto cupos=1/0/2000000 numero=si importado=si subcuenta=si whatsapp=COMPARTIDO proveedor=ELEVENLABS_VERIFIED
+   workers (RUNNING · BACKOFF/FATAL): 14 0 · ironbody-voice en RUNNING: 1 (lo exige «salientes on»)
+   integrations-doctor confirma la expectativa del monitor del H7: sí
+=== doctor
+{"callsEnabledInCode": true, "flags": {"inbound": false, "outbound": true, "twilioVoice": true, "lab": true, "monitor": true, "contacts": false}, "numberCheck": "verified", "observedAt": "2026-12-03T16:00:20Z", "shared": true, "webhook": "ok", "publicationCanary": "ok", "brakeOpen": false, "limits": {"outboundDailyCap": 1, "dailyBudgetMicros": 2000000, "perCallMaxSeconds": 300, "maxConcurrentCalls": 1}, "today": {"live": 0, "committed": 0, "budget": 2000000}}
+=== conciliación en seco
+{"carrier": "listed", "known": 0, "unknown": 0, "drift": {"canary": "ok", "rest": "none"}, "costCap": false, "wouldOpenBrake": false, "stuckDialing": 0}

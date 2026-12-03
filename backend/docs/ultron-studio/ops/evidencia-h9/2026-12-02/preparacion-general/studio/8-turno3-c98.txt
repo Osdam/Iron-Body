@@ -1,0 +1,16 @@
+[0] 2026-12-02 13:32:04 UTC
+[1] acción #9345 inbound_skipped · motivo "auto_analyze_disabled"
+[1] acción #9347 inbound_skipped · motivo "auto_analyze_disabled"
+[1] acción #9349 inbound_skipped · motivo "auto_analyze_disabled"
+[2] acción #9350 (turno 3)
+  policy = {"intent":"general_info","active_goal":null,"memory_mode":false,"answer_first":true,"greet_required":false,"reception_mode":false,"required_facts":[],"goal_takes_turn":false,"allowed_plan_ids":[25,2,3,4,5,6,7,8,9,10,11,14],"commercial_phase":"OBJECTION_HANDLING","required_plan_id":null,"welcome_required":false,"commercial_policy":{"contract":"ultron-commercial-policy/1","coverage":{"rule":"acknowledge_uncovered_requests","offered_plan_ids":[],"eligible_plan_ids":[25,2,3,4,5,6,7,8,9,10,11,14],"full_catalogue_represented":false},"requested":{"plans":false,"benefits":false,"questions":[],"recommendation":false,"price_comparison":false,"additional_questions":[]},"comparison":{"basis":"official_t
+  policy_violations = ["policy_length_exceeded"]
+  policy_discarded_draft = "Le explico: para inscribirse siendo principiante, descargue la app Iron Body Workout, cree su cuenta y firme el contrato digital. Puede pagar desde la app o en el gimnasio. ¿Le envío los enlaces para la app?\n\nAndroid: https://play.google.com/store/apps/details?id=com.ironbodyneiva.workout · iPhone: https://apps.apple.com/co/app/iron-body-workout/id6792374138 · Web: https://web.ironbodyneiva.cloud"
+  tools_requested = ["app_links_send"]
+  tools_executed = []
+  strategy = {"buying_signal":"strong","response_goal":"Explicar claramente cómo inscribirse siendo principiante y ofrecer apoyo para iniciar con confianza","question_needed":false,"conversation_goal":"resolve_objection","information_needed":[],"closing_opportunity":false,"payment_opportunity":false,"recommendation_goal":"none","app_support_opportunity":true}
+  strategy_goal = "resolve_objection"
+  next_best_action = "answer"
+  next_phase = "OBJECTION_HANDLING"
+  reference_resolution = "none"
+FIN (solo lectura)

@@ -1,0 +1,148 @@
+LITERALES DEL PROPIETARIO · CIERRE DEL CENTRO DE OPERACIONES Y SOFÍA VOICE (03-12-2026)
+Copiados sin cambios de la conversación con el lead. Horas en UTC.
+
+=====================================================================================================================
+[1] Mensaje del propietario, ≈18:45 UTC (texto pegado; llegó antes de la orden del lead de las 18:57:49 UTC)
+=====================================================================================================================
+# PRIORIDAD DEFINITIVA — CIERRE DE ULTRON STUDIO Y SOFÍA VOICE
+
+Claude, ajustamos el alcance de la entrega.
+
+NO trabajaremos por ahora en Campañas automáticas. Ese módulo queda para una segunda etapa independiente.
+
+Quiero concentrar todos los esfuerzos en cerrar definitivamente:
+
+1. CENTRO DE OPERACIONES DE ULTRON STUDIO.
+2. SOFÍA VOICE Y SU PRIMERA CONVERSACIÓN TELEFÓNICA REAL.
+
+## HOY — TERMINAR LA PREPARACIÓN TÉCNICA
+
+CENTRO DE OPERACIONES:
+
+Utiliza la corrección existente en _worktrees/monitor-deriva-general.
+
+Ya pasó sus 12 pruebas. No reconstruyas ni repitas investigaciones.
+
+Formaliza la enmienda correspondiente y realiza la integración y el despliegue controlado, con las verificaciones y autorizaciones exigidas.
+
+Comprueba que el monitor deja de interpretar General como una deriva indebida y que sigue detectando desviaciones reales.
+
+Mantén ULTRON en modo Desactivado hasta que autorice reanudarlo.
+
+SOFÍA VOICE:
+
+Utiliza la opción B existente en _worktrees/voz-amd-canario.
+
+Ya pasó 33 pruebas.
+
+Quiero que Sofía pueda comenzar a hablar cuando el destinatario conteste, sin depender de que la persona diga «¿Aló?».
+
+Formaliza la enmienda contractual y prepara el despliegue controlado de AMD desactivada únicamente para el canario autorizado, respetando el procedimiento de aprobación.
+
+Mantén los frenos de voz activos y no realices más llamadas hoy.
+
+Prepara AUT-VOZ-3D para el 04-12-2026.
+
+## MAÑANA — ACEPTACIÓN FINAL
+
+1. Verificar que las dos correcciones están correctamente desplegadas.
+2. Resolver los incidentes #11 y #12 con evidencia, sin ocultar fallos.
+3. Confirmar los 11/11 requisitos de General.
+4. Reanudar ULTRON General desde el CRM con las autorizaciones correspondientes.
+5. Supervisar 15 minutos y verificar respuestas reales, WhatsApp, workers, frenos y estabilidad.
+6. Preparar la única llamada canaria autorizada de Sofía, con presupuesto y límites controlados.
+7. Comprobar que Sofía habla primero y podemos mantener una conversación natural.
+8. Verificar el audio, los eventos, la duración y el coste.
+9. Restaurar los controles temporales de voz según el procedimiento acordado.
+10. Completar las actas de aceptación y entrega.
+
+No repitas las observaciones de 24 horas ya aprobadas para el agente comercial.
+
+Documenta fielmente la aprobación delegada anterior y cualquier regularización necesaria del control de cuatro ojos. No la presentes como independiente si no lo fue.
+
+No realices nuevas operaciones sobre Campañas automáticas.
+
+No modifiques WhatsApp, n8n, el contenido de la versión c9.8 ni funcionalidades ajenas.
+
+Quiero cerrar la entrega principal con General funcionando correctamente y Sofía Voice validada mediante una conversación real.
+
+Entrégame únicamente los pasos que requieren mi intervención y el resultado de las verificaciones. No abras nuevos frentes de trabajo.
+
+=====================================================================================================================
+[2] Mensaje del propietario, ≈18:58 UTC (texto pegado; llegó con el resultado de la orden del lead de las 18:57:49 UTC)
+=====================================================================================================================
+Claude, corrijo el calendario: QUIERO CERRAR HOY, 03-12-2026, TODO EL CENTRO DE OPERACIONES DE ULTRON STUDIO.
+
+No dejemos para mañana lo que ya podemos finalizar hoy.
+
+AUTORIZO avanzar con el despliegue controlado de las dos correcciones previamente preparadas y verificadas, sujeto a la aprobación formal de sus enmiendas y a los controles de despliegue:
+
+1. Corrección del monitor de General, desde el worktree ya probado.
+2. Opción B de Sofía Voice, AMD desactivada únicamente para el canario.
+
+Después:
+
+3. Resuelve correctamente los incidentes #11 y #12. No liberes frenos de voz innecesariamente ni desactives protecciones para forzar el 11/11.
+4. Verifica los requisitos completos del Centro de Operaciones.
+5. Indícame cómo reactivar General desde el CRM y qué autorizaciones siguen siendo obligatorias.
+6. Realiza la supervisión de 15 minutos después de reactivarlo.
+7. Comprueba estabilidad de WhatsApp, API, workers, versión y paquete.
+8. Documenta y regulariza correctamente el control de aprobación independiente, sin presentar la operación delegada como aprobación de otra persona.
+9. Entrega el ACTA DEFINITIVA DEL CENTRO DE OPERACIONES, siempre que todas las condiciones de aceptación se cumplan.
+
+SOFÍA VOICE:
+
+Deja hoy su corrección desplegada y verificada, pero sin hacer llamadas ni liberar sus frenos.
+
+Prepara AUT-VOZ-3D para mañana, 04-12-2026, cuando haremos la prueba de conversación real.
+
+No trabajes en Campañas automáticas. No repitas pruebas ni desarrollos cerrados.
+
+OBJETIVO: cerrar hoy el Centro de Operaciones y dejar exclusivamente la validación funcional de Sofía Voice para mañana. Si algún control obligatorio lo impide, informa exactamente cuál es, sin abrir tareas adicionales.
+
+=====================================================================================================================
+[3] Sus cuatro respuestas a las preguntas del lead (≈19:20 UTC; recibidas antes de las 19:21:50 UTC)
+=====================================================================================================================
+P1 · «¿Aprueba formalmente las dos enmiendas? A4-28/L9-144 (monitor): mientras el General esté en vigor, el monitor da por
+esperada solo la deriva governance.canaryOnly; cualquier otra deriva, o esa misma sin el General, sigue alarmando. Enmienda 23
+del contrato H8 (voz): la llamada al registro canario sale sin detección de contestador y el resto de destinos no cambia. Si
+contesta un buzón, la llamada del canario no se cuelga sola (tope de 300 s y coste reservado).»
+  → «Apruebo las dos (Recomendado)» («Las registro con su literal y despliego las dos correcciones por E.1, después de la
+    revisión independiente y la batería completa.»)
+
+P2 · «E.1 exige 0 ERROR nuevos en producción y me prohíbe elegir la hora para esquivar un error repetido. Desde las 16:00 UTC
+el monitor deja un ERROR en cada pasada (:00 y :30; la última, a las 19:00:57). Es justo el fallo que corrige este
+despliegue, y su causa (el General aprobado) no desaparece sola. ¿Qué vía aprueba?»
+  → «Excluir solo ese ERROR (Recomendado)» («El control de 0 errores ignora solo la línea exacta 'ultron-studio:monitor failed
+    with exit code [1]' anterior al despliegue. Cualquier otro ERROR lo detiene. La prueba de la corrección será que la
+    primera pasada programada después salga sin ERROR.»)
+
+P3 · «El #12 lo abrió el freno de voz guard_violation de la llamada de hoy (17:11 UTC). Solo se cierra correctamente si ese
+freno está suelto: el guion de cierre comprueba en vivo que la causa desapareció, y por eso el 02-12 el #9 no se cerró.
+Mientras siga abierto, la lista previa queda en 10/11 y el CRM no deja reanudar el General. Soltarlo no permite llamadas: las
+salientes siguen apagadas, el cupo es 0 y el freno cost_cap de hoy sigue echado. ¿Qué decide?»
+  → «Lo suelto yo en el CRM (Recomendado)» («Usted, con #27: Studio → Voz → Estado, solo el freno guard_violation, con una
+    nota. El cost_cap sigue echado y AUT-VOZ-3D decidirá mañana el resto.»)
+
+P4 · «La aprobación del General del 03-12 (15:42 UTC) la ejecutó usted desde la cuenta #39, con autorización expresa de
+Óscar, y el sistema la registra como aprobación de #39. El acta lo dice así, sin presentarla como aprobación independiente.
+¿Cómo la regularizamos?»
+  → «Ratificación escrita de Óscar (Recomendado)» («Óscar confirma por escrito que autorizó esa aprobación. Su texto se cita
+    literalmente en el acta junto al registro de #39. No cambia nada en el sistema.»)
+
+=====================================================================================================================
+[4] Mensaje del propietario, ≈21:10 UTC (texto pegado): cierre técnico, declaración sobre Óscar, commit y limpieza
+=====================================================================================================================
+Claude, recibí el veredicto final del Centro de Operaciones.
+
+Confirmo el cierre TÉCNICO satisfactorio: General activo, monitor corregido, 11/11 requisitos, supervisión de 15 minutos aprobada y versión íntegra.
+
+La autorización de Óscar fue otorgada personalmente y de forma verbal; registra esa declaración y la operación delegada con transparencia. No declares cumplida una aprobación independiente que no ocurrió y deja el punto administrativo documentado como pendiente, sin reabrir las verificaciones técnicas.
+
+AUTORIZO realizar el commit de las actas y evidencias, y limpiar únicamente los árboles temporales cuyo trabajo ya esté integrado y respaldado. Conserva los archivos de AUT-VOZ-3D y las evidencias necesarias.
+
+No cambies General ni sus configuraciones. No actives Sofía Voice hoy.
+
+Deja el Centro de Operaciones técnicamente cerrado y preparado el procedimiento de mañana para la prueba telefónica final de Sofía.
+
+Confírmame las rutas de los documentos definitivos y el estado seguro de producción.

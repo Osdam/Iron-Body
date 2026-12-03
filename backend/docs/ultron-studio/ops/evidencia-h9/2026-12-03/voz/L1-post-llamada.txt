@@ -1,0 +1,12 @@
+[0] 2026-12-03 17:13:39 UTC
+[E] 17:11:27 (ocurrió ) outbound_requested · herramienta null · desenlace null · códigos {"scope":"canary","seq":1,"part":"canary","reservedMicros":960500} · actor admin #27
+[E] 17:11:28 (ocurrió ) outbound_started · herramienta null · desenlace "started" · códigos {"reason":null,"http":200} · actor provider
+[E] 17:11:52 (ocurrió 17:11:52) post_call_transcription · herramienta null · desenlace "received" · códigos {"durationSeconds":10,"costRaw":70,"agentTurns":1,"toolCalls":0,"hasAudio":false} · actor provider
+[E] 17:11:52 (ocurrió ) guard_verdict · herramienta null · desenlace "violation" · códigos {"violations":[{"turn":0,"code":"voice_notice_missing"}]} · actor provider
+[C] fila: {"id":2,"direction":"outbound","status":"completed","target_source":"canary_registry","voice_contact_id":null,"remote_last4":"6026","caller_authorized":null,"policy_reason":null,"requested_by_type":"admin","requested_by_admin_id":27,"requested_by_role":"Super Admin","attempt":1,"parent_call_id":null,"transfer_of_call_id":null,"voice_publication_seq":1,"part":"canary","stamp_state":"applied","compiler_version":"ultron-voice-compiler\/1","provider":"elevenlabs","observed_version_id":"agtvrsn_5801m875jsdsfv9ab82semsq7e8s","observed_branch_id":"agtbrch_3401m875jsd9enjvmp5wjtkg3g01","seal_verified":true,"budget_day":"2026-12-03","reserved_micros":960500,"provider_cost_micros":null,"carrier_cost_micros":null,"duration_seconds":10,"termination_reason":null,"failure_code":null,"tool_calls":0,"started_at":"2026-12-03 17:11:28","ended_at":"2026-12-03 17:11:52","status_changed_at":"2026-12-03 17:11:52","created_at":"2026-12-03 17:11:27","updated_at":"2026-12-03 17:11:52"}
+[C] SID de Twilio CAdc53… · conversación de ElevenLabs conv_9401…
+[L] líneas del registro de voz de esta llamada: 3
+    [2026-12-03 17:11:27] production.INFO: voice.outbound.requested {"call_uuid":"79dd161c-3c45-416f-927a-6c2bd9220b38","actor_admin_id":27}
+    [2026-12-03 17:11:28] production.INFO: voice.outbound.result {"call_uuid":"79dd161c-3c45-416f-927a-6c2bd9220b38","outcome":"started","reason":null,"http_status":200}
+    [2026-12-03 17:11:52] production.WARNING: voice.brake.opened {"reason":"guard_violation","brake_uuid":"c95bed5b-0d35-4883-b97f-f01f02fdecf7","call_id":2}
+FIN (solo lectura)

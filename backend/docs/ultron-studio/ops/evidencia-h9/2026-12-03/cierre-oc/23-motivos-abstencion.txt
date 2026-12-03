@@ -1,0 +1,17 @@
+[0] 2026-12-03 21:03:33 UTC · desde 2026-12-03 20:40:04
+[A] #9439 · 20:42:14 · conv 1035 · inbound_skipped · {"reason":"auto_analyze_disabled"}
+[A] #9440 · 20:54:04 · conv 113 · inbound_skipped · {"reason":"auto_analyze_disabled"}
+[A] #9441 · 20:54:44 · conv 113 · unsupported_message · []
+[A] #9442 · 21:00:26 · conv 263 · inbound_skipped · {"reason":"auto_analyze_disabled"}
+[A] #9443 · 21:00:40 · conv 263 · inbound_skipped · {"reason":"auto_analyze_disabled"}
+[A] #9444 · 21:01:55 · conv 263 · inbound_skipped · {"reason":"auto_analyze_disabled"}
+[C] conv 1035 · {"id":1035,"status":"open","lead_id":1019,"channel":"whatsapp"} · último saliente humano "2026-12-03 20:29:10"
+    admisión ahora (authorizes): ADMITIDA · admitted_general · modo general · parte "rest"
+    eventos atendibles de ULTRON desde 2026-12-03 20:40:04: 0 []
+[C] conv 113 · {"id":113,"status":"open","lead_id":112,"channel":"whatsapp"} · último saliente humano null
+    admisión ahora (authorizes): ADMITIDA · admitted_general · modo general · parte "rest"
+    eventos atendibles de ULTRON desde 2026-12-03 20:40:04: 0 []
+[C] conv 263 · {"id":263,"status":"open","lead_id":255,"channel":"whatsapp"} · último saliente humano "2026-12-03 21:01:21"
+    admisión ahora (authorizes): ADMITIDA · admitted_general · modo general · parte "rest"
+    eventos atendibles de ULTRON desde 2026-12-03 20:40:04: 0 []
+FIN (solo lectura)

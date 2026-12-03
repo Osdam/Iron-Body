@@ -1,0 +1,8 @@
+== 19:54:36 UTC · freno guard_violation SUELTO
+[0] 2026-12-03 19:54:36 UTC
+[V] voice.outbound.enabled=false · cupos={"daily_call_cap":0} · CALLS_ENABLED_IN_CODE=true
+[F] freno echado (alguna apertura sin suelta): true
+[F] cost_cap         abierto 2026-12-03T17:20:06+00:00 · suelto false
+[F] guard_violation  abierto 2026-12-03T17:11:52+00:00 · suelto true 2026-12-03T19:54:32+00:00
+[F] cost_cap         abierto 2026-11-24T18:10:06+00:00 · suelto true 2026-12-03T16:20:24+00:00
+FIN (solo lectura)
