@@ -1,0 +1,42 @@
+{
+  "schema": "pt17-specific-amendment-authorized/1",
+  "amendmentId": "EDITOR-DERIVA-GENERAL-1",
+  "status": "AUTHORIZED_INTEGRATION_AND_DEPLOY",
+  "recordedAtUtc": "2026-12-08T02:08:00Z",
+  "authorization": {
+    "source": "Mensajes expresos del propietario (texto pegado)",
+    "ownerApproved": true,
+    "atUtc": "2026-12-08T01:45Z (aproximada: mensaje recibido entre las 01:21 y las 01:47 UTC)",
+    "verbatim": "Claude, APRUEBO la enmienda A4-29/L9-145 y AUTORIZO desplegar la corrección del Editor de ULTRON STUDIO.\n\nUtiliza los dos worktrees ya preparados:\n- editor-deriva-general (servidor).\n- editor-deriva-general-crm (CRM).\n\nRealiza la revisión independiente, las pruebas finales y el despliegue controlado siguiendo el procedimiento E.1.\n\nOrden obligatorio:\n1. Desplegar primero el servidor.\n2. Verificar estabilidad de producción.\n3. Desplegar el CRM.\n4. Verificar que el Editor muestre «Correcto: firma verificada · modo General en vigor» y la explicación neutra, en lugar del aviso rojo.\n\nConserva las protecciones de publicación y promoción, y las alertas para desviaciones reales.\n\nNo cambies la versión 5c6acd6c, el paquete 863bc1f6 ni el modo operativo actual. No reactives General si está pausado.\n\nNo modifiques Sofía Voice ni Campañas automáticas.\n\nEntrégame los commits, resultados de pruebas y verificación final de producción.",
+    "context": {
+      "atUtc": "2026-12-08T01:20Z (aproximada: mensaje recibido antes de la orden del lead de las 01:21 UTC)",
+      "verbatim": "Claude, encontré un aviso rojo pendiente en la pantalla principal del Editor de ULTRON STUDIO:\n\n«Deriva en 1 parámetro».\n«Solo la conversación canaria: declara sí y el motor lee no».\n\nApareció después de promover c9.8 al alcance General.\n\nEl monitor del Centro de Operaciones ya fue corregido mediante b00d21d1, pero el Editor sigue mostrando esta diferencia.\n\nInvestiga puntualmente si el Editor está interpretando como error un cambio de alcance esperado por la promoción a todas, incluso cuando el modo operativo está pausado.\n\nQuiero corregir definitivamente la inconsistencia visual y funcional si corresponde, manteniendo la detección de derivas reales y las protecciones de publicación.\n\nNo cambies la versión 5c6acd6c, no republiques, no vuelvas a Legacy y no alteres el modo operativo.\n\nPrimero dame la causa exacta y la corrección mínima, con sus pruebas, antes de modificar producción."
+    }
+  },
+  "integrated": {
+    "base": "b00d21d1b8e7164a2ec68963783dec0b9f2d564d",
+    "commits": "`44fcda49` (44fcda492cffed2da103dfd1e9d4a6ed06cb3192)",
+    "crm": {
+      "base": "bfa4f18",
+      "commits": "`e07e274`"
+    }
+  },
+  "files": {
+    "code": "app/Services/UltronStudio/StudioPublications.php y app/Console/Commands/UltronStudio/MonitorCommand.php",
+    "tests": "tests/Feature/UltronStudio/UltronStudioStatusExpectedDriftTest.php (7, nueva) y UltronStudioStatusCatalogTest (forma de §A7)",
+    "crm": "src/app/modules/ultron-studio/{studio-api.types,studio-parse,studio-publication-text,studio-publication-bar}.ts y sus pruebas"
+  },
+  "tests": "Backend: `UltronStudioStatusExpectedDriftTest` 7/7 en rojo sobre `b00d21d1` intacto (árbol aparte) y en verde con el cambio; relacionadas (publicación, estado, monitor, modo General y operaciones; 19 ficheros) 283 en verde; guardas estáticas 150/150; batería completa en cuatro procesos, 22 966 pruebas en verde (Unit 10 151, Marketing 3 944, UltronStudio 1 875, resto 6 996), sin fallos; `pint` correcto. CRM: las pruebas nuevas (texto, barra ×3 y analizador) no compilan sobre `bfa4f18` y la de la barra falló también por comportamiento mientras el analizador descartaba el campo; un mutante de `sealView` con la lógica anterior las hace fallar; las 96 especificaciones del Studio (1 516 pruebas) en verde; `check:literals` correcto; la batería completa del CRM (`npm run test:all`) antes de su despliegue.",
+  "review": "backend: APTO CON OBSERVACIONES, sin bloqueantes (150 guardas; 162 pruebas dirigidas en 10 ficheros; 12 casos borde de `expectedDrift()`, todos `[]` salvo la entrada exacta y sola); observación no bloqueante: los ejemplos de `StudioPublicationExport` (`engine.publication`) se arman con `stateDto()` y no llevan `expectedDrift`, así que la paridad del CRM no prueba el campo (mejora posterior). CRM: NO APTO por un solo motivo, la frase de la nota sobre la pausa (decía que el motor atiende a todas las conversaciones también en pausa; es falso: en pausa `MODE_OFF` no admite a nadie); corregida y fijada en una prueba, APTO CON OBSERVACIONES (16 casos borde y 161 pruebas de 8 especificaciones); aplicadas también una clasificación más estricta en el CRM (una sola deriva, legible en los dos lados) y el espaciado de la nota.",
+  "deployKit": {
+    "path": "_checkpoints/editor-deriva-20261207/kit-despliegue/",
+    "via": "E.1 hotfix-backend.sh (cc00d2df…) y deploy-crm.sh",
+    "rollbackTo": "b00d21d1b8e7164a2ec68963783dec0b9f2d564d"
+  },
+  "notDispensed": [
+    "Reanudar el General",
+    "Cambiar 5c6acd6c o 863bc1f6",
+    "Publicar, promover o volver a Legacy",
+    "Tocar Sofía Voice o Campañas automáticas"
+  ]
+}
