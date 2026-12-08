@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Workday;
 use App\Services\Identity\IdentityLinkService;
 use App\Services\Identity\MemberOwnershipLink;
+use App\Services\Members\MemberRecordResolver;
 use App\Services\Membership\MembershipAccess;
 use App\Support\Workforce\Positions;
 use Illuminate\Support\Carbon;
@@ -39,6 +40,7 @@ class StaffRecord
         private readonly IdentityLinkService $identities,
         private readonly MemberOwnershipLink $links,
         private readonly MembershipAccess $access,
+        private readonly MemberRecordResolver $resolver,
     ) {}
 
     /**
@@ -82,6 +84,9 @@ class StaffRecord
             ] : null,
             'workday_state' => $this->workdays->state($identity),
             'member' => $withMember ? $this->memberBlock($identity) : null,
+            // Contrato §7.2 (2026-12-08): la puerta de esta persona en Miembros,
+            // vinculada o heredada, sin depender del vínculo OTP.
+            'employee_access' => $withMember ? $this->employeeAccessBlock($identity) : null,
         ];
     }
 
@@ -95,17 +100,7 @@ class StaffRecord
         $staff = $identity ? StaffProfile::query()->where('identity_id', $identity->getKey())->first() : null;
         $trainer = $identity ? $this->trainerOf($identity, null) : null;
 
-        $member = null;
-        if ($withMember) {
-            $socio = $identity !== null
-                ? $this->links->situation($identity)['member']
-                : $this->identities->memberForDocument($document);
-            $member = $socio ? [
-                'match' => true,
-                'linked' => $identity !== null && (int) $socio->identity_id === (int) $identity->getKey(),
-                'full_name' => $socio->full_name,
-            ] : null;
-        }
+        $member = $withMember ? $this->lookupMember($document, $identity) : null;
 
         // Una identidad sin perfil de personal ni de entrenador solo existe por
         // ser de un socio: decir que existe es decir que el documento es de un
@@ -127,7 +122,7 @@ class StaffRecord
      * La fila de `GET admin/workforce/staff`. Vive aquí y no en el controlador
      * para que el listado y la ficha no puedan decir cosas distintas.
      */
-    public function row(EmployeeProfile $p, mixed $openSince, bool $withPhone): array
+    public function row(EmployeeProfile $p, mixed $openSince, bool $withPhone, ?bool $accessLinked = null): array
     {
         $ref = $this->faces->referenceForIdentity($p->identity);
         $doc = (string) $p->identity->document_normalized;
@@ -140,6 +135,10 @@ class StaffRecord
             'status' => $p->isActive() ? 'active' : 'inactive',
             'trainer_id' => $p->trainer?->id ?? Trainer::query()->where('identity_id', $p->identity->getKey())->value('id'),
             'staff_profile' => StaffProfile::query()->where('identity_id', $p->identity->getKey())->exists(),
+            // ¿Tiene su acceso de empleado VINCULADO (§7.6)? El listado lo trae
+            // ya resuelto de una consulta; una fila suelta lo pregunta.
+            'employee_access_linked' => $accessLinked
+                ?? EmployeeAccess::query()->where('identity_id', $p->identity->getKey())->exists(),
             'capabilities' => $p->capabilities(),
             'biometric' => [
                 'status' => $this->faces->status($ref),
@@ -188,18 +187,79 @@ class StaffRecord
     }
 
     /**
-     * Lo mismo que `access.employee` de `GET users/{user}/employee-access`, más
-     * de dónde sale: a mano o abierto por un piso de comisiones pagado.
+     * Lo mismo que `access.employee` de `GET users/{user}/employee-access`,
+     * que ya dice de dónde sale (`source`: a mano o abierto por un piso de
+     * comisiones pagado) y si está vinculado a una persona (§7.6.2).
      */
     private function employeeAccess(User $user): ?array
     {
-        $row = EmployeeAccess::query()->where('user_id', $user->id)->first();
-        if ($row === null) {
+        if (! EmployeeAccess::query()->where('user_id', $user->id)->exists()) {
+            return null;
+        }
+
+        return $this->access->state($user)['employee'] ?? null;
+    }
+
+    /**
+     * La puerta de esta persona en Miembros (bloque de primer nivel, §7.2): la
+     * VINCULADA a su identidad o, si no la hay, la heredada de la ficha que
+     * resuelve su documento. Con dos fichas posibles no se elige ninguna.
+     */
+    private function employeeAccessBlock(Identity $identity): ?array
+    {
+        $row = EmployeeAccess::query()->where('identity_id', $identity->getKey())->first();
+        if ($row === null && $identity->document_normalized !== null) {
+            $user = $this->resolver->forDocument((string) $identity->document_normalized)['user'];
+            $row = $user ? EmployeeAccess::query()->where('user_id', $user->id)->whereNull('identity_id')->first() : null;
+        }
+        $user = $row?->user;
+        if ($row === null || $user === null) {
             return null;
         }
         $state = $this->access->state($user)['employee'] ?? null;
 
-        return $state === null ? null : ['source' => $row->source] + $state;
+        return $state === null ? null : [
+            'user_id' => $user->id,
+            'member_name' => Member::query()->where('user_id', $user->id)->value('full_name') ?? $user->name,
+        ] + $state;
+    }
+
+    /**
+     * La ficha de socio del documento para la comprobación previa. Sale del
+     * resolvedor (§7.6.1): también un usuario sin ficha de la app o con el
+     * documento escrito con puntos. Con dos candidatos no nombra a ninguno.
+     */
+    private function lookupMember(string $document, ?Identity $identity): ?array
+    {
+        $found = $this->resolver->forDocument($document);
+        if ($found['conflict'] !== null) {
+            return [
+                'match' => true, 'linked' => false, 'full_name' => null, 'user_id' => null,
+                'employee_access' => 'none', 'document_conflict' => $found['conflict'],
+            ];
+        }
+        $user = $found['user'];
+        if ($user === null) {
+            return null;
+        }
+        /** @var Member|null $socio */
+        $socio = $found['member'];
+        $row = EmployeeAccess::query()->where('user_id', $user->id)->first(['id', 'source', 'identity_id']);
+        $conflict = $this->resolver->documentOf($user)['conflict'];
+
+        return [
+            'match' => true,
+            'linked' => $identity !== null && $socio !== null && (int) $socio->identity_id === (int) $identity->getKey(),
+            'full_name' => $socio?->full_name ?? $user->name,
+            'user_id' => $user->id,
+            'employee_access' => match (true) {
+                $row === null => 'none',
+                $row->source === 'commission' => 'commission',
+                $row->identity_id !== null => 'linked',
+                default => 'unlinked',
+            },
+            'document_conflict' => $conflict === MemberRecordResolver::DOCUMENT_MISSING ? null : $conflict,
+        ];
     }
 
     /** El perfil de entrenador: el activo si lo hay, si no el primero. */

@@ -268,9 +268,13 @@ class CommissionAccessTest extends TestCase
         // Si el gimnasio decidió que ese entrenador entra, el piso no se lo
         // quita cuando venza.
         [$trainer, $user] = $this->entrenadorConFicha();
-        $this->putJson("/api/users/{$user->id}/employee-access", [
-            'position' => 'Jefe de piso',
-        ], $this->h)->assertStatus(201);
+        // Una puerta manual HEREDADA, como las de producción: desde el registro
+        // unificado el PUT ya no crea filas (contrato §7.6.6). La de un
+        // entrenador registrado (vinculada) la cubre EmployeeOffboardingTest.
+        EmployeeAccess::create([
+            'user_id' => $user->id, 'position' => 'Jefe de piso', 'source' => 'manual',
+            'active' => true, 'granted_by' => $this->admin->id, 'granted_by_name' => $this->admin->name,
+        ]);
 
         $acuerdo = $this->acuerdo($trainer);
         $this->cobrar($acuerdo, [

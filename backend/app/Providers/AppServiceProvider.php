@@ -18,6 +18,7 @@ use App\Observers\Marketing\AttributionOfferObserver;
 use App\Observers\Marketing\ConversationPreviewObserver;
 use App\Observers\Marketing\MarketingPaymentOutcomeObserver;
 use App\Observers\MemberPhoneObserver;
+use App\Observers\WorkforceAccessObserver;
 use App\Observers\WorkforceProfileObserver;
 use App\Services\Admin\AdminSessionService;
 use App\Services\Billing\Factus\FactusClient;
@@ -43,6 +44,7 @@ use App\Services\Telephony\VoicePostCall;
 use App\Services\Telephony\VoiceTools;
 use App\Services\UltronStudio\StudioVoiceLabSessions;
 use App\Services\Wompi\WompiConfigValidator;
+use App\Services\Workforce\EmployeeAccessSync;
 use App\Support\Access\AdminActor;
 use App\Support\Access\TrainerMemberScope;
 use App\Support\Network\ClientNetwork;
@@ -66,6 +68,11 @@ class AppServiceProvider extends ServiceProvider
         // un plan semanal en uno, y para eso tiene que ser la MISMA instancia en
         // toda la petición.
         $this->app->singleton(ClassEventBus::class);
+
+        // El registro unificado de empleados silencia el observer de la puerta
+        // mientras escribe perfil y acceso juntos: tiene que ser la MISMA
+        // instancia en toda la petición (EmployeeAccessSync::muted).
+        $this->app->singleton(EmployeeAccessSync::class);
 
         // Hoy NO hay fuente de gasto publicitario. Se enlaza la implementacion
         // que lo dice en vez de una que devuelva cero: un ROAS calculado sobre
@@ -147,6 +154,13 @@ class AppServiceProvider extends ServiceProvider
         // la desactivación del camino que venga.
         Trainer::observe(WorkforceProfileObserver::class);
         StaffProfile::observe(WorkforceProfileObserver::class);
+
+        // Y su acceso de empleado VINCULADO se apaga con la baja (y vuelve con
+        // la reactivación del perfil de personal). DESPUÉS de la retención, sin
+        // compartir código con ella; las filas heredadas no las toca nadie.
+        // Contrato §7.6.6.
+        Trainer::observe(WorkforceAccessObserver::class);
+        StaffProfile::observe(WorkforceAccessObserver::class);
 
         // Cada cambio real del teléfono de una ficha de socio deja rastro, venga
         // del camino que venga: la cuarentena del vínculo con el personal lo

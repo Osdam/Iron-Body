@@ -2,7 +2,11 @@
 
 Versión del contrato: **v1** (rama `feat/employee-attendance`, 2026-10-10). Ampliado sin
 romper nada el 2026-10-15 (rama `feat/workforce-unified`): ficha de una persona, comprobación
-previa del alta y vínculo verificado con la ficha de socio (§7.2).
+previa del alta y vínculo verificado con la ficha de socio (§7.2). Ampliado el 2026-12-08
+(rama `feat/empleados-unificados`): registro unificado de empleados entre Miembros y Personal
+(§7.6). Cambia dos comportamientos de hoy, los dos anunciados aquí: `PUT users/{user}/employee-access`
+ya no crea filas (409 `employee_registration_required`) y `POST admin/workforce/staff` con el
+documento de un entrenador responde 409 `trainer_profile_exists`.
 Fuente de verdad: el backend. CRM y Flutter construyen contra este documento.
 Si una implementación necesita apartarse, se cambia AQUÍ primero.
 
@@ -372,6 +376,8 @@ token compartido de automatizaciones. Por defecto: Super Admin y Administrador.
 ```
 `phone` solo llega a quien tiene `workforce.manage` (para editar); `staff_profile: false`
 = la persona solo es entrenador y no se edita aquí.
+Desde el 2026-12-08 la fila añade `"employee_access_linked": true|false`: si la identidad tiene
+un acceso de empleado VINCULADO (§7.6). El listado lo resuelve con UNA consulta, no una por fila.
 
 `POST admin/workforce/staff` — `workforce.manage`
 `{ "full_name": "…", "document": "…", "phone": "…|null", "positions": ["receptionist"], "identity_id": "<uuid>|null" }`
@@ -381,6 +387,11 @@ si viene, el documento TIENE que pertenecer a esa identidad; sin identidad o con
 409 `identity_mismatch` y no se crea nada. Si no viene (o viene `null`), comportamiento
 de siempre: se enlaza con la identidad del documento si existe y si no se crea.
 El alta NUNCA toca la ficha de socio (`members.identity_id`, plan, pagos, acceso gratuito).
+**Enmienda 2026-12-08 (§7.6.5):** el alta acepta dos bloques nuevos, `member` y
+`employee_access`, y con ellos da también el acceso de empleado en Miembros (creando la ficha
+de socio, sin plan, si no existe). Sin `employee_access` es el alta de siempre, DEPRECADA. Con
+o sin bloques, el documento de una identidad con perfil de entrenador (en cualquier estado)
+responde 409 `trainer_profile_exists`: el cargo de personal ya no «se suma» a un entrenador.
 
 `POST admin/workforce/staff/lookup` — `workforce.manage`, 30/min por administrador.
 POST y no GET para que el documento no quede en la URL ni en los logs de acceso.
@@ -397,6 +408,19 @@ solo llega a quien tiene además `members.view`; sin él la respuesta es la de u
 nueva (todo `null`) y el alta sin `identity_id` enlaza por documento como siempre.
 `member` exige además `members.view` (sin él, `null`) y es `null` si ningún socio tiene
 ese documento; `linked` = la ficha de socio ya cuelga de esta misma identidad.
+**Enmienda 2026-12-08:** `member` sale del resolvedor de fichas (§7.6.1), que encuentra también
+usuarios sin ficha de la app y documentos con formato, y añade tres campos:
+```json
+"member": { "match": true, "linked": false, "full_name": "Angie Celis", "user_id": 584,
+            "employee_access": "none|unlinked|linked|commission",
+            "document_conflict": null | "document_mismatch" | "document_duplicate" }
+```
+`user_id` es la ficha que el alta con `employee_access` tiene que confirmar (`member.user_id`).
+`employee_access` describe la fila de acceso de esa ficha (`linked` = ya vinculada a una
+identidad). Con `document_duplicate` el resolvedor no elige: `full_name` y `user_id` van en
+`null`, `linked` en `false`, `employee_access` en `"none"`, y el alta con bloque responde 409
+`member_document_duplicate`. `document_conflict` nunca trae `document_missing`: sin documento
+no hay ficha que resolver.
 
 `GET admin/workforce/staff/{identity_id}` — `workforce.view`. La ficha de una persona:
 la misma fila de `GET staff` más estos bloques:
@@ -412,7 +436,7 @@ la misma fila de `GET staff` más estos bloques:
     "can_verify": true,
     "membership": { "plan": "…", "end_date": "YYYY-MM-DD" } | null,
     "story_live": false | null,
-    "employee_access": null | { "source": "manual|commission", "position", "active", "current", "open_now",
+    "employee_access": null | { "position", "source": "manual|commission", "linked", "active", "current", "open_now",
       "starts_on", "ends_on", "note", "rules", "granted_by_name", "revoked_at", "revoked_by_name" } } } }
 ```
 - Identidad sin perfil de personal NI de entrenador (en cualquier estado) → 404
@@ -441,10 +465,26 @@ la misma fila de `GET staff` más estos bloques:
   · `identity_has_member` no sale en la ficha (si la identidad ya tiene ficha de socio,
     `link` es `linked`); se reserva para el 409 del vínculo.
 - `membership`, `story_live` (`members.is_staff`, solo lectura: se gestiona en Miembros) y
-  `employee_access` solo con `link: "linked"`; si no, `null`. `employee_access` son los
-  mismos campos que `access.employee` de `GET users/{user}/employee-access` más `source`.
+  `employee_access` solo con `link: "linked"`; si no, `null`. `employee_access` son
+  exactamente los campos de `access.employee` de `GET users/{user}/employee-access`, que desde
+  el 2026-12-08 ya traen `source` y `linked` (§7.6.2).
   Se administra con las rutas de siempre (`members.employee`) usando `user_id`.
-- Desactivar el perfil laboral NO retira el acceso gratuito.
+- ~~Desactivar el perfil laboral NO retira el acceso gratuito.~~ **Enmienda 2026-12-08:**
+  desactivar el perfil laboral NO retira un acceso gratuito SIN vincular (los heredados, con
+  `identity_id` vacío): siguen exactamente como hasta ahora. El acceso VINCULADO a la identidad
+  (`employee_accesses.identity_id`, §7.6) sí se retira con la baja y vuelve con la reactivación.
+  Ver la decisión revertida en DISENO §10c.
+- **Bloque nuevo de primer nivel (2026-12-08), con `members.view`** (sin él, `null`). No
+  depende del vínculo OTP: es el acceso VINCULADO a esta identidad o, si no lo hay, el acceso
+  heredado de la ficha de socio que resuelve su documento (§7.6.1; con `document_duplicate`,
+  ninguno). `member.employee_access` sigue igual, por compatibilidad.
+  ```json
+  "employee_access": null | { "user_id": 584, "member_name": "Angie Celis", "source": "manual", "linked": true,
+    "position": "Recepción", "active": true, "current": true, "open_now": false, "starts_on": "2026-12-01",
+    "ends_on": "2027-12-31", "note": null, "rules": { … }, "granted_by_name": "administradora",
+    "revoked_at": null, "revoked_by_name": null }
+  ```
+  Son los campos de `access.employee` (§7.6.2) más `user_id` y `member_name`.
 
 **Bandera `workforce.member_link_enabled` (env `WORKFORCE_MEMBER_LINK_ENABLED`), por defecto
 `false` y APAGADA en producción.** Apagada, (d) y (e) responden 409 `member_link_disabled` sin
@@ -528,6 +568,10 @@ Errores de (d) y (e):
 `PATCH admin/workforce/staff/{identity_id}` — `workforce.manage`
 `{ "full_name?", "phone?", "positions?", "status?": "active|inactive" }` → fila.
 Desactivar a alguien que ya no conserva ningún perfil activo revoca y BORRA su plantilla.
+**Enmienda 2026-12-08 (§7.6.6), solo con acceso VINCULADO:** `inactive` lo apaga si la
+identidad no conserva otro perfil activo; `active` lo vuelve a encender y exige además
+`members.employee` (sin él, 403 `forbidden` con `required_permission: "members.employee"` y no
+cambia nada); `positions` reescribe su cargo con las etiquetas del catálogo.
 
 `POST admin/workforce/staff/{identity_id}/fallback-code` — `workforce.manage`
 `{ "purpose": "workday | class", "reason": "…" }` → `{ "ok": true, "code": "48213907", "expires_at": "…", "purpose": "workday" }`
@@ -602,6 +646,343 @@ y en la raíz `"events_cursor": <int>`.
 - Dispositivo verificado: `verified: true`, `id` presente.
 - Solo declarado por la sesión de la app anterior: `id: null`, `verified: false`, `name` = lo declarado.
 - Histórico sin dato: `null` → el CRM muestra «No registrado».
+
+### 7.6 Empleados unificados: Miembros ⇄ Personal (2026-12-08)
+
+Un empleado real se registra UNA vez y aparece en todo lo que le corresponde, entre por
+Miembros («Acceso de empleado») o por Personal («Agregar personal»). Motivo: el caso Angie
+(2026-12-08), una puerta de Miembros sin perfil en Personal, invisible para el kiosco y para
+Supervisión. Diseño y decisiones: DISENO §10c.
+
+#### 7.6.0 Datos e invariantes
+
+`employee_accesses.identity_id BIGINT NULL`, `UNIQUE`, FK → `identities(id)` `ON DELETE RESTRICT`.
+Significa «este es el acceso laboral de esta persona». Las filas de antes quedan con `NULL`
+(«heredadas») y no se migran.
+
+- **I1.** Como mucho un acceso por identidad y uno por usuario (los dos índices únicos).
+- **I2.** Una fila `source = "commission"` nunca lleva `identity_id`: nunca se vincula ni se revoca
+  desde aquí.
+- **I3.** Identidad con perfil de personal: `staff.status = active` ⇔ `access.active = true`
+  (el interruptor, no las fechas). Solo entrenador: el acceso es opcional y se revoca cuando la
+  identidad se queda sin ningún perfil laboral activo.
+- **I4.** Nada de esto escribe `members.identity_id`, el plan, `membership_*`, pagos ni `admins`.
+- **I5.** En una fila vinculada, `position` = las etiquetas del catálogo (§9) unidas por « · »:
+  las de su perfil de personal o, sin él, las de sus roles de entrenador, en el orden del
+  catálogo (máx. 60). La escribe el servidor: el `position` del cliente se ignora.
+- **Legado.** Una fila sin `identity_id` se edita y se revoca exactamente como hasta ahora y
+  ningún proceso automático la toca. Se vincula solo con «Registrar como empleado».
+- **`ends_on` es la vigencia de la puerta, no la baja laboral.** Ni la baja ni la reactivación
+  lo reescriben; un acceso vinculado vencido con el perfil activo es un estado válido.
+- **Borrar la ficha de socio** (`DELETE users/{user}`) borra en cascada su acceso, vinculado o
+  no, y NO da de baja a la persona en Personal (como hasta ahora).
+
+#### 7.6.1 Documento y resolvedor de fichas
+
+Una «ficha» es un `users` más su `members` (si lo tiene). Se compara siempre NORMALIZADO
+(solo alfanumérico, en mayúsculas: `1.075.000.777` = `1075000777`), y nunca se elige uno de los
+dos documentos ni se corrige solo.
+
+- `document_missing`: la ficha no tiene documento normalizable.
+- `document_mismatch`: `users.document` ≠ `members.document_number` (o solo uno de los dos
+  existe), o su acceso ya está vinculado a una identidad con otro documento (le cambiaron el
+  documento después de registrarla).
+- `document_duplicate`: el documento lleva a más de una ficha (exacto, sin distinguir
+  mayúsculas, o con puntos, espacios o guiones), o a una ficha de la app sin usuario. Con más
+  de un candidato no se elige ninguno.
+
+#### 7.6.2 `access.employee` (aditivo, sin consultas nuevas)
+
+El bloque de `MembershipAccess` (`GET api/users`, `GET users/{user}/employee-access`,
+`GET users/{user}/access`, terminal) añade dos campos de la fila ya cargada:
+```json
+"employee": { "position": "Recepción", "source": "manual|commission", "linked": true, "active": true,
+              "current": true, "open_now": true, "starts_on": "…|null", "ends_on": "…|null", "note": null,
+              "rules": { … }, "granted_by_name": "…", "revoked_at": null, "revoked_by_name": null }
+```
+`linked` = la fila tiene `identity_id`. La puerta decide igual que antes: estos campos no
+cambian quién entra.
+
+#### 7.6.3 `GET users/{user}/employee-access` — `members.view`; bloque nuevo `workforce`
+
+`workforce` es `null` sin `workforce.view`. `PUT`, `DELETE` y el registro devuelven la misma
+forma. Ejemplo (Angie después de desplegar, antes de registrarla):
+```json
+{ "member": { "id": 584, "name": "Angie Celis", "plan": "INGRESO EMPLEADOS" },
+  "access": { …, "employee": { "position": "Asesor", "source": "manual", "linked": false, "active": true, … } },
+  "weekdays": [ … ],
+  "workforce": {
+    "situation": "none",
+    "access_link": "unlinked",
+    "identity_id": null, "full_name": null, "positions": [],
+    "staff": null,
+    "trainer": null,
+    "blocked_reason": null,
+    "next_action": "register",
+    "can_register": true, "missing_permissions": [],
+    "catalog": [ { "key": "receptionist", "label": "Recepción" }, { "key": "administrative", "label": "Administrativo" },
+                 { "key": "maintenance", "label": "Aseo y mantenimiento" } ] } }
+```
+- La identidad es la del acceso si ya está vinculado; si no, la del documento de la ficha.
+- `situation`, con esta precedencia: `trainer_active` > `staff_active` > `trainer_inactive` >
+  `staff_inactive` > `none` (sin identidad, o identidad sin perfiles laborales).
+- `access_link`: `none` (sin fila) | `unlinked` (fila heredada o de comisiones) | `linked`.
+- `identity_id`, `full_name` (del perfil de personal o del de entrenador) y `positions`
+  (`[ { "key", "label" } ]`: los de su perfil de personal y sus roles de entrenador, en orden de
+  catálogo; `[]` si no hay ninguno; la misma forma que el kiosco, aclaración A3).
+- `staff`: `{ "status": "active|inactive" }` | `null`. `trainer`: `{ "id", "status" }` | `null`
+  (el activo si lo hay; si no, el primero).
+- `blocked_reason`, el primero que aplique: `document_missing` | `document_mismatch` |
+  `document_duplicate` | `employee_access_commission` | `identity_access_elsewhere` (la
+  identidad ya tiene su acceso vinculado en OTRA ficha) | `trainer_inactive` | `null`.
+- `next_action`: `register` (`none`) · `link` (`staff_active` sin acceso vinculado y encendido)
+  · `reactivate` (`staff_inactive`) · `trainer_access` (`trainer_active` sin acceso vinculado y
+  encendido) · `none` (ya vinculado y encendido, o bloqueado).
+- `can_register` = `blocked_reason` es `null`, `next_action` ≠ `none` y quien pregunta tiene
+  `workforce.manage` y `members.employee`. `missing_permissions` dice cuáles de esos dos le faltan.
+- `catalog`: los cargos de personal (§9) para el formulario de registro.
+
+#### 7.6.4 `POST users/{user}/employee-registration` — NUEVO
+
+Mapa: `members.employee`. El controlador exige además `workforce.manage` y `members.view`, en
+ese orden (403 `forbidden` + `required_permission`, antes de leer nada). `members.view` porque la
+respuesta trae la ficha del socio (nombre, plan, puerta), la misma del GET, también con
+`already_registered`, que no escribe (decisión 8 del lead, 2026-12-08; revisión de API MENOR-1).
+```json
+{ "positions": ["receptionist"],
+  "identity_id": "<uuid>|null",
+  "employee_access": { "starts_on": "YYYY-MM-DD|null", "ends_on": "…|null", "access_days": [1,3]|null,
+                       "access_windows": [ { "from": "14:00", "to": "17:00", "label": null } ]|null,
+                       "note": "…|null" } | null }
+```
+- `positions`: mismas reglas que `POST staff` (solo cargos de personal, sin repetir). Obligatorio
+  solo si hay que crear el perfil (`next_action = register`; si falta, 422 `errors.positions`).
+  Si el perfil ya existe se conservan sus cargos (se editan en Personal) y, con entrenador, se
+  ignoran: un entrenador nunca recibe perfil de personal.
+- `identity_id`: la confirmación de la situación que se vio (`workforce.identity_id`; `null` =
+  «se vio sin identidad»). Si viene y la identidad ya no es esa → 409 `identity_mismatch`. Si no
+  viene, no se confirma. Aclaración A4: `identity_id: null` cuando el documento YA tiene identidad
+  (otra alta ganó entre la lectura y el envío) → 409 `identity_mismatch`, sin escribir nada.
+  `POST admin/workforce/staff` con `identity_id: null` conserva su comportamiento (§7.2).
+- `employee_access`: ausente, `null` o `{}` → si la ficha ya tiene fila se conservan sus campos
+  de puerta; si no, se crea sin restricciones. Con campos, se aplican SOLO los que llegan (mismas
+  reglas y normalización que el `PUT`); los demás se conservan.
+- Todo rechazo (403, 422, 409) sale sin escribir nada, tampoco una identidad.
+
+Respuestas (la forma del GET más `ok`, `result` e `identity_id`):
+```json
+{ "ok": true, "result": "created|linked|reactivated|already_registered", "identity_id": "<uuid>",
+  "member": { … }, "access": { … }, "weekdays": [ … ], "workforce": { … } }
+```
+| HTTP | `result` | Cuándo |
+|---|---|---|
+| 201 | `created` | persona nueva en Personal: se crea su perfil de personal (y su identidad si no existía) |
+| 200 | `linked` | ya está activa en Personal o es entrenador activo: se crea su acceso o se vincula el heredado (conserva su id) |
+| 200 | `reactivated` | estaba de baja en Personal: se reactiva su perfil y su acceso |
+| 200 | `already_registered` | ya vinculada y encendida: no cambia nada, ni la puerta |
+
+Efectos: identidad (la de siempre, `ensureIdentity`, con el teléfono `members.phone ?: users.phone`
+solo si se crea); perfil de personal creado (nombre `users.name`, mismo teléfono) o reactivado,
+nunca si hay entrenador; acceso creado o vinculado con `active = true`, `revoked_*` vacíos,
+`position` según I5, `source = "manual"` y, si se crea, `granted_by` = quien registra. Trazas:
+Personal «Dio de alta a una persona del personal» / «Reactivó a una persona del personal» y
+Miembros «Registró como empleado (Recepción)». Evento `staff.updated` (`created` | `updated`).
+Nunca toca el usuario, la ficha de socio, el plan ni los pagos.
+
+| `result` | Traza en Personal | Traza en Miembros | `staff.updated` |
+|---|---|---|---|
+| `created` | «Dio de alta a una persona del personal» (`metadata.positions`) | «Registró como empleado (…)» | `created` |
+| `reactivated` | «Reactivó a una persona del personal» (con `changes`) | «Registró como empleado (…)» | `updated` |
+| `linked` | — | «Registró como empleado (…)» | `updated` (cambia `employee_access_linked` de su fila) |
+| `already_registered` | — | — | — |
+
+**`metadata` de las trazas NUEVAS de Miembros** (`entity: "acceso de empleado"`: registro desde
+Miembros o desde Personal, vínculo, reactivación, cambio de cargo desde Personal, baja laboral y
+retirada o devolución automática de la puerta): los campos de la puerta (`position`, `active`,
+`starts_on`, `ends_on`, `days`, `windows`) y `note_set` (booleano: si la puerta tiene nota).
+**Nunca el texto de la nota**: la traza es permanente y la nota puede ser sensible (revisión de
+seguridad M-4, regla de `AuditTrail::changesOf`). La traza del PUT y del DELETE de siempre
+(`EmployeeAccessController::audit`, también en una puerta vinculada) NO cambia: sigue llevando
+`note` como en `5bd0dee2`.
+
+#### 7.6.5 `POST admin/workforce/staff` con los bloques nuevos
+
+```json
+{ "full_name": "…", "document": "…", "phone": "…|null", "positions": ["receptionist"], "identity_id": "<uuid>|null",
+  "member": { "user_id": 584 | null, "birth_date": "YYYY-MM-DD|null", "email": "…|null" },
+  "employee_access": { "starts_on": null, "ends_on": null, "access_days": null, "access_windows": null, "note": null } }
+```
+- **Sin `employee_access`** (o `null`): el alta de §7.2, DEPRECADA. El CRM nuevo siempre manda
+  los dos bloques.
+- **Con `employee_access`** (también `{}`):
+  - exige además `members.employee` y `members.view` (403 + `required_permission`);
+  - `member.user_id` tiene que ser la ficha que resuelve el documento (§7.6.1), `null` si no hay
+    ninguna; si no → 409 `member_mismatch` (sin bloque `member`, cuenta como `null`);
+  - **sin ficha**: exige además `members.create`, `phone` (obligatorio, máx. 20; 422
+    `errors.phone`) y `member.birth_date` (fecha válida, no futura, con la edad mínima de
+    registro; 422 `errors["member.birth_date"]`); `member.email` opcional y único (422
+    `errors["member.email"]`, aclaración A6: formato, unicidad comprobada antes de escribir y
+    choque en carrera; `POST api/users` sigue con `errors.email`); un menor de edad → 422
+    `member_minor_unsupported`. La ficha se crea como en
+    `POST api/users` (usuario + ficha de la app, sin plan, `status` activo, correo generado si no
+    hay), con su traza «Dio de alta a …» y el aviso «Miembro creado»;
+  - **con ficha**: su acceso heredado se vincula y conserva su puerta (el CRM manda
+    `employee_access: {}`); si no tiene, se crea con los campos del bloque.
+- Con o sin bloques, el documento de una identidad con perfil de entrenador (en cualquier
+  estado) → 409 `trainer_profile_exists`, y el de una que ya tiene perfil de personal → 409
+  `staff_profile_exists`, antes de escribir nada.
+- 201:
+  ```json
+  { "ok": true, "data": <fila>,
+    "registration": { "result": "created", "user_id": 584, "member_created": false, "access": "linked" } | null }
+  ```
+  `data` no cambia. `registration` es `null` en el alta deprecada. `result` es `created`
+  porque este endpoint siempre crea el perfil laboral (`linked` queda en el enum por simetría
+  con §7.6.4); `member_created` dice si se creó la ficha de socio; `access` es siempre `linked`.
+- Trazas: las de §7.2 más Miembros «Registró como empleado (…)».
+
+#### 7.6.6 Cambios en las rutas que ya existían
+
+**`PUT users/{user}/employee-access`** (`members.employee`). Valida como antes (los 422 no
+cambian) y después:
+1. Sin fila → **409 `employee_registration_required`**, sin escribir nada. Ya no crea filas: una
+   fila nueva solo nace al registrar al empleado. Responde siempre 200.
+2. Fila NO vinculada → exactamente como hasta ahora.
+3. Fila vinculada: `position` se ignora (I5); `active` ausente = se conserva (antes volvía a
+   `true`); `active: false` con perfil de personal activo → **409 `employee_offboarding_required`**;
+   `active: true` con perfil de personal inactivo → **409 `employee_registration_required`**;
+   entrenador sin perfil de personal → apagarla es libre (es solo la puerta); encenderla pide al
+   entrenador ACTIVO: de baja → **409 `trainer_inactive`**, sin escribir nada (decisión 7 del lead,
+   2026-12-08).
+   Precisiones (2026-12-08, implementación):
+   - Heredada o vinculada se decide con la fila BLOQUEADA (`FOR UPDATE`, dentro de la
+     transacción) y se escribe sobre ella: si un registro la vinculó después de la primera
+     lectura, el PUT la trata como vinculada (el cargo no se escribe, el interruptor sigue al
+     perfil). Revisión de API: carrera PUT/DELETE.
+   - El interruptor sigue al perfil de PERSONAL: con perfil de personal inactivo, `active: true`
+     es 409 aunque conserve un perfil de entrenador activo (para ese caso está «Registrar»:
+     `next_action = trainer_access`).
+   - «Entrenador sin perfil de personal» = tiene perfil de entrenador. **Decisión 7** (sustituye
+     a «en cualquier estado»): `active: true` exige que alguno de sus perfiles de entrenador esté
+     ACTIVO; si todos están de baja → 409 `trainer_inactive` («Tiene ficha de entrenador
+     inactiva…», el mismo código del registro), sin escribir. Apagarla sigue libre. D4 se
+     mantiene: reactivar al entrenador no enciende la puerta; después se enciende a mano. Sin
+     perfil de personal NI de entrenador no hay perfil al que seguir: `active: true` → 409
+     `employee_registration_required`.
+   - Los campos de puerta (`starts_on`, `ends_on`, `access_days`, `access_windows`, `note`) se
+     reemplazan como en una fila heredada: lo que no llega queda vacío (el CRM manda siempre
+     todos). Son los del `PUT` de siempre; el registro (§7.6.4), en cambio, aplica solo los que
+     llegan.
+   - Apagarla firma `revoked_at`/`revoked_by_name` (quien lo hizo); si ya estaba apagada, la
+     firma no se reescribe. Encenderla las vacía. Traza: la misma de la fila heredada.
+
+**`DELETE users/{user}/employee-access`** (`members.employee`). Responde la forma del GET más
+`ok` y `result`.
+- Fila no vinculada, o vinculada sin perfil de personal activo → como hasta ahora: apaga la
+  puerta y la firma, no toca al entrenador. `result: "revoked"`. Como en el PUT, la rama se
+  decide con la fila BLOQUEADA: si un registro la vinculó entre medias y su perfil de personal
+  está activo, es la baja laboral de abajo (403/409), no un apagado.
+- Fila vinculada con perfil de personal activo = **baja laboral**: exige además
+  `workforce.manage` (403 + `required_permission`, antes que nada) y el cuerpo
+  `{ "confirm_offboarding": true }`. Sin la confirmación:
+  ```json
+  { "ok": false, "code": "offboarding_requires_confirmation",
+    "message": "Dar de baja a Angie Celis borra su rostro y su PIN y no se puede deshacer. Confírmalo para continuar.",
+    "employee": { "full_name": "Angie Celis", "positions": [ { "key": "receptionist", "label": "Recepción" } ] },
+    "consequences": [ "Deja de poder registrar su jornada en la tablet.",
+      "Se borra su rostro registrado. No se puede recuperar: para volver necesitará un registro nuevo con autorización.",
+      "Se anula su PIN de la tablet.",
+      "Su jornada abierta queda como incidencia para que un administrador registre la salida.",
+      "Se retira su acceso de empleado al gimnasio.",
+      "Su membresía pagada, su plan y su cuenta del CRM no cambian." ] }
+  ```
+  Las consecuencias salen del estado real, leído sin escribir (rostro, PIN y jornada abierta,
+  como `TrainerOffboarding`); si conserva un perfil de entrenador activo, rostro, PIN y jornada
+  no se pierden y no se anuncian. Con la confirmación: el perfil pasa a `inactive` con
+  `deactivated_at` (retención y jornada, como desde Personal), el acceso se apaga y se firma
+  aunque conserve un perfil de entrenador (es una acción explícita), trazas en los dos módulos,
+  `staff.updated` `deactivated` y `result: "offboarded"`. Trazas: Personal «Dio de baja a una
+  persona del personal» (acción `status`, con `changes`, como el `PATCH`) y Miembros «Retiró el
+  acceso de empleado por baja laboral». El 409 de confirmación no escribe nada.
+
+**`PATCH admin/workforce/staff/{identity_id}`** y **bajas de entrenadores**
+(`admin/trainers/{id}/deactivate` y `PATCH trainers/{id}`), solo sobre el acceso VINCULADO
+`manual` de esa identidad:
+- personal a `inactive`, entrenador a no activo o borrado → se apaga y se firma
+  (`revoked_by_name` = quien lo hizo, o «Baja laboral») si la identidad no conserva ningún perfil
+  laboral activo;
+- personal a `active` → se enciende (exige `members.employee`, §7.2); reactivar a un entrenador
+  NO lo enciende (para él la puerta es opcional);
+- cargos de personal → `position` según I5.
+- Traza en Miembros: «Retiró el acceso de empleado por baja laboral» / «Reactivó el acceso de
+  empleado» / «Cambió el cargo del acceso de empleado».
+
+**Baja de entrenador (`TrainerOffboarding`).** El resumen añade
+`"employee_access": { "linked": true, "active": true|false } | null` (no `null` solo si tiene
+acceso manual vinculado y la baja lo retiraría: no conserva otro perfil activo) y, si está
+encendido, la consecuencia «Se retira su acceso de empleado al gimnasio.».
+
+#### 7.6.7 Errores nuevos (formato §0)
+
+| HTTP | `code` | Cuándo | Texto |
+|---|---|---|---|
+| 409 | `employee_registration_required` | `PUT` sin fila, o `active: true` con personal inactivo | «Para dar acceso de empleado hay que registrarlo como empleado: así queda también en Personal.» |
+| 409 | `employee_offboarding_required` | `PUT` `active: false` con personal activo vinculado | «Es parte del personal: retirarle el acceso es darlo de baja. Usa «Dar de baja laboral».» |
+| 409 | `offboarding_requires_confirmation` | `DELETE` sin `confirm_offboarding` (+ `employee`, `consequences`) | «Dar de baja a {nombre} borra su rostro y su PIN y no se puede deshacer. Confírmalo para continuar.» |
+| 409 | `trainer_inactive` | el registro encuentra solo perfiles de entrenador inactivos | «Tiene ficha de entrenador inactiva. Reactívala en Entrenadores: no se crea otra ficha.» |
+| 409 | `trainer_profile_exists` | alta de Personal con la identidad de un entrenador | «Esta persona es entrenador: su ficha laboral es la de Entrenadores. Su acceso al gimnasio se da en Miembros → Acceso de empleado.» |
+| 409 | `member_mismatch` | `member.user_id` ≠ la ficha que resuelve el documento | «La ficha de socio de ese documento no es la que se comprobó. Vuelve a comprobarlo.» |
+| 409 | `member_document_mismatch` | `document_mismatch` (§7.6.1) | «Esta ficha tiene un documento distinto en el usuario y en la app. Corrígelo en Miembros → Editar antes de registrarla.» |
+| 422 | `member_document_missing` | la ficha no tiene documento normalizable | «Esta ficha no tiene documento. Complétalo en Miembros → Editar.» |
+| 409 | `member_document_duplicate` | `document_duplicate` (§7.6.1) | «Ese documento aparece en otra ficha de socio. Revísalo en Miembros antes de registrar.» |
+| 409 | `identity_access_elsewhere` (+ `user_id`) | la identidad ya tiene su acceso vinculado en otra ficha | «Esta persona ya tiene el acceso de empleado en otra ficha de socio.» |
+| 409 | `employee_access_commission` | la fila de la ficha es de comisiones | «Su acceso lo mantiene el piso de comisiones de entrenador; no se registra aquí.» |
+| 422 | `member_minor_unsupported` | ficha nueva de un menor de edad | «Un menor de edad no se registra desde aquí: créalo en Miembros con su acudiente.» |
+| 409 | `registration_conflict` | choque de unicidad: otra alta simultánea ganó | «Otra persona acaba de registrar a esta persona. Vuelve a comprobarlo.» |
+| 403 | `forbidden` (+ `required_permission`) | falta `workforce.manage`, `members.employee`, `members.view` o `members.create` | Según el permiso, p. ej. «Registrar empleados pide además el permiso de administrar personal.» |
+
+Textos exactos de los 403 `forbidden` nuevos (todos antes de escribir nada):
+
+| Ruta | `required_permission` | `message` |
+|---|---|---|
+| `POST employee-registration` | `workforce.manage` | «Registrar empleados pide además el permiso de administrar personal.» |
+| `POST employee-registration` | `members.view` | «Registrar empleados pide además el permiso de ver socios.» |
+| `DELETE employee-access` (baja laboral) | `workforce.manage` | «Dar de baja a una persona del personal pide además el permiso de administrar personal.» |
+| `POST staff` con `employee_access` | `members.employee` | «Dar el acceso de empleado pide además el permiso de acceso de empleado de Miembros.» |
+| `POST staff` con `employee_access` | `members.view` | «Dar el acceso de empleado pide además el permiso de ver socios.» |
+| `POST staff` que crea la ficha | `members.create` | «Crear su ficha de socio pide además el permiso de crear socios.» |
+| `PATCH staff` a `active` con acceso vinculado | `members.employee` | «Reactivarla le devuelve su acceso de empleado: pide además el permiso de acceso de empleado de Miembros.» |
+
+422 de la ficha nueva en `POST staff` (formato de validación de Laravel; las claves del bloque
+`member` van anidadas, aclaración A6; `phone`, `document`, `full_name` y `positions` siguen en el
+nivel superior):
+`phone` obligatorio (máx. 20) y `member.birth_date` obligatorio, con los nombres «teléfono» y
+«fecha de nacimiento»; fecha no válida o futura → «La fecha de nacimiento no es válida.»; por
+debajo de la edad mínima de registro → «El registro no está disponible para menores de N
+años.»; correo ya usado → `errors["member.email"]` «Este correo ya está registrado.».
+
+Siguen igual `staff_profile_exists`, `identity_mismatch` y `employee_not_found`. Choques de
+unicidad (se traducen FUERA de la transacción y no dejan nada a medias): perfil por identidad →
+`staff_profile_exists`; acceso por usuario o por identidad, `users.document`,
+`members.document_number` → `registration_conflict`; correo → 422 `errors["member.email"]` (A6).
+
+#### 7.6.8 Permisos
+
+| Acción | Ruta / mapa | Además, en el controlador |
+|---|---|---|
+| Ver la situación | `GET employee-access` / `members.view` | bloque `workforce` solo con `workforce.view` |
+| Editar la puerta | `PUT` / `members.employee` | — |
+| Retirar la puerta (heredada o de entrenador) | `DELETE` / `members.employee` | — |
+| Baja laboral desde Miembros | `DELETE` + `confirm_offboarding` / `members.employee` | `workforce.manage` |
+| Registrar / vincular / reactivar | `POST employee-registration` / `members.employee` | `workforce.manage` + `members.view` (decisión 8) |
+| Agregar personal con acceso | `POST staff` / `workforce.manage` | `members.employee` + `members.view` (+ `members.create` si crea la ficha) |
+| Reactivar personal con acceso vinculado | `PATCH staff` / `workforce.manage` | `members.employee` |
+| Desactivar personal | `PATCH staff` / `workforce.manage` | — (quitar no es regalar) |
+
+Toda comprobación de permisos ocurre antes de escribir: un 403 nunca deja nada a medias. La de
+reactivar en `PATCH staff` se decide con el perfil ya bloqueado (`FOR UPDATE`, el primer cerrojo
+de su transacción) y antes de escribir; el 403 solo suelta el cerrojo (revisión de API,
+IMPORTANTE-1, punto 4).
 
 ## 8. Tiempo real (SSE)
 

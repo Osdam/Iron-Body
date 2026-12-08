@@ -404,4 +404,96 @@ class WorkforceException extends RuntimeException
     {
         return new self($message, $code, $status, $extra);
     }
+
+    // ── Empleados unificados: Miembros ⇄ Personal (contrato §7.6) ───────────
+
+    /**
+     * Falta un permiso ADEMÁS del de la ruta. Mismo formato que el 403 del
+     * código de clases: `required_permission` dice cuál pedir.
+     */
+    public static function forbidden(string $permission, string $message): self
+    {
+        return new self($message, 'forbidden', 403, ['required_permission' => $permission]);
+    }
+
+    /** Una puerta nueva solo nace al registrar al empleado (caso Angie). */
+    public static function employeeRegistrationRequired(): self
+    {
+        return new self('Para dar acceso de empleado hay que registrarlo como empleado: así queda también en Personal.', 'employee_registration_required', 409);
+    }
+
+    public static function employeeOffboardingRequired(): self
+    {
+        return new self('Es parte del personal: retirarle el acceso es darlo de baja. Usa «Dar de baja laboral».', 'employee_offboarding_required', 409);
+    }
+
+    /**
+     * La baja laboral borra rostro y PIN y no se deshace: sin la confirmación
+     * no se toca nada. Lleva lo que se va a perder, calculado sin escribir.
+     *
+     * @param  array{full_name: string, positions: list<array{key: string, label: string}>}  $employee
+     * @param  list<string>  $consequences
+     */
+    public static function offboardingRequiresConfirmation(string $name, array $employee, array $consequences): self
+    {
+        return new self(
+            "Dar de baja a {$name} borra su rostro y su PIN y no se puede deshacer. Confírmalo para continuar.",
+            'offboarding_requires_confirmation',
+            409,
+            ['employee' => $employee, 'consequences' => $consequences],
+        );
+    }
+
+    public static function trainerInactive(): self
+    {
+        return new self('Tiene ficha de entrenador inactiva. Reactívala en Entrenadores: no se crea otra ficha.', 'trainer_inactive', 409);
+    }
+
+    /** Un entrenador nunca recibe perfil de personal: ya no «se suma». */
+    public static function trainerProfileExists(): self
+    {
+        return new self('Esta persona es entrenador: su ficha laboral es la de Entrenadores. Su acceso al gimnasio se da en Miembros → Acceso de empleado.', 'trainer_profile_exists', 409);
+    }
+
+    public static function memberMismatch(): self
+    {
+        return new self('La ficha de socio de ese documento no es la que se comprobó. Vuelve a comprobarlo.', 'member_mismatch', 409);
+    }
+
+    public static function memberDocumentMismatch(): self
+    {
+        return new self('Esta ficha tiene un documento distinto en el usuario y en la app. Corrígelo en Miembros → Editar antes de registrarla.', 'member_document_mismatch', 409);
+    }
+
+    public static function memberDocumentMissing(): self
+    {
+        return new self('Esta ficha no tiene documento. Complétalo en Miembros → Editar.', 'member_document_missing', 422);
+    }
+
+    public static function memberDocumentDuplicate(): self
+    {
+        return new self('Ese documento aparece en otra ficha de socio. Revísalo en Miembros antes de registrar.', 'member_document_duplicate', 409);
+    }
+
+    /** `user_id`: la otra ficha, para que el CRM la abra. */
+    public static function identityAccessElsewhere(int $userId): self
+    {
+        return new self('Esta persona ya tiene el acceso de empleado en otra ficha de socio.', 'identity_access_elsewhere', 409, ['user_id' => $userId]);
+    }
+
+    public static function employeeAccessCommission(): self
+    {
+        return new self('Su acceso lo mantiene el piso de comisiones de entrenador; no se registra aquí.', 'employee_access_commission', 409);
+    }
+
+    public static function memberMinorUnsupported(): self
+    {
+        return new self('Un menor de edad no se registra desde aquí: créalo en Miembros con su acudiente.', 'member_minor_unsupported', 422);
+    }
+
+    /** Choque de unicidad: otra alta simultánea de la misma persona ganó. */
+    public static function registrationConflict(): self
+    {
+        return new self('Otra persona acaba de registrar a esta persona. Vuelve a comprobarlo.', 'registration_conflict', 409);
+    }
 }

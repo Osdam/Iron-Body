@@ -20,6 +20,9 @@ class EmployeeAccess extends Model
 {
     protected $fillable = [
         'user_id',
+        // La persona de este acceso laboral (Personal), o null en los
+        // heredados y los de comisiones. Uno por identidad (índice único).
+        'identity_id',
         'position',
         // 'manual' (lo concedió alguien) o 'commission' (lo abrió un piso
         // pagado). Lo manual no lo toca nunca el piso.
@@ -51,6 +54,12 @@ class EmployeeAccess extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** La persona de Personal a la que está vinculado, si lo está. */
+    public function identity(): BelongsTo
+    {
+        return $this->belongsTo(Identity::class);
     }
 
     /**

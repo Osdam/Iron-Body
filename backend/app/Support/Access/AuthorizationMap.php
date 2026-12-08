@@ -642,6 +642,10 @@ final class AuthorizationMap
         'GET api/users/{user}/employee-access' => 'members.view',
         'PUT api/users/{user}/employee-access' => 'members.employee',
         'DELETE api/users/{user}/employee-access' => 'members.employee',
+        // Registrar como empleado da la misma puerta; el controlador exige
+        // además `workforce.manage` (también es un alta en Personal) y
+        // `members.view` (la respuesta trae la ficha del socio, como el GET).
+        'POST api/users/{user}/employee-registration' => 'members.employee',
 
         /*
          * Disparo de prueba del relé del torniquete. Estuvo aquí como PÚBLICO

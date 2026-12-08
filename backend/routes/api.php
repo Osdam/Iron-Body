@@ -207,6 +207,10 @@ Route::middleware('auth.admin')->group(function (): void {
         ->whereNumber('user');
     Route::delete('users/{user}/employee-access', [\App\Http\Controllers\Api\Admin\EmployeeAccessController::class, 'destroy'])
         ->whereNumber('user');
+    // Registrarla como empleada: perfil en Personal y puerta vinculada, de una
+    // vez (contrato §7.6.4). Una puerta nueva solo nace aquí.
+    Route::post('users/{user}/employee-registration', [\App\Http\Controllers\Api\Admin\EmployeeAccessController::class, 'register'])
+        ->whereNumber('user');
     // Cambios confirmados de membresías y planes para el CRM abierto.
     Route::get('admin/memberships/stream', [\App\Http\Controllers\Api\Admin\MembershipRealtimeController::class, 'stream']);
     // MEJORAR DE PLAN a mitad de periodo: cobro y vigencia los calcula el servidor.

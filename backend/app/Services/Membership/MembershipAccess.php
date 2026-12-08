@@ -520,6 +520,11 @@ class MembershipAccess
 
         return [
             'position' => $empleo->position,
+            // De la fila ya cargada (0 consultas más): a mano o de comisiones, y
+            // si es el acceso laboral de una persona de Personal (§7.6.2). No
+            // cambian quién entra.
+            'source' => $empleo->source,
+            'linked' => $empleo->identity_id !== null,
             'active' => (bool) $empleo->active,
             'current' => $vigente,
             'open_now' => $vigente && $reglas->allowsDay($ahora) && $reglas->allowsHour($ahora),

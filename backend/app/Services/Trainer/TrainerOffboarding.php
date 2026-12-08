@@ -2,9 +2,11 @@
 
 namespace App\Services\Trainer;
 
+use App\Models\EmployeeAccess;
 use App\Models\Identity;
 use App\Models\Member;
 use App\Models\MemberTrainerAssignment;
+use App\Models\StaffProfile;
 use App\Models\Trainer;
 use App\Models\TrainerCommissionAgreement;
 use App\Models\TrainerTask;
@@ -84,6 +86,7 @@ class TrainerOffboarding
             ->whereIn('status', TrainerTask::OPEN_STATUSES)
             ->where('type', '!=', 'receivable_due')
             ->count();
+        $access = $this->employeeAccess($trainer, $identity);
 
         return [
             'trainer' => [
@@ -107,8 +110,41 @@ class TrainerOffboarding
             ],
             'workday' => ['open' => $workdayOpen],
             'open_tasks' => $openTasks,
-            'consequences' => $this->consequences($memberIds->count(), count($agreements), count($valuations), $face, $pin, $sessions, $workdayOpen, $openTasks),
+            'employee_access' => $access,
+            'consequences' => $this->consequences($memberIds->count(), count($agreements), count($valuations), $face, $pin, $sessions, $workdayOpen, $openTasks, (bool) ($access['active'] ?? false)),
         ];
+    }
+
+    /**
+     * Su acceso de empleado VINCULADO (contrato §7.6.6), si la baja lo
+     * retiraría: es manual y la identidad no conserva otro perfil laboral
+     * activo. Las filas heredadas y las de comisiones no las toca la baja.
+     *
+     * @return array{linked: true, active: bool}|null
+     */
+    private function employeeAccess(Trainer $trainer, ?Identity $identity): ?array
+    {
+        if ($identity === null) {
+            return null;
+        }
+        $row = EmployeeAccess::query()
+            ->where('identity_id', $identity->getKey())
+            ->where('source', 'manual')
+            ->first(['id', 'active']);
+        if ($row === null) {
+            return null;
+        }
+        $keepsProfile = Trainer::query()
+            ->where('identity_id', $identity->getKey())
+            ->whereKeyNot($trainer->getKey())
+            ->whereIn('status', ['active', 'activo'])
+            ->exists()
+            || StaffProfile::query()
+                ->where('identity_id', $identity->getKey())
+                ->where('status', StaffProfile::STATUS_ACTIVE)
+                ->exists();
+
+        return $keepsProfile ? null : ['linked' => true, 'active' => (bool) $row->active];
     }
 
     /** @return list<array<string, mixed>> */
@@ -156,7 +192,7 @@ class TrainerOffboarding
     }
 
     /** @return list<string> */
-    private function consequences(int $members, int $agreements, int $valuations, string $face, string $pin, int $sessions, bool $workdayOpen, int $openTasks = 0): array
+    private function consequences(int $members, int $agreements, int $valuations, string $face, string $pin, int $sessions, bool $workdayOpen, int $openTasks = 0, bool $revokesAccess = false): array
     {
         $out = ['Pierde el acceso al portal de entrenadores'.($sessions > 0 ? " y se cierran sus {$sessions} sesiones abiertas." : '.')];
         if ($face === 'active' || $face === 'pending') {
@@ -167,6 +203,9 @@ class TrainerOffboarding
         }
         if ($workdayOpen) {
             $out[] = 'Su jornada abierta queda como incidencia para que un administrador registre la salida.';
+        }
+        if ($revokesAccess) {
+            $out[] = 'Se retira su acceso de empleado al gimnasio.';
         }
         if ($members > 0) {
             $out[] = "Sus {$members} socios asignados siguen a su nombre hasta que los transfieras a otro entrenador.";

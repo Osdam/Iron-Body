@@ -15,7 +15,7 @@ Rama `feat/employee-attendance` (backend sobre `89db408`, CRM sobre `7ee4835`, a
 | Login facial | Público; aceptaba un vector casi nulo (sin control de norma) → **apagado en producción el 2026-10-11** (`TRAINER_FACE_LOGIN_ENABLED=false`). |
 | Dispositivos | `device_id` aleatorio declarado por la app; sin registro ni prueba criptográfica. |
 | Tiempo real | Outbox tipado `class_events` + stream del CRM `proto=2` con cursor/resync. PHP-FPM con 24 workers; cada stream ocupa uno ~25 s. |
-| `attendances` / `employee_accesses` | Puerta de socios y pase gratuito al torniquete: **no** son jornada laboral y no se tocan. |
+| `attendances` / `employee_accesses` | Puerta de socios y pase gratuito al torniquete: **no** son jornada laboral y no se tocan. *(2026-12-08: `employee_accesses` gana `identity_id`, el vínculo explícito entre la puerta y la persona del personal; ver §10c. Sigue sin ser jornada.)* |
 
 ## 2. Arquitectura
 
@@ -272,9 +272,78 @@ Sin migraciones, sin permisos nuevos y sin tocar el kiosko ni la APK. Contrato: 
   `member_link_trainer_unsupported`: comisiones y perfil fiscal ya leen su identidad). Sin OTP
   posible (sin teléfono, techo de gasto, entrenador) la ficha se queda en «coincide por documento,
   sin verificar» y enlaza a Miembros; nunca vincula. Desactivar el perfil laboral NO retira el
-  acceso gratuito.
+  acceso gratuito. *(Revertida el 2026-12-08 SOLO para los accesos vinculados a la identidad;
+  los heredados siguen así. Ver §10c.)*
 - **Riesgos que siguen abiertos:** mientras el CRM viejo siga en uso, su alta enlaza
   por documento sin comprobación visible; `TRAINER_OTP_DEV_BYPASS=true` en producción.
+
+## 10c. Empleados unificados (2026-12-08, rama `feat/empleados-unificados`)
+
+Contrato: CONTRATO §7.6 (y enmiendas de §7.2). Plan completo: `_worktrees/empleados-unificados/PLAN.md`.
+
+**El fallo.** El caso Angie (2026-12-08): en Miembros se le dio «Acceso de empleado» (cargo
+«Asesor») y nada la puso en Personal. El kiosco y Supervisión solo leen `staff_profiles` y
+`trainers` con identidad, así que la tablet respondía `employee_not_found`. Las dos pantallas
+registraban a la misma persona por caminos que no se conocían: una puerta sin perfil laboral,
+o un perfil laboral sin puerta.
+
+**La regla.** Un empleado real se registra UNA vez, entre por la pantalla que entre, y aparece
+en todo lo que le corresponde: sin duplicar personas, sin membresías pagadas, sin tocar planes
+ni accesos existentes, con las validaciones laborales y biométricas de siempre.
+
+- **Vínculo explícito** `employee_accesses.identity_id` (nullable, único, FK restrictiva, sin
+  backfill). Las 8 filas de producción quedan «heredadas» (`NULL`) y se comportan igual que hoy;
+  se vinculan solo con «Registrar como empleado».
+- **Un único servicio**, `EmployeeRegistration`, para las dos entradas: Miembros
+  (`POST users/{user}/employee-registration`) y Personal (`POST admin/workforce/staff` con los
+  bloques `member` y `employee_access`). `MemberRecordResolver` encuentra la ficha de socio de
+  un documento sin elegir nunca entre dos; `MemberAccountCreator` es la creación de fichas de
+  `UserController::store`, extraída tal cual.
+- **Una fila de acceso nueva solo nace al registrar**: `PUT` sobre una ficha sin acceso → 409.
+  Es justo el camino que creó el caso Angie.
+- **Entrenadores**: nunca reciben perfil de personal. «Agregar personal» con el documento de un
+  entrenador → 409 `trainer_profile_exists` (antes «el cargo de personal se suma»). Su acceso es
+  opcional: se vincula, no crea Personal.
+- **Coherencia en las bajas**: un observer NUEVO (`WorkforceAccessObserver` →
+  `EmployeeAccessSync`), registrado después de `WorkforceProfileObserver`, mueve el acceso
+  VINCULADO `manual` cuando cambia Personal o Entrenadores. No toca filas heredadas ni de
+  comisiones, no escribe al crear (lista blanca de `PaymentReclassifier`) y no comparte código con
+  la retención biométrica, que no cambia.
+- **Baja desde Miembros** (`DELETE …/employee-access` sobre un acceso vinculado con perfil de
+  personal activo) = baja laboral: `workforce.manage` y una confirmación que exige el SERVIDOR,
+  con las consecuencias reales calculadas sin escribir, igual que la baja de entrenadores.
+- **Transacción y bloqueos.** `ensureIdentity` va FUERA de la transacción (el abort de
+  PostgreSQL, §10b). Dentro, en TODOS los caminos: identidad → entrenadores → perfil de personal
+  → ficha de socio → acceso. El `PATCH` de Personal bloquea perfil → acceso (por el observer);
+  la baja de entrenador, entrenador → acceso; el `PUT`, solo el acceso. Ningún camino invierte el
+  orden. Los choques de unicidad se traducen a 409/422 fuera de la transacción y no dejan nada a
+  medias. Permisos, validación y conflictos de documento se comprueban antes de escribir nada,
+  también antes de crear la identidad.
+
+**Decisión revertida (solo para accesos VINCULADOS).** La del 2026-10-15, «Desactivar el perfil
+laboral NO retira el acceso gratuito» (§10b; CONTRATO §7.2). Motivo: la petición del usuario de
+mantener coherentes el registro y la baja. Si registrar desde Miembros da de alta en Personal,
+dar de baja en Personal tiene que retirar esa puerta; si no, el registro único volvería a dejar
+una puerta sin perfil laboral, que es el fallo que se corrige. Ahora, para una identidad con
+perfil de personal, `staff.status = active` ⇔ `access.active = true` (el interruptor; las fechas
+siguen siendo de la puerta). La desactivación revoca solo si la identidad no conserva otro
+perfil activo (el mismo criterio que la retención biométrica); reactivar el perfil devuelve la
+puerta y exige además `members.employee`, porque `workforce.manage` no regala entrada gratuita.
+Los accesos heredados NO cambian: siguen con el aviso de hoy y la baja no los toca.
+
+**Qué no cambia.** La puerta decide igual (`MembershipAccess` solo añade `source` y `linked`, sin
+consultas nuevas). `TrainerCommissionAccess` (diff nulo): las filas `commission` nunca se vinculan
+ni se revocan. OTP, PIN, rostro, sesiones de empleados, `KioskTokens`, `MemberOwnershipLink`,
+`members.identity_id`, plan, pagos y `admins`: intactos. La app no cambia (el roster sale del
+servidor). Borrar la ficha de socio sigue borrando en cascada su acceso sin dar de baja en
+Personal (riesgo R6, documentado). Miembros no se refresca en vivo por cambios hechos en Personal
+(como hoy); Personal recibe `staff.updated`.
+
+**Despliegue y reversión** (para después; nada de esto se ha ejecutado): PLAN §10. Una migración
+aditiva (`2026_12_08_100001`), con `--pretend` y `lock_timeout=5s` como en §10. Revertir el backend
+deja la columna: es nullable y el código anterior la ignora. Puntos de no retorno: el primer
+registro crea una identidad (no se borran; se deshace desactivando el perfil) y la primera baja
+laboral borra la biometría, igual que hoy.
 
 ## 11. Reversión
 

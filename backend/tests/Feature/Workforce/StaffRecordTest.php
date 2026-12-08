@@ -7,6 +7,7 @@ use App\Models\Identity;
 use App\Models\Member;
 use App\Models\StaffProfile;
 use App\Models\TrainerRole;
+use App\Models\User;
 use App\Services\Identity\IdentityLinkService;
 use App\Support\Access\CrmPermission;
 use App\Support\Access\PermissionCatalog;
@@ -371,7 +372,6 @@ class StaffRecordTest extends TestCase
             ->assertOk()->json('access.employee');
         $ficha = $this->getJson("/api/admin/workforce/staff/{$ana->uuid}", $this->adminWithPermissions(['workforce.view', 'members.view']))
             ->json('data.member.employee_access');
-        unset($ficha['source']);
         $this->assertSame($miembros, $ficha);
     }
 
@@ -481,5 +481,151 @@ class StaffRecordTest extends TestCase
 
         $this->assertTrue((bool) $socia->refresh()->is_staff);
         $this->assertFalse((bool) $sinStory->refresh()->is_staff);
+    }
+
+    // ── Registro unificado (contrato §7.2 y §7.6, 2026-12-08) ──────────────
+
+    public function test_la_ficha_trae_su_puerta_de_miembros_heredada_o_vinculada_sin_el_codigo_sms(): void
+    {
+        // Ana en Personal y, aparte, socia con el mismo documento y su puerta
+        // de siempre. Sin vínculo OTP (`members.identity_id` nulo) la ficha la
+        // encuentra igual, por documento.
+        $ana = $this->receptionist('1075000001');
+        $socia = $this->socio('1075000001', ['full_name' => 'Ana María Rojas'], ['name' => 'ana rojas']);
+        $acceso = $this->conPagoYAccesoGratuito($socia);
+        $conMiembros = $this->adminWithPermissions(['workforce.view', 'members.view']);
+
+        $this->getJson("/api/admin/workforce/staff/{$ana->uuid}", $conMiembros)
+            ->assertOk()
+            ->assertJsonPath('data.employee_access.user_id', $socia->user_id)
+            ->assertJsonPath('data.employee_access.member_name', 'Ana María Rojas')
+            ->assertJsonPath('data.employee_access.position', 'Administrativa')
+            ->assertJsonPath('data.employee_access.source', 'manual')
+            ->assertJsonPath('data.employee_access.linked', false)
+            ->assertJsonPath('data.employee_access.granted_by_name', 'Dueño Iron Body')
+            ->assertJsonPath('data.employee_access_linked', false);
+
+        // Sin permiso de Miembros no se dice nada de su puerta.
+        $this->getJson("/api/admin/workforce/staff/{$ana->uuid}", $this->adminWithPermissions(['workforce.view']))
+            ->assertOk()
+            ->assertJsonPath('data.employee_access', null);
+
+        // Vinculada a su identidad: la misma fila, ahora `linked`.
+        $acceso->forceFill(['identity_id' => $ana->id])->save();
+        $this->getJson("/api/admin/workforce/staff/{$ana->uuid}", $conMiembros)
+            ->assertOk()
+            ->assertJsonPath('data.employee_access.user_id', $socia->user_id)
+            ->assertJsonPath('data.employee_access.linked', true)
+            ->assertJsonPath('data.employee_access_linked', true);
+
+        // Y quien no tiene puerta no la tiene.
+        $beto = $this->receptionist('1075000003', 'Beto Pérez');
+        $this->getJson("/api/admin/workforce/staff/{$beto->uuid}", $conMiembros)
+            ->assertOk()
+            ->assertJsonPath('data.employee_access', null)
+            ->assertJsonPath('data.employee_access_linked', false);
+    }
+
+    public function test_la_comprobacion_previa_dice_que_ficha_de_socio_y_que_puerta_tiene_el_documento(): void
+    {
+        $admin = $this->quienVeTodo();
+        $buscar = fn (string $doc) => $this->postJson('/api/admin/workforce/staff/lookup', ['document' => $doc], $admin)->assertOk();
+
+        $sinPuerta = $this->socio('1075000601', ['full_name' => 'Sin Puerta']);
+        $buscar('1075000601')
+            ->assertJsonPath('data.member.user_id', $sinPuerta->user_id)
+            ->assertJsonPath('data.member.full_name', 'Sin Puerta')
+            ->assertJsonPath('data.member.employee_access', 'none')
+            ->assertJsonPath('data.member.document_conflict', null);
+
+        $this->conPagoYAccesoGratuito($this->socio('1075000602'));
+        $buscar('1075000602')->assertJsonPath('data.member.employee_access', 'unlinked');
+
+        $deComisiones = $this->socio('1075000603');
+        EmployeeAccess::create(['user_id' => $deComisiones->user_id, 'position' => 'Entrenador', 'source' => 'commission', 'active' => true]);
+        $buscar('1075000603')->assertJsonPath('data.member.employee_access', 'commission');
+
+        $vinculada = $this->socio('1075000604');
+        $suya = app(IdentityLinkService::class)->ensureIdentity('1075000604');
+        EmployeeAccess::create(['user_id' => $vinculada->user_id, 'identity_id' => $suya->id, 'position' => 'Recepción', 'source' => 'manual', 'active' => true]);
+        $buscar('1075000604')->assertJsonPath('data.member.employee_access', 'linked');
+
+        // Un usuario del CRM sin ficha de la app y con el documento con puntos.
+        $suelto = User::create([
+            'name' => 'usuario suelto', 'email' => 'suelto-'.uniqid().'@ironbody.test',
+            'password' => 'secret-password', 'document' => '1.075.000.605', 'status' => 'active',
+        ]);
+        $buscar('1075000605')
+            ->assertJsonPath('data.member.match', true)
+            ->assertJsonPath('data.member.user_id', $suelto->id)
+            ->assertJsonPath('data.member.full_name', 'usuario suelto')
+            ->assertJsonPath('data.member.employee_access', 'none');
+
+        // Dos usuarios con el mismo documento escrito distinto: no se nombra a ninguno.
+        foreach (['1075000606', '1.075.000.606'] as $i => $doc) {
+            User::create([
+                'name' => "duplicado {$i}", 'email' => "dup{$i}-".uniqid().'@ironbody.test',
+                'password' => 'secret-password', 'document' => $doc, 'status' => 'active',
+            ]);
+        }
+        $buscar('1075000606')->assertJsonPath('data.member', [
+            'match' => true, 'linked' => false, 'full_name' => null, 'user_id' => null,
+            'employee_access' => 'none', 'document_conflict' => 'document_duplicate',
+        ]);
+
+        // Usuario y ficha de la app con documentos distintos.
+        $this->socio('1075000607', ['document_number' => '1075000699']);
+        $buscar('1075000607')->assertJsonPath('data.member.document_conflict', 'document_mismatch');
+
+        $this->assertSame(1, Identity::count(), 'Comprobar no crea identidades.');
+    }
+
+    public function test_el_listado_dice_quien_tiene_su_puerta_vinculada(): void
+    {
+        $ana = $this->receptionist('1075000001');
+        $beto = $this->receptionist('1075000003', 'Beto Pérez');
+        $socia = $this->socio('1075000001');
+        EmployeeAccess::create(['user_id' => $socia->user_id, 'identity_id' => $ana->id, 'position' => 'Recepción', 'source' => 'manual', 'active' => true]);
+        // Una heredada no cuenta como vinculada.
+        $this->conPagoYAccesoGratuito($this->socio('1075000003'));
+
+        $filas = collect($this->getJson('/api/admin/workforce/staff', $this->adminWithPermissions(['workforce.view']))->assertOk()->json('data'))
+            ->keyBy('identity_id');
+
+        $this->assertTrue($filas[$ana->uuid]['employee_access_linked']);
+        $this->assertFalse($filas[$beto->uuid]['employee_access_linked']);
+    }
+
+    public function test_reactivar_se_decide_con_el_perfil_bloqueado_no_con_la_lectura_de_antes(): void
+    {
+        // Ana, activa y con su puerta vinculada encendida.
+        $ana = $this->receptionist('1075000001');
+        $socia = $this->socio('1075000001');
+        EmployeeAccess::create(['user_id' => $socia->user_id, 'identity_id' => $ana->id, 'position' => 'Recepción', 'source' => 'manual', 'active' => true]);
+
+        // Su baja en Personal se confirma ENTRE la lectura del PATCH y su
+        // transacción, como otra transacción (DB::table: sin eventos de
+        // modelo) y con lo que la baja deja hecho: perfil inactivo, puerta apagada.
+        $hecho = false;
+        StaffProfile::retrieved(function (StaffProfile $perfil) use (&$hecho, $ana): void {
+            if ($hecho || (int) $perfil->identity_id !== (int) $ana->id) {
+                return;
+            }
+            $hecho = true;
+            DB::table('staff_profiles')->where('id', $perfil->id)->update(['status' => StaffProfile::STATUS_INACTIVE, 'deactivated_at' => now()]);
+            DB::table('employee_accesses')->where('identity_id', $ana->id)->update(['active' => false, 'revoked_at' => now()]);
+        });
+
+        // Quien pide «activa» sin el permiso de la puerta: con el perfil ya de
+        // baja, eso es reactivarla y devolverle la puerta (§7.6.8).
+        $this->patchJson("/api/admin/workforce/staff/{$ana->uuid}", ['status' => 'active'], $this->adminWithPermissions(['workforce.view', 'workforce.manage']))
+            ->assertForbidden()
+            ->assertJsonPath('code', 'forbidden')
+            ->assertJsonPath('required_permission', 'members.employee');
+
+        $this->assertTrue($hecho, 'La baja llegó entre medias.');
+        $this->assertSame(StaffProfile::STATUS_INACTIVE, StaffProfile::query()->where('identity_id', $ana->id)->value('status'));
+        $this->assertFalse((bool) EmployeeAccess::query()->where('identity_id', $ana->id)->value('active'), 'Sin el permiso, la puerta no vuelve.');
+        $this->assertSame(0, DB::table('audit_logs')->where('entity', 'staff_profile')->count());
     }
 }

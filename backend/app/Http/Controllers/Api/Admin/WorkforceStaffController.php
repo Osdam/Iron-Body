@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Exceptions\WorkforceException;
 use App\Http\Controllers\Concerns\ValidatesListSizesFirst;
 use App\Http\Controllers\Controller;
+use App\Models\EmployeeAccess;
 use App\Models\Identity;
 use App\Models\StaffProfile;
+use App\Models\Trainer;
 use App\Models\Workday;
 use App\Models\WorkforceAuthorizationCode;
 use App\Services\Audit\AuditTrail;
@@ -14,6 +16,7 @@ use App\Services\Identity\IdentityLinkService;
 use App\Services\Workforce\AuthorizationCodeService;
 use App\Services\Workforce\EmployeeDirectory;
 use App\Services\Workforce\EmployeeProfile;
+use App\Services\Workforce\EmployeeRegistration;
 use App\Services\Workforce\FaceReferenceService;
 use App\Services\Workforce\StaffRecord;
 use App\Services\Workforce\WorkforceEvents;
@@ -36,6 +39,12 @@ use Illuminate\Validation\Rule;
  * alta sin esa confirmación sigue funcionando como siempre. El alta NUNCA toca
  * la ficha de socio: vincularla exige el código SMS del socio
  * ({@see WorkforceMemberLinkController}).
+ *
+ * Desde el 2026-12-08 el alta trae además los bloques `member` y
+ * `employee_access` y da también la puerta de Miembros, creando la ficha de
+ * socio si no existe ({@see EmployeeRegistration}, contrato §7.6.5). Sin ellos
+ * es el alta de siempre, deprecada. Con o sin ellos, a un entrenador ya no se
+ * le «suma» un perfil de personal.
  */
 class WorkforceStaffController extends Controller
 {
@@ -49,6 +58,7 @@ class WorkforceStaffController extends Controller
         private readonly WorkforceEvents $events,
         private readonly AuditTrail $auditTrail,
         private readonly StaffRecord $records,
+        private readonly EmployeeRegistration $registration,
     ) {}
 
     public function positions(): JsonResponse
@@ -66,6 +76,8 @@ class WorkforceStaffController extends Controller
 
         $search = mb_strtolower(trim((string) ($data['search'] ?? '')));
         $open = Workday::query()->open()->pluck('clock_in_at', 'identity_id');
+        // Quién tiene su acceso de empleado vinculado: una consulta por listado.
+        $linked = EmployeeAccess::query()->whereNotNull('identity_id')->pluck('identity_id')->flip();
 
         $rows = $this->directory->everyone()
             ->filter(fn (EmployeeProfile $p) => $search === '' || str_contains(mb_strtolower($p->fullName), $search)
@@ -73,7 +85,7 @@ class WorkforceStaffController extends Controller
             ->filter(fn (EmployeeProfile $p) => empty($data['position']) || in_array($data['position'], $p->positions, true))
             ->filter(fn (EmployeeProfile $p) => empty($data['status']) || ($data['status'] === 'active') === $p->isActive())
             ->sortBy(fn (EmployeeProfile $p) => mb_strtolower($p->fullName))
-            ->map(fn (EmployeeProfile $p) => $this->row($p, $open[$p->identity->getKey()] ?? null))
+            ->map(fn (EmployeeProfile $p) => $this->row($p, $open[$p->identity->getKey()] ?? null, isset($linked[$p->identity->getKey()])))
             ->values();
 
         return response()->json(['ok' => true, 'data' => $rows]);
@@ -127,22 +139,63 @@ class WorkforceStaffController extends Controller
             // Confirmación de la comprobación previa (`lookup`): la persona que
             // se vio en pantalla. Opcional: sin ella, el alta de siempre.
             'identity_id' => ['nullable', 'uuid'],
+            // Registro unificado (§7.6.5): la ficha de socio confirmada y la
+            // puerta. Sin `employee_access`, el alta de siempre (deprecada).
+            'member' => ['nullable', 'array'],
+            'employee_access' => ['nullable', 'array'],
         ]);
 
-        if (! empty($data['identity_id'])) {
+        // Tal cual llegó: `{}` también es «con acceso» y de lo validado desaparece.
+        $door = $request->input('employee_access');
+        $member = [];
+        if (is_array($door)) {
+            // Dar la puerta de Miembros pide lo mismo que darla en Miembros.
+            $admin = AdminActor::from($request);
+            if (! CrmPermission::allows($admin, 'members.employee')) {
+                throw WorkforceException::forbidden('members.employee', 'Dar el acceso de empleado pide además el permiso de acceso de empleado de Miembros.');
+            }
+            if (! CrmPermission::allows($admin, 'members.view')) {
+                throw WorkforceException::forbidden('members.view', 'Dar el acceso de empleado pide además el permiso de ver socios.');
+            }
+            $member = (array) ($this->validateListSizesFirst($request, [
+                'member.user_id' => ['nullable', 'integer'],
+                'member.birth_date' => ['nullable', 'string', 'max:20'],
+                'member.email' => ['nullable', 'email', 'max:255'],
+            ] + EmployeeRegistration::accessRules())['member'] ?? []);
+        }
+
+        $identity = $this->identities->findByDocument($data['document']);
+        if (! empty($data['identity_id']) && ($identity === null || $identity->uuid !== $data['identity_id'])) {
             // El documento tiene que seguir siendo de quien se comprobó. Si ya
             // no hay identidad o es otra, no se crea nada: quien da el alta
             // vuelve a comprobar en vez de enlazar con alguien que no vio.
-            $identity = $this->identities->findByDocument($data['document']);
-            if ($identity === null || $identity->uuid !== $data['identity_id']) {
-                throw WorkforceException::identityMismatch();
-            }
-        } else {
-            // Fuera de la transacción: ante dos altas a la vez, `ensureIdentity`
-            // relee la identidad ganadora, y en PostgreSQL esa relectura falla
-            // dentro de una transacción ya abortada por la violación de unicidad.
-            $identity = $this->identities->ensureIdentity($data['document'], $data['phone'] ?? null);
+            throw WorkforceException::identityMismatch();
         }
+        if ($identity !== null && Trainer::query()->where('identity_id', $identity->getKey())->exists()) {
+            // Un entrenador ya tiene su ficha laboral: el cargo de personal ya no
+            // «se suma» (§7.6.5). Su puerta se da en Miembros.
+            throw WorkforceException::trainerProfileExists();
+        }
+        if ($identity !== null && StaffProfile::query()->where('identity_id', $identity->getKey())->exists()) {
+            throw WorkforceException::staffProfileExists();
+        }
+
+        if (is_array($door)) {
+            $out = $this->registration->registerFromStaffForm($data, $member, $door, $request);
+            $person = $this->directory->profile($out['profile']->identity()->firstOrFail());
+
+            return response()->json(['ok' => true, 'data' => $this->row($person, null), 'registration' => [
+                'result' => EmployeeRegistration::RESULT_CREATED,
+                'user_id' => $out['user']->id,
+                'member_created' => $out['member_created'],
+                'access' => EmployeeRegistration::LINK_LINKED,
+            ]], 201);
+        }
+
+        // Fuera de la transacción: ante dos altas a la vez, `ensureIdentity`
+        // relee la identidad ganadora, y en PostgreSQL esa relectura falla
+        // dentro de una transacción ya abortada por la violación de unicidad.
+        $identity ??= $this->identities->ensureIdentity($data['document'], $data['phone'] ?? null);
 
         try {
             $profile = DB::transaction(fn (): StaffProfile => $this->createProfile($identity, $data, $request));
@@ -153,37 +206,29 @@ class WorkforceStaffController extends Controller
 
         $person = $this->directory->profile($profile->identity()->firstOrFail());
 
-        return response()->json(['ok' => true, 'data' => $this->row($person, null)], 201);
+        return response()->json(['ok' => true, 'data' => $this->row($person, null), 'registration' => null], 201);
     }
 
     /** @param  array<string, mixed>  $data */
     private function createProfile(Identity $identity, array $data, Request $request): StaffProfile
     {
+        // identidad → entrenadores → perfil, el orden y el cerrojo de todos los
+        // caminos (EmployeeRegistration::ROW_MUTEX). Serializa dos altas o
+        // registros de la MISMA persona, y un entrenador ya confirmado se ve
+        // aquí y no recibe perfil de personal. NO impide que Entrenadores le
+        // vincule un perfil de entrenador A LA VEZ: `attachTrainer`
+        // (IdentityLinkService) no bloquea la identidad (`trainers.identity_id`
+        // no tiene FK hacia ella) ni mira Personal. Riesgo residual previo,
+        // aceptado por el lead (0 casos en producción).
+        Identity::query()->whereKey($identity->getKey())->lock(EmployeeRegistration::ROW_MUTEX)->first();
+        if (Trainer::query()->where('identity_id', $identity->getKey())->lock(EmployeeRegistration::ROW_MUTEX)->first() !== null) {
+            throw WorkforceException::trainerProfileExists();
+        }
         if (StaffProfile::query()->where('identity_id', $identity->getKey())->exists()) {
             throw WorkforceException::staffProfileExists();
         }
 
-        $profile = StaffProfile::create([
-            'identity_id' => $identity->getKey(),
-            'full_name' => trim($data['full_name']),
-            'phone' => $data['phone'] ?? null,
-            'positions' => array_values(array_unique($data['positions'])),
-            'status' => StaffProfile::STATUS_ACTIVE,
-            'created_by' => AdminActor::id($request),
-            'created_by_name' => AdminActor::name($request),
-        ]);
-        $this->events->publish(WorkforceEvents::STAFF_UPDATED, 'created', (string) $identity->uuid, WorkforceEvents::SOURCE_CRM);
-        $this->auditTrail->record($request, [
-            'action' => 'create',
-            'module' => 'workforce',
-            'entity' => 'staff_profile',
-            'entity_id' => $profile->uuid,
-            'target_name' => $profile->full_name,
-            'summary' => 'Dio de alta a una persona del personal',
-            'metadata' => ['positions' => $profile->positions],
-        ]);
-
-        return $profile;
+        return $this->registration->createStaffProfile($identity, (string) $data['full_name'], $data['phone'] ?? null, $data['positions'], $request);
     }
 
     public function update(Request $request, string $identity): JsonResponse
@@ -197,9 +242,26 @@ class WorkforceStaffController extends Controller
             'status' => ['sometimes', 'in:active,inactive'],
         ]);
         $person = Identity::query()->where('uuid', $identity)->firstOrFail();
-        $profile = StaffProfile::query()->where('identity_id', $person->getKey())->firstOrFail();
+        // Sin perfil en Personal, el 404 de siempre, sin abrir la transacción.
+        $found = StaffProfile::query()->where('identity_id', $person->getKey())->firstOrFail();
 
-        DB::transaction(function () use ($data, $profile, $person, $request): void {
+        DB::transaction(function () use ($data, $found, $person, $request): void {
+            // Se decide y se escribe con el perfil BLOQUEADO (revisión de API,
+            // IMPORTANTE-1, punto 4): la lectura de arriba no ve una baja
+            // confirmada entre medias. Es el primer cerrojo de la transacción,
+            // donde antes lo tomaba el UPDATE: perfil → puerta (los observers),
+            // el orden de siempre.
+            $profile = StaffProfile::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
+
+            // Reactivar a quien tiene su puerta vinculada se la devuelve: eso es dar
+            // entrada gratuita y pide su permiso (§7.6.8). Desactivar no: quitar no
+            // es regalar. Antes de escribir nada: el 403 solo suelta el cerrojo.
+            if (($data['status'] ?? null) === StaffProfile::STATUS_ACTIVE && ! $profile->isActive()
+                && EmployeeAccess::query()->where('identity_id', $person->getKey())->where('source', 'manual')->exists()
+                && ! CrmPermission::allows(AdminActor::from($request), 'members.employee')) {
+                throw WorkforceException::forbidden('members.employee', 'Reactivarla le devuelve su acceso de empleado: pide además el permiso de acceso de empleado de Miembros.');
+            }
+
             $changes = array_intersect_key($data, array_flip(['full_name', 'phone', 'positions', 'status']));
             if (isset($changes['positions'])) {
                 $changes['positions'] = array_values(array_unique($changes['positions']));
@@ -288,8 +350,8 @@ class WorkforceStaffController extends Controller
     }
 
     /** La fila la arma {@see StaffRecord}: la misma para el listado y la ficha. */
-    private function row(EmployeeProfile $p, mixed $openSince): array
+    private function row(EmployeeProfile $p, mixed $openSince, ?bool $accessLinked = null): array
     {
-        return $this->records->row($p, $openSince, CrmPermission::allows(AdminActor::from(request()), 'workforce.manage'));
+        return $this->records->row($p, $openSince, CrmPermission::allows(AdminActor::from(request()), 'workforce.manage'), $accessLinked);
     }
 }
