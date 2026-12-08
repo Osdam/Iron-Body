@@ -116,8 +116,8 @@ class MonitorCommand extends Command
     /** Lo que significa «no se pudo comprobar» (distinto de «comprobado y no cuadra»). */
     private const UNCHECKED = ['check_failed', 'expectation_invalid'];
 
-    /** La deriva esperada del General: esta entrada de `StudioPublications::state()['drift']`, exactamente y sola. */
-    private const GENERAL_DRIFT = ['param' => 'governance.canaryOnly', 'declared' => true, 'engine' => false];
+    /** La deriva esperada del General: esta entrada de `StudioPublications::state()['drift']`, exactamente y sola (una sola definición: A4-29). */
+    private const GENERAL_DRIFT = StudioPublications::GENERAL_DRIFT;
 
     /** Un identificador que se puede enseñar tal cual (estados, clasificaciones, códigos). */
     private const SAFE = '/^[A-Za-z0-9_.\-]{1,60}$/D';

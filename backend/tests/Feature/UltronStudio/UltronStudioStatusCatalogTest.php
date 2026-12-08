@@ -34,7 +34,8 @@ class UltronStudioStatusCatalogTest extends TestCase
                 'readsVersions' => true,
                 'activeVersion' => null,
                 'message' => 'El motor de ULTRON no lee la cadena de publicaciones (su llave está apagada): publicar aquí no cambia nada en el agente.',
-                'publication' => ['envScope' => 'off', 'head' => null, 'canary' => null, 'rest' => null, 'drift' => [], 'state' => 'off'],
+                // A4-29: `expectedDrift`, la deriva esperada del modo General (vacía sin deriva).
+                'publication' => ['envScope' => 'off', 'head' => null, 'canary' => null, 'rest' => null, 'drift' => [], 'state' => 'off', 'expectedDrift' => []],
                 // Enmienda M-1 (plan de motores §D): la traza de los prompts, con la llave en `off`.
                 'prompts' => [
                     'key' => 'off',

@@ -124,6 +124,16 @@ final class StudioPublications
 
     public const STATE_FALLBACK = 'fallback';
 
+    /**
+     * La deriva ESPERADA del modo General (A4-28, A4-29): con el General aprobado el motor lee
+     * `governance.canaryOnly = false` y toda versión aprobable declara `true`. Esta entrada de
+     * `state()['drift']`, exactamente y sola, es la consecuencia documentada del General
+     * (RUNBOOK_MODO_GENERAL §1), no una deriva indebida; la lectura del motor (`false`, no `null`)
+     * ya dice que el General está en vigor, en marcha o en pausa. Es la única definición: la usan
+     * el monitor del H7 y el bloque `engine` de `GET status`.
+     */
+    public const GENERAL_DRIFT = ['param' => 'governance.canaryOnly', 'declared' => true, 'engine' => false];
+
     /** El mensaje del bloque `engine` con la llave de prompts del motor en `off` (el de siempre). */
     public const ENGINE_MESSAGES = [
         StudioPublishing::SCOPE_OFF => 'El motor de ULTRON no lee la cadena de publicaciones (su llave está apagada): publicar aquí no cambia nada en el agente.',
@@ -649,9 +659,28 @@ final class StudioPublications
     }
 
     /**
+     * Los parámetros de `$drift` que son la deriva esperada del modo General: `['governance.canaryOnly']`
+     * solo si la deriva es exactamente {@see GENERAL_DRIFT}, sola (comparación estricta: tipos y orden
+     * de claves); en cualquier otro caso, ninguno. Con otro parámetro a su lado, la de `canaryOnly` en
+     * el otro sentido o una lectura caída (`engine: null`), toda la deriva cuenta como indebida.
+     *
+     * @param  list<array<string,mixed>>  $drift
+     * @return list<string>
+     */
+    public static function expectedDrift(array $drift): array
+    {
+        return $drift === [self::GENERAL_DRIFT] ? [self::GENERAL_DRIFT['param']] : [];
+    }
+
+    /**
      * El bloque `engine` de `GET status` (§A7). Si la publicación no se puede
      * leer, el bloque sale sin `publication` (el CRM lo tolera) y queda una
      * línea en el log, sin el mensaje.
+     *
+     * `publication` es `state()` más `expectedDrift` (A4-29): la clasificación
+     * de la deriva para el Editor, que enseña la del General como esperada. La
+     * deriva no se esconde (`drift` va entera) y `state()`, que es lo que leen
+     * las puertas de publicar y promover, no cambia.
      *
      * @return array{readsVersions:bool,activeVersion:string|null,message:string,publication?:array<string,mixed>}
      */
@@ -667,7 +696,7 @@ final class StudioPublications
         try {
             $estado = $this->state();
             $bloque['activeVersion'] = $estado['rest']['versionUuid'] ?? null;
-            $bloque['publication'] = $estado;
+            $bloque['publication'] = $estado + ['expectedDrift' => self::expectedDrift($estado['drift'])];
         } catch (Throwable $e) {
             // Tragado a propósito: `GET status` es la puerta del Studio y no
             // puede caerse por una lectura de la cadena. Sin la clave, el CRM no
