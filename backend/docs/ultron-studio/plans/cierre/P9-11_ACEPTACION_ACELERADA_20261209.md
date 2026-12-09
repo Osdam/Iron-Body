@@ -70,7 +70,9 @@ Estos valores están **propuestos, no aprobados ni aplicados**. Las tarifas actu
 
 ## 6. Paquete de aprobación y prohibiciones de ejecución
 
-La aprobación final debe ser concreta: esta enmienda, versión/hash de estrategia, texto y versión de plantilla, categoría/idioma y estado de Meta fechados, destinatarios canarios, consentimiento de cada uno, cupos, presupuesto/tarifas, horario, personas responsables, revisión independiente, evidencias de sombra/pruebas y procedimiento de parada/reversión. Los documentos pueden estar preparados en paralelo; una casilla pendiente sigue siendo pendiente.
+Se distinguen tres actos que no se sustituyen: aprobar el contenido interno y la versión de estrategia para su sombra; aprobar el texto exacto y autorizar su presentación a Meta; y autorizar el canario real cuando se haya superado la sombra y estén resueltos los requisitos de envío. La presentación a Meta puede avanzar en paralelo con la sombra, después de su aprobación humana específica; no exige esperar a la aceptación final del canario. No autoriza mensajes a contactos.
+
+La aprobación final del canario debe ser concreta: esta enmienda, versión/hash de estrategia, texto y versión de plantilla, categoría/idioma y estado de Meta fechados, destinatarios canarios, consentimiento de cada uno, cupos, presupuesto/tarifas, horario, personas responsables, revisión independiente, evidencias de sombra/pruebas y procedimiento de parada/reversión. Los documentos pueden estar preparados en paralelo; una casilla pendiente sigue siendo pendiente.
 
 Se registrarán en el mismo expediente, sin inventarlos:
 
@@ -80,7 +82,7 @@ Se registrarán en el mismo expediente, sin inventarlos:
 - `meta_checked_at`, dictamen de plantilla y fuente de las tarifas;
 - `live_authorized_at`, inicio/fin del canario real y decisión posterior de promoción.
 
-Hasta contar con esa aprobación no se presenta la plantilla a Meta, no se abre el envío, no se cambia a una ejecución real ni se manda un mensaje de prueba a un contacto. La preparación de parches y comandos no equivale a su ejecución en producción.
+Hasta contar con la aprobación específica de contenido y presentación no se presenta la plantilla a Meta. Hasta la aprobación final del canario no se abre el envío, no se cambia a una ejecución real ni se manda un mensaje de prueba a un contacto. La preparación de parches y comandos no equivale a su ejecución en producción.
 
 ## 7. Canario real y promoción posterior
 
