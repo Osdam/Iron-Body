@@ -21,6 +21,12 @@ final class OutreachConsentConfig
 
     public const TEXT_MAX = 4000;
 
+    /** La ruta acelerada exige prueba C9; solo false desactiva este perfil. */
+    public static function requiresConfirmedCommercialWhatsapp(): bool
+    {
+        return config('outreach_consents.require_confirmed_whatsapp_commercial', false) !== false;
+    }
+
     /**
      * El texto legal vigente de una finalidad, o null si el propietario aún no lo ha fijado.
      *

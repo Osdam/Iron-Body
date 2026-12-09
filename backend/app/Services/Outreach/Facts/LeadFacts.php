@@ -6,6 +6,7 @@ use App\Models\MarketingFollowup;
 use App\Models\MarketingLead;
 use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\RelativeTime;
+use App\Services\Outreach\Run\OutreachConsentConfig;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -247,7 +248,11 @@ final class LeadFacts
         $hechos['subject.has_whatsapp_identity'] = $deWhatsapp !== null;
         if ($deWhatsapp !== null) {
             $reactivo = self::canReplyReactively($deWhatsapp);
-            $politica['consent.whatsapp.commercial'] = $reactivo && $deWhatsapp->consent_status === MarketingLead::CONSENT_GRANTED;
+            // La ruta acelerada no acepta un granted heredado sin prueba. El
+            // adaptador C9 aporta después su confirmación por finalidad y por
+            // el número actual; la proyección pura y las negativas no cambian.
+            $politica['consent.whatsapp.commercial'] = $reactivo && $deWhatsapp->consent_status === MarketingLead::CONSENT_GRANTED
+                && ! OutreachConsentConfig::requiresConfirmedCommercialWhatsapp();
             $politica['consent.whatsapp.service'] = $reactivo && $ventanaAbierta;
         }
         $politica['consent.whatsapp.collections'] = false;

@@ -24,6 +24,11 @@
 */
 
 return [
+    // Perfil acelerado: solo el libro C9 confirmado autoriza WhatsApp comercial.
+    // Apagado por defecto para conservar el perfil anterior. Un valor explícito
+    // ilegible exige prueba, nunca rebaja el control. No afecta ULTRON General.
+    'require_confirmed_whatsapp_commercial' => env('OUTREACH_CONSENT_REQUIRE_CONFIRMED_WHATSAPP_COMMERCIAL', false) !== false,
+
     'legal' => [
         'commercial' => [
             'version' => env('OUTREACH_CONSENT_LEGAL_COMMERCIAL_VERSION'),
