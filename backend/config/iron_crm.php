@@ -4,7 +4,7 @@
 |--------------------------------------------------------------------------
 | IRON — Copiloto administrativo del CRM (OpenAI, solo lectura)
 |--------------------------------------------------------------------------
-| Este archivo configura EXCLUSIVAMENTE al asistente IRON del panel/CRM. NO se
+| Este archivo configura al asistente IRON y delegaciones acotadas del CRM. NO se
 | mezcla con `config/iron_ai.php` (capacidades de IRON IA de la app móvil).
 |
 | Arquitectura: Angular (CRM) → Laravel (auth.admin) → OpenAI. La API key vive
@@ -19,6 +19,34 @@
 */
 
 return [
+
+    // Concesión individual de SOLO edición H9, sin cambiar el rol de la
+    // cuenta. CSV de hasta 20 UUID; vacío o cualquier error, sin concesión.
+    // No abre publicación, aprobaciones ni envíos. VIEW y las denegaciones
+    // explícitas del rol siguen siendo obligatorios en el resolvedor.
+    'strategy_editor_admin_uuids' => (static function (): array {
+        $raw = env('ULTRON_STUDIO_STRATEGIES_EDITOR_ADMIN_UUIDS', '');
+        if (! is_string($raw) || strlen($raw) > 739) {
+            return [];
+        }
+        if (trim($raw) === '') {
+            return [];
+        }
+        $uuids = explode(',', $raw);
+        if (count($uuids) > 20) {
+            return [];
+        }
+        $valid = [];
+        foreach ($uuids as $uuid) {
+            $uuid = trim($uuid);
+            if (preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $uuid) !== 1) {
+                return [];
+            }
+            $valid[] = strtolower($uuid);
+        }
+
+        return array_values(array_unique($valid));
+    })(),
 
     // Interruptor general del copiloto del CRM.
     'enabled' => filter_var(env('IRON_CRM_AI_ENABLED', true), FILTER_VALIDATE_BOOLEAN),

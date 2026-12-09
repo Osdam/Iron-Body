@@ -61,6 +61,18 @@ class RolePermissionPolicy
         return array_values(array_keys($effective));
     }
 
+    /** Una concesión individual nunca debe sortear una revocación del rol. */
+    public function explicitlyDenies(string $role, string $permission): bool
+    {
+        foreach ($this->overrides()[$role] ?? [] as $raw => $granted) {
+            if (! $granted && CrmPermission::canonical($raw) === CrmPermission::canonical($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Mapa completo para la pantalla de administración: por cada rol, cada
      * permiso conocido con su estado efectivo y si difiere del código.

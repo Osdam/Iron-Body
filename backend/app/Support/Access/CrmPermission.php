@@ -46,6 +46,10 @@ final class CrmPermission
      */
     public const ROLE_ENTRENADOR = 'Entrenador';
 
+    private const STRATEGY_VIEW_PERMISSION = 'ultron.view';
+
+    private const STRATEGY_EDIT_PERMISSION = 'ultron.strategies_edit';
+
     // ── Caja / punto de venta ───────────────────────────────────────────────
     //
     // LEGADO. Se conservan como ALIAS de la caja de productos: existen rutas,
@@ -514,7 +518,41 @@ final class CrmPermission
             return [];
         }
 
-        return app(RolePermissionPolicy::class)->effectiveFor($admin->role);
+        $policy = app(RolePermissionPolicy::class);
+        $permissions = $policy->effectiveFor($admin->role);
+
+        // Delegación acotada al editor de Campañas: conserva el rol y todas
+        // sus otras facultades. No concede VIEW, aprobar, publicar ni enviar;
+        // tampoco sortea una revocación explícita del rol.
+        if (in_array(self::STRATEGY_VIEW_PERMISSION, $permissions, true)
+            && ! in_array(self::STRATEGY_EDIT_PERMISSION, $permissions, true)
+            && self::isStrategyEditor($admin)
+            && ! $policy->explicitlyDenies($admin->role, self::STRATEGY_EDIT_PERMISSION)) {
+            $permissions[] = self::STRATEGY_EDIT_PERMISSION;
+        }
+
+        return $permissions;
+    }
+
+    private static function isStrategyEditor(Admin $admin): bool
+    {
+        $uuids = config('iron_crm.strategy_editor_admin_uuids', []);
+        if (! is_array($uuids) || ! array_is_list($uuids) || count($uuids) > 20) {
+            return false;
+        }
+
+        // Se valida también la config cacheada/inyectada: un valor mal formado
+        // nunca se convierte en una lista permisiva por coerción de tipos.
+        $valid = [];
+        foreach ($uuids as $uuid) {
+            if (! is_string($uuid)
+                || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $uuid) !== 1) {
+                return false;
+            }
+            $valid[] = strtolower($uuid);
+        }
+
+        return is_string($admin->uuid) && in_array(strtolower($admin->uuid), $valid, true);
     }
 
     /**
