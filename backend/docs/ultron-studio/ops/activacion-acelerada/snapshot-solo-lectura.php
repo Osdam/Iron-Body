@@ -59,7 +59,8 @@ try {
         'jobsByModePartChannelStatus' => $jobs,
         'notice' => 'Una salida es una observación puntual. No acredita horas de sombra ni aprobación, consentimiento o ausencia de restricciones de Meta.',
     ];
-    Http::assertNothingSent();
+    // preventStrayRequests() impide la red sin depender de PHPUnit, ausente
+    // del vendor de producción. Esta sonda solo lee configuración y tablas.
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
 } finally {
     DB::rollBack();
