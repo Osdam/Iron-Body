@@ -568,7 +568,7 @@ case "$1 ${2:-}" in
     for a in "$@"; do case "$a" in --cupo=*) CUPO=${a#*=} ;; *) niega "opción desconocida: $a (solo --cupo=N)" ;; esac; done
     [ -n "$CUPO" ] || niega "asistido on pide --cupo=N (trabajos asistidos al día, 1–500)"
     es_entero "$CUPO" 1 500 || niega "--cupo: entero de 1 a 500"
-    [ "$ENABLED" = true ] || niega "la maestra está apagada: primero la fase 2 (\`$0 sombra on\`, ≥ 7 días mirando decisiones, P9-11) y la autorización escrita de la fase 3"
+    [ "$ENABLED" = true ] || niega "la maestra está apagada: primero la fase 2 (\`$0 sombra on\`, P9-11: ≥ 7 días; ruta de ≥ 24 h solo con la enmienda acelerada ratificada y su evidencia) y la autorización escrita de la fase 3"
     CAMBIOS=$(json_de COMMERCIAL_AUTOMATION_MODE=live COMMERCIAL_AUTOMATION_ASSISTED_ENABLED=true "COMMERCIAL_AUTOMATION_ASSISTED_DAILY_CAP=$CUPO")
     VUELTA_FUNCIONAL="bash $0 asistido off  (y bash $0 sombra on para volver a la fase 2)" ;;
   "asistido off")
@@ -908,7 +908,7 @@ case "$ORDEN" in
     [ "$C_GLOB" = 0 ] || echo "   AVISO: hay $C_GLOB freno(s) global(es) abierto(s): en sombra no sale nada de todos modos, pero el despachador no reclamará hasta que una persona lo suelte desde el CRM"
     [ "$ASSISTED" = false ] && [ "$WHATSAPP" = false ] && [ "$VOICE" = false ] || echo "   AVISO: hay canales con su bandera encendida (asistido $ASSISTED, WhatsApp $WHATSAPP, voz $VOICE): en sombra son inertes; apagarlos deja el entorno coherente (canal … off / asistido off)"
     case "$RESTO_ANTES" in *'"commercial_events":true'*) ;; *) echo "   AVISO: COMMERCIAL_EVENTS_ENABLED está apagado (P9-24): las condiciones de eventos dan «unknown» y N6 negará a todo el mundo por human_requested_recently (L9-26). Medir y decidir: bash $0 eventos medir" ;; esac
-    echo "   AVISO: mirar ≥ 7 días las decisiones y los volúmenes (GET metrics, GET decisions) antes de pedir la fase 3 [P9-11]"
+    echo "   AVISO: P9-11 conserva ≥ 7 días de sombra; la ruta acelerada exige enmienda ratificada, ≥ 24 h reales de decisiones y volúmenes (GET metrics, GET decisions), pruebas complementarias y revisión independiente antes de pedir la fase 3. Ver plans/cierre/P9-11_ACEPTACION_ACELERADA_20261209.md; este mando no certifica el tiempo observado ni autoriza envíos. El canario real conserva otras ≥ 24 h de observación."
     echo "   AVISO: con la maestra encendida las 12 rutas de la ejecución salvo GET status dejan de responder 409 outreach_disabled (L9-47): el panel del CRM pasa de «apagado» a vivo" ;;
   asistido-on)
     echo "   AVISO: la bandeja la trabaja el personal con commercial_automation.assisted_work (GET assisted/queue, claim, outcome); los resultados son «staff» (D9-10); la sombra tiene que haber salido sin hallazgos y [P9-12] decidido"

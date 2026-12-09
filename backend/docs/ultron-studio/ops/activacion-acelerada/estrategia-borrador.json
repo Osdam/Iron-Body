@@ -1,0 +1,100 @@
+{
+    "format": "accelerated-strategy-blueprint/1",
+    "status": "DRAFT_APPROVAL_PENDING",
+    "productionUuid": null,
+    "templateState": "PENDING_HUMAN_AND_META_APPROVAL",
+    "studioState": "PENDING_EXISTING_APPROVED_REFERENCE",
+    "content": {
+        "format": "strategy-content/1",
+        "goal": "renew",
+        "purpose": "commercial",
+        "priority": 60,
+        "trigger": {
+            "event": "membership.expiring_window",
+            "params": {
+                "daysBefore": 3
+            }
+        },
+        "audience": {
+            "all": [
+                {
+                    "fact": "membership.active",
+                    "op": "eq",
+                    "value": true
+                },
+                {
+                    "fact": "membership.days_to_expiry",
+                    "op": "between",
+                    "value": {
+                        "min": 0,
+                        "max": 3,
+                        "minInclusive": true,
+                        "maxInclusive": true
+                    }
+                }
+            ]
+        },
+        "success": {
+            "fact": "membership.days_to_expiry",
+            "op": "gt",
+            "value": 3
+        },
+        "sequence": [
+            {
+                "id": "aviso",
+                "delay": {
+                    "n": 0,
+                    "unit": "hours",
+                    "from": "enrollment"
+                },
+                "channels": [
+                    "whatsapp_template"
+                ],
+                "templates": {
+                    "whatsapp_template": {
+                        "uuid": null,
+                        "hash": "50d6db766233783f2b1b8da0a6c1c17024f547394d1fed0cca23a500c265bc0e"
+                    }
+                },
+                "on": {
+                    "no_answer": "end_exit"
+                }
+            }
+        ],
+        "limits": {
+            "maxTouches": 1,
+            "enrollmentDays": 3,
+            "newEnrollmentsPerDay": 3,
+            "contactsPerDay": 3,
+            "cooldownDays": 30
+        },
+        "schedule": {
+            "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+            ],
+            "windows": [
+                {
+                    "from": 600,
+                    "to": 1020
+                }
+            ]
+        },
+        "canary": {
+            "channel": "whatsapp"
+        },
+        "studio": null
+    },
+    "unresolved": [
+        "content.sequence.0.templates.whatsapp_template.uuid",
+        "content.studio"
+    ],
+    "canonicalPublishedContentHash": null,
+    "approvedAt": null,
+    "authorPersonUuid": null,
+    "reviewerPersonUuid": null
+}

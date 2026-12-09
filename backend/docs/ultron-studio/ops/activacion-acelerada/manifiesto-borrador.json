@@ -1,0 +1,68 @@
+{
+    "format": "outreach-accelerated-acceptance-package/1",
+    "status": "DRAFT_APPROVAL_PENDING",
+    "preparedDate": "2026-12-09",
+    "baseCommit": "98cbadfd",
+    "scope": "first-membership-expiry-whatsapp-canary",
+    "templateContentHash": "50d6db766233783f2b1b8da0a6c1c17024f547394d1fed0cca23a500c265bc0e",
+    "metaRequestSha256": "667734f87ce2947654cd80c27cc7791fd4b2e988341d847b6e85153e66db4c51",
+    "files": {
+        "plantilla-studio-borrador.json": {
+            "sha256CanonicalJson": "e13815cf4d5f940fa14f8eaac521578a29fecd9b91612bb1bd74ef42cb90b9e7",
+            "sha256File": "c7c0e9d577b2176d4b00e184896e4aaadb4d1c1b61e875bdd48476bb4a3b26bf"
+        },
+        "plantilla-meta-payload.json": {
+            "sha256CanonicalJson": "f089526dccd1e9f6f4974cd4e7f8c379508e20e55c738591d35bedd63796fbb6",
+            "sha256File": "819375347743c2ea86204f3d1c37a185f7de8d89a70e4ec358248e1f2993cd74"
+        },
+        "estrategia-borrador.json": {
+            "sha256CanonicalJson": "83f48596969016b5f017e877408e3cc83f12e1d9f2bd17cce45eb19f612202c5",
+            "sha256File": "33010788c36a469c530485587153cecfa82a9a72b5918f86186d5cdb717fb5d9"
+        },
+        "configuracion-propuesta.json": {
+            "sha256CanonicalJson": "55fb9f89de1238ca5561907ebc7ce4e6da5406695d20793c0a0c7fbc385c506e",
+            "sha256File": "0bb2c90d5e5f6262ca8958762207b732cb9ec058029286eee008f72e783034d0"
+        },
+        "consentimiento-borrador.json": {
+            "sha256CanonicalJson": "780a57111bfb5c9571baaa38d2bc13a0584d622f98e9f4dab82cf07fa300dd12",
+            "sha256File": "d46a13e32714bd6db12701e570fdd89e5f6f9c39d817a5b6ca8fbde45f98b2ac"
+        }
+    },
+    "candidates": [],
+    "approvals": {
+        "owner": null,
+        "independentReviewer": null,
+        "templateContent": null,
+        "metaSubmission": null,
+        "recipientList": null,
+        "limitsAndBudget": null,
+        "legalConsentText": null,
+        "liveCanary": null,
+        "promotion": null
+    },
+    "observations": {
+        "shadowStartedAt": null,
+        "shadowCompletedAt": null,
+        "shadowObservedHours": 0,
+        "firstConfirmedLiveSendAt": null,
+        "canaryCompletedAt": null,
+        "canaryObservedHours": 0
+    },
+    "productionWritesPerformed": false,
+    "metaSubmissionPerformed": false,
+    "realSendsPerformed": false,
+    "requiredPending": [
+        "two_verified_distinct_real_people",
+        "real_permissions_and_responsible_staff",
+        "approved_template_content_and_meta_submission_authorization",
+        "meta_approval_matching_template_hash",
+        "audit_current_meta_restrictions_and_approved_scope",
+        "legal_text_and_confirmed_purpose_channel_consents",
+        "three_distinct_eligible_consented_adult_canaries",
+        "real_shadow_24h_and_intensive_evidence",
+        "independent_security_review",
+        "explicit_live_canary_approval",
+        "strict_confirmed_commercial_whatsapp_consent",
+        "retry_revocation_after_429_stop_cancellation_and_context_tests"
+    ]
+}

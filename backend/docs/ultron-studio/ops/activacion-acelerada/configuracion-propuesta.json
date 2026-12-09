@@ -1,0 +1,78 @@
+{
+    "format": "accelerated-config-proposal/1",
+    "status": "DRAFT_APPROVAL_PENDING",
+    "applied": false,
+    "country": "Colombia",
+    "currency": "USD",
+    "whatsapp": {
+        "dailyCap": 3,
+        "dailyBudgetUsd": "0.10",
+        "priceMarketingUsd": "0.0125",
+        "priceUtilityUsd": "0.0008",
+        "baseCostThreeMarketingMessagesUsd": "0.0375",
+        "pricesEffectiveFrom": "2026-10-01",
+        "priceSource": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing",
+        "rateCardSha256": "3e996b56a86d9e7f70a9cfded896c8f39a19cb0e88683ed06b28f191856c9260",
+        "priceCheckAtUtc": "2026-12-09T22:00:57.435333+00:00",
+        "excludesProviderFeesAndTaxes": true
+    },
+    "observation": {
+        "shadowMinimumHours": 24,
+        "liveCanaryMinimumHoursAfterConfirmedSend": 24,
+        "canaryMinimumTouches": 3,
+        "canaryMaximumDistinctAdults": 3,
+        "simulationGate": "required"
+    },
+    "calendar": {
+        "zone": "America/Bogota",
+        "ownHours": "10:00-17:00;10:00-14:00",
+        "weekdays": [
+            600,
+            1020
+        ],
+        "saturday": [
+            600,
+            840
+        ],
+        "sunday": false,
+        "holidays": false
+    },
+    "stages": {
+        "initialScope": "canary",
+        "firstApprovedPromotionDailyCap": 3,
+        "firstApprovedPromotionDailyBudgetUsd": "0.10",
+        "automaticCapIncrease": false,
+        "promotionApprovalRequired": true
+    },
+    "preserve": {
+        "globalStop": true,
+        "channelBrakes": true,
+        "consentConfirmed": true,
+        "independentApproval": true,
+        "frequencyLimits": true,
+        "budgetReservation": true,
+        "persistentIdempotency": true,
+        "retryRechecks": true,
+        "audit": true,
+        "cancellations": true
+    },
+    "execution": {
+        "openSendGate": false,
+        "enableWhatsapp": false,
+        "changeProductionMode": false,
+        "submitMeta": false,
+        "touchGeneralOrVoice": false
+    },
+    "consent": {
+        "requireConfirmedCommercialWhatsapp": true,
+        "proposedEnvironment": {
+            "OUTREACH_CONSENT_REQUIRE_CONFIRMED_WHATSAPP_COMMERCIAL": true
+        },
+        "retryAcceptanceRequired": [
+            "revocation_after_429",
+            "global_or_channel_stop_before_retry",
+            "cancelled_job_before_retry",
+            "changed_context_before_retry"
+        ]
+    }
+}

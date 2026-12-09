@@ -1,0 +1,32 @@
+{
+    "format": "accelerated-template-draft/1",
+    "status": "DRAFT_APPROVAL_PENDING",
+    "productionUuid": null,
+    "studioKey": "membresia-por-vencer",
+    "channel": "whatsapp",
+    "purpose": "commercial",
+    "content": {
+        "metaName": "membresia_por_vencer_v1",
+        "language": "es_CO",
+        "category": "marketing",
+        "optOutLine": true,
+        "variables": [
+            "first_name",
+            "gym_name",
+            "membership_end_date_text"
+        ],
+        "bodyPreview": "Hola, {{1}}. Le recordamos que su membresía en {{2}} vence el {{3}}. Si desea renovarla o tiene alguna pregunta, responda este mensaje y con gusto le ayudamos.\n\nSi no desea recibir más mensajes, responda BAJA.",
+        "examples": {
+            "first_name": "Laura",
+            "gym_name": "Iron Body",
+            "membership_end_date_text": "15 de diciembre de 2026"
+        }
+    },
+    "contentHash": "50d6db766233783f2b1b8da0a6c1c17024f547394d1fed0cca23a500c265bc0e",
+    "sourceBodyCharacters": 209,
+    "authorPersonUuid": null,
+    "reviewerPersonUuid": null,
+    "approvedAt": null,
+    "metaSubmissionId": null,
+    "metaStatus": "NOT_SUBMITTED"
+}

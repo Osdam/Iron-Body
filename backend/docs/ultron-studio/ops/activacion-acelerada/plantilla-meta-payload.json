@@ -1,0 +1,21 @@
+{
+    "name": "membresia_por_vencer_v1",
+    "language": "es_CO",
+    "category": "MARKETING",
+    "parameter_format": "POSITIONAL",
+    "components": [
+        {
+            "type": "BODY",
+            "text": "Hola, {{1}}. Le recordamos que su membresía en {{2}} vence el {{3}}. Si desea renovarla o tiene alguna pregunta, responda este mensaje y con gusto le ayudamos.\n\nSi no desea recibir más mensajes, responda BAJA.",
+            "example": {
+                "body_text": [
+                    [
+                        "Laura",
+                        "Iron Body",
+                        "15 de diciembre de 2026"
+                    ]
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+{
+    "format": "commercial-whatsapp-consent-draft/1",
+    "status": "DRAFT_LEGAL_REVIEW_REQUIRED",
+    "versionProposal": "commercial-whatsapp-expiry-20261209-draft",
+    "registeredVersion": null,
+    "purpose": "commercial",
+    "channel": "whatsapp",
+    "controllerLegalName": "IRONBODY — Fredy Alberto Pajoy Medina",
+    "privacyPolicyUrl": "https://api.ironbodyneiva.cloud/privacy-policy.html",
+    "approvedAt": null,
+    "text": "Autorizo de forma voluntaria a IRONBODY — Fredy Alberto Pajoy Medina (Iron Body Neiva) a tratar mis datos de contacto y de vigencia de membresía para enviarme por WhatsApp recordatorios comerciales sobre su próximo vencimiento y la posibilidad de renovación. Puedo retirar esta autorización en cualquier momento respondiendo BAJA por WhatsApp. Conozco que puedo consultar la política de tratamiento de datos, la identidad y los canales del responsable y cómo ejercer mis derechos en https://api.ironbodyneiva.cloud/privacy-policy.html.",
+    "requiredBeforeRecording": [
+        "revisión humana/jurídica del responsable publicado y del texto para esta finalidad",
+        "revisión jurídica de contenido y vigencia de la política pública enlazada",
+        "revisión y aprobación humana del texto y alcance",
+        "consentimiento expreso de la persona identificada y fecha real",
+        "prueba verificable de la autorización",
+        "confirmación por otra persona según el mecanismo existente",
+        "comprobación de exclusiones y RNE aplicables"
+    ],
+    "signatureFields": {
+        "personIdentity": null,
+        "explicitDecision": null,
+        "signedAt": null,
+        "evidenceReference": null,
+        "recordedBy": null,
+        "confirmedBy": null
+    },
+    "sources": [
+        "https://normograma.dian.gov.co/dian/compilacion/docs/ley_1581_2012.htm",
+        "https://www.crcom.gov.co/es/micrositios/comunicados-como-es/registro-numeros-excluidos"
+    ],
+    "privacyPolicyUrlCheckedAtUtc": "2026-12-09T22:08:25Z",
+    "privacyPolicyLegalAdequacyApproved": false,
+    "controllerProvenance": {
+        "source": "https://api.ironbodyneiva.cloud/privacy-policy.html",
+        "checkedAtUtc": "2026-12-09T22:11:04.759172+00:00",
+        "httpStatus": 200,
+        "scope": "Nombre publicado en la política; no certificación registral ni prueba de identidad o vínculo de cuenta."
+    },
+    "legalApproval": false
+}
