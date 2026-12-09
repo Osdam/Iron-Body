@@ -142,7 +142,22 @@ class IntegralPlanGenerationService
         }
 
         try {
+            // La valoración se elige UNA vez, aquí: la misma instancia alimenta el
+            // prompt y la guía que se guarda. Si entra otra mientras responde el
+            // modelo, el plan no queda partido entre dos valoraciones.
+            $valoracion = $this->guides->lastAssessmentFor($member);
+
             if ($recovery === null) {
+                // Medidas imposibles (la estatura en metros) se miran ANTES de los
+                // topes: hasta que alguien corrija el dato, cada intento fallaría
+                // igual, y no puede gastar la ventana del entrenador ni el cupo
+                // del socio. La recuperación no pasa por aquí: solo propone la
+                // rutina, y su nutrición no se guarda.
+                $fuera = $this->context->implausibleMeasurements($valoracion);
+                if ($fuera !== []) {
+                    throw IntegralPlanException::implausibleMeasurements($fuera);
+                }
+
                 $this->throttleTrainer($trainer);
 
                 // Presupuesto PROPIO del plan integral (tokens del día y
@@ -158,10 +173,6 @@ class IntegralPlanGenerationService
                 throw IntegralPlanException::emptyCatalog();
             }
 
-            // La valoración se elige UNA vez, aquí: la misma instancia alimenta el
-            // prompt y la guía que se guarda. Si entra otra mientras responde el
-            // modelo, el plan no queda partido entre dos valoraciones.
-            $valoracion = $this->guides->lastAssessmentFor($member);
             $contexto = $this->context->withTrainerInput(
                 $this->context->forAssessment($member, $valoracion),
                 $trainerInput,

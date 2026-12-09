@@ -138,4 +138,27 @@ class IntegralPlanException extends RuntimeException
             'empty_exercise_catalog',
         );
     }
+
+    /**
+     * La última valoración trae una medida fuera de los rangos con los que la
+     * calculadora da una meta. Casi siempre es un error al teclearla: la
+     * estatura en metros en un campo en centímetros, una errata en el peso
+     * (820 en vez de 82).
+     *
+     * Con ella la meta sale falsa (1,62 «cm» da un basal imposible que el suelo
+     * de seguridad tapa con 1.200 kcal) y el plan se rechaza intento tras
+     * intento. NO reintentable: hasta que alguien corrija el dato, cada intento
+     * fallaría igual. Se lanza ANTES de los topes, así que no gasta la ventana
+     * del entrenador ni el cupo diario del socio. Enmendar una valoración solo
+     * lo puede hacer quien la firmó; otro entrenador registra una nueva.
+     *
+     * @param  list<string>  $problemas  qué corregir, en palabras del entrenador
+     */
+    public static function implausibleMeasurements(array $problemas): self
+    {
+        return new self(
+            'Antes de generar el plan hay que corregir la última valoración o registrar una nueva: '.implode('; ', $problemas).'. Este intento no ha contado.',
+            'implausible_measurements',
+        );
+    }
 }

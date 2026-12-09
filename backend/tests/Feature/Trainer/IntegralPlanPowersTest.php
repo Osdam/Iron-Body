@@ -20,15 +20,20 @@ use App\Models\User;
 use App\Services\Identity\IdentityLinkService;
 use App\Services\Nutrition\Ai\NutritionAiClient;
 use App\Services\Nutrition\Ai\NutritionAiCostGuard;
+use App\Services\Nutrition\NutritionGoalCalculatorService;
 use App\Services\Trainer\EligibleExerciseCatalog;
 use App\Services\Trainer\IntegralPlanAssembler;
+use App\Services\Trainer\IntegralPlanGenerationService;
 use App\Services\Trainer\IntegralPlanStrategy;
+use App\Services\Trainer\MemberContextAssembler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\FakeIronIaOpenAi;
 use Tests\TestCase;
 
@@ -1695,6 +1700,309 @@ class IntegralPlanPowersTest extends TestCase
                 ]);
             }
         }
+    }
+
+    // ── Medidas imposibles en la valoración (incidente del 2026-12-08) ──────
+    //
+    // Una socia con la estatura registrada en METROS en «Estatura (cm)». La
+    // calculadora daba un basal imposible y el suelo de seguridad lo tapaba con
+    // 1.200 kcal. El modelo escribía porciones de un día normal y PHP no puede
+    // bajarlas más de ×0,6, así que cada día quedaba en 1.506–1.678 kcal. El
+    // plan se rechazaba y diez intentos agotaron el cupo. Datos sintéticos.
+
+    /** La socia del incidente, con la estatura que se pase (en metros por defecto). */
+    private function socia(float $estatura = 1.62): void
+    {
+        $this->member->update(['gender' => 'femenino', 'goal' => null, 'training_level' => 'principiante', 'injuries' => null]);
+        ProfessionalAssessment::query()->where('member_id', $this->member->id)
+            ->update(['weight_kg' => 58, 'height_cm' => $estatura, 'body_fat_pct' => null]);
+    }
+
+    /** El entrenador la corrige: una valoración nueva, con la estatura en centímetros. */
+    private function valoracionCorregida(float $estatura = 162): void
+    {
+        ProfessionalAssessment::create([
+            'uuid' => (string) Str::uuid(),
+            'member_id' => $this->member->id, 'trainer_id' => $this->trainer->id,
+            'status' => ProfessionalAssessment::STATUS_SUBMITTED, 'version' => 1,
+            'weight_kg' => 58, 'height_cm' => $estatura,
+            'submitted_at' => now()->addMinute(),
+        ]);
+    }
+
+    /**
+     * Simula al modelo real ante la meta falsa. Escribe las porciones de un día
+     * normal (≈2.640 kcal) diga lo que diga el prompt, y no las mueve al
+     * reparar. Está calibrado con producción: PHP las baja como mucho ×0,6
+     * (2.640 × 0,6 ≈ 1.584) y los días rechazados quedaron en 1.506–1.678 kcal.
+     */
+    private function modeloDePorcionesFijas(int $kcalDelDia = 2640): callable
+    {
+        return function (string $schema, array $user, array $content, int $n, string $system) use ($kcalDelDia) {
+            $meta = (int) data_get($user, 'member_brief.targets.kcal', 0);
+            if ($schema !== 'nutrition_day' || $meta <= 0 || ! preg_match('/sumar cerca de (\d+) kcal/', $system, $m)) {
+                return null;
+            }
+            $actual = 0.0;
+            foreach ($content['meals'] as $comida) {
+                foreach ($comida['items'] as $it) {
+                    $actual += 4 * ($it['protein_g'] ?? 0) + 4 * ($it['carbs_g'] ?? 0) + 9 * ($it['fat_g'] ?? 0);
+                }
+            }
+            $f = $actual > 0 ? $kcalDelDia * ((int) $m[1] / $meta) / $actual : 1.0;
+            foreach ($content['meals'] as &$comida) {
+                foreach ($comida['items'] as &$it) {
+                    foreach (['amount', 'grams', 'cooked_g', 'protein_g', 'carbs_g', 'fat_g'] as $k) {
+                        if (isset($it[$k]) && is_numeric($it[$k])) {
+                            $it[$k] = round($it[$k] * $f, 1);
+                        }
+                    }
+                }
+            }
+            unset($comida, $it);
+
+            return ['content' => $content];
+        };
+    }
+
+    /** Reproducción, causa raíz: la estatura en metros da una meta FALSA que el suelo de seguridad tapa. */
+    public function test_reproduccion_la_estatura_en_metros_da_una_meta_falsa_de_1200_kcal_tapada_por_el_suelo(): void
+    {
+        $calcular = fn (float $estatura) => app(NutritionGoalCalculatorService::class)->calculate([
+            'weight_kg' => 58, 'height_cm' => $estatura, 'age' => 30, 'metabolic_sex' => 'female',
+            'objective' => 'general_wellness', 'activity_level' => 'moderate', 'pace' => 'conservative',
+        ]);
+
+        $mal = $calcular(1.62);
+        $this->assertLessThan(400, $mal['bmr'], 'un basal que no es de una persona');
+        $this->assertSame(1200, $mal['daily_calories'], 'el suelo lo tapa con una cifra que parece razonable');
+        $this->assertContains('calorie_floor_applied', $mal['warnings']);
+
+        $this->assertGreaterThan(1800, $calcular(162)['daily_calories'], 'su meta real');
+    }
+
+    /**
+     * Reproducción del bucle: con 1.200 kcal y un modelo que escribe porciones
+     * normales, PHP no puede cerrar el día. La puerta de calidad no lo aprueba
+     * (la tolerancia no se toca), no se guarda nada y el intento cuenta. Eso,
+     * diez veces, bloqueó al entrenador. Aquí los 1.200 están GUARDADOS como
+     * meta legítima, así que el control de medidas no los frena.
+     */
+    public function test_reproduccion_con_1200_kcal_y_porciones_normales_se_rechaza_sin_guardar_nada_y_el_intento_cuenta(): void
+    {
+        $this->powers(5, 1);
+        $this->socia(162);
+        $this->goal(['daily_calories' => 1200, 'protein_g' => 90, 'carbs_g' => 96, 'fat_g' => 51,
+            'goal_type' => 'maintain', 'objective' => 'general_wellness', 'training_days_per_week' => 3]);
+        FakeIronIaOpenAi::install($this->modeloDePorcionesFijas());
+
+        $this->generate()->assertStatus(422)->assertJsonPath('code', 'ai_invalid_output')->assertJsonPath('retryable', true);
+
+        $run = NutritionAiRun::firstOrFail();
+        $this->assertSame(['invalid', 'quality_gate'], [$run->status, $run->error_code], 'como las corridas de producción');
+        $avisos = collect($run->response_json['sections'])->flatMap(fn ($s) => (array) ($s['issues'] ?? []))->implode(' ');
+        $this->assertMatchesRegularExpression('/suma 1[5-6]\d\d kcal y la meta es 1200 kcal/', $avisos, 'como en producción');
+        $this->assertSame(0, NutritionGuide::count(), 'nada a medias');
+        $this->assertSame(0, Routine::count());
+        $this->assertSame(1, RateLimiter::attempts('integral-plan:trainer:'.$this->trainer->id), 'gastó la ventana del entrenador');
+    }
+
+    /** La corrección: con medidas imposibles no se llama al modelo ni se gasta nada, y se dice qué corregir. */
+    public function test_estatura_en_metros_se_detiene_antes_de_los_topes_con_un_error_claro_y_sin_gastar_nada(): void
+    {
+        $this->powers(5, 1);
+        $this->socia(1.62);
+        FakeIronIaOpenAi::install($this->modeloDePorcionesFijas());
+
+        $r = $this->generate()->assertStatus(422)
+            ->assertJsonPath('code', 'implausible_measurements')
+            ->assertJsonPath('retryable', false);
+        $this->assertSame(
+            'Antes de generar el plan hay que corregir la última valoración o registrar una nueva: la estatura parece estar en metros y va en centímetros (entre 120 y 230). Este intento no ha contado.',
+            $r->json('message'),
+            'dice qué corregir y no repite la medida del socio',
+        );
+
+        Http::assertNothingSent();
+        $this->assertSame(0, NutritionAiRun::count(), 'sin corrida: no cuenta para el cupo diario del socio');
+        $this->assertSame(0, RateLimiter::attempts('integral-plan:trainer:'.$this->trainer->id), 'no gasta la ventana del entrenador');
+        $this->assertSame(0, NutritionGuide::count());
+        $this->assertSame(0, Routine::count());
+
+        // El cerrojo se suelta: repetir da el mismo aviso, no un 409.
+        $this->generate()->assertStatus(422)->assertJsonPath('code', 'implausible_measurements');
+    }
+
+    /** Mismo escenario y mismo modelo, con la estatura corregida: siete días en su meta real, y la rutina. */
+    public function test_con_la_estatura_corregida_el_mismo_modelo_cierra_los_siete_dias_en_su_meta_real_y_hay_rutina(): void
+    {
+        $this->powers(5, 1);
+        $this->socia(1.62);
+        $this->generate()->assertStatus(422)->assertJsonPath('code', 'implausible_measurements');
+
+        $this->valoracionCorregida(162);
+        FakeIronIaOpenAi::install($this->modeloDePorcionesFijas());
+
+        $this->generate()->assertStatus(201);
+
+        $run = NutritionAiRun::firstOrFail();
+        $meta = $run->response_json['brief']['targets'];
+        $this->assertSame('calculator', $meta['source']);
+        $this->assertGreaterThan(1800, $meta['kcal'], 'la meta real, no el suelo de 1.200');
+        $semana = $run->response_json['structured']['nutrition']['week'];
+        $this->assertCount(7, $semana);
+        foreach ($semana as $d) {
+            $this->assertEqualsWithDelta($meta['kcal'], $d['totals']['kcal'], 0.10 * $meta['kcal'], $d['day'].' dentro de ±10 %');
+            $this->assertSame(array_sum(array_map(fn ($m) => $m['macros']['kcal'], $d['meals'])), $d['totals']['kcal']);
+            foreach ($d['meals'] as $m) {
+                $this->assertSame((int) round(4 * $m['macros']['protein_g'] + 4 * $m['macros']['carbs_g'] + 9 * $m['macros']['fat_g']), $m['macros']['kcal']);
+            }
+        }
+        $this->assertSame(1, NutritionGuide::count());
+        $rutina = Routine::firstOrFail();
+        $this->assertGreaterThan(0, RoutineExercise::query()->where('routine_id', $rutina->id)->count(), 'la rutina se conserva');
+    }
+
+    /** Lo frenado por medidas imposibles no gasta los topes, y los topes siguen funcionando. */
+    public function test_las_medidas_imposibles_no_gastan_los_topes_y_los_topes_siguen_vigentes(): void
+    {
+        config(['iron_ai.plan_powers.trainer_max_per_window' => 2, 'iron_ai.plan_powers.member_daily_generations' => 1]);
+        $this->powers(5, 1);
+        $this->socia(1.62);
+        FakeIronIaOpenAi::install($this->modeloDePorcionesFijas());
+
+        foreach (range(1, 4) as $_) {
+            $this->generate()->assertStatus(422)->assertJsonPath('code', 'implausible_measurements');
+        }
+
+        $this->valoracionCorregida(162);
+        $this->generate()->assertStatus(201);
+        $this->generate()->assertStatus(422)->assertJsonPath('code', 'integral_plan_member_limit')->assertJsonPath('retryable', false);
+        $this->generate()->assertStatus(429)->assertJsonPath('code', 'trainer_rate_limited');
+        $this->assertSame(1, NutritionAiRun::count());
+    }
+
+    /** Una meta guardada no tapa una valoración imposible: esas medidas también llegan al modelo. */
+    public function test_con_meta_guardada_un_peso_imposible_tambien_se_pide_corregir(): void
+    {
+        $this->powers(5, 1);
+        $this->goal();
+        ProfessionalAssessment::query()->where('member_id', $this->member->id)->update(['weight_kg' => 820]);
+        FakeIronIaOpenAi::install();
+
+        $r = $this->generate()->assertStatus(422)->assertJsonPath('code', 'implausible_measurements');
+        $this->assertStringContainsString('el peso debe estar entre 30 y 300 kg', $r->json('message'));
+        Http::assertNothingSent();
+        $this->assertSame(0, NutritionAiRun::count());
+    }
+
+    /** El nivel 1 no tiene puerta de calidad: sin el control, entregaría un plan hecho con esas medidas. */
+    public function test_nivel_1_tampoco_genera_con_la_estatura_en_metros(): void
+    {
+        $this->powers(1, 1);
+        $this->socia(1.62);
+        FakeIronIaOpenAi::install();
+
+        $this->generate()->assertStatus(422)->assertJsonPath('code', 'implausible_measurements');
+        Http::assertNothingSent();
+        $this->assertSame(0, NutritionAiRun::count());
+        $this->assertSame(0, NutritionGuide::count());
+    }
+
+    /**
+     * El control va DESPUÉS de la autorización. Un entrenador que no lleva a la
+     * socia recibe 403 y no puede usarlo de oráculo para saber si sus medidas
+     * cuadran.
+     */
+    public function test_un_entrenador_no_asignado_recibe_403_y_no_sabe_nada_de_sus_medidas(): void
+    {
+        $this->powers(5, 1);
+        $this->socia(1.62);
+        $ajeno = Trainer::create([
+            'full_name' => 'Coach Ajeno', 'document' => '802', 'phone' => '+573001110002',
+            'status' => 'active', 'location' => 'Sede Norte',
+        ]);
+        app(IdentityLinkService::class)->backfillExisting();
+        $ajeno->refresh()->syncRoles([TrainerRole::FLOOR]);
+        $a = $this->postJson('/api/trainer/auth/access', ['document' => '802', 'device_id' => 't2'])->assertOk();
+        $token = $this->postJson('/api/trainer/auth/verify', [
+            'challenge_id' => $a->json('challenge_id'), 'code' => $a->json('dev_code'), 'device_id' => 't2',
+        ])->assertOk()->json('token');
+        FakeIronIaOpenAi::install();
+
+        $r = $this->postJson("/api/trainer/members/{$this->member->id}/integral-plan/generate", [], ['Authorization' => "Bearer {$token}"]);
+
+        $r->assertStatus(403);
+        $this->assertNotSame('implausible_measurements', $r->json('code'));
+        $this->assertStringNotContainsString('estatura', $r->getContent());
+        Http::assertNothingSent();
+        $this->assertSame(0, NutritionAiRun::count());
+    }
+
+    /** Las medidas que faltan NO bloquean: el plan sigue con sus supuestos, como antes. */
+    public function test_una_estatura_que_falta_no_bloquea(): void
+    {
+        $this->powers(5, 1);
+        ProfessionalAssessment::query()->where('member_id', $this->member->id)->update(['height_cm' => null]);
+        FakeIronIaOpenAi::install();
+
+        $this->generate()->assertStatus(201);
+    }
+
+    /**
+     * La recuperación queda fuera del control: solo propone la rutina, su
+     * nutrición no se guarda y no pasa por la puerta de kcal.
+     */
+    public function test_la_recuperacion_no_se_frena_por_las_medidas_porque_solo_propone_la_rutina(): void
+    {
+        $this->powers(5, 3);
+        $this->socia(1.62);
+        FakeIronIaOpenAi::install($this->modeloDePorcionesFijas());
+
+        $res = app(IntegralPlanGenerationService::class)->generateRecoveryProposal($this->trainer, $this->member, 'recuperacion-prueba', 3);
+
+        $this->assertNotNull($res['routine']);
+        $this->assertNull($res['guide'], 'la nutrición de la recuperación no se guarda');
+        $this->assertSame(['ok', 'integral_plan_recovery'], [$res['run']->status, $res['run']->mode]);
+        $this->assertNotContains('nutrition_day', $this->sentSchemas(), 'no pasa por la puerta de kcal');
+        $this->assertSame(0, NutritionGuide::count());
+    }
+
+    /** @return array<string, array{0: float|string|null, 1: float|string|null, 2: string|null}> */
+    public static function medidasYAvisos(): array
+    {
+        $metros = 'la estatura parece estar en metros y va en centímetros (entre 120 y 230)';
+        $estatura = 'la estatura debe estar entre 120 y 230 cm';
+        $peso = 'el peso debe estar entre 30 y 300 kg';
+
+        return [
+            'estatura en el borde inferior' => [120, 58, null],
+            'estatura en el borde superior' => [230, 58, null],
+            'peso en el borde inferior' => [165, 30, null],
+            'peso en el borde superior' => [165, 300, null],
+            'sin medidas' => [null, null, null],
+            'en metros' => [1.62, 58, $metros],
+            'en metros, como texto (decimal de PostgreSQL)' => ['1.62', 58, $metros],
+            'casi tres: aún parece metros' => [2.99, 58, $metros],
+            'tres y medio: ya no parece metros' => [3.5, 58, $estatura],
+            'la franja que el filtro HTTP dejaba pasar' => [95, 58, $estatura],
+            'justo por debajo' => [119.99, 58, $estatura],
+            'justo por encima' => [230.01, 58, $estatura],
+            'estatura cero' => [0, 58, $estatura],
+            'peso con un cero de más' => [165, 820, $peso],
+            'peso justo por debajo' => [165, 29.99, $peso],
+            'peso justo por encima' => [165, 300.01, $peso],
+            'las dos a la vez' => [1.62, 820, $metros.'; '.$peso],
+        ];
+    }
+
+    /** Los rangos son los de la calculadora de nutrición, con los bordes dentro como allí. */
+    #[DataProvider('medidasYAvisos')]
+    public function test_los_rangos_son_los_de_la_calculadora_con_los_bordes_dentro(float|int|string|null $talla, float|int|string|null $peso, ?string $aviso): void
+    {
+        $fuera = app(MemberContextAssembler::class)->implausibleMeasurements(new ProfessionalAssessment(['height_cm' => $talla, 'weight_kg' => $peso]));
+
+        $this->assertSame($aviso === null ? [] : explode('; ', $aviso), $fuera);
     }
 
     // ── Utilidades de datos ─────────────────────────────────────────────────

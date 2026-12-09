@@ -96,6 +96,54 @@ class MemberContextAssembler
     }
 
     /**
+     * Medidas de la valoración con las que NO se puede planificar (incidente
+     * del 2026-12-08).
+     *
+     * {@see targets()} llama a la calculadora directamente, sin el filtro de
+     * NutritionGoalService. Con una estatura de 1,62 «cm» da un basal de unas
+     * 260 kcal, y el suelo de seguridad lo tapa con 1.200 kcal, una cifra que a
+     * simple vista parece razonable. El modelo escribe porciones normales y PHP
+     * no puede bajarlas tanto (como mucho ×0,6), así que el plan se rechaza
+     * intento tras intento y cada intento gasta cupo. En el nivel 1, que no
+     * tiene puerta de calidad, el plan salía hecho con esos datos.
+     *
+     * Los rangos son los «realistas» del módulo de nutrición
+     * (`nutrition.goal_calculator.validation_ranges`), los mismos con los que
+     * NutritionGoalService ya se niega a calcular una meta. Los bordes cuentan
+     * como dentro, igual que allí.
+     *
+     * Un dato que FALTA no es asunto de este método: el plan ya sabe trabajar
+     * sin él (supuestos y porciones orientativas).
+     *
+     * Recibe la valoración y no el contexto para que la generación lo mire con
+     * una sola consulta, antes de los topes y antes de armar el contexto. Son
+     * los mismos dos campos que {@see bodyComposition()} toma de ella.
+     *
+     * @return list<string> qué corregir, en palabras del entrenador y sin repetir la cifra; vacío si todo cuadra
+     */
+    public function implausibleMeasurements(?ProfessionalAssessment $assessment): array
+    {
+        $rangos = (array) config('nutrition.goal_calculator.validation_ranges');
+        $talla = $this->decimal($assessment?->height_cm);
+        $peso = $this->decimal($assessment?->weight_kg);
+        $fuera = [];
+
+        // Solo la estatura en metros se nombra como error de unidad. El resto
+        // usa el texto de NutritionGoalService: puede ser una cifra ya en su
+        // unidad, solo que fuera de lo que la calculadora admite.
+        if ($talla !== null && ($talla < $rangos['height_cm']['min'] || $talla > $rangos['height_cm']['max'])) {
+            $fuera[] = $talla > 0 && $talla < 3
+                ? "la estatura parece estar en metros y va en centímetros (entre {$rangos['height_cm']['min']} y {$rangos['height_cm']['max']})"
+                : "la estatura debe estar entre {$rangos['height_cm']['min']} y {$rangos['height_cm']['max']} cm";
+        }
+        if ($peso !== null && ($peso < $rangos['weight_kg']['min'] || $peso > $rangos['weight_kg']['max'])) {
+            $fuera[] = "el peso debe estar entre {$rangos['weight_kg']['min']} y {$rangos['weight_kg']['max']} kg";
+        }
+
+        return $fuera;
+    }
+
+    /**
      * Lo que el entrenador escribió en «Contexto para el plan», encima de lo
      * que Iron Body ya sabe. SOLO para esta generación: no se escribe en el
      * perfil del socio ni en su guía (no nace una segunda fuente de verdad).
