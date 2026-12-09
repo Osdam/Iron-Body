@@ -112,14 +112,22 @@ class CashShiftPdfService
         $pdf->SetFont('helvetica', '', 10);
         $this->fila($pdf, 'Operaciones', $this->entero($s['operations_count']));
         $pdf->SetFont('helvetica', 'B', 13);
-        $this->fila($pdf, 'Total', $this->dinero($s['gross_total']), 12);
+        $adjusted = isset($s['post_close_adjustment_total'], $s['adjusted_total']);
+        $this->fila($pdf, $adjusted ? 'Cierre firmado' : 'Total', $this->dinero($s['gross_total']), 12);
+        if ($adjusted) {
+            $pdf->SetFont('helvetica', '', 10);
+            $adjustment = (float) $s['post_close_adjustment_total'];
+            $this->fila($pdf, 'Ajuste posterior', ($adjustment > 0 ? '+' : '').$this->dinero($adjustment));
+            $pdf->SetFont('helvetica', 'B', 12);
+            $this->fila($pdf, 'Total ajustado', $this->dinero($s['adjusted_total']));
+        }
         $this->separador($pdf);
     }
 
     /** @param array<string,mixed> $s */
     private function metodos(TCPDF $pdf, array $s): void
     {
-        $this->titulo($pdf, 'Métodos de pago');
+        $this->titulo($pdf, isset($s['adjusted_total']) ? 'Métodos de pago del cierre firmado' : 'Métodos de pago');
         $pdf->SetFont('helvetica', '', 10);
 
         foreach ([

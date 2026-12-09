@@ -13,6 +13,7 @@ use App\Services\Caja\CashShiftService;
 use App\Services\Audit\AuditTrail;
 use App\Services\Caja\CashShiftPdfService;
 use App\Services\Caja\CashShiftReport;
+use App\Services\Caja\CashShiftAdjustmentSummary;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use App\Support\Access\AdminActor;
@@ -116,9 +117,10 @@ class CashShiftController extends Controller
         }
 
         $page = $query->paginate((int) ($filtros['per_page'] ?? 20));
+        $adjustments = app(CashShiftAdjustmentSummary::class)->forMany($page->items());
 
         return response()->json([
-            'data' => collect($page->items())->map(fn (CashShift $s) => $s->toCrmArray())->all(),
+            'data' => collect($page->items())->map(fn (CashShift $s) => $s->toCrmArray() + ($adjustments[$s->id] ?? []))->all(),
             'meta' => [
                 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),

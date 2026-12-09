@@ -51,19 +51,21 @@ class CashShiftReport
             ? $this->ventas($shift)
             : $this->cobros($shift);
         $devoluciones = $this->devoluciones($shift);
+        $correcciones = $this->correccionesPosteriores($shift, $transacciones);
+        $adjustments = app(CashShiftAdjustmentSummary::class)->forMany([$shift], $correcciones !== [] ? [$shift->id] : []);
 
         return [
             'shift' => $this->cabecera($shift) + [
                 // Ya restado de los totales por medio; aquí, para enseñarlo.
                 'refunds_total' => round(array_sum(array_column($devoluciones, 'amount')), 2),
-            ],
+            ] + ($adjustments[$shift->id] ?? []),
             'transactions' => $transacciones,
             // Dinero que SALIÓ de este turno: devoluciones de cobros o ventas
             // (de este turno o de otros). Ya están restadas de los totales.
             'refunds' => $devoluciones,
             // Correcciones hechas DESPUÉS de cerrar sobre operaciones de este
             // turno. El cierre firmado no cambia: aquí se ve qué pasó después.
-            'post_close_corrections' => $this->correccionesPosteriores($shift, $transacciones),
+            'post_close_corrections' => $correcciones,
             'consistency' => $this->contraste($shift, $transacciones, $devoluciones),
         ];
     }
