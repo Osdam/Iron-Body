@@ -1,0 +1,49 @@
+{
+    "scenario": "mixto_misma_clave",
+    "description": "Dos cobros mixtos del mismo mes con la MISMA client_request_id (reintento del CRM mientras la primera sigue en curso). Uno cobra (201) y el otro es su réplica (200, mismo cobro); una deuda, un abono y dos partes.",
+    "agreements": 1,
+    "barrier": {
+        "table": "trainer_commission_agreements",
+        "ids": ["{agreement:0}"]
+    },
+    "watch": ["%trainer_commission_agreements%", "%trainer_commission_charges%"],
+    "requests": [
+        {
+            "label": "cobrar-1",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {
+                "period": "{period}",
+                "method": "mixed",
+                "splits": [
+                    {"method": "cash", "amount": 30000},
+                    {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                ],
+                "client_request_id": "{uuid:A}"
+            }
+        },
+        {
+            "label": "cobrar-2",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {
+                "period": "{period}",
+                "method": "mixed",
+                "splits": [
+                    {"method": "cash", "amount": 30000},
+                    {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                ],
+                "client_request_id": "{uuid:A}"
+            }
+        }
+    ],
+    "expected_statuses": [[200, 201]],
+    "checks": [
+        {"check": "response", "status": 200, "json": {"ok": true, "idempotent_replay": true}, "same_charge_as_status": 201},
+        {"check": "agreement_rows", "agreement": 0, "live_charges": 1, "charges": 1, "applied_payments": 1, "collected": "{amount}", "splits": 2, "split_methods": ["cash", "nequi"]},
+        {"check": "totals", "charges": 1, "receivables": 1, "payments": 1, "splits": 2},
+        {"check": "no_orphan_receivables"}
+    ]
+}

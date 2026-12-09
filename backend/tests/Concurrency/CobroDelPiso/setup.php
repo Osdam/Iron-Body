@@ -1,13 +1,18 @@
 <?php
 
 /**
- * Prepara la carrera del cobro del piso en una base PG desechable, con los
+ * Prepara una carrera del cobro del piso en una base PG desechable, con los
  * ENDPOINTS REALES del backend que se prueba (nada reimplementado). Usa solo lo
- * que existe antes y después de la corrección, para que el mismo arnés sirva
+ * que existe antes y después de cada corrección, para que el mismo arnés sirva
  * para demostrar el fallo en la base y su arreglo.
  *
+ * Lo que prepara lo dice el escenario (escenarios/<escenario>.json): cuántos
+ * acuerdos (`agreements`, 1 por defecto), cada uno con su entrenador y su
+ * clienta, por 50.000 y pagado por el entrenador, y la caja del gimnasio
+ * abierta. La definición del escenario viaja en la salida, para que race.php
+ * no tenga que volver a buscarla.
+ *
  * Uso: php setup.php <ruta_backend> <escenario> <salida.json>
- * Escenario: cobro_doble_del_mes
  */
 
 use App\Enums\CashShiftType;
@@ -23,8 +28,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 [$_, $appPath, $scenario, $out] = $argv + [null, null, null, null];
-if ($scenario !== 'cobro_doble_del_mes' || $out === null) {
-    fwrite(STDERR, "uso: setup.php <backend> cobro_doble_del_mes <salida.json>\n");
+$definicion = is_string($scenario) && preg_match('/^[a-z0-9_]+$/', $scenario) === 1
+    ? __DIR__.'/escenarios/'.$scenario.'.json'
+    : null;
+if ($definicion === null || ! is_file($definicion) || $out === null) {
+    fwrite(STDERR, 'uso: setup.php <backend> <escenario> <salida.json> (escenarios: '.implode(', ', array_map(
+        fn ($f) => basename($f, '.json'), glob(__DIR__.'/escenarios/*.json') ?: []
+    )).")\n");
+    exit(2);
+}
+$def = json_decode((string) file_get_contents($definicion), true, 512, JSON_THROW_ON_ERROR);
+if (($def['scenario'] ?? null) !== $scenario) {
+    fwrite(STDERR, "setup: {$definicion} dice ser «".($def['scenario'] ?? '?')."»\n");
     exit(2);
 }
 
@@ -62,24 +77,30 @@ $http = function (string $method, string $uri, array $body) use ($app, $token): 
 };
 
 // «Pagó noviembre» con el dinero delante: hace falta la caja del gimnasio abierta.
-app(CashShiftService::class)->open($admin, CashShiftType::GYM);
+$turno = app(CashShiftService::class)->open($admin, CashShiftType::GYM);
 
-$entrenador = Trainer::create(['full_name' => 'Entrenador Carrera', 'document' => (string) random_int(10000000, 99999999),
-    'email' => 'entrenador-carrera-'.uniqid().'@ironbody.test', 'status' => 'active']);
-$user = User::create(['name' => 'Clienta Carrera', 'email' => 'clienta-carrera-'.uniqid().'@ironbody.test',
-    'password' => 'secret', 'status' => 'active']);
-$cliente = Member::create(['user_id' => $user->id, 'full_name' => 'Clienta Carrera',
-    'document_number' => (string) random_int(10000000, 99999999), 'status' => Member::STATUS_ACTIVE]);
+$acuerdos = [];
+for ($i = 1; $i <= max(1, (int) ($def['agreements'] ?? 1)); $i++) {
+    $entrenador = Trainer::create(['full_name' => "Entrenador Carrera {$i}", 'document' => (string) random_int(10000000, 99999999),
+        'email' => "entrenador-carrera-{$i}-".uniqid().'@ironbody.test', 'status' => 'active']);
+    $user = User::create(['name' => "Clienta Carrera {$i}", 'email' => "clienta-carrera-{$i}-".uniqid().'@ironbody.test',
+        'password' => 'secret', 'status' => 'active']);
+    $cliente = Member::create(['user_id' => $user->id, 'full_name' => "Clienta Carrera {$i}",
+        'document_number' => (string) random_int(10000000, 99999999), 'status' => Member::STATUS_ACTIVE]);
 
-$acuerdo = $http('POST', '/api/admin/commissions/agreements', [
-    'trainer_id' => $entrenador->id, 'member_id' => $cliente->id, 'amount' => 50000, 'payer' => 'trainer',
-]);
+    $acuerdos[] = (int) $http('POST', '/api/admin/commissions/agreements', [
+        'trainer_id' => $entrenador->id, 'member_id' => $cliente->id, 'amount' => 50000, 'payer' => 'trainer',
+    ])['id'];
+}
 
 file_put_contents($out, json_encode([
     'scenario' => $scenario,
     'token' => $token,
-    'agreement_id' => $acuerdo['id'],
+    'agreement_id' => $acuerdos[0],
+    'agreement_ids' => $acuerdos,
+    'shift_id' => (int) $turno->id,
     'period' => now()->format('Y-m'),
     'amount' => 50000,
-], JSON_PRETTY_PRINT));
+    'definition' => $def,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 echo "ok\n";

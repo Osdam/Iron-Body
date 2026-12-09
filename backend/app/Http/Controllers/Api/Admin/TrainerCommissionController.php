@@ -9,16 +9,20 @@ use App\Models\TrainerCommissionAgreement;
 use App\Models\TrainerCommissionCharge;
 use App\Services\Audit\AuditTrail;
 use App\Exceptions\CashShiftException;
+use App\Exceptions\CommissionChargeReplayException;
 use App\Exceptions\CorrectionException;
 use App\Exceptions\ReceivableException;
+use App\Services\Billing\Money;
 use App\Services\Commissions\TrainerCommissionAccess;
 use App\Services\Commissions\TrainerCommissions;
+use App\Services\Payments\PaymentSplits;
 use App\Support\Access\AdminActor;
 use App\Rules\PaymentMethodInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use PDOException;
 use RuntimeException;
 
 /**
@@ -225,6 +229,11 @@ class TrainerCommissionController extends Controller
      * Con `method` se registra que pagó ahora; sin él se le abre la deuda. Son
      * la misma operación porque en el mostrador son el mismo momento: «vengo a
      * pagar octubre» y «de octubre te quedas debiendo» se deciden ahí.
+     *
+     * PAGO REPARTIDO: `method: mixed` con `splits`, como en las cajas. Con
+     * `client_request_id`, repetir el pago devuelve el original (200
+     * `idempotent_replay`) en vez de cobrar dos veces. El contrato, en
+     * docs/ops/VENCIMIENTOS-PERSONALIZADOS.md (§10).
      */
     public function charge(Request $request, TrainerCommissionAgreement $agreement, TrainerCommissions $servicio): JsonResponse
     {
@@ -238,20 +247,90 @@ class TrainerCommissionController extends Controller
             'cycle_days' => ['nullable', 'integer', 'min:1', 'max:366'],
             'covers_from' => ['nullable', 'date_format:Y-m-d'],
             'notes' => ['nullable', 'string', 'max:255'],
+            // Las partes del pago repartido, con las reglas de las cajas: de 2 a
+            // 6, cada una con un medio que la caja sabe contar y al menos 0,01.
+            // `mixed` sin partes ya lo frena PaymentMethodInput.
+            ...PaymentSplits::rules(),
+            // La clave del reintento (UUID). Solo cuenta si paga ahora.
+            'client_request_id' => ['nullable', 'uuid'],
         ]);
+
+        $medio = $data['method'] ?? null;
+        $mixto = $medio !== null && strtolower(trim($medio)) === PaymentSplits::MIXED;
+        $partes = $data['splits'] ?? null;
+        $importe = isset($data['amount']) ? (float) $data['amount'] : null;
+
+        // AL CENTAVO, EN MIXTO. La suma del desglose se compara en centavos
+        // enteros, pero cada parte se guarda redondeada a dos decimales: con un
+        // tercero, una suma que cuadraba podía guardarse descuadrada por un
+        // centavo. Es regla de este cobro y no de PaymentSplits::rules(), que
+        // comparten las cajas; el pago de un solo medio sigue como estaba.
+        if ($mixto) {
+            $request->validate([
+                'amount' => ['nullable', 'decimal:0,2'],
+                'splits.*.amount' => ['decimal:0,2'],
+            ], [
+                'amount.decimal' => 'El valor de un pago repartido lleva como mucho dos decimales.',
+                'splits.*.amount.decimal' => 'Cada parte del pago lleva como mucho dos decimales.',
+            ]);
+        }
+
+        // COHERENCIA, ANTES DE ESCRIBIR NADA, como en la venta a plazos: partes
+        // sin «mixto» —o sin medio— se perderían en silencio, y un desglose que
+        // no suma el total descuadraría el arqueo por medio. El total es el
+        // EFECTIVO, el mismo que calcula el servicio: el corregido para este mes
+        // o el del acuerdo. settle() lo vuelve a comprobar en su transacción.
+        if ($partes !== null && ! $mixto) {
+            throw ValidationException::withMessages([
+                'method' => ['Para repartir el cobro entre varios medios, el método tiene que ser «mixto».'],
+            ]);
+        }
+        if ($partes !== null) {
+            app(PaymentSplits::class)->assertMatchesTotal($partes, Money::fromAmount($importe ?? (float) $agreement->amount)->toFloat());
+        }
+
+        $periodo = $this->period($request);
 
         try {
             $cobro = $servicio->charge(
                 $agreement,
-                $this->period($request),
-                $data['method'] ?? null,
+                $periodo,
+                $medio,
                 AdminActor::from($request),
                 isset($data['due_at']) ? CarbonImmutable::parse($data['due_at']) : null,
-                isset($data['amount']) ? (float) $data['amount'] : null,
+                $importe,
                 $data['notes'] ?? null,
                 isset($data['cycle_days']) ? (int) $data['cycle_days'] : null,
                 isset($data['covers_from']) ? CarbonImmutable::parse($data['covers_from']) : null,
+                splits: $partes,
+                // Sin medio no hay abono que la guarde: «abrir la deuda» va sin clave.
+                clientRequestId: $medio !== null ? ($data['client_request_id'] ?? null) : null,
             );
+
+            app(AuditTrail::class)->record($request, [
+                'action' => 'create',
+                'module' => 'Comisiones',
+                'entity' => 'piso de entrenador',
+                'entity_id' => (string) $agreement->id,
+                'target_name' => $agreement->trainer?->full_name,
+                'summary' => ($data['method'] ?? null)
+                    ? 'Registró el pago del piso de '.$cobro['period_label']
+                    : 'Abrió la deuda del piso de '.$cobro['period_label'],
+                'metadata' => [
+                    'period' => $cobro['period'],
+                    'amount' => $cobro['amount'],
+                    'payer' => $cobro['payer'],
+                    'receivable_id' => $cobro['receivable_id'],
+                ],
+            ]);
+        } catch (CommissionChargeReplayException $e) {
+            // La misma petición otra vez: el cobro original tal y como está, y
+            // SIN traza, porque esta petición no ha hecho nada.
+            return response()->json(['ok' => true, 'idempotent_replay' => true, 'charge' => $e->charge], 200);
+        } catch (CorrectionException $e) {
+            // La clave ya se usó para otra operación: 422
+            // `client_request_id_conflict`, con su `code` y sin datos ajenos.
+            return $e->render();
         } catch (CashShiftException $e) {
             // El caso real: no hay caja del gimnasio abierta. Se dice qué hacer,
             // no el nombre de la excepción.
@@ -259,26 +338,25 @@ class TrainerCommissionController extends Controller
                 'ok' => false,
                 'message' => 'No hay una caja del gimnasio abierta. Ábrela para registrar el pago, o deja la deuda abierta sin cobrar ahora.',
             ], 422);
+        } catch (PDOException $e) {
+            // UN FALLO DE LA BASE NO SE LE ENSEÑA AL MOSTRADOR. QueryException
+            // hereda de PDOException y esta de RuntimeException: el catch de
+            // abajo lo pintaba como un 422 con el SQL y sus valores en el
+            // mensaje. Al log va entera, como cualquier fallo que llega al
+            // manejador de Laravel —es lo que hace el resto de Caja—; al cliente,
+            // un resultado incierto: el fallo también puede ocurrir DESPUÉS del
+            // commit, al presentar el cobro o escribir la traza administrativa.
+            // El CRM conserva la clave y el reintento devuelve el original.
+            report($e);
+
+            return response()->json([
+                'ok' => false,
+                'code' => 'charge_not_saved',
+                'message' => 'No se pudo confirmar el cobro. Vuelve a intentarlo: si ya quedó registrado, no se cobrará dos veces.',
+            ], 500);
         } catch (ReceivableException|RuntimeException $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
-
-        app(AuditTrail::class)->record($request, [
-            'action' => 'create',
-            'module' => 'Comisiones',
-            'entity' => 'piso de entrenador',
-            'entity_id' => (string) $agreement->id,
-            'target_name' => $agreement->trainer?->full_name,
-            'summary' => ($data['method'] ?? null)
-                ? 'Registró el pago del piso de '.$cobro['period_label']
-                : 'Abrió la deuda del piso de '.$cobro['period_label'],
-            'metadata' => [
-                'period' => $cobro['period'],
-                'amount' => $cobro['amount'],
-                'payer' => $cobro['payer'],
-                'receivable_id' => $cobro['receivable_id'],
-            ],
-        ]);
 
         return response()->json(['ok' => true, 'charge' => $cobro], 201);
     }

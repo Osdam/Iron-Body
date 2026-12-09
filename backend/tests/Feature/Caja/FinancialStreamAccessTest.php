@@ -85,6 +85,10 @@ class FinancialStreamAccessTest extends TestCase
             'cash.gym.view',
             'cash.products.view',
             'earnings.view',
+            // Comisiones escucha el canal desde el pago mixto del piso
+            // (2026-12-09): sin esto, quien solo ve Comisiones entraría en el
+            // bucle de 403 que describe la cabecera de esta clase.
+            'commissions.view',
         ] as $permiso) {
             $cabeceras = $this->adminWithPermissions([$permiso]);
             $r = $this->get(self::RUTA, $cabeceras);

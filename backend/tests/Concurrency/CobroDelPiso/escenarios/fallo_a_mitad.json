@@ -1,0 +1,66 @@
+{
+    "scenario": "fallo_a_mitad",
+    "description": "No es una carrera: un disparador de la base DESECHABLE hace fallar la 2.ª parte del abono, con el abono y la 1.ª parte ya escritos en la transacción (PostgreSQL de verdad: savepoints y transacción abortada). Se espera un 5xx sin SQL y nada escrito; se borra el disparador y el reintento con la MISMA clave cobra una sola vez (201).",
+    "mode": "sequential",
+    "agreements": 1,
+    "steps": [
+        {
+            "label": "instalar-disparador",
+            "sql": [
+                "CREATE OR REPLACE FUNCTION qa_falla_la_segunda_parte() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF EXISTS (SELECT 1 FROM receivable_payment_splits WHERE receivable_payment_id = NEW.receivable_payment_id) THEN RAISE EXCEPTION 'fallo provocado en la segunda parte'; END IF; RETURN NEW; END $$",
+                "CREATE TRIGGER qa_falla_la_segunda_parte BEFORE INSERT ON receivable_payment_splits FOR EACH ROW EXECUTE FUNCTION qa_falla_la_segunda_parte()"
+            ]
+        },
+        {
+            "label": "cobrar-con-fallo",
+            "request": {
+                "label": "cobrar-con-fallo",
+                "agreement": 0,
+                "method": "POST",
+                "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+                "body": {
+                    "period": "{period}",
+                    "method": "mixed",
+                    "splits": [
+                        {"method": "cash", "amount": 30000},
+                        {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                    ],
+                    "client_request_id": "{uuid:A}"
+                }
+            },
+            "expect_status": {"min": 500, "max": 599},
+            "expect_totals": {"charges": 0, "receivables": 0, "payments": 0, "splits": 0}
+        },
+        {
+            "label": "borrar-disparador",
+            "sql": [
+                "DROP TRIGGER IF EXISTS qa_falla_la_segunda_parte ON receivable_payment_splits",
+                "DROP FUNCTION IF EXISTS qa_falla_la_segunda_parte()"
+            ]
+        },
+        {
+            "label": "reintentar-misma-clave",
+            "request": {
+                "label": "reintentar-misma-clave",
+                "agreement": 0,
+                "method": "POST",
+                "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+                "body": {
+                    "period": "{period}",
+                    "method": "mixed",
+                    "splits": [
+                        {"method": "cash", "amount": 30000},
+                        {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                    ],
+                    "client_request_id": "{uuid:A}"
+                }
+            },
+            "expect_status": {"min": 201, "max": 201},
+            "expect_totals": {"charges": 1, "receivables": 1, "payments": 1, "splits": 2}
+        }
+    ],
+    "checks": [
+        {"check": "agreement_rows", "agreement": 0, "live_charges": 1, "charges": 1, "applied_payments": 1, "collected": "{amount}", "splits": 2, "split_methods": ["cash", "nequi"]},
+        {"check": "no_orphan_receivables"}
+    ]
+}

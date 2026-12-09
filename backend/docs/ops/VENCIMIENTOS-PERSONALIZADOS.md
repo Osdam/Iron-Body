@@ -229,3 +229,95 @@ su mes.
   tramo pagado más lejano, sigue abierto hasta diciembre. Hoy no hay accesos por
   piso en producción (§2); alinear la puerta es tocar `TrainerCommissionAccess`,
   fuera de este cambio.
+
+## 10. Pago mixto del piso y clave de reintento: contrato (09-12-2026)
+
+Estado: rama `feat/comisiones-pago-mixto` (base `04e4cdbf`), sin desplegar. Código:
+`TrainerCommissions::charge()` y `replay()`, `TrainerCommissionController::charge()`,
+`app/Exceptions/CommissionChargeReplayException.php`. Sin migración: el abono repartido ya
+existía (`receivable_payment_splits`, `ReceivableService::settle(..., $splits)`).
+
+### Cuerpo
+
+`POST /api/admin/commissions/agreements/{agreement}/charge`, permiso `commissions.charge` (sin
+cambio).
+
+- Sin cambios: `period`, `method`, `due_at`, `amount`, `cycle_days`, `covers_from`, `notes`.
+- `splits` (nuevo, `PaymentSplits::rules()`, las mismas reglas que las cajas): de 2 a 6
+  `{method, amount, reference?}`. Cada `method` es un medio que la caja sabe contar (nunca
+  `mixed`, `receivable`, `wompi` ni uno desconocido); cada `amount` ≥ 0,01; `reference` hasta 120
+  caracteres. Solo con `method: mixed`.
+- `client_request_id` (nuevo): `nullable|uuid`. Solo cuenta si hay `method`; sin medio («abrir la
+  deuda») se ignora, porque ahí protege «un cobro vigente por mes».
+- Al centavo en mixto: `amount` (si viene) y cada `splits.*.amount` llevan como mucho 2 decimales
+  (`decimal:0,2`), para que la suma validada en centavos sea la que guarda `numeric(12,2)`. Es
+  regla local de este endpoint: ni el pago de un solo medio ni `PaymentSplits::rules()`
+  (compartido con las cajas) cambian.
+
+### Coherencia, comprobada antes de escribir nada
+
+| Caso | Respuesta |
+|---|---|
+| `mixed` sin `splits` | 422 `errors.method` (`PaymentMethodInput`) |
+| `splits` con otro medio, o sin medio | 422 `errors.method`: «Para repartir el cobro entre varios medios, el método tiene que ser «mixto».» |
+| Suma en centavos ≠ total efectivo (`amount` o, si no viene, el valor del acuerdo) | 422 `errors.splits`: «El desglose suma X y el cobro es de Y. Tienen que coincidir.» `settle()` la vuelve a comprobar en su transacción |
+| Más de 2 decimales en mixto | 422 `errors.amount` o `errors.splits.N.amount` |
+| Clave que no es UUID | 422 `errors.client_request_id` |
+
+### Respuestas
+
+| Código | Cuerpo | Cuándo |
+|---|---|---|
+| 201 | `{ok:true, charge}` | Creado. Cada `charge.payments[]` añade `splits:[{id, method, method_label, amount, reference}]`, vacío con un solo medio; el pago repartido sale con `method:'mixed'` y `method_label:'Mixto'`. El resto del cobro, igual que antes |
+| 200 | `{ok:true, idempotent_replay:true, charge}` | Misma clave y misma huella. `charge` es el cobro original tal y como está ahora. No escribe nada, no deja traza y no recalcula el acceso del entrenador |
+| 422 | `{ok:false, code:'client_request_id_conflict', message}` | Misma clave con otra huella, o clave de un abono que no es de un piso. Sin datos del recurso ajeno |
+| 422 | `{message, errors}` | Validación (arriba) |
+| 422 | `{ok:false, message}` | Los de siempre: sin caja del gimnasio abierta, fuera de vigencia, «Ese mes ya está cobrado…», valor ≤ 0. Ahora garantizan que no queda nada escrito |
+| 500 | `{ok:false, code:'charge_not_saved', message:'No se pudo confirmar el cobro. Vuelve a intentarlo: si ya quedó registrado, no se cobrará dos veces.'}` | Fallo de la base. Nunca lleva SQL (antes salía en un 422 con la sentencia y sus valores); la excepción va entera al log (`report()`), como cualquier fallo que llega al manejador de Laravel. El fallo puede ocurrir después del commit al preparar la respuesta o la auditoría administrativa; no se afirma que el cobro esté ausente. La auditoría financiera permanece en la misma transacción que el abono. El CRM conserva la clave: reintentar es seguro |
+| 403 / 404 | sin cambio | |
+
+### Huella de la clave
+
+Acuerdo + mes + importe efectivo en centavos, como en Pagos y Cafetería
+(`CORRECCIONES-ADMINISTRATIVAS.md` §6). El medio, las partes, la referencia, las notas y el tramo no
+entran: la misma clave con otro reparto devuelve el original y no cobra dos veces; con otro
+acuerdo, otro mes u otro importe, 422 de conflicto.
+
+### Atomicidad, cerrojos y clave
+
+Con medio, todo va en UNA transacción —la deuda, el mes, el abono y sus partes, o nada—, con 3
+intentos ante un interbloqueo. Antes el abono iba después, en otra transacción: si fallaba (el turno
+cerrado en ese instante, un error al guardarlo) quedaba la deuda abierta a nombre de quien acababa
+de pagar.
+
+Orden de cerrojos: turno GYM compartido (`lockOpen`, la primera instrucción) → acuerdo exclusivo →
+deuda (dentro de `settle()`) → abono. Un cierre de caja a la vez espera a que el cobro termine y lo
+cuenta, o entra antes y el cobro responde «sin caja» sin haber escrito nada.
+
+La clave se mira tres veces:
+
+1. al entrar, antes de la vigencia, el mes y la caja: el reintento recibe el original aunque
+   entretanto se haya cerrado la caja o terminado el trato;
+2. dentro, con el acuerdo bloqueado y antes de mirar el mes;
+3. si `settle()` devuelve un abono de otra deuda (otra petición con la misma clave confirmó antes y
+   chocó contra el índice único), se deshace todo y se resuelve como en 1.
+
+Sin medio («abrir la deuda») el camino es el de siempre: una transacción de un intento, sin clave y
+sin turno.
+
+### Alrededor del cobro
+
+- **Recibo**: un abono repartido se imprime parte por parte, agrupado por medio y referencia
+  (`ReceiptComposer::receivableMethods()`). Antes saldría «Otros» por el total.
+- **Corregir el medio** de un abono con partes (`POST /api/admin/receivables/payments/{id}/method`)
+  → 409 `receivable_payment_has_splits`: el arqueo cuenta las partes, no `method`, y cambiarlo no
+  corregía nada. Se anula el abono y se registra de nuevo.
+- **Tiempo real**: `commissions.view` abre `GET /api/admin/earnings/stream`. **Despliegue: backend
+  antes que CRM; al revertir, CRM antes que backend.** Un CRM nuevo contra un backend viejo guardaría
+  el pago mixto como «Otros» sin partes y descuadraría el arqueo por medio.
+- **Fuera de alcance**: facturar en lote un piso pagado en mixto (sigue rechazado, falla cerrada) y
+  pagar en mixto, desde Cuentas por cobrar, una deuda de piso ya abierta.
+- **Huecos previos que no se tocan aquí**: Ganancias agrupa los abonos por `method` en bruto (saldrá
+  una fila `mixed`); el PDF de cierre escribe «Mixed», como ya pasa con los cobros mixtos (los
+  totales por medio son correctos); `ReceivableController::pay()` devuelve un abono ajeno si se
+  repite su clave.

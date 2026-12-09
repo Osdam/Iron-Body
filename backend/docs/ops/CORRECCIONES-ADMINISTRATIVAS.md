@@ -182,7 +182,8 @@ los activa por rol en la matriz.
       `closed_shift_requires_manage` (igual que corregir su medio).
     - `client_request_id` repetido con OTRA operación → 422 `client_request_id_conflict`, sin datos
       del recurso ajeno. Cobro: mismo socio, plan e importe. Venta: mismas líneas (producto y
-      cantidad), mismo descuento —que fijan el total—, mismo socio/cliente y fiada o no.
+      cantidad), mismo descuento —que fijan el total—, mismo socio/cliente y fiada o no. Piso de
+      entrenador (09-12-2026): mismo acuerdo, mes e importe (`VENCIMIENTOS-PERSONALIZADOS.md` §10).
     - Historiales (`/payments/{id}/history`, `/receivables/{id}/history`) y vistas previas (cobro y
       venta) exigen una persona: el token compartido recibe 403 `person_required`.
     - Vista previa: una mejora de plan que no se puede deshacer aparece como bloqueo
@@ -263,7 +264,7 @@ compartido), bloqueo `membership_blocked` en la vista previa; deuda viva y mejor
 | Endpoint | Permiso | Notas |
 |---|---|---|
 | `GET /api/admin/receivables/{id}` | receivables.view | deuda + `source:{type:'payment'\|'product_sale',id,label,status}`; abonos con `reversed_by_name`, `reversal_reason`, `cash_shift:{id,status}\|null`, `receipt_number` |
-| `POST /api/admin/receivables/payments/{id}/method` | receivables.manage (+ cash.{type}.manage si el turno cerró) | `{method: cash\|transfer\|card\|other, reason}` → `{ok, already, data: abono, receivable}`; 409 `receivable_payment_not_applied` |
+| `POST /api/admin/receivables/payments/{id}/method` | receivables.manage (+ cash.{type}.manage si el turno cerró) | `{method: cash\|transfer\|card\|other, reason}` → `{ok, already, data: abono, receivable}`; 409 `receivable_payment_not_applied`; 409 `receivable_payment_has_splits` (abono repartido entre varios medios: se anula y se registra de nuevo; 09-12-2026) |
 | `GET /api/admin/receivables/{id}/history` | receivables.view | mismas filas que el historial del cobro (deuda + sus abonos) |
 
 **Ventas y Caja de Cafetería**

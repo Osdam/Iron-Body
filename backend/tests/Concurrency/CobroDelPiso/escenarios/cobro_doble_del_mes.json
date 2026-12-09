@@ -1,0 +1,30 @@
+{
+    "scenario": "cobro_doble_del_mes",
+    "description": "Dos «pagó noviembre» del mismo acuerdo con method=cash (doble clic o dos recepcionistas). Un cobro vigente por acuerdo y mes, y un solo abono.",
+    "agreements": 1,
+    "barrier": {
+        "table": "trainer_commission_agreements",
+        "ids": ["{agreement:0}"]
+    },
+    "watch": ["%trainer_commission_agreements%", "%trainer_commission_charges%"],
+    "requests": [
+        {
+            "label": "cobrar-1",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {"period": "{period}", "method": "cash"}
+        },
+        {
+            "label": "cobrar-2",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {"period": "{period}", "method": "cash"}
+        }
+    ],
+    "expected_statuses": [[201, 422]],
+    "checks": [
+        {"check": "agreement_rows", "agreement": 0, "live_charges": 1, "charges": 1, "applied_payments": 1, "collected": "{amount}"}
+    ]
+}

@@ -1,0 +1,50 @@
+{
+    "scenario": "clave_en_otro_acuerdo",
+    "description": "La MISMA client_request_id en dos acuerdos distintos, a la vez. La barrera retiene los dos acuerdos: al soltarla, los cerrojos de acuerdo no las ordenan y la que llega segunda choca en el índice único del abono (el tercer momento de la clave). Una cobra (201) y la otra es un conflicto (422 client_request_id_conflict) sin deuda ni cobro en su acuerdo.",
+    "agreements": 2,
+    "barrier": {
+        "table": "trainer_commission_agreements",
+        "ids": ["{agreement:0}", "{agreement:1}"]
+    },
+    "watch": ["%trainer_commission_agreements%", "%trainer_commission_charges%"],
+    "requests": [
+        {
+            "label": "cobrar-acuerdo-1",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {
+                "period": "{period}",
+                "method": "mixed",
+                "splits": [
+                    {"method": "cash", "amount": 30000},
+                    {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                ],
+                "client_request_id": "{uuid:A}"
+            }
+        },
+        {
+            "label": "cobrar-acuerdo-2",
+            "agreement": 1,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:1}/charge",
+            "body": {
+                "period": "{period}",
+                "method": "mixed",
+                "splits": [
+                    {"method": "cash", "amount": 30000},
+                    {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                ],
+                "client_request_id": "{uuid:A}"
+            }
+        }
+    ],
+    "expected_statuses": [[201, 422]],
+    "checks": [
+        {"check": "response", "status": 422, "json": {"ok": false, "code": "client_request_id_conflict"}, "only_keys": ["code", "message", "ok"]},
+        {"check": "agreement_rows", "of_status": 201, "live_charges": 1, "charges": 1, "applied_payments": 1, "collected": "{amount}", "splits": 2},
+        {"check": "agreement_rows", "of_status": 422, "charges": 0},
+        {"check": "totals", "charges": 1, "receivables": 1, "payments": 1, "splits": 2},
+        {"check": "no_orphan_receivables"}
+    ]
+}

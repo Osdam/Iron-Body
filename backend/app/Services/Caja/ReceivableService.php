@@ -402,6 +402,16 @@ class ReceivableService
                 throw CorrectionException::receivablePaymentNotApplied();
             }
 
+            // UN ABONO REPARTIDO NO SE CORRIGE CAMBIANDO SU MEDIO. El arqueo y los
+            // informes deciden por la EXISTENCIA de partes, no por `method`
+            // (ReceivablePayment::amountsByMethod()): cambiarlo dejaba las partes
+            // como estaban y la corrección no corregía nada. Se pregunta por las
+            // partes y no por `mixed` porque un abono ya «corregido» así antes de
+            // esta guarda conserva sus partes con otro medio.
+            if ($fresco->splits()->exists()) {
+                throw CorrectionException::receivablePaymentHasSplits();
+            }
+
             $nuevo = PaymentMethodKind::normalize($method)->value;
             $antes = (string) $fresco->method;
             if (PaymentMethodKind::normalize($antes)->value === $nuevo) {

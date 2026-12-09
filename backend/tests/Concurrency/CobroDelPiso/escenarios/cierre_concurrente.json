@@ -1,0 +1,38 @@
+{
+    "scenario": "cierre_concurrente",
+    "description": "Un cobro mixto contra el cierre de la caja del gimnasio (POST admin/caja/shift/close). La barrera retiene la fila del TURNO: el cobro espera su bloqueo compartido (lockOpen) y el cierre el exclusivo. Al soltarla gana quien estaba primero en la cola: o el cobro entra (201) y el cierre congela sus dos partes, o el cierre entra primero y el cobro responde 422 «sin caja» sin haber escrito nada. Nunca 5xx ni un interbloqueo sin resolver. Con alternate_order el orden de salida se invierte en las corridas pares (RACE_RUN) para recorrer las dos ramas.",
+    "agreements": 1,
+    "alternate_order": true,
+    "barrier": {
+        "table": "cash_shifts",
+        "ids": ["{shift}"]
+    },
+    "watch": ["%cash_shifts%", "%trainer_commission_agreements%", "%trainer_commission_charges%"],
+    "requests": [
+        {
+            "label": "cobrar",
+            "agreement": 0,
+            "method": "POST",
+            "uri": "/api/admin/commissions/agreements/{agreement:0}/charge",
+            "body": {
+                "period": "{period}",
+                "method": "mixed",
+                "splits": [
+                    {"method": "cash", "amount": 30000},
+                    {"method": "nequi", "amount": 20000, "reference": "NQ-4471"}
+                ],
+                "client_request_id": "{uuid:A}"
+            }
+        },
+        {
+            "label": "cerrar",
+            "method": "POST",
+            "uri": "/api/admin/caja/shift/close",
+            "body": {"type": "gym"}
+        }
+    ],
+    "expected_statuses": [[200, 201], [200, 422]],
+    "checks": [
+        {"check": "close_vs_charge", "charge_label": "cobrar", "close_label": "cerrar", "cash": 30000, "transfer": 20000, "operations": 1, "splits": 2}
+    ]
+}

@@ -385,6 +385,42 @@ class ManualInvoiceBundleTest extends TestCase
             $this->preview($m2, ["commission_charge:{$sinPagar->id}"])->assertStatus(422)->json('message'));
     }
 
+    /**
+     * Un piso pagado en MIXTO no entra en el lote: falla cerrada. Facturarlo
+     * quedó fuera del alcance del pago mixto (2026-12-09, P4), y la barrera de
+     * rastreo no reconoce `mixed` como medio de mostrador. Las dos partes son
+     * de mostrador (efectivo y transferencia) a propósito: lo que se rechaza es
+     * el abono repartido, no uno de sus medios.
+     */
+    public function test_piso_pagado_en_mixto_no_entra_en_el_lote(): void
+    {
+        Queue::fake();
+        Http::fake();
+        $m = $this->member();
+        $trainer = Trainer::create([
+            'full_name' => 'Juan Alejandro Horta', 'document' => (string) random_int(10_000_000, 99_999_999),
+            'email' => 'juan-mixto-'.uniqid().'@ironbody.test', 'status' => 'active',
+        ]);
+        $agreement = TrainerCommissionAgreement::create([
+            'trainer_id' => $trainer->id, 'member_id' => $m->id, 'amount' => 50000,
+            'cycle_days' => 30, 'payer' => 'member', 'blocks_app' => false, 'active' => true,
+        ]);
+        $this->openCashShift($this->admin, CashShiftType::GYM);
+        $cobro = $this->postJson("/api/admin/commissions/agreements/{$agreement->id}/charge", [
+            'period' => '2026-10',
+            'method' => 'mixed',
+            'splits' => [['method' => 'cash', 'amount' => 30000], ['method' => 'transfer', 'amount' => 20000]],
+            'client_request_id' => (string) Str::uuid(),
+        ], $this->h)->assertStatus(201)->json('charge.id');
+
+        $res = $this->preview($m, ["commission_charge:{$cobro}"])->assertStatus(422);
+
+        $this->assertStringContainsString('«mixed»', (string) $res->json('message'));
+        $this->assertSame(0, InvoiceBundle::count());
+        Queue::assertNothingPushed();
+        Http::assertNothingSent();
+    }
+
     public function test_datos_que_cambian_tras_la_vista_previa_no_se_emiten(): void
     {
         Queue::fake();

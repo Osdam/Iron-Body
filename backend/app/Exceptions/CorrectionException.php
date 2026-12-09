@@ -287,4 +287,19 @@ class CorrectionException extends RuntimeException
             'receivable_payment_not_applied',
         );
     }
+
+    /**
+     * Corregir el medio de un abono REPARTIDO entre varios medios. El arqueo
+     * cuenta sus partes, no `method`: cambiarlo dejaría las partes como
+     * estaban y la corrección no corregiría nada. Se anula y se registra de
+     * nuevo con el reparto bueno.
+     */
+    public static function receivablePaymentHasSplits(): self
+    {
+        return new self(
+            'Este abono se repartió entre varios medios y su medio no se corrige aquí: el arqueo cuenta cada parte. '
+            .'Para corregirlo, anula el abono y regístralo de nuevo con el reparto correcto.',
+            'receivable_payment_has_splits',
+        );
+    }
 }

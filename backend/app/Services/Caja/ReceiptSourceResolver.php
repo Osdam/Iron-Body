@@ -307,8 +307,10 @@ final class ReceiptSourceResolver
      */
     private function receivablePayments(array $ids): array
     {
+        // Con sus partes: un abono repartido se imprime parte por parte
+        // (ReceiptComposer::receivableMethods()), sin una consulta por abono.
         $abonos = ReceivablePayment::query()
-            ->with('receivable')
+            ->with(['receivable', 'splits'])
             ->whereKey($ids)
             ->orderBy('id')
             ->get();

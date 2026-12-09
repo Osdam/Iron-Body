@@ -3,11 +3,14 @@
 namespace App\Services\Commissions;
 
 use App\Enums\CashShiftType;
+use App\Exceptions\CommissionChargeReplayException;
+use App\Exceptions\CorrectionException;
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Member;
 use App\Models\Receivable;
 use App\Models\ReceivablePayment;
+use App\Models\ReceivablePaymentSplit;
 use App\Models\Trainer;
 use App\Models\TrainerCommissionAgreement;
 use App\Models\TrainerCommissionCharge;
@@ -230,8 +233,18 @@ class TrainerCommissions
      * sola operación porque en el mostrador son una sola: «vengo a pagar
      * octubre».
      *
+     * SI PAGA AHORA, TODO EN UNA TRANSACCIÓN: la deuda, el mes y el abono —con
+     * sus partes, si lo repartió entre varios medios— se escriben juntos o no
+     * se escribe nada. Con `$clientRequestId`, repetir la petición no cobra dos
+     * veces: devuelve el cobro original (ver replay()).
+     *
      * @param  string|null  $method  Medio de pago si paga ahora; null deja la deuda abierta.
+     * @param  list<array{method: string, amount: mixed, reference?: string|null}>|null  $splits  Las partes de un pago repartido (`mixed`); suman el total.
+     * @param  string|null  $clientRequestId  Clave de la petición. Solo cuenta si paga ahora.
      * @return array<string, mixed>
+     *
+     * @throws CommissionChargeReplayException si esa clave ya registró este mismo cobro
+     * @throws CorrectionException si esa clave ya se usó para otra operación (`client_request_id_conflict`)
      */
     public function charge(
         TrainerCommissionAgreement $acuerdo,
@@ -243,8 +256,29 @@ class TrainerCommissions
         ?string $notas = null,
         ?int $dias = null,
         ?CarbonImmutable $desde = null,
+        ?array $splits = null,
+        ?string $clientRequestId = null,
     ): array {
         $periodo = $mes->startOfMonth();
+        // El importe del acuerdo, salvo que se corrija en este mes concreto:
+        // un mes a medias, un descuento puntual. Lo que se decida queda
+        // congelado en el cobro y no toca el trato. Se calcula aquí arriba
+        // porque la réplica, justo debajo, lo necesita para su huella.
+        $total = Money::fromAmount($importe ?? (float) $acuerdo->amount);
+
+        // LA CLAVE SOLO CUENTA SI PAGA AHORA. Abrir la deuda sin dinero ya lo
+        // protege «un cobro vigente por mes», y sin medio no hay abono que la
+        // guarde.
+        $clave = $method !== null ? $clientRequestId : null;
+
+        // LA MISMA PETICIÓN OTRA VEZ, antes que nada. El reintento tiene que
+        // recibir el cobro original aunque entretanto se haya cerrado la caja o
+        // terminado el trato: mirar antes la vigencia, el mes o la caja le
+        // contestaría con un error a un pago que sí entró. Es el camino rápido;
+        // la comprobación que cuenta se repite dentro, con el acuerdo bloqueado.
+        if ($clave !== null && $previo = $this->paymentByRequestId($clave)) {
+            $this->replay($previo, $acuerdo, $periodo, $total);
+        }
 
         // FUERA DE VIGENCIA NO SE COBRA. Ni un mes antes de que empezara el
         // trato ni uno después de que acabara, ni ninguno de un acuerdo
@@ -263,10 +297,6 @@ class TrainerCommissions
         $cubreDias = max(1, (int) ($dias ?? $acuerdo->cycle_days ?? self::DEFAULT_CYCLE_DAYS));
         $cubreDesde = $desde ?? $acuerdo->coverageStartFor($periodo);
         $cubreHasta = $cubreDesde->addDays($cubreDias - 1);
-        // El importe del acuerdo, salvo que se corrija en este mes concreto:
-        // un mes a medias, un descuento puntual. Lo que se decida queda
-        // congelado en el cobro y no toca el trato.
-        $total = Money::fromAmount($importe ?? (float) $acuerdo->amount);
 
         if (! $total->isPositive()) {
             throw new RuntimeException('El valor del piso tiene que ser mayor que cero.');
@@ -290,71 +320,106 @@ class TrainerCommissions
         // viene se le reclama otra vez.
         //
         // O entra el dinero y queda saldado, o no pasa nada y se dice por qué.
+        // Esto es la respuesta rápida; la que lo garantiza es la de dentro.
         if ($method !== null) {
             $this->shifts->requireOpen(CashShiftType::GYM);
         }
 
-        $cobro = DB::transaction(function () use ($acuerdo, $periodo, $total, $actor, $vence, $notas, $cubreDesde, $cubreHasta, $cubreDias) {
-            // EL MES, DE UNO EN UNO. Desde que se permitió volver a cobrar un
-            // mes anulado (2026_10_09_000005) la base ya no tiene índice único
-            // por acuerdo y mes: la invariante vive solo aquí. Sin cerrojo, dos
-            // «cobrar» a la vez —doble clic, dos recepcionistas— pasaban los dos
-            // la comprobación de arriba y dejaban dos cobros vigentes (y, con
-            // medio de pago, dos abonos). La fila del acuerdo se bloquea y el
-            // mes se vuelve a mirar ya bloqueado: el segundo espera y lo ve
-            // cobrado. Releída, además, por si el trato terminó entretanto.
-            $vigente = TrainerCommissionAgreement::query()->whereKey($acuerdo->id)->lockForUpdate()->first();
-            if ($vigente === null || ! $vigente->inForceDuring($periodo)) {
-                throw new RuntimeException($this->outOfForceMessage($vigente ?? $acuerdo, $periodo));
-            }
-            if ($this->chargeFor($acuerdo, $periodo)) {
-                throw new RuntimeException(self::MONTH_ALREADY_CHARGED);
-            }
+        // Con dinero, la transacción se reintenta ante un interbloqueo, como el
+        // resto de la caja: todo lo de dentro se vuelve a leer bajo cerrojo. Sin
+        // dinero, con un solo intento, como siempre.
+        try {
+            $cobro = DB::transaction(function () use ($acuerdo, $periodo, $total, $actor, $vence, $notas, $cubreDesde, $cubreHasta, $cubreDias, $method, $splits, $clave) {
+                // EL TURNO, LO PRIMERO, si entra dinero. Con bloqueo compartido:
+                // varios cobros pueden apuntar a la vez al mismo turno, pero el
+                // cierre —que lo bloquea en exclusiva— espera a que este termine y
+                // lo cuenta; y si el cierre entró antes, aquí ya no sale abierto y
+                // no se escribe nada. Antes que el acuerdo porque ese es el orden
+                // de todo lo que apunta dinero (turno → … → deuda → abono): al
+                // revés, un cierre podría esperar en sentido contrario.
+                if ($method !== null) {
+                    $this->shifts->lockOpen(CashShiftType::GYM);
+                }
 
-            $deuda = $this->receivables->create(
-                $acuerdo->debtorType(),
-                $acuerdo->debtorId(),
-                // Caja del GIMNASIO: esto es ingreso del gimnasio, no de la
-                // tienda. Es lo que lo hace aparecer en Pagos y no en la caja
-                // de productos.
-                CashShiftType::GYM,
-                $this->concept($acuerdo, $periodo),
-                $total,
-                $actor,
-                null,
-                $notas,
-                $vence,
-                // Solo castiga si el trato lo dice, y solo tiene efecto cuando
-                // el deudor es el socio: un entrenador no tiene app que perder.
-                (bool) $acuerdo->blocks_app,
-            );
+                // EL MES, DE UNO EN UNO. Desde que se permitió volver a cobrar un
+                // mes anulado (2026_10_09_000005) la base ya no tiene índice único
+                // por acuerdo y mes: la invariante vive solo aquí. Sin cerrojo, dos
+                // «cobrar» a la vez —doble clic, dos recepcionistas— pasaban los dos
+                // la comprobación de arriba y dejaban dos cobros vigentes (y, con
+                // medio de pago, dos abonos). La fila del acuerdo se bloquea y el
+                // mes se vuelve a mirar ya bloqueado: el segundo espera y lo ve
+                // cobrado. Releída, además, por si el trato terminó entretanto.
+                $vigente = TrainerCommissionAgreement::query()->whereKey($acuerdo->id)->lockForUpdate()->first();
+                if ($vigente === null || ! $vigente->inForceDuring($periodo)) {
+                    throw new RuntimeException($this->outOfForceMessage($vigente ?? $acuerdo, $periodo));
+                }
+                // LA CLAVE, OTRA VEZ, ya con el acuerdo bloqueado y ANTES de mirar
+                // el mes: si la primera petición terminó mientras esta esperaba el
+                // cerrojo, el mes ya sale cobrado —por ella— y lo que toca
+                // responder es su cobro, no «ese mes ya está cobrado».
+                if ($clave !== null && $previo = $this->paymentByRequestId($clave)) {
+                    throw new CommissionChargeReplayException($previo);
+                }
+                if ($this->chargeFor($acuerdo, $periodo)) {
+                    throw new RuntimeException(self::MONTH_ALREADY_CHARGED);
+                }
 
-            return TrainerCommissionCharge::create([
-                'agreement_id' => $acuerdo->id,
-                'period' => $periodo->toDateString(),
-                'covers_from' => $cubreDesde->toDateString(),
-                'covers_to' => $cubreHasta->toDateString(),
-                'cycle_days' => $cubreDias,
-                'amount' => $total->toDatabase(),
-                'payer' => $acuerdo->payer,
-                'debtor_type' => $acuerdo->debtorType()->value,
-                'debtor_id' => $acuerdo->debtorId(),
-                'receivable_id' => $deuda->id,
-                'created_by' => $actor?->id,
-                'created_by_name' => $actor?->name,
-            ]);
-        });
+                $deuda = $this->receivables->create(
+                    $acuerdo->debtorType(),
+                    $acuerdo->debtorId(),
+                    // Caja del GIMNASIO: esto es ingreso del gimnasio, no de la
+                    // tienda. Es lo que lo hace aparecer en Pagos y no en la caja
+                    // de productos.
+                    CashShiftType::GYM,
+                    $this->concept($acuerdo, $periodo),
+                    $total,
+                    $actor,
+                    null,
+                    $notas,
+                    $vence,
+                    // Solo castiga si el trato lo dice, y solo tiene efecto cuando
+                    // el deudor es el socio: un entrenador no tiene app que perder.
+                    (bool) $acuerdo->blocks_app,
+                );
 
-        if ($method !== null) {
-            $this->receivables->settle(
-                $cobro->receivable,
-                $total,
-                $method,
-                $actor,
-                null,
-                null,
-                $notas,
-            );
+                $cobro = TrainerCommissionCharge::create([
+                    'agreement_id' => $acuerdo->id,
+                    'period' => $periodo->toDateString(),
+                    'covers_from' => $cubreDesde->toDateString(),
+                    'covers_to' => $cubreHasta->toDateString(),
+                    'cycle_days' => $cubreDias,
+                    'amount' => $total->toDatabase(),
+                    'payer' => $acuerdo->payer,
+                    'debtor_type' => $acuerdo->debtorType()->value,
+                    'debtor_id' => $acuerdo->debtorId(),
+                    'receivable_id' => $deuda->id,
+                    'created_by' => $actor?->id,
+                    'created_by_name' => $actor?->name,
+                ]);
+
+                // EL DINERO, DENTRO. El abono iba antes fuera de esta transacción:
+                // si fallaba —el turno cerrado justo entonces, un error al
+                // guardarlo— quedaba una deuda abierta a nombre de quien acababa
+                // de pagar, y el comentario de arriba prometía lo contrario.
+                if ($method !== null) {
+                    $abono = $this->receivables->settle($deuda, $total, $method, $actor, $clave, null, $notas, $splits);
+
+                    // settle() devuelve el abono YA REGISTRADO con esa clave, sea
+                    // de la deuda que sea: la otra petición confirmó entre la
+                    // comprobación de arriba y este INSERT, y chocó contra el
+                    // índice único. Si no es de la deuda que acabamos de abrir,
+                    // esta petición sobra: se deshace entera y se resuelve fuera.
+                    if ((int) $abono->receivable_id !== (int) $deuda->id) {
+                        throw new CommissionChargeReplayException($abono);
+                    }
+                }
+
+                return $cobro;
+            }, $method !== null ? 3 : 1);
+        } catch (CommissionChargeReplayException $e) {
+            // Ya fuera de la transacción, deshecha: lo que se pinta es lo
+            // confirmado por la primera petición.
+            $this->replay($e->original, $acuerdo, $periodo, $total);
         }
 
         // Pagado el piso, el entrenador entra hasta que se le acabe. Se
@@ -365,6 +430,49 @@ class TrainerCommissions
         }
 
         return $this->chargeArray($cobro->fresh($this->chargeRelations()));
+    }
+
+    /** El abono que ya lleva esa clave de petición, sea de la deuda que sea. */
+    private function paymentByRequestId(string $clave): ?ReceivablePayment
+    {
+        return ReceivablePayment::query()->where('client_request_id', $clave)->first();
+    }
+
+    /**
+     * RESUELVE UNA RÉPLICA: la clave ya está en un abono. Siempre lanza.
+     *
+     * La huella es la de Pagos y Cafetería: lo que fija QUÉ se cobró —el
+     * acuerdo, el mes y el importe, al centavo—. El medio, las partes, la nota
+     * y el tramo no entran: el mismo pago reintentado con otro reparto sigue
+     * siendo el mismo pago, y se devuelve el original en vez de cobrar dos
+     * veces. Otro acuerdo, otro mes, otro importe o un abono que no es de un
+     * piso es otra operación: conflicto, sin enseñar nada de ella
+     * (docs/ops/CORRECCIONES-ADMINISTRATIVAS.md).
+     *
+     * Se llama fuera de la transacción del cobro: lo que pinta es lo
+     * confirmado. Y no recalcula el acceso del entrenador, porque una réplica
+     * no ha cambiado nada.
+     *
+     * @throws CommissionChargeReplayException el mismo cobro, con el original pintado
+     * @throws CorrectionException `client_request_id_conflict`
+     */
+    private function replay(ReceivablePayment $abono, TrainerCommissionAgreement $acuerdo, CarbonImmutable $periodo, Money $total): never
+    {
+        $cobro = TrainerCommissionCharge::query()
+            ->where('receivable_id', $abono->receivable_id)
+            ->with($this->chargeRelations())
+            ->first();
+
+        $mismo = $cobro !== null
+            && (int) $cobro->agreement_id === (int) $acuerdo->id
+            && CarbonImmutable::parse($cobro->period)->toDateString() === $periodo->toDateString()
+            && Money::fromAmount($cobro->amount)->cents() === $total->cents();
+
+        if (! $mismo) {
+            throw CorrectionException::requestIdConflict();
+        }
+
+        throw new CommissionChargeReplayException($abono, $this->chargeArray($cobro));
     }
 
     /**
@@ -1050,10 +1158,10 @@ class TrainerCommissions
         }
 
         // Los abonos ya traídos, si se trajeron: preguntarlos otra vez por cada
-        // mes convertía el panel en una consulta por fila.
+        // mes convertía el panel en una consulta por fila. Lo mismo sus partes.
         $abonos = $deuda->relationLoaded('payments')
             ? $deuda->payments->sortBy('id')->values()
-            : $deuda->payments()->orderBy('id')->get();
+            : $deuda->payments()->with('splits')->orderBy('id')->get();
 
         return $abonos
             ->map(fn (ReceivablePayment $abono) => [
@@ -1066,6 +1174,13 @@ class TrainerCommissions
                 'amount' => (float) $abono->amount,
                 'method' => $abono->method,
                 'method_label' => self::methodLabel($abono->method),
+                // Si se repartió entre varios medios (`mixed`), cuánto entró por
+                // cada uno: es lo que cuenta el arqueo. Vacío con un solo medio.
+                'splits' => $abono->splits
+                    ->sortBy('id')
+                    ->map(fn (ReceivablePaymentSplit $parte) => $parte->toPublicArray())
+                    ->values()
+                    ->all(),
                 'at' => $abono->created_at?->toIso8601String(),
                 'cash_shift_id' => $abono->cash_shift_id !== null ? (int) $abono->cash_shift_id : null,
                 'by' => $abono->created_by_name,
@@ -1107,8 +1222,9 @@ class TrainerCommissions
     /**
      * Lo que pinta un cobro (chargeArray()), cargado por adelantado: la deuda
      * con la SUMA de sus abonos aplicados —el saldo sale de ahí, sin una
-     * consulta por fila— y sus abonos; y, si el mes salió de reclasificar un
-     * cobro que ya había entrado, la constancia con el recibo original.
+     * consulta por fila—, sus abonos y las partes de los que se repartieron;
+     * y, si el mes salió de reclasificar un cobro que ya había entrado, la
+     * constancia con el recibo original.
      *
      * @return array<int|string, mixed>
      */
@@ -1117,6 +1233,7 @@ class TrainerCommissions
         return [
             'receivable' => fn ($q) => $q->withSum('appliedPayments', 'amount'),
             'receivable.payments',
+            'receivable.payments.splits',
             'reclassification.originalReceipt',
         ];
     }
@@ -1129,6 +1246,9 @@ class TrainerCommissions
         'nequi' => 'Nequi',
         'daviplata' => 'Daviplata',
         'wompi' => 'Wompi',
+        // No es un medio: es la marca de que el abono se repartió entre varios
+        // (sus partes van en `splits`).
+        'mixed' => 'Mixto',
     ];
 
     /**

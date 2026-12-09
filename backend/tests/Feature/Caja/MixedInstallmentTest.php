@@ -4,6 +4,7 @@ namespace Tests\Feature\Caja;
 
 use App\Enums\CashShiftType;
 use App\Models\Admin;
+use App\Models\AuditLog;
 use App\Models\CashShift;
 use App\Models\Member;
 use App\Models\Plan;
@@ -37,6 +38,12 @@ use Tests\TestCase;
 class MixedInstallmentTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * El `code` del 409 de «Corregir medio» en un abono repartido (P2). El plan
+     * no le pone nombre: este es el supuesto de QA y se alinea con el backend.
+     */
+    private const ABONO_REPARTIDO = 'receivable_payment_has_splits';
 
     private Admin $cajero;
 
@@ -228,6 +235,58 @@ class MixedInstallmentTest extends TestCase
         $this->assertSame('cash', $abono->method);
         $this->assertCount(0, $abono->splits);
         $this->assertSame('80000.00', $turno->fresh()->computeTotals()['cash_total']);
+    }
+
+    /**
+     * «Corregir medio» en un abono repartido: 409. Antes cambiaba `method` y
+     * DEJABA las partes, y el arqueo —que reparte por las partes— seguía igual:
+     * una corrección que no corregía nada y una traza que decía lo contrario.
+     * Un abono repartido se corrige anulándolo y registrándolo de nuevo
+     * (2026-12-09, P2). Ni con «other»: `mixed` se normaliza a «Otros» y la
+     * corrección contestaba «ya lo tenía» sin mirar las partes.
+     */
+    public function test_un_abono_repartido_no_se_corrige_de_medio(): void
+    {
+        [, $turno] = $this->venderRepartido();
+        $abono = ReceivablePayment::sole();
+        $arqueo = $turno->fresh()->computeTotals();
+
+        foreach (['cash', 'other'] as $medio) {
+            $r = $this->postJson(
+                "/api/admin/receivables/payments/{$abono->id}/method",
+                ['method' => $medio, 'reason' => 'Todo fue por el mismo medio'],
+                $this->actingAsAdmin($this->cajero),
+            );
+
+            $r->assertStatus(409)->assertJsonPath('ok', false)->assertJsonPath('code', self::ABONO_REPARTIDO);
+            $this->assertStringContainsString('anul', mb_strtolower((string) $r->json('message')), "{$medio}: dice cómo se corrige");
+        }
+
+        $abono->refresh();
+        $this->assertSame('mixed', $abono->method);
+        $this->assertCount(2, $abono->splits);
+        $this->assertSame($arqueo, $turno->fresh()->computeTotals(), 'el arqueo no se mueve');
+        $this->assertSame(0, AuditLog::where('entity', 'abono')->where('entity_id', (string) $abono->id)->where('action', 'update')->count());
+    }
+
+    public function test_un_abono_repartido_en_turno_cerrado_tambien_da_409(): void
+    {
+        [, $turno] = $this->venderRepartido();
+        $abono = ReceivablePayment::sole();
+        app(CashShiftService::class)->close($this->cajero, CashShiftType::GYM);
+        $antes = $turno->fresh()->computeTotals();
+        $trazas = AuditLog::count();
+
+        $this->postJson(
+            "/api/admin/receivables/payments/{$abono->id}/method",
+            ['method' => 'cash', 'reason' => 'Todo fue por el mismo medio'],
+            $this->actingAsAdmin($this->cajero),
+        )->assertStatus(409)->assertJsonPath('code', self::ABONO_REPARTIDO);
+
+        $this->assertSame('mixed', $abono->fresh()->method);
+        $this->assertSame(2, $abono->splits()->count());
+        $this->assertSame($antes, $turno->fresh()->computeTotals());
+        $this->assertSame($trazas, AuditLog::count());
     }
 
     public function test_anular_un_abono_mixto_lo_saca_del_arqueo(): void

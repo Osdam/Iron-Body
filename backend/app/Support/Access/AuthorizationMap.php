@@ -400,6 +400,10 @@ final class AuthorizationMap
          *
          * Basta CUALQUIERA de estos: son los permisos de las pantallas que
          * escuchan el canal. Sin ninguno no hay nada que refrescar.
+         *
+         * Comisiones lo escucha desde el pago mixto del piso (12-2026): sin
+         * `commissions.view` aquí, quien solo ve Comisiones recibiría 403 en
+         * bucle, que es exactamente el fallo de arriba.
          */
         'GET api/admin/earnings/stream' => [
             'earnings.view',
@@ -407,6 +411,7 @@ final class AuthorizationMap
             'payments.view',
             'cash.gym.view',
             'cash.products.view',
+            'commissions.view',
         ],
 
         /*

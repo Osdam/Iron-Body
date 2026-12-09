@@ -11,6 +11,7 @@ use App\Models\ProductSaleSplit;
 use App\Models\Receipt;
 use App\Models\Receivable;
 use App\Models\ReceivablePayment;
+use App\Models\ReceivablePaymentSplit;
 use App\Services\Billing\Money;
 use App\Support\Caja\PaymentMethodKind;
 use Carbon\Carbon;
@@ -357,6 +358,11 @@ final class ReceiptComposer
      * Medios de los abonos, agrupados: un «cobrar todo» paga cinco deudas con UN
      * billete, y la tirilla no debe decir cinco veces «Efectivo».
      *
+     * UN ABONO REPARTIDO SE IMPRIME POR PARTES, como un cobro mixto de Pagos:
+     * su medio es `mixed`, que no es un medio, y se habría impreso como
+     * «Otros» por el total. Cada parte cae en el grupo de su medio y su
+     * referencia, igual que un abono de un solo medio.
+     *
      * @param  list<ReceivablePayment>  $abonos
      * @return list<array{method_label: string, amount: float, reference: string|null}>
      */
@@ -365,13 +371,21 @@ final class ReceiptComposer
         $grupos = [];
 
         foreach ($abonos as $a) {
-            $clave = $this->methodLabel($a->method).'|'.($a->reference ?? '');
-            $grupos[$clave] ??= [
-                'method_label' => $this->methodLabel($a->method),
-                'amount' => Money::zero(),
-                'reference' => $a->reference,
-            ];
-            $grupos[$clave]['amount'] = $grupos[$clave]['amount']->plus($a->amountMoney());
+            $partes = $a->splits->isNotEmpty()
+                ? $a->splits->sortBy('id')->map(fn (ReceivablePaymentSplit $s) => [
+                    $s->method, Money::fromAmount($s->amount), $s->reference,
+                ])->values()->all()
+                : [[$a->method, $a->amountMoney(), $a->reference]];
+
+            foreach ($partes as [$medio, $importe, $referencia]) {
+                $clave = $this->methodLabel($medio).'|'.($referencia ?? '');
+                $grupos[$clave] ??= [
+                    'method_label' => $this->methodLabel($medio),
+                    'amount' => Money::zero(),
+                    'reference' => $referencia,
+                ];
+                $grupos[$clave]['amount'] = $grupos[$clave]['amount']->plus($importe);
+            }
         }
 
         return array_values(array_map(fn (array $g) => [

@@ -398,6 +398,47 @@ class ThermalReceiptIssueTest extends TestCase
         $this->assertNotNull(TrainerCommissionAgreement::find($acuerdo));
     }
 
+    /**
+     * El piso pagado en MIXTO imprime cada medio, como un cobro o una venta
+     * repartidos. Antes el recibo de un abono leía solo su `method`, y `mixed`
+     * no es un medio: salía «Otros» por el total.
+     */
+    public function test_el_piso_pagado_en_mixto_imprime_cada_medio(): void
+    {
+        $this->abrir(CashShiftType::GYM);
+        $entrenador = Trainer::create([
+            'full_name' => 'Carlos Entrenador', 'document' => (string) random_int(10_000_000, 99_999_999),
+            'email' => 'carlos-mixto-'.uniqid().'@ironbody.test', 'status' => 'active',
+        ]);
+        $cliente = $this->socio('Olga Cliente');
+        $acuerdo = $this->postJson('/api/admin/commissions/agreements', [
+            'trainer_id' => $entrenador->id, 'member_id' => $cliente->id, 'amount' => 50000, 'payer' => 'trainer',
+        ], $this->adminHeaders())->assertStatus(201)->json('id');
+
+        $this->postJson("/api/admin/commissions/agreements/{$acuerdo}/charge", [
+            'method' => 'mixed',
+            'splits' => [
+                ['method' => 'cash', 'amount' => 30000],
+                ['method' => 'nequi', 'amount' => 20000, 'reference' => 'NQ-4471'],
+            ],
+        ], $this->h)->assertStatus(201);
+
+        $abono = ReceivablePayment::query()->latest('id')->firstOrFail();
+        $r = $this->emitir('receivable_payment', $abono->id)->assertStatus(201)->json('data.0');
+        $s = $r['snapshot'];
+
+        $this->assertSame(Receipt::KIND_COMMISSION, $r['kind']);
+        $this->assertSame('Recibo de pago · Piso de entrenador', $s['title']);
+        $this->assertEquals(50000, $s['totals']['total']);
+        $this->assertEquals(50000, $s['totals']['paid_now']);
+        // Dos líneas, cada una con su medio y su referencia, y suman el total.
+        $this->assertEquals([
+            ['method_label' => 'Efectivo', 'amount' => 30000, 'reference' => null],
+            ['method_label' => 'Nequi', 'amount' => 20000, 'reference' => 'NQ-4471'],
+        ], $s['payments']);
+        $this->assertEqualsWithDelta($s['totals']['total'], array_sum(array_column($s['payments'], 'amount')), 0.001);
+    }
+
     // ── Productos ───────────────────────────────────────────────────────────
 
     public function test_una_venta_con_descuento_iva_y_dos_medios_cuadra_con_la_fila(): void
