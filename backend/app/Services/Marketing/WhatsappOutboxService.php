@@ -11,6 +11,8 @@ use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Meta\MetaMediaService;
 use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\OutreachConsentConfig;
+use App\Services\Outreach\Run\WhatsappRetrySafety;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -77,6 +79,10 @@ class WhatsappOutboxService
         'do_not_contact_sibling' => [
             'title' => 'No se envió: este número pidió que no le escriban',
             'message' => 'Este mensaje automático esperaba un reintento y se canceló: otro registro con el mismo número está marcado como «no contactar».',
+        ],
+        'outreach_retry_blocked' => [
+            'title' => 'No se envió: la campaña o su autorización requieren revisión',
+            'message' => 'El reintento automático se canceló al comprobar los permisos, la campaña y sus controles actuales. Revisa la campaña y el consentimiento antes de preparar otro contacto.',
         ],
     ];
 
@@ -318,7 +324,7 @@ class WhatsappOutboxService
                 'last_error_message' => $refusal,
                 'next_attempt_at' => null,
                 'metadata' => array_merge((array) $message->metadata, [
-                    'failure' => ['code' => $refusal] + self::OUTREACH_TEMPLATE_REFUSALS[$refusal],
+                    'failure' => ['code' => $refusal] + (self::OUTREACH_TEMPLATE_REFUSALS[$refusal] ?? self::OUTREACH_TEMPLATE_REFUSALS['outreach_retry_blocked']),
                 ]),
             ])->save();
 
@@ -845,6 +851,13 @@ class WhatsappOutboxService
     {
         if (! OutreachTemplateMessage::isTemplate($message->metadata) || (int) $message->send_attempts < 1) {
             return null;
+        }
+        if (OutreachConsentConfig::requiresConfirmedCommercialWhatsapp()) {
+            $uuid = data_get($message->metadata, 'outreach_job_uuid');
+            $reason = is_string($uuid) ? app(WhatsappRetrySafety::class)->refusal($uuid, (int) $message->id, $to, now()->toDateTimeImmutable()) : 'outreach_retry_unverifiable';
+            if ($reason !== null) {
+                return $reason;
+            }
         }
 
         $lead = $message->conversation?->lead;
