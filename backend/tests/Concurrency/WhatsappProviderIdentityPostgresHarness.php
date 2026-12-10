@@ -230,6 +230,8 @@ try {
         providerNeed($e->errorCode === 'provider_identity_unverifiable', 'Colisión fail-closed');
     }
     providerNeed(DB::table(OutreachWhatsappProviderIdentities::TABLE)->count() === $aliases && MarketingLead::findOrFail($other['lead'])->meta_user_id === null, 'Colisión no alteró asociaciones');
+    providerNeed(DB::table(WhatsappDestination::TABLE)->where('lead_id', $other['lead'])->value('revoked_at') !== null
+        && DB::table('audit_logs')->where('entity', 'whatsapp_destination_identity_hold')->count() === 1, 'Colisión auténtica retuvo el destino con auditoría atómica');
     providerNeed(MarketingMessage::query()->count() === 2 && DB::table('marketing_conversations')->count() === 1, 'Un saliente y una BAJA firmada en el mismo hilo; sin mensajes inventados');
     providerNeed(! OutreachSendGate::sendsEnabledInCode(), 'Gate final cerrado');
     echo json_encode(['result' => 'PASS', 'cases' => 2, 'real_process_races' => 1, 'database' => $server->db, 'host' => $server->host, 'port' => $server->port,

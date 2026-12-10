@@ -153,70 +153,117 @@ class OutreachWhatsappProviderIdentities
         $ids = $this->ids($parsed['wa_id'] ?? null, $parsed['provider_user_id'] ?? null);
         $phone = is_string($parsed['wa_id'] ?? null) && preg_match('/\A[0-9]{11,15}\z/D', $parsed['wa_id']) === 1
             ? PhoneKey::normalize($parsed['wa_id']) : null;
-        $candidates = [];
-        if ($ids !== [] && Schema::hasTable(self::TABLE)) {
-            foreach (DB::table(self::TABLE)->where('business_phone_number_id', $this->businessPhone())->where('waba_id', $this->waba())
-                ->whereIn('provider_ref', array_map(self::reference(...), array_values($ids)))->get(['destination_id']) as $alias) {
-                $candidates[(int) $alias->destination_id] = true;
-            }
-        }
-        if ($phone !== null) {
-            foreach (DB::table(WhatsappDestination::TABLE)->where('phone_ref', PhoneRef::fromRaw($phone))->get(['id']) as $destination) {
-                $candidates[(int) $destination->id] = true;
-            }
-        }
-        $quoted = data_get($parsed, 'context.quoted_meta_message_id');
-        if (is_string($quoted) && $quoted !== '') {
-            $outbound = MarketingMessage::query()->where('meta_message_id', $quoted)->where('direction', 'outbound')->first();
-            if ($outbound !== null && OutreachTemplateMessage::isTemplate($outbound->metadata)) {
-                if (! in_array($outbound->status, ['sent', 'delivered', 'read'], true)
-                    || data_get($outbound->metadata, self::META.'.source') !== 'graph_ack'
-                    || data_get($outbound->metadata, self::META.'.business_phone_number_id') !== $this->businessPhone()
-                    || data_get($outbound->metadata, self::META.'.waba_id') !== $this->waba()) {
-                    $this->conflict();
+        $holdDestinations = [];
+        $authenticated = false;
+        try {
+            $candidates = [];
+            if ($ids !== [] && Schema::hasTable(self::TABLE)) {
+                foreach (DB::table(self::TABLE)->where('business_phone_number_id', $this->businessPhone())->where('waba_id', $this->waba())
+                    ->whereIn('provider_ref', array_map(self::reference(...), array_values($ids)))->get(['destination_id']) as $alias) {
+                    $candidates[(int) $alias->destination_id] = true;
                 }
-                $destination = DB::table(WhatsappDestination::TABLE)->where('lead_id', $outbound->conversation?->lead_id)->first();
-                if ($destination === null) {
-                    $this->conflict();
-                }
-                $candidates[(int) $destination->id] = true;
             }
-        }
-        if ($candidates === []) {
-            return null;
-        }
-        if (count($candidates) !== 1) {
-            $this->conflict();
-        }
-        if ($ids === []) {
-            $this->conflict();
-        }
-        $this->assertAuthenticatedEvent($event, $parsed);
-        $destination = DB::table(WhatsappDestination::TABLE)->where('id', array_key_first($candidates))->first();
-        if ($destination === null) {
-            $this->conflict();
-        }
-        // Compatibilidad de destinos antiguos ya conocidos: no crear aliases ni
-        // ampliar su autoridad sin la prueba explícita del nuevo registro.
-        if (! WhatsappDestination::hasPreparationProof($destination)) {
-            $known = MarketingLead::query()->find($destination->lead_id);
-            if ($destination->revoked_at === null && $known !== null && in_array($known->meta_user_id, $ids, true)) {
+            if ($phone !== null) {
+                foreach (DB::table(WhatsappDestination::TABLE)->where('phone_ref', PhoneRef::fromRaw($phone))->get(['id']) as $destination) {
+                    $candidates[(int) $destination->id] = true;
+                    $holdDestinations[(int) $destination->id] = true;
+                }
+            }
+            $quoted = data_get($parsed, 'context.quoted_meta_message_id');
+            if (is_string($quoted) && $quoted !== '') {
+                $outbound = MarketingMessage::query()->where('meta_message_id', $quoted)->where('direction', 'outbound')->first();
+                if ($outbound !== null && OutreachTemplateMessage::isTemplate($outbound->metadata)) {
+                    if (! in_array($outbound->status, ['sent', 'delivered', 'read'], true)
+                        || data_get($outbound->metadata, self::META.'.source') !== 'graph_ack'
+                        || data_get($outbound->metadata, self::META.'.business_phone_number_id') !== $this->businessPhone()
+                        || data_get($outbound->metadata, self::META.'.waba_id') !== $this->waba()) {
+                        $this->conflict();
+                    }
+                    $destination = DB::table(WhatsappDestination::TABLE)->where('lead_id', $outbound->conversation?->lead_id)->first();
+                    if ($destination === null) {
+                        $this->conflict();
+                    }
+                    $candidates[(int) $destination->id] = true;
+                    if ($holdDestinations === []) {
+                        $holdDestinations[(int) $destination->id] = true;
+                    }
+                }
+            }
+            if ($candidates === []) {
                 return null;
             }
-            $this->conflict();
-        }
-        $phone ??= PhoneKey::normalize(DB::table('marketing_leads')->where('id', $destination->lead_id)->value('phone'));
-        if ($phone === null) {
-            $this->conflict();
-        }
-
-        return $this->attach($destination, $ids, $phone, 'signed_webhook', (int) $event->id, function () use ($parsed, $destination): void {
-            $previous = MarketingMessage::query()->where('meta_message_id', $parsed['message_id'])->first();
-            if ($previous !== null && ($previous->direction !== 'inbound' || (int) $previous->conversation?->lead_id !== (int) $destination->lead_id
-                || $previous->body !== ($parsed['text'] ?? null))) {
+            $this->assertAuthenticatedEvent($event, $parsed);
+            $authenticated = true;
+            if (count($candidates) !== 1) {
                 $this->conflict();
             }
-        }, WhatsappDestination::preparationEnabled());
+            if ($ids === []) {
+                $this->conflict();
+            }
+            $destination = DB::table(WhatsappDestination::TABLE)->where('id', array_key_first($candidates))->first();
+            if ($destination === null) {
+                $this->conflict();
+            }
+            // Compatibilidad de destinos antiguos ya conocidos: no crear aliases ni
+            // ampliar su autoridad sin la prueba explícita del nuevo registro.
+            if (! WhatsappDestination::hasPreparationProof($destination)) {
+                $known = MarketingLead::query()->find($destination->lead_id);
+                if ($destination->revoked_at === null && $known !== null && in_array($known->meta_user_id, $ids, true)) {
+                    return null;
+                }
+                $this->conflict();
+            }
+            $phone ??= PhoneKey::normalize(DB::table('marketing_leads')->where('id', $destination->lead_id)->value('phone'));
+            if ($phone === null) {
+                $this->conflict();
+            }
+
+            return $this->attach($destination, $ids, $phone, 'signed_webhook', (int) $event->id, function () use ($parsed, $destination): void {
+                $previous = MarketingMessage::query()->where('meta_message_id', $parsed['message_id'])->first();
+                if ($previous !== null && ($previous->direction !== 'inbound' || (int) $previous->conversation?->lead_id !== (int) $destination->lead_id
+                    || $previous->body !== ($parsed['text'] ?? null))) {
+                    $this->conflict();
+                }
+            }, WhatsappDestination::preparationEnabled());
+        } catch (OutreachException $error) {
+            if ($error->errorCode === 'provider_identity_unverifiable' && count($holdDestinations) === 1) {
+                // attach() ya revirtió cualquier escritura. Solo una fuente
+                // auténtica puede invalidar el destino explícito identificado
+                // por su teléfono/contexto; nunca el otro dueño de un alias.
+                if (! $authenticated) {
+                    $this->assertAuthenticatedEvent($event, $parsed);
+                }
+                $this->holdAuthenticatedConflict((int) array_key_first($holdDestinations), $event);
+            }
+            throw $error;
+        }
+    }
+
+    private function holdAuthenticatedConflict(int $destinationId, MetaWebhookEvent $event): void
+    {
+        $candidate = DB::table(WhatsappDestination::TABLE)->where('id', $destinationId)->first();
+        if ($candidate === null) {
+            return;
+        }
+        DB::transaction(function () use ($candidate, $event): void {
+            $member = DB::table('members')->where('id', $candidate->member_id)->lockForUpdate()->first();
+            $lead = MarketingLead::query()->whereKey($candidate->lead_id)->lockForUpdate()->first();
+            $row = DB::table(WhatsappDestination::TABLE)->where('id', $candidate->id)->lockForUpdate()->first();
+            if ($member === null || $lead === null || $row === null || $row->revoked_at !== null
+                || ! WhatsappDestination::hasPreparationProof($row) || (int) $lead->member_id !== (int) $member->id
+                || (int) $row->member_id !== (int) $member->id || (int) $row->lead_id !== (int) $lead->id
+                || $lead->channel !== 'whatsapp' || PhoneRef::fromRaw($member->phone) !== $row->phone_ref
+                || PhoneRef::fromRaw($lead->phone) !== $row->phone_ref) {
+                return;
+            }
+            DB::table(WhatsappDestination::TABLE)->where('id', $row->id)->update(['revoked_at' => now()]);
+            AuditLog::create(['action' => 'status', 'module' => 'commercial_automation', 'entity' => 'whatsapp_destination_identity_hold',
+                'entity_id' => (string) $row->id, 'actor_id' => null, 'actor_name' => 'Meta verificado · H9', 'actor_role' => 'system',
+                'summary' => 'Destino retenido por conflicto autenticado de identidad; requiere revisión humana. No se modificó C9.',
+                'metadata' => ['destination_id' => $row->id, 'member_id' => $member->id, 'lead_id' => $lead->id,
+                    'phone_ref' => $row->phone_ref, 'source_event_id' => $event->id, 'reason' => 'authenticated_provider_identity_conflict'],
+                'created_at' => now()]);
+        }, 3);
     }
 
     /** Baja segura de una lista cerrada y un mensaje auténtico; jamás opt-in. */

@@ -7,6 +7,8 @@ use App\Models\AuditLog;
 use App\Models\MarketingLead;
 use App\Models\MarketingMessage;
 use App\Models\MetaWebhookEvent;
+use App\Services\Marketing\MarketingMessageDispatcher;
+use App\Services\Marketing\OutreachTemplateMessage;
 use App\Services\Marketing\WhatsappOutboxService;
 use App\Services\Meta\MetaLeadService;
 use App\Services\Meta\MetaMessagingService;
@@ -274,6 +276,64 @@ class WhatsappFirstContactProviderIdentityTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_baja_autentica_ambigua_sin_identidad_en_ack_retiene_destino_y_bloquea_otro_envio_futuro(): void
+    {
+        $prepared = $this->outboundPrepared();
+        $this->graph(null);
+        $this->assertSame(['started' => 1], $this->openDispatcher()->dispatch(now(), null, true)['results']);
+        $outbound = MarketingMessage::query()->sole();
+        $this->assertSame('not_observed', data_get($outbound->metadata, OutreachWhatsappProviderIdentities::META.'.state'));
+        $otherMember = $this->socio([], ['phone' => '573005550999'])['member'];
+        $otherLead = $this->lead(['member_id' => $otherMember, 'phone' => '573005550999', 'meta_user_id' => self::USER_ID]);
+        $otherMemberBefore = (array) DB::table('members')->find($otherMember);
+        $otherLeadBefore = (array) DB::table('marketing_leads')->find($otherLead);
+        $consentsBefore = DB::table('outreach_consents')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
+        config(['meta.webhook_secret' => 'synthetic-provider-signature']);
+        $payload = $this->payload(self::PHONE, self::USER_ID, 'BAJA');
+        $event = $this->signedEvent($payload);
+        $this->assertQuarantined(fn () => $this->app->call([new ProcessMetaWebhookEvent($event->id), 'handle']));
+        $heldAt = DB::table(WhatsappDestination::TABLE)->value('revoked_at');
+        $this->assertNotNull($heldAt);
+        $this->assertSame('failed', $event->fresh()->status);
+        $this->assertSame($payload, $event->fresh()->payload);
+        $audit = DB::table('audit_logs')->where('entity', 'whatsapp_destination_identity_hold')->sole();
+        $this->assertNull($audit->actor_id);
+        $this->assertSame('system', $audit->actor_role);
+        $this->assertSame($otherMemberBefore, (array) DB::table('members')->find($otherMember));
+        $this->assertSame($otherLeadBefore, (array) DB::table('marketing_leads')->find($otherLead));
+        $this->assertSame($consentsBefore, DB::table('outreach_consents')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all(), 'La cuarentena no inventa una retirada ni otro permiso C9.');
+        $this->assertNull(MarketingLead::findOrFail($prepared['member']['lead'])->meta_user_id);
+        $this->assertSame(0, DB::table(OutreachWhatsappProviderIdentities::TABLE)->count());
+        $this->assertSame(1, MarketingMessage::query()->count(), 'El evento ambiguo no se atribuye a ninguna conversación.');
+        $this->assertQuarantined(fn () => $this->app->call([new ProcessMetaWebhookEvent($event->id), 'handle']));
+        $this->assertSame($heldAt, DB::table(WhatsappDestination::TABLE)->value('revoked_at'));
+        $this->assertSame(1, DB::table('audit_logs')->where('entity', 'whatsapp_destination_identity_hold')->count());
+
+        // Otro trabajo válido, una semana después: la retención persiste más
+        // allá de N1 o del vencimiento del primer trabajo, sin otro POST Graph.
+        Carbon::setTestNow(now()->addDays(8));
+        $subjectKey = 'm:'.$prepared['member']['member'];
+        $subject = $this->snap([$subjectKey], now()->format('Y-m-d H:i:s'), CoreProjection::selectionFor([]))->subject($subjectKey);
+        $this->assertFalse($subject->fact('subject.has_whatsapp_identity'));
+        DB::table('outreach_enrollments')->where('id', $prepared['job']->enrollment_id)
+            ->update(['status' => 'expired', 'ended_at' => now(), 'status_changed_at' => now()]);
+        $enrollment = $this->insertEnrollment($prepared['live'], ['mode' => 'live', 'subject_key' => $subjectKey,
+            'subject_ref' => $prepared['job']->subject_ref, 'member_id' => $prepared['member']['member'],
+            'cycle_key' => 'held-future:'.Str::uuid(), 'enrolled_at' => now(), 'window_ends_at' => now()->addDays(2)]);
+        $job = $this->insertJob($enrollment, ['channel' => 'whatsapp_template', 'medium' => $prepared['job']->medium,
+            'template_version_id' => $prepared['job']->template_version_id, 'template_hash' => $prepared['job']->template_hash,
+            'phone_ref' => PhoneRef::fromRaw(self::PHONE), 'not_before' => now(), 'expires_at' => now()->addDay(),
+            'budget_day' => now('America/Bogota')->format('Y-m-d'), 'reserved_units' => 1, 'reserved_micros' => 50000]);
+        DB::table('outreach_jobs')->where('id', $job)->update(['status' => 'claimed', 'claimed_at' => now(), 'status_changed_at' => now()]);
+        DB::table('outreach_jobs')->where('id', $job)->update(['status' => 'dispatching', 'status_changed_at' => now()]);
+        $result = app(MarketingMessageDispatcher::class)->dispatchWhatsappTemplate(MarketingLead::findOrFail($prepared['member']['lead']),
+            OutreachTemplateMessage::fromStored($outbound->metadata, $outbound->body), DB::table('outreach_jobs')->where('id', $job)->value('uuid'));
+        $this->assertFalse($result['sent']);
+        $this->assertSame('whatsapp_identity_changed', $result['reason']);
+        Http::assertSentCount(1);
+        $this->assertFalse(OutreachSendGate::sendsEnabledInCode());
+    }
+
     public function test_alias_opaco_observado_con_telefono_resuelve_otra_respuesta_sin_telefono(): void
     {
         $fixture = $this->inboundPrepared();
@@ -325,6 +385,8 @@ class WhatsappFirstContactProviderIdentityTest extends TestCase
         $this->assertQuarantined(fn () => app(MetaLeadService::class)->resolveAuthenticatedWhatsapp($wrongWaba, $this->parsed($wrongWaba)));
         $this->assertSame(0, DB::table(OutreachWhatsappProviderIdentities::TABLE)->count());
         $this->assertSame(0, $this->providerAudits());
+        $this->assertNull(DB::table(WhatsappDestination::TABLE)->value('revoked_at'));
+        $this->assertSame(0, DB::table('audit_logs')->where('entity', 'whatsapp_destination_identity_hold')->count());
     }
 
     public function test_conflicto_con_otro_provider_id_no_sobrescribe_ni_fabrica_otro_lead(): void
