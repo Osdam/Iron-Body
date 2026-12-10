@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class LeadFacts
 {
-    public const TABLES = ['marketing_leads', 'marketing_conversations', 'marketing_followups', 'marketing_ai_actions', 'members', WhatsappDestination::TABLE, 'outreach_consents', 'outreach_whatsapp_provider_identities'];
+    public const TABLES = ['marketing_leads', 'marketing_conversations', 'marketing_messages', 'marketing_followups', 'marketing_ai_actions', 'members', WhatsappDestination::TABLE, 'outreach_consents', 'outreach_whatsapp_provider_identities'];
 
     public const FACTS = [
         'subject.is_lead', 'subject.has_whatsapp_identity',

@@ -47,7 +47,7 @@ El alta/vínculo, destino y AuditTrail se confirman juntos. Un fallo de auditor�
 
 Se vuelve a leer C9 antes de registrar la auditoría para detectar retiradas ya visibles. Esto no promete serialización con una retirada que confirme después de esa última lectura: la retirada se conserva y las guardas completas de envío vuelven a evaluar C9. Un contacto preparado nunca equivale a un permiso de envío.
 
-El selector mantiene el criterio numérico legado para filas anteriores. Un pendiente nuevo exige la prueba histórica comercial correcta, hash y actor. Un identificador opaco solo se reconoce mediante el libro cifrado de observaciones auténticas del proveedor; no se normaliza como teléfono.
+El selector mantiene el criterio numérico legado para filas anteriores. Un pendiente nuevo exige la prueba histórica comercial correcta, hash y actor. Un identificador opaco solo se reconoce mediante el libro cifrado de observaciones auténticas del proveedor; no se normaliza como teléfono. Una aceptación Meta con identidad pendiente o no verificable suspende la elegibilidad, incluso si ya existe otro identificador conocido, hasta conciliarla. Se conserva el mensaje aceptado y su ID: reparar nunca repite el POST. Esta cuarentena de elegibilidad no bloquea la recepción de BAJAs auténticas de identidades conocidas.
 
 ## Verificación y límites
 

@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class WhatsappRecipient
 {
-    public const TABLES = ['members', 'marketing_leads', 'marketing_conversations', 'users', WhatsappDestination::TABLE, 'outreach_consents', 'outreach_whatsapp_provider_identities'];
+    public const TABLES = ['members', 'marketing_leads', 'marketing_conversations', 'marketing_messages', 'users', WhatsappDestination::TABLE, 'outreach_consents', 'outreach_whatsapp_provider_identities'];
 
     /** Los marcadores de `StudioMessageTemplates::MARKERS` que W9 resuelve (los demás: `missing`). */
     public const RESOLVABLE = ['days_to_expiry', 'first_name', 'gym_name', 'membership_end_date_text', 'plan_name'];

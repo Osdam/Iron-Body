@@ -74,6 +74,7 @@ final class WhatsappDestination
             $verifiedRow = $verified[$id] ?? null;
             $explicit = $verifiedRow !== null
                 && $verifiedRow->revoked_at === null
+                && ! self::hasUnresolvedAcknowledgement($verifiedRow)
                 && ($lead->channel ?? null) === 'whatsapp'
                 && self::providerReady($verifiedRow, $lead, $phone)
                 && PhoneKey::normalize($verifiedRow->current_member_phone) === $phone
@@ -121,6 +122,28 @@ final class WhatsappDestination
 
         return class_exists(OutreachWhatsappProviderIdentities::class)
             && app(OutreachWhatsappProviderIdentities::class)->hasObservedIdentity((int) $row->id, (int) $lead->id, (string) $row->phone_ref, $id);
+    }
+
+    /** La aceptación Meta no autoriza otro trabajo mientras su identidad esté en revisión. */
+    public static function hasUnresolvedAcknowledgement(object $row): bool
+    {
+        if (($row->preparation_mode ?? null) !== 'member_first_contact') {
+            return false;
+        }
+        $messages = DB::table('marketing_messages as m')->join('marketing_conversations as c', 'c.id', '=', 'm.conversation_id')
+            ->where('c.lead_id', (int) $row->lead_id)->where('m.direction', 'outbound')->whereNotNull('m.meta_message_id')->get(['m.metadata']);
+        foreach ($messages as $message) {
+            $metadata = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+            if (! is_array($metadata) || ($metadata['kind'] ?? null) !== 'outreach_template') {
+                continue;
+            }
+            $observation = $metadata['outreach_provider_identity'] ?? null;
+            if (is_array($observation) && in_array($observation['state'] ?? null, ['pending', 'unverifiable'], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function providerReady(object $row, object $lead, string $phone): bool

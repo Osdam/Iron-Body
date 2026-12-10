@@ -219,6 +219,40 @@ class WhatsappNewContactPreparationApiTest extends TestCase
         return [['3005550191'], ['CC 1234567890'], ['TEL 3005550191'], ['persona@example.test']];
     }
 
+    public static function unresolvedAcknowledgements(): array
+    {
+        return [['pending'], ['unverifiable']];
+    }
+
+    #[DataProvider('unresolvedAcknowledgements')]
+    public function test_un_ack_aceptado_no_conciliado_bloquea_elegibilidad_incluso_con_identidad_conocida(string $state): void
+    {
+        $p = $this->world();
+        $this->postJson(self::URL, $p['body'], $p['headers'])->assertCreated();
+        $lead = MarketingLead::query()->sole();
+        $lead->forceFill(['meta_user_id' => '573005550191'])->save();
+        $conversation = $this->conversation($lead->id);
+        $metadata = ['kind' => 'outreach_template', 'outreach_provider_identity' => ['state' => $state]];
+        $message = DB::table('marketing_messages')->insertGetId([
+            'conversation_id' => $conversation, 'direction' => 'outbound', 'sender_type' => 'ai', 'body' => 'Aceptación sintética de prueba local.',
+            'status' => 'sent', 'meta_message_id' => 'wamid.SYNTHETIC.UNRESOLVED', 'metadata' => json_encode($metadata), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $row = DB::table(WhatsappDestination::TABLE)->sole();
+        $this->assertTrue(WhatsappDestination::hasUnresolvedAcknowledgement($row), 'Unverifiable también bloquea sin source opcional.');
+        config(['outreach.whatsapp.verified_destinations_enabled' => true]);
+        $key = 'm:'.$p['member'];
+        $this->assertFalse($this->snap([$key], now()->format('Y-m-d H:i:s'), CoreProjection::selectionFor([]))->subject($key)->fact('subject.has_whatsapp_identity'));
+        // Una reparación auténtica del mapper conserva el mismo mensaje y marca bound.
+        $metadata['outreach_provider_identity']['state'] = 'bound';
+        DB::table('marketing_messages')->where('id', $message)->update(['metadata' => json_encode($metadata)]);
+        $this->assertFalse(WhatsappDestination::hasUnresolvedAcknowledgement($row));
+        $this->assertTrue($this->snap([$key], now()->format('Y-m-d H:i:s'), CoreProjection::selectionFor([]))->subject($key)->fact('subject.has_whatsapp_identity'));
+        $this->assertSame(1, DB::table('marketing_messages')->count());
+        $this->assertSame(0, DB::table('outreach_jobs')->count());
+        $this->assertFalse(OutreachSendGate::sendsEnabledInCode());
+        Http::assertNothingSent();
+    }
+
     #[DataProvider('privateReferences')]
     public function test_la_referencia_no_admite_telefono_documento_o_correo_obvios(string $reference): void
     {
