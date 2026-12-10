@@ -67,7 +67,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class OutreachConsentFacts
 {
-    public const TABLES = ['outreach_consents', 'marketing_conversations', WhatsappDestination::TABLE];
+    public const TABLES = ['outreach_consents', 'marketing_conversations', WhatsappDestination::TABLE, 'outreach_whatsapp_provider_identities'];
 
     /** No da hechos escalares de la foto: solo política. */
     public const FACTS = [];

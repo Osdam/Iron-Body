@@ -14,6 +14,7 @@ use App\Services\Meta\MetaConversationService;
 use App\Services\Meta\MetaLeadService;
 use App\Services\Meta\MetaWebhookService;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\OutreachWhatsappProviderIdentities;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -212,7 +213,7 @@ class ProcessMetaWebhookEvent implements ShouldQueue
             }
 
             // Solo mensajes con remitente identificable.
-            if ($parsed['kind'] !== 'message' || empty($parsed['meta_user_id'])) {
+            if ($parsed['kind'] !== 'message' || (empty($parsed['meta_user_id']) && empty($parsed['provider_user_id']))) {
                 ChannelLog::info('meta.event.skipped', [
                     'reason' => 'not_a_message_or_no_sender',
                     'kind' => $parsed['kind'] ?? null,
@@ -359,7 +360,12 @@ class ProcessMetaWebhookEvent implements ShouldQueue
     ): void {
         $type = (string) ($parsed['message_type'] ?? 'text');
 
-        $lead = $leads->resolveLead($parsed['channel'], $parsed['meta_user_id'], $parsed['name']);
+        $lead = $parsed['channel'] === 'whatsapp'
+            ? $leads->resolveAuthenticatedWhatsapp($event, $parsed)
+            : $leads->resolveLead($parsed['channel'], $parsed['meta_user_id'], $parsed['name']);
+        if ($lead === null) {
+            return;
+        }
 
         // Asegura el teléfono del lead (WhatsApp) para envíos futuros.
         if ($parsed['channel'] === 'whatsapp' && empty($lead->phone) && ! empty($parsed['wa_id'])) {
@@ -429,6 +435,14 @@ class ProcessMetaWebhookEvent implements ShouldQueue
             $parsed['text'],
             $this->messageMetadata($event, $parsed),
         );
+
+        // Una identidad H9 ya observada conserva sus bajas incluso durante
+        // backout de preparación. El ledger firmado acredita el origen; esto
+        // solo puede retirar, nunca conceder una autorización.
+        if ($message !== null && $parsed['channel'] === 'whatsapp') {
+            app(OutreachWhatsappProviderIdentities::class)
+                ->recordAuthenticatedOptOut($event, $parsed, $lead, $message);
+        }
 
         // Idempotencia: si el mensaje ya existía, no re-analizar.
         if ($message === null || ! $message->wasRecentlyCreated) {

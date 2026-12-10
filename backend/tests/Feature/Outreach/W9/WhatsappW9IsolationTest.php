@@ -146,7 +146,8 @@ class WhatsappW9IsolationTest extends TestCase
      * D9-9.3 («sin ruta nueva: la puerta interna firmada no la alcanza»): el
      * método de plantillas lo DEFINE el despachador y lo LLAMA solo el canal;
      * ningún controlador (tampoco los internos de `automation.internal`), ruta,
-     * orden ni trabajo lo nombra, ni el DTO de la plantilla.
+     * orden ni trabajo lo nombra. El lector de identidades observadas reconoce
+     * el DTO de una aceptación real, pero nunca llama a la puerta de envío.
      */
     public function test_solo_el_canal_llama_a_la_puerta_de_plantillas_y_ninguna_ruta_la_alcanza(): void
     {
@@ -175,7 +176,13 @@ class WhatsappW9IsolationTest extends TestCase
             'app/Services/Marketing/OutreachTemplateMessage.php',
             'app/Services/Marketing/WhatsappOutboxService.php',
             'app/Services/Outreach/Run/Channels/WhatsappTemplateChannel.php',
+            'app/Services/Outreach/Run/OutreachWhatsappProviderIdentities.php',
         ], $quien, 'la puerta de plantillas solo la define Marketing y solo la llama el canal: ni rutas, ni controladores internos, ni órdenes');
+        $identities = (string) file_get_contents(app_path('Services/Outreach/Run/OutreachWhatsappProviderIdentities.php'));
+        $this->assertSame(0, preg_match_all('/->dispatchWhatsappTemplate\s*\(/', $identities), 'el lector de identidad no inicia envíos');
+        $this->assertSame(0, preg_match_all('/->dispatchWhatsapp\s*\(/', $identities), 'el lector de identidad tampoco inicia texto libre');
+        $this->assertStringNotContainsString('MetaMessagingService', $identities, 'el lector de identidad no obtiene el transporte Meta');
+        $this->assertSame(0, preg_match_all('/->sendWhatsapp(?:Template)?\s*\(/', $identities), 'el lector no usa directamente el transporte WhatsApp');
         $canal = (string) file_get_contents(app_path('Services/Outreach/Run/Channels/WhatsappTemplateChannel.php'));
         $this->assertSame(1, preg_match_all('/->dispatchWhatsappTemplate\(/', $canal), 'una llamada, desde el canal');
         $this->assertSame(0, preg_match_all('/->dispatchWhatsapp\(/', $canal), 'nunca el texto libre');

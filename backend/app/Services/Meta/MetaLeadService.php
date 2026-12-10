@@ -4,7 +4,9 @@ namespace App\Services\Meta;
 
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
+use App\Models\MetaWebhookEvent;
 use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\OutreachWhatsappProviderIdentities;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,6 +28,9 @@ class MetaLeadService
             ->first();
 
         if ($lead === null) {
+            if ($channel === 'whatsapp') {
+                app(OutreachWhatsappProviderIdentities::class)->refuseLegacyDuplicate($metaUserId);
+            }
             $lead = MarketingLead::create([
                 'channel' => $channel,
                 'source' => 'inbound',
@@ -44,6 +49,24 @@ class MetaLeadService
         }
 
         return $lead;
+    }
+
+    /** El único origen nuevo de asociación es un mensaje del ledger firmado. */
+    public function resolveAuthenticatedWhatsapp(MetaWebhookEvent $event, array $parsed): ?MarketingLead
+    {
+        $lead = app(OutreachWhatsappProviderIdentities::class)->resolveAuthenticatedInbound($event, $parsed);
+        if ($lead !== null) {
+            $lead->forceFill(['name' => $lead->name ?: ($parsed['name'] ?? null), 'last_message_at' => now()])->save();
+
+            return $lead;
+        }
+        // Un BSUID desconocido sin teléfono/contexto no se deduce ni convierte
+        // en número. Conserva el comportamiento previo de no procesar sin from.
+        if (empty($parsed['meta_user_id'])) {
+            return null;
+        }
+
+        return $this->resolveLead($parsed['channel'], $parsed['meta_user_id'], $parsed['name']);
     }
 
     /**
@@ -72,7 +95,7 @@ class MetaLeadService
         // Dependencia estricta del primer hilo H9: el entrante auténtico y el
         // saliente explícito coordinan el MISMO bloqueo. El resto conserva su
         // ruta exacta y la bandera nace cerrada.
-        if ($channel === 'whatsapp' && WhatsappDestination::enabled() && WhatsappDestination::verified([(int) $lead->id]) !== []) {
+        if ($channel === 'whatsapp' && (WhatsappDestination::enabled() || WhatsappDestination::preparationEnabled()) && WhatsappDestination::registered([(int) $lead->id]) !== []) {
             return DB::transaction(function () use ($lead, $channel): MarketingConversation {
                 MarketingLead::query()->whereKey($lead->id)->lockForUpdate()->firstOrFail();
 

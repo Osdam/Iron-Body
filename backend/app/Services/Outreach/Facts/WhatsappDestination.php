@@ -3,6 +3,7 @@
 namespace App\Services\Outreach\Facts;
 
 use App\Services\Outreach\Run\OutreachConsentConfig;
+use App\Services\Outreach\Run\OutreachWhatsappProviderIdentities;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,10 +22,21 @@ final class WhatsappDestination
             && OutreachConsentConfig::requiresConfirmedCommercialWhatsapp();
     }
 
+    public static function preparationEnabled(): bool
+    {
+        return config('outreach.whatsapp.contact_preparation_enabled', false) === true;
+    }
+
     /** Incluye retirados/obsoletos: una designación explícita no cae silenciosamente a otro contacto. */
     public static function verified(array $leadIds, array $memberIds = []): array
     {
-        if (($leadIds === [] && $memberIds === []) || ! self::enabled() || ! Schema::hasTable(self::TABLE)) {
+        return self::enabled() ? self::registered($leadIds, $memberIds) : [];
+    }
+
+    /** Solo lectura de identidad histórica: disponible sin habilitar elegibilidad/envíos. */
+    public static function registered(array $leadIds, array $memberIds = []): array
+    {
+        if (($leadIds === [] && $memberIds === []) || ! Schema::hasTable(self::TABLE)) {
             return [];
         }
         $rows = [];
@@ -63,7 +75,7 @@ final class WhatsappDestination
             $explicit = $verifiedRow !== null
                 && $verifiedRow->revoked_at === null
                 && ($lead->channel ?? null) === 'whatsapp'
-                && PhoneKey::normalize($lead->meta_user_id ?? null) === $phone
+                && self::providerReady($verifiedRow, $lead, $phone)
                 && PhoneKey::normalize($verifiedRow->current_member_phone) === $phone
                 && in_array((int) $verifiedRow->member_id, $subject->memberIds, true)
                 && (int) ($lead->member_id ?? 0) === (int) $verifiedRow->member_id
@@ -74,5 +86,51 @@ final class WhatsappDestination
         }
 
         return $chosen;
+    }
+
+    /** Prueba histórica: una retirada posterior de C9 no borra la identidad de una BAJA real. */
+    public static function hasPreparationProof(object $row): bool
+    {
+        if (($row->preparation_mode ?? null) !== 'member_first_contact' || ! is_string($row->preparation_request_hash ?? null)
+            || preg_match('/^[a-f0-9]{64}$/D', $row->preparation_request_hash) !== 1
+            || ! is_string($row->consent_uuid ?? null) || (int) $row->verified_by_admin_id < 1 || (int) $row->verified_by_identity_id < 1) {
+            return false;
+        }
+        $key = SubjectKey::member((int) $row->member_id);
+        $subject = (new SubjectResolver)->forKeys([$key])[$key] ?? null;
+        if ($subject === null || ! $subject->resolved()) {
+            return false;
+        }
+
+        return DB::table(OutreachConsentFacts::TABLE)->where('uuid', $row->consent_uuid)->where('kind', 'granted')
+            ->where('purpose', 'commercial')->where('channel', 'whatsapp')->whereNotNull('confirmed_by_admin_id')
+            ->whereColumn('confirmed_by_admin_id', '<>', 'recorded_by_admin_id')
+            ->whereIn('subject_key', OutreachConsentFacts::keysOf($subject))->where('phone_ref', $row->phone_ref)->whereNotNull('request_uuid')
+            ->whereNull('redacted_at')->where('created_at', '<=', $row->verified_at)->exists();
+    }
+
+    public static function providerKnown(object $row, object $lead, string $phone): bool
+    {
+        $id = $lead->meta_user_id ?? null;
+        if (! is_string($id) || trim($id) === '') {
+            return false;
+        }
+        if (preg_match('/^[0-9]{11,15}$/D', $id) === 1 && PhoneKey::normalize($id) === $phone) {
+            return true;
+        }
+
+        return class_exists(OutreachWhatsappProviderIdentities::class)
+            && app(OutreachWhatsappProviderIdentities::class)->hasObservedIdentity((int) $row->id, (int) $lead->id, (string) $row->phone_ref, $id);
+    }
+
+    private static function providerReady(object $row, object $lead, string $phone): bool
+    {
+        if (self::providerKnown($row, $lead, $phone)) {
+            return true;
+        }
+
+        // Las filas anteriores conservan el criterio 992: no se habilita un
+        // pendiente legado sin prueba de la nueva preparación explícita.
+        return empty($lead->meta_user_id) && self::hasPreparationProof($row);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\Meta;
 
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Facts\WhatsappDestination;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -86,7 +87,7 @@ class MetaMessagingService
      * @param  array<int,array<string,mixed>>  $components
      * @return array{ok:bool,message_id:?string,http_status:?int,error_code:?int,error_title:?string,error_message:?string,retryable:bool,reason:?string}
      */
-    public function sendWhatsappTemplate(string $toWaId, string $templateName, string $language, array $components = []): array
+    public function sendWhatsappTemplate(string $toWaId, string $templateName, string $language, array $components = [], bool $captureRecipientIdentity = false): array
     {
         $template = ['name' => $templateName, 'language' => ['code' => $language]];
 
@@ -100,7 +101,7 @@ class MetaMessagingService
             'to' => $toWaId,
             'type' => 'template',
             'template' => $template,
-        ], 'template');
+        ], 'template', null, $captureRecipientIdentity);
     }
 
     /**
@@ -187,7 +188,7 @@ class MetaMessagingService
      * @param  array<string,mixed>  $payload
      * @return array{ok:bool,message_id:?string,http_status:?int,error_code:?int,error_title:?string,error_message:?string,retryable:bool,reason:?string}
      */
-    private function send(array $payload, string $kind, ?int $timeout = null): array
+    private function send(array $payload, string $kind, ?int $timeout = null, bool $captureRecipientIdentity = false): array
     {
         $base = [
             'ok' => false, 'message_id' => null, 'http_status' => null,
@@ -211,6 +212,8 @@ class MetaMessagingService
         }
 
         $startedAt = microtime(true);
+        $providerScope = $kind === 'template' && $captureRecipientIdentity && (WhatsappDestination::enabled() || WhatsappDestination::preparationEnabled())
+            ? ['business_phone_number_id' => $phoneNumberId, 'waba_id' => (string) $this->auth->wabaId()] : null;
 
         try {
             $response = Http::withToken((string) $this->auth->accessToken())
@@ -246,12 +249,20 @@ class MetaMessagingService
                 'has_message_id' => $messageId !== null,
             ]);
 
-            return array_merge($base, [
+            $result = array_merge($base, [
                 'ok' => true,
                 'message_id' => is_string($messageId) ? $messageId : null,
                 'http_status' => $response->status(),
                 'duration_ms' => $durationMs,
             ]);
+            if ($providerScope !== null) {
+                // Solo observaciones de Graph; nunca rellenar wa_id con `to`.
+                $contacts = $response->json('contacts');
+                $result['provider_contacts'] = is_array($contacts) && count($contacts) <= 10 ? $contacts : [];
+                $result['provider_scope'] = $providerScope;
+            }
+
+            return $result;
         }
 
         return $this->failure($response, $kind, $durationMs, $base);

@@ -4,6 +4,7 @@ namespace Tests\Feature\Outreach\Run;
 
 use App\Http\Controllers\Crm\CommercialAutomation\OutreachComplaintController;
 use App\Http\Controllers\Crm\CommercialAutomation\OutreachConsentController;
+use App\Http\Controllers\Crm\CommercialAutomation\OutreachWhatsappDestinationController;
 use App\Http\Middleware\LimitRequestBodySize;
 use App\Http\Middleware\ValidatePostSizeWithStudioCap;
 use App\Models\Admin;
@@ -125,7 +126,7 @@ class OutreachConsentsApiTest extends TestCase
         $mapa = OutreachConsentController::authorizationMap();
         $this->assertSame(array_keys($mapa), array_keys(array_intersect_key($mapa, $registradas)));
         // Q1-8 (Enmienda Q1-8): bajo el mismo prefijo vive también la ruta de registrar una queja (OutreachComplaintsApiTest).
-        $this->assertCount(OutreachConsentController::ROUTE_COUNT + OutreachComplaintController::ROUTE_COUNT, $registradas, 'ninguna ruta de más bajo el prefijo');
+        $this->assertCount(OutreachConsentController::ROUTE_COUNT + OutreachComplaintController::ROUTE_COUNT + OutreachWhatsappDestinationController::ROUTE_COUNT, $registradas, 'ninguna ruta de más bajo el prefijo');
         foreach ($mapa as $clave => $llave) {
             $this->assertSame($llave, AuthorizationMap::resolve($registradas[$clave]), $clave);
             $mw = $registradas[$clave]->gatherMiddleware();
@@ -589,13 +590,13 @@ class OutreachConsentsApiTest extends TestCase
 
         $this->getJson(self::BASE.'consents?personType=member&personId='.$ana['user'], $sesion)->assertOk()
             ->assertJsonPath('data.purposes.commercial.state', 'none')->assertJsonPath('data.events', [])
-            ->assertJsonPath('data.person', ['type' => 'member', 'id' => $ana['user'], 'recordsAs' => ['type' => 'member', 'id' => $ana['user']]]);
+            ->assertJsonPath('data.person', ['type' => 'member', 'id' => $ana['user'], 'recordsAs' => ['type' => 'member', 'id' => $ana['user']], 'canonicalMemberId' => $ana['member']]);
         $this->getJson(self::BASE.'consents?personType=member&personId='.$luis['user'], $sesion)->assertOk()
             ->assertJsonPath('data.purposes.commercial.state', 'revoked')->assertJsonCount(1, 'data.events')
-            ->assertJsonPath('data.person', ['type' => 'member', 'id' => $luis['user'], 'recordsAs' => ['type' => 'member', 'id' => $luis['user']]]);
+            ->assertJsonPath('data.person', ['type' => 'member', 'id' => $luis['user'], 'recordsAs' => ['type' => 'member', 'id' => $luis['user']], 'canonicalMemberId' => $luis['member']]);
         $this->getJson(self::BASE.'consents?personType=lead&personId='.$luis['lead'], $sesion)->assertOk()
             ->assertJsonPath('data.purposes.commercial.state', 'revoked')
-            ->assertJsonPath('data.person', ['type' => 'lead', 'id' => $luis['lead'], 'recordsAs' => ['type' => 'member', 'id' => $luis['user']]]);
+            ->assertJsonPath('data.person', ['type' => 'lead', 'id' => $luis['lead'], 'recordsAs' => ['type' => 'member', 'id' => $luis['user']], 'canonicalMemberId' => $luis['member']]);
     }
 
     /** PT-18 · PEDIR para Ana (su `users.id`) se guarda en la ficha de Ana, con el número de Ana; la de Luis no recibe nada. */

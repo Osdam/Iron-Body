@@ -13,6 +13,7 @@ use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
 use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Run\OutreachConsentConfig;
+use App\Services\Outreach\Run\OutreachWhatsappProviderIdentities;
 use App\Services\Outreach\Run\WhatsappC9Authorization;
 use App\Services\Outreach\Run\WhatsappRetrySafety;
 use Illuminate\Database\Eloquent\Collection;
@@ -163,6 +164,7 @@ class WhatsappOutboxService
         // Ya salió. Este es el punto que impide el doble envío.
         if (! empty($message->meta_message_id)) {
             $this->reconcileReceipt($message);
+            $this->reconcileProviderIdentity($message);
             ChannelLog::info('outbox.skipped', [
                 'reason' => 'already_delivered',
                 'message_id' => $message->id,
@@ -388,15 +390,20 @@ class WhatsappOutboxService
         }
 
         if ($result['ok'] && $result['message_id'] !== null) {
+            $acceptedMetadata = $this->deliveryMetadata($message, 'accepted');
+            if ((WhatsappDestination::enabled() || WhatsappDestination::preparationEnabled()) && OutreachTemplateMessage::isTemplate($message->metadata)) {
+                $acceptedMetadata[OutreachWhatsappProviderIdentities::META] = app(OutreachWhatsappProviderIdentities::class)->acknowledgementMetadata($to, $result);
+            }
             $message->forceFill([
                 'status' => self::STATUS_SENT,
                 'meta_message_id' => $result['message_id'],
                 'last_error_code' => null,
                 'last_error_message' => null,
                 'next_attempt_at' => null,
-                'metadata' => $this->deliveryMetadata($message, 'accepted'),
+                'metadata' => $acceptedMetadata,
             ])->save();
             $this->reconcileReceipt($message);
+            $this->reconcileProviderIdentity($message);
 
             ChannelLog::info('outbox.sent', [
                 'message_id' => $message->id,
@@ -412,6 +419,22 @@ class WhatsappOutboxService
         }
 
         return $this->recordFailure($message, $result, $attempt);
+    }
+
+    /** La aceptación ya existe: reparar identidad nunca reenvía el mensaje. */
+    private function reconcileProviderIdentity(MarketingMessage $message): void
+    {
+        if (! WhatsappDestination::preparationEnabled() || ! OutreachTemplateMessage::isTemplate($message->metadata)
+            || data_get($message->metadata, OutreachWhatsappProviderIdentities::META.'.state') !== 'pending') {
+            return;
+        }
+        try {
+            app(OutreachWhatsappProviderIdentities::class)->reconcileAcknowledgement($message);
+        } catch (Throwable) {
+            // La observación cifrada se conserva con el ID aceptado. Otro
+            // deliver() repara localmente; no ejecuta un segundo POST.
+            ChannelLog::warning('outbox.provider_identity_pending', ['message_id' => $message->id, 'reason' => 'identity_reconciliation_failed']);
+        }
     }
 
     /** Receipt recovery never repeats a provider POST or changes its accepted result. */
@@ -836,7 +859,8 @@ class WhatsappOutboxService
             ];
         }
 
-        return $this->messaging->sendWhatsappTemplate($to, $template->name, $template->language, $template->components());
+        return $this->messaging->sendWhatsappTemplate($to, $template->name, $template->language, $template->components(),
+            WhatsappDestination::preparationEnabled() || WhatsappDestination::enabled());
     }
 
     /**

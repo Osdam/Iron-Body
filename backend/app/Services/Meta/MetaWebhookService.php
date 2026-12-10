@@ -154,6 +154,10 @@ class MetaWebhookService
             'display_phone_number' => $waMeta['display_phone_number'] ?? null,
             'raw' => $wa,
         ];
+        if (is_string($wa['from_user_id'] ?? null)) {
+            // BSUID real, separado del teléfono y sin normalizarlo como tal.
+            $base['provider_user_id'] = $wa['from_user_id'];
+        }
 
         // Cita a un mensaje anterior / reenvío. Se conserva siempre que venga.
         if (! empty($wa['context'])) {

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Crm\CommercialAutomation\OutreachComplaintController;
 use App\Http\Controllers\Crm\CommercialAutomation\OutreachConsentController;
+use App\Http\Controllers\Crm\CommercialAutomation\OutreachWhatsappDestinationController;
 use App\Http\Middleware\LimitRequestBodySize;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,10 @@ use Illuminate\Support\Facades\Route;
 | `commercial_automation.complaints_record` y las mismas cerraduras (una
 | persona, la llave dentro y la de VER a la persona). Escribe el hecho
 | `complaint_created` (source = staff) por ComplaintCommercialEmitter.
+|
+| Preparación H9 de contacto WhatsApp: dos rutas independientes de C9. La
+| lectura exige view + alcance; el alta/vínculo exige confirm + persona y
+| person_bindings_manage, C9 real vigente y su bandera propia. No envía.
 */
 
 Route::prefix('admin/commercial-automation')
@@ -35,4 +40,5 @@ Route::prefix('admin/commercial-automation')
     ->group(function (): void {
         OutreachConsentController::routes();
         OutreachComplaintController::routes();
+        OutreachWhatsappDestinationController::routes();
     });

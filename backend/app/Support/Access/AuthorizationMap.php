@@ -939,6 +939,8 @@ final class AuthorizationMap
         // C9-3 (Enmienda C9): las autorizaciones de contacto (routes/commercial-automation.php, 5 rutas,
         // OutreachConsentController::ROUTES). Dentro, además, una persona y la llave de VER a la persona.
         'GET api/admin/commercial-automation/consents' => ['commercial_automation.consents_record', 'commercial_automation.consents_confirm'],
+        'GET api/admin/commercial-automation/whatsapp-destinations/preparation' => 'commercial_automation.view',
+        'POST api/admin/commercial-automation/whatsapp-destinations/preparation' => 'commercial_automation.consents_confirm',
         'POST api/admin/commercial-automation/consents' => 'commercial_automation.consents_record',
         'POST api/admin/commercial-automation/consents/{uuid}/confirm' => 'commercial_automation.consents_confirm',
         'POST api/admin/commercial-automation/consents/{uuid}/reject' => 'commercial_automation.consents_confirm',

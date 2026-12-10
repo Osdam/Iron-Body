@@ -166,7 +166,7 @@ final class OutreachConsents
         }
 
         return [
-            'person' => ['type' => $p['type'], 'id' => $p['id'], 'recordsAs' => $p['recordsAs']],
+            'person' => ['type' => $p['type'], 'id' => $p['id'], 'recordsAs' => $p['recordsAs'], 'canonicalMemberId' => $p['subject']->memberId],
             'whatsappIdentity' => $identidad,
             'hasPhone' => $hoy !== null,
             'purposes' => $finalidades,
