@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class LeadFacts
 {
-    public const TABLES = ['marketing_leads', 'marketing_conversations', 'marketing_followups', 'marketing_ai_actions', 'members'];
+    public const TABLES = ['marketing_leads', 'marketing_conversations', 'marketing_followups', 'marketing_ai_actions', 'members', WhatsappDestination::TABLE];
 
     public const FACTS = [
         'subject.is_lead', 'subject.has_whatsapp_identity',
@@ -96,10 +96,11 @@ final class LeadFacts
         }
 
         $hermanos = $this->optedOutPhones($b);
+        $verified = WhatsappDestination::verified($ids, $b->memberIds());
 
         $salida = [];
         foreach ($b->subjects as $clave => $s) {
-            $salida[$clave] = $this->forSubject($b, $s, $leads, $conversaciones, $seguimientos, $ultimoGesto, $hermanos);
+            $salida[$clave] = $this->forSubject($b, $s, $leads, $conversaciones, $seguimientos, $ultimoGesto, $hermanos, $verified);
         }
 
         return $salida;
@@ -146,7 +147,7 @@ final class LeadFacts
      * @param  array<string, list<int>>  $hermanos  número normalizado → prospectos con do_not_contact
      * @return array{facts: array<string, bool|int|string|null>, policy: array<string, bool>}
      */
-    private function forSubject(FactPass $b, Subject $s, array $leads, array $conversaciones, array $seguimientos, array $ultimoGesto, array $hermanos): array
+    private function forSubject(FactPass $b, Subject $s, array $leads, array $conversaciones, array $seguimientos, array $ultimoGesto, array $hermanos, array $verified): array
     {
         $hechos = array_fill_keys(self::FACTS, null);
         $politica = array_fill_keys(self::POLICY, false);
@@ -232,19 +233,17 @@ final class LeadFacts
         $ventanaAbierta = $ultimaEntrada !== null && RelativeTime::hoursSince($ultimaEntrada, $b->now) < self::WINDOW_HOURS;
         $hechos['conversation.window_open'] = $ventanaAbierta;
 
-        // El prospecto por el que se escribiría: el más reciente con conversación de WhatsApp y número.
-        $deWhatsapp = null;
+        // Mismo selector de destinatario y C9; no crea hilos ni concede permisos.
+        $whatsappLeads = [];
         foreach ($propios as $l) {
-            $tieneConversacion = false;
             foreach ($conversaciones[(int) $l->id] ?? [] as $c) {
                 if ($c->channel === 'whatsapp') {
-                    $tieneConversacion = true;
+                    $whatsappLeads[(int) $l->id] = true;
                 }
             }
-            if ($tieneConversacion && PhoneKey::normalize($l->phone) !== null) {
-                $deWhatsapp = $l;
-            }
         }
+        $destination = WhatsappDestination::lead($s, $leads, $whatsappLeads, $verified);
+        $deWhatsapp = $destination === null ? null : $leads[$destination];
         $hechos['subject.has_whatsapp_identity'] = $deWhatsapp !== null;
         if ($deWhatsapp !== null) {
             $reactivo = self::canReplyReactively($deWhatsapp);

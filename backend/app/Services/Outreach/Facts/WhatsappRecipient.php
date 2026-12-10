@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\DB;
  *
  *  - {@see leadFor()}: el prospecto por el que se escribiría, con LA MISMA
  *    regla que `LeadFacts` usa para `subject.has_whatsapp_identity`: el más
- *    reciente de la persona con conversación de WhatsApp y un número que la
- *    puerta sabe normalizar. Sin él, no hay identidad de WhatsApp (la puerta
- *    nunca crea leads ni conversaciones: §6.3, D9-9.3).
+ *    reciente con conversación de WhatsApp y un número normalizable; bajo el
+ *    perfil nuevo, su destino explícitamente verificado prevalece. El lector
+ *    nunca crea leads ni conversaciones ni concede consentimiento.
  *  - {@see markers()}: los valores de los marcadores CERRADOS de la plantilla
  *    que esta versión sabe resolver sin escribir nada ({@see RESOLVABLE}).
  *    Los demás salen en `missing` y el canal NO envía
@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class WhatsappRecipient
 {
-    public const TABLES = ['members', 'marketing_leads', 'marketing_conversations', 'users'];
+    public const TABLES = ['members', 'marketing_leads', 'marketing_conversations', 'users', WhatsappDestination::TABLE];
 
     /** Los marcadores de `StudioMessageTemplates::MARKERS` que W9 resuelve (los demás: `missing`). */
     public const RESOLVABLE = ['days_to_expiry', 'first_name', 'gym_name', 'membership_end_date_text', 'plan_name'];
@@ -67,17 +67,12 @@ final class WhatsappRecipient
         }
         $conWhatsapp = DB::table('marketing_conversations')->whereIn('lead_id', $s->leadIds)->where('channel', 'whatsapp')
             ->distinct()->pluck('lead_id')->map(static fn ($id): int => (int) $id)->all();
-        if ($conWhatsapp === []) {
-            return null;
-        }
-        $elegido = null;
-        foreach (DB::table('marketing_leads')->whereIn('id', $conWhatsapp)->orderBy('id')->get(['id', 'phone']) as $l) {
-            if (PhoneKey::normalize($l->phone) !== null) {
-                $elegido = (int) $l->id;
-            }
+        $leads = [];
+        foreach (DB::table('marketing_leads')->whereIn('id', $s->leadIds)->orderBy('id')->get(['id', 'member_id', 'channel', 'phone', 'meta_user_id']) as $l) {
+            $leads[(int) $l->id] = $l;
         }
 
-        return $elegido;
+        return WhatsappDestination::lead($s, $leads, array_fill_keys($conWhatsapp, true), WhatsappDestination::verified($s->leadIds, $s->memberIds));
     }
 
     /**

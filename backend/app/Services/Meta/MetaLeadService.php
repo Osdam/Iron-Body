@@ -4,6 +4,8 @@ namespace App\Services\Meta;
 
 use App\Models\MarketingConversation;
 use App\Models\MarketingLead;
+use App\Services\Outreach\Facts\WhatsappDestination;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Alta/actualización de leads desde mensajería entrante. Laravel es la fuente
@@ -66,6 +68,22 @@ class MetaLeadService
      * de cómo la base guarde las filas ni de cuándo se actualizó una.
      */
     public function ensureConversation(MarketingLead $lead, string $channel): MarketingConversation
+    {
+        // Dependencia estricta del primer hilo H9: el entrante auténtico y el
+        // saliente explícito coordinan el MISMO bloqueo. El resto conserva su
+        // ruta exacta y la bandera nace cerrada.
+        if ($channel === 'whatsapp' && WhatsappDestination::enabled() && WhatsappDestination::verified([(int) $lead->id]) !== []) {
+            return DB::transaction(function () use ($lead, $channel): MarketingConversation {
+                MarketingLead::query()->whereKey($lead->id)->lockForUpdate()->firstOrFail();
+
+                return $this->findOrCreateConversation($lead, $channel);
+            }, 3);
+        }
+
+        return $this->findOrCreateConversation($lead, $channel);
+    }
+
+    private function findOrCreateConversation(MarketingLead $lead, string $channel): MarketingConversation
     {
         $existente = MarketingConversation::query()
             ->where('lead_id', $lead->id)

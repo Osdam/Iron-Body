@@ -339,13 +339,14 @@ final class OutreachStore
      * @param  list<string>  $phoneRefs
      * @return list<array{at: string, phoneRef: string}>
      */
-    public function phoneContactsToday(array $phoneRefs, string $bogotaDay): array
+    public function phoneContactsToday(array $phoneRefs, string $bogotaDay, ?int $excludeJobId = null): array
     {
         if ($phoneRefs === []) {
             return [];
         }
         $salida = [];
         foreach (DB::table(OutreachTables::JOBS)->whereIn('phone_ref', $phoneRefs)->where('budget_day', $bogotaDay)->where('mode', OutreachConfig::MODE_LIVE)
+            ->when($excludeJobId !== null, fn ($q) => $q->where('id', '<>', $excludeJobId))
             ->whereIn('status', ['started', ...OutreachTables::JOB_LIVE_STATUSES])->get(['phone_ref', 'not_before']) as $f) {
             $salida[] = ['at' => RelativeTime::format(self::instant($f->not_before)), 'phoneRef' => (string) $f->phone_ref];
         }

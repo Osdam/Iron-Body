@@ -83,7 +83,7 @@ final class ContactHistoryFacts
     /**
      * @return array<string, list<array{at: string, medium: string, outcome: ?string, purpose: string, source: string, status: ?string, strategy: ?string}>|null> por clave pedida (null si no se resolvió)
      */
-    public function contacts(FactPass $b): array
+    public function contacts(FactPass $b, ?int $excludeMessageId = null): array
     {
         $desde = FactValues::sql(RelativeTime::windowStart($b->now, OutreachCatalog::MAX_WINDOW_DAYS, 'days'));
         $hasta = FactValues::sql($b->now);
@@ -100,6 +100,7 @@ final class ContactHistoryFacts
                 ->whereIn('c.lead_id', $leads)
                 ->where('m.direction', MarketingMessage::DIRECTION_OUTBOUND)
                 ->where('m.sender_type', MarketingMessage::SENDER_AI)
+                ->when($excludeMessageId !== null, fn ($q) => $q->where('m.id', '<>', $excludeMessageId))
                 ->where('m.created_at', '>=', $desde)
                 ->where('m.created_at', '<=', $hasta)
                 ->orderByDesc('m.created_at')->orderByDesc('m.id')

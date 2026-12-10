@@ -12,9 +12,12 @@ use App\Services\Marketing\Ultron\UltronDecideService;
 use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Meta\MetaAuthService;
+use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\WhatsappC9Authorization;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Despacho de mensajes salientes de marketing por WhatsApp, con guardrails y
@@ -323,8 +326,9 @@ class MarketingMessageDispatcher
      *  - la pausa del agente: el remitente es `ai` y la plantilla no es un
      *    aviso de pago, así que la pausa la retiene (`agent_paused`), aquí y
      *    en cada reintento del outbox;
-     *  - una conversación de WhatsApp YA existente del lead
-     *    (`no_whatsapp_conversation`): esta ruta nunca crea conversaciones;
+     *  - por defecto, una conversación de WhatsApp YA existente del lead.
+     *    El perfil H9 de destinos verificados, apagado por defecto, permite
+     *    iniciar el primer hilo bajo C9, trabajo real, puerta y guardas completas;
      *  - Meta apagado o sin credenciales: simulacro (`dry_run`), como hoy.
      *
      * El mensaje se crea como hoy (`recordOutbound()`: remitente `ai`, la
@@ -349,87 +353,117 @@ class MarketingMessageDispatcher
             'conversation_id' => null, 'will_retry' => false, 'replayed' => false,
             'status' => null, 'provider_error_code' => null,
         ];
-
-        // La forma del uuid la comprueba la plantilla (metadata()); aquí se usa en minúsculas.
         $metadata = $template->metadata($outreachJobUuid);
-        $trabajo = $metadata['outreach_job_uuid'];
-
-        if (! $lead->canReplyReactively()) {
-            return array_merge($base, ['reason' => 'do_not_contact']);
-        }
-        if (! $lead->canContactProactively()) {
-            return array_merge($base, ['reason' => 'no_proactive_consent']);
-        }
-
+        $jobUuid = $metadata['outreach_job_uuid'];
         $to = $this->normalizePhone($lead->phone);
-        if ($to === null) {
-            return array_merge($base, ['reason' => 'lead_without_phone']);
-        }
-        if ($this->phoneOptedOut($to, (int) $lead->id)) {
-            return array_merge($base, ['reason' => 'do_not_contact_sibling']);
-        }
-        if ($this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $metadata)) {
-            return array_merge($base, ['reason' => MarketingAgentSwitch::REASON]);
+        if (($refusal = $this->templateRefusal($lead, $template, $jobUuid, $to)) !== null) {
+            return array_merge($base, ['reason' => $refusal]);
         }
 
-        $conversation = $this->templateConversation($lead);
-        if ($conversation === null) {
-            return array_merge($base, ['reason' => 'no_whatsapp_conversation']);
-        }
-        $metadata = array_merge($metadata, ['recipient' => $to]);
-
-        return Cache::lock('marketing:outreach-template:'.$trabajo, 30)->block(10, function () use ($base, $template, $trabajo, $conversation, $metadata, $to): array {
-            $previo = MarketingMessage::query()
-                ->where('correlation_id', $trabajo)
-                ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)
-                ->orderBy('id')
-                ->first();
-            if ($previo !== null) {
-                return array_merge($base, [
-                    'replayed' => true,
-                    'sent' => ! empty($previo->meta_message_id),
-                    'dry_run' => $previo->status === WhatsappOutboxService::STATUS_DRY_RUN,
-                    'safe_to_send' => true,
-                    'message_id' => $previo->id,
-                    'provider_message_id' => $previo->meta_message_id,
-                    'conversation_id' => $previo->conversation_id,
-                    'reason' => 'already_dispatched',
-                    'status' => $previo->status,
-                    'provider_error_code' => $previo->last_error_code,
-                ]);
-            }
-
-            return $this->withCorrelation($trabajo, function () use ($base, $template, $conversation, $metadata, $to): array {
-                if (! $this->auth->isConfigured()) {
-                    $message = $this->recordOutbound($conversation, $template->body, WhatsappOutboxService::STATUS_DRY_RUN, null, $metadata);
-
+        return Cache::lock('marketing:outreach-template:'.$jobUuid, 30)->block(10, function () use ($base, $template, $jobUuid, $lead, $metadata, $to): array {
+            // Además del cerrojo por trabajo, el lead serializa trabajos
+            // distintos que abren su primer hilo; el mensaje se comprueba
+            // DESPUÉS del bloqueo, también entre procesos sin caché compartida.
+            $prepared = DB::transaction(function () use ($base, $template, $jobUuid, $lead, $metadata, $to): MarketingMessage|array {
+                $fresh = MarketingLead::query()->whereKey($lead->id)->lockForUpdate()->first();
+                if ($fresh === null || $this->normalizePhone($fresh->phone) !== $to) {
+                    return array_merge($base, ['reason' => 'whatsapp_identity_changed']);
+                }
+                if (($refusal = $this->templateRefusal($fresh, $template, $jobUuid, $to)) !== null) {
+                    return array_merge($base, ['reason' => $refusal]);
+                }
+                $previous = MarketingMessage::query()->where('correlation_id', $jobUuid)
+                    ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)->orderBy('id')->first();
+                if ($previous !== null) {
                     return array_merge($base, [
-                        'dry_run' => true,
-                        'safe_to_send' => true,
-                        'message_id' => $message->id,
-                        'conversation_id' => $conversation->id,
-                        'reason' => 'meta_disabled_or_unconfigured',
-                        'status' => $message->status,
+                        'replayed' => true, 'sent' => ! empty($previous->meta_message_id),
+                        'dry_run' => $previous->status === WhatsappOutboxService::STATUS_DRY_RUN,
+                        'safe_to_send' => true, 'message_id' => $previous->id,
+                        'provider_message_id' => $previous->meta_message_id,
+                        'conversation_id' => $previous->conversation_id, 'reason' => 'already_dispatched',
+                        'status' => $previous->status, 'provider_error_code' => $previous->last_error_code,
                     ]);
                 }
 
-                // Como hoy: el mensaje existe ANTES de salir a la red.
-                $message = $this->recordOutbound($conversation, $template->body, WhatsappOutboxService::STATUS_QUEUED, null, $metadata);
-                $delivery = $this->outbox->deliver($message, $to);
+                $conversation = $this->templateConversation($fresh);
+                $newThread = false;
+                if ($conversation === null) {
+                    // Solo una identidad explícita H9 con C9 vigente, job
+                    // real y puerta abierta puede iniciar un hilo genuino.
+                    // Sin Meta configurado NO se inventa un hilo de simulacro.
+                    if (! WhatsappDestination::enabled() || ! app(WhatsappC9Authorization::class)->commercialJob($jobUuid)) {
+                        return array_merge($base, ['reason' => 'no_whatsapp_conversation']);
+                    }
+                    if (! $this->auth->isConfigured()) {
+                        return array_merge($base, ['reason' => 'meta_disabled_or_unconfigured']);
+                    }
+                    $conversation = MarketingConversation::create([
+                        'lead_id' => $fresh->id, 'channel' => 'whatsapp', 'status' => 'open',
+                        'ai_enabled' => false, 'human_takeover' => false, 'last_inbound_at' => null,
+                    ]);
+                    $newThread = true;
+                }
+                $messageMetadata = array_merge($metadata, ['recipient' => $to], $newThread ? ['outreach_initiated_thread' => true] : []);
+                $status = $this->auth->isConfigured() ? WhatsappOutboxService::STATUS_QUEUED : WhatsappOutboxService::STATUS_DRY_RUN;
 
-                return array_merge($base, [
-                    'sent' => $delivery['sent'],
-                    'safe_to_send' => true,
-                    'message_id' => $message->id,
-                    'provider_message_id' => $delivery['provider_message_id'],
-                    'conversation_id' => $conversation->id,
-                    'reason' => $delivery['reason'],
-                    'will_retry' => $delivery['retryable'],
-                    'status' => $message->status,
-                    'provider_error_code' => $message->last_error_code,
-                ]);
-            });
+                return $this->withCorrelation($jobUuid, fn (): MarketingMessage => $this->recordOutbound($conversation, $template->body, $status, null, $messageMetadata));
+            }, 3);
+
+            if (is_array($prepared)) {
+                return $prepared;
+            }
+            $message = $prepared;
+            $common = [
+                'safe_to_send' => true, 'message_id' => $message->id,
+                'conversation_id' => $message->conversation_id, 'status' => $message->status,
+            ];
+            if ($message->status === WhatsappOutboxService::STATUS_DRY_RUN) {
+                return array_merge($base, $common, ['dry_run' => true, 'reason' => 'meta_disabled_or_unconfigured']);
+            }
+
+            // Red DESPUÉS del commit: el hilo y el saliente son atómicos.
+            // El outbox conserva sus guardas, su ID Meta y sus reintentos.
+            $delivery = $this->withCorrelation($jobUuid, fn (): array => $this->outbox->deliver($message, $to));
+
+            return array_merge($base, $common, [
+                'sent' => $delivery['sent'], 'provider_message_id' => $delivery['provider_message_id'],
+                'reason' => $delivery['reason'], 'will_retry' => $delivery['retryable'],
+                'status' => $message->status, 'provider_error_code' => $message->last_error_code,
+            ]);
         });
+    }
+
+    /** Guardas compartidas antes y después del bloqueo; nunca eleva el granted legado. */
+    private function templateRefusal(MarketingLead $lead, OutreachTemplateMessage $template, string $jobUuid, ?string $to): ?string
+    {
+        if (! $lead->canReplyReactively()) {
+            return 'do_not_contact';
+        }
+        $profile = WhatsappDestination::enabled();
+        if (! $profile && ! $lead->canContactProactively()) {
+            return 'no_proactive_consent';
+        }
+        if ($to === null) {
+            return 'lead_without_phone';
+        }
+        if ($this->phoneOptedOut($to, (int) $lead->id)) {
+            return 'do_not_contact_sibling';
+        }
+        if ($this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $template->metadata($jobUuid))) {
+            return MarketingAgentSwitch::REASON;
+        }
+        if ($profile) {
+            $c9 = app(WhatsappC9Authorization::class);
+            $hash = $template->metadata($jobUuid)['template']['hash'];
+            if (($reason = $c9->refusal($jobUuid, $lead, $to, $hash, now()->toDateTimeImmutable())) !== null) {
+                return $reason;
+            }
+            if (! $c9->commercialJob($jobUuid) && ! $lead->canContactProactively()) {
+                return 'no_proactive_consent';
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -519,7 +553,8 @@ class MarketingMessageDispatcher
         // Bookkeeping del Inbox (aditivo, no cambia el comportamiento de envío):
         // avanza last_message_at/last_outbound_at y marca la primera respuesta.
         $changes = ['last_message_at' => now(), 'last_outbound_at' => now()];
-        if ($conversation->getAttribute('first_response_at') === null) {
+        $outreachFirstContact = WhatsappDestination::enabled() && OutreachTemplateMessage::isTemplate($metadata) && $conversation->last_inbound_at === null;
+        if ($conversation->getAttribute('first_response_at') === null && ! $outreachFirstContact) {
             $changes['first_response_at'] = now();
         }
         $conversation->forceFill($changes)->save();

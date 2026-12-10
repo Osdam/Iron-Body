@@ -3,15 +3,21 @@
 namespace App\Services\Outreach\Run;
 
 use App\Services\Outreach\Core\ConditionEvaluator;
+use App\Services\Outreach\Core\ContactBudget;
 use App\Services\Outreach\Core\ContactCalendar;
 use App\Services\Outreach\Core\EnrollmentGate;
 use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\BatchSnapshotBuilder;
+use App\Services\Outreach\Facts\ContactHistoryFacts;
 use App\Services\Outreach\Facts\CoreProjection;
+use App\Services\Outreach\Facts\FactPass;
 use App\Services\Outreach\Facts\PhoneRef;
+use App\Services\Outreach\Facts\SubjectResolver;
+use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Facts\WhatsappRecipient;
 use App\Services\Outreach\Facts\WhatsappSignals;
+use Closure;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -19,10 +25,18 @@ use Throwable;
 /** Revalidación de solo lectura de reintentos H9 comerciales con prueba C9 obligatoria. */
 final class WhatsappRetrySafety
 {
+    private readonly Closure $sendsEnabled;
+
+    /** Doble privado de pruebas; sin setter ni bandera que abra la constante. */
+    public function __construct(?Closure $sendsEnabled = null)
+    {
+        $this->sendsEnabled = $sendsEnabled ?? OutreachSendGate::sendsEnabledInCode(...);
+    }
+
     /**
      * Nunca reserva otro contacto ni vuelve a contar el propio en N1. La
      * entrega sigue siendo la misma, con su reserva e idempotencia originales.
-     * No tiene costuras que permitan abrir la puerta de envío en producción.
+     * Por defecto consulta la constante; ninguna configuración puede abrirla.
      */
     public function refusal(string $jobUuid, int $messageId, #[\SensitiveParameter] string $to, DateTimeImmutable $now): ?string
     {
@@ -34,7 +48,17 @@ final class WhatsappRetrySafety
         }
     }
 
-    private function check(string $jobUuid, int $messageId, #[\SensitiveParameter] string $to, DateTimeImmutable $now): ?string
+    /** Reutiliza TODAS las guardas vigentes antes del primer saliente H9. */
+    public function beforeFirst(string $jobUuid, #[\SensitiveParameter] string $to, DateTimeImmutable $now): ?string
+    {
+        try {
+            return $this->check($jobUuid, 0, $to, $now, true);
+        } catch (Throwable) {
+            return 'outreach_dispatch_unverifiable';
+        }
+    }
+
+    private function check(string $jobUuid, int $messageId, #[\SensitiveParameter] string $to, DateTimeImmutable $now, bool $first = false): ?string
     {
         $j = DB::table(OutreachTables::JOBS)->where('uuid', $jobUuid)->first();
         $e = $j === null ? null : DB::table(OutreachTables::ENROLLMENTS)->where('id', $j->enrollment_id)->first();
@@ -46,7 +70,7 @@ final class WhatsappRetrySafety
         if ($e->purpose !== 'commercial') {
             return null;
         }
-        if (! OutreachSendGate::sendsEnabledInCode()) {
+        if (($this->sendsEnabled)() !== true) {
             return 'sends_disabled_in_code';
         }
         if (! OutreachConfig::enabled() || ! OutreachConfig::isLive() || $j->mode !== 'live') {
@@ -55,7 +79,7 @@ final class WhatsappRetrySafety
         if (! OutreachConfig::whatsappEnabled()) {
             return 'channel_disabled';
         }
-        if ($j->channel !== 'whatsapp_template' || $j->status !== 'started' || (int) $j->marketing_message_id !== $messageId) {
+        if ($j->channel !== 'whatsapp_template' || ($first ? $j->status !== 'dispatching' : ($j->status !== 'started' || (int) $j->marketing_message_id !== $messageId))) {
             return 'outreach_retry_unverifiable';
         }
         if (! in_array($e->status, ['active', 'waiting'], true) || $e->ended_at !== null) {
@@ -129,6 +153,9 @@ final class WhatsappRetrySafety
         if ($policy['consent']['whatsapp'] !== 'granted') {
             return 'no_consent_for_purpose_channel';
         }
+        if (($first || WhatsappDestination::enabled()) && $policy['subject']['isMinor'] !== false) {
+            return 'adult_identity_required';
+        }
         if ($policy['subject']['isMinor'] === true || $policy['optOut']['commercial'] !== false || $policy['optOut']['doNotContact'] !== false || $policy['optOut']['siblingDoNotContact'] !== false) {
             return 'do_not_contact';
         }
@@ -164,6 +191,38 @@ final class WhatsappRetrySafety
         $leadIds = app(WhatsappRecipient::class)->leadIdsOf((string) $e->subject_key);
         if (app(WhatsappSignals::class)->everPossiblyOptedOut($leadIds)) {
             return 'opt_out_word';
+        }
+        if ($first) {
+            $person = (new SubjectResolver)->forKeys([(string) $e->subject_key])[(string) $e->subject_key];
+            $own = DB::table('marketing_messages')->where('correlation_id', $j->uuid)->where('direction', 'outbound')->get(['id']);
+            if ($own->count() > 1) {
+                return 'outreach_dispatch_unverifiable';
+            }
+            // En el primer outbox el saliente ya existe; se excluye SOLO su
+            // ID exacto. Los demás contactos, incluidos los del mismo instante,
+            // siguen contando. La reserva propia tampoco consume dos veces.
+            $history = (new ContactHistoryFacts)->contacts(new FactPass($now, [(string) $e->subject_key => $person]), $own->first()?->id)[(string) $e->subject_key];
+            if ($history === null) {
+                return 'outreach_dispatch_unverifiable';
+            }
+            $history = array_map(static fn (array $c): array => array_intersect_key($c, array_flip(['at', 'medium', 'purpose', 'source'])), $history);
+            $history = [...$history, ...app(OutreachStore::class)->recentStartedWithoutStaffOutcome((string) $e->subject_key, $now)];
+            $refs = CoreProjection::phoneKeys($s) ?? [];
+            $budget = ContactBudget::check($history, $now, 'commercial', 'whatsapp', OutreachConfig::effectiveLimits(), [
+                'refs' => $refs, 'contacts' => app(OutreachStore::class)->phoneContactsToday($refs, RelativeTime::bogotaDate($now), (int) $j->id),
+            ]);
+            if (! $budget->allowed()) {
+                return $budget->reasons[0];
+            }
+        }
+        if (WhatsappDestination::enabled()) {
+            $signals = app(WhatsappSignals::class);
+            $previous = DB::table(OutreachTables::JOBS)->where('enrollment_id', $e->id)->where('channel', 'whatsapp_template')
+                ->whereIn('status', ['started', 'ambiguous'])->orderBy('id')->first(['uuid', 'marketing_message_id']);
+            $outbound = $previous === null ? null : $signals->outboundOf($previous->marketing_message_id !== null ? (int) $previous->marketing_message_id : null, $previous->uuid);
+            if ($outbound !== null && $signals->inboundBetween($leadIds, $outbound['createdAt'], null, 1) !== []) {
+                return 'reply_pending';
+            }
         }
 
         return null;

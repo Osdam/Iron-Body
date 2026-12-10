@@ -96,6 +96,8 @@ return [
     // WhatsApp por plantillas (W9): la puerta no existe el 15-11; con la constante cerrada, nunca sale.
     'whatsapp' => [
         'enabled' => filter_var(env('COMMERCIAL_AUTOMATION_WHATSAPP_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        // Solo H9: destinatarios outbound explícitamente verificados. Sin C9 estricta nunca se usa.
+        'verified_destinations_enabled' => filter_var(env('OUTREACH_WHATSAPP_VERIFIED_DESTINATIONS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'daily_cap' => $entero('COMMERCIAL_AUTOMATION_WHATSAPP_DAILY_CAP', 0, 0, 100000),
         'daily_budget_usd' => $dolares('COMMERCIAL_AUTOMATION_WHATSAPP_DAILY_BUDGET_USD'),
         // Precio por mensaje entregado según la categoría de Meta [por confirmar las tarifas de Colombia, W9]. 0 = sin precio = `budget_zero`.

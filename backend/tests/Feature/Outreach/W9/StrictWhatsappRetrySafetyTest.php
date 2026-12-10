@@ -17,7 +17,7 @@ use Tests\Feature\Outreach\Schema\OutreachConsentFixtures;
 use Tests\Feature\Outreach\W9\Support\W9World;
 use Tests\TestCase;
 
-/** La vía permitida solo se ensaya con la constante abierta en una copia del banco. */
+/** La vía permitida usa DI privada y Graph falso; la constante original permanece cerrada. */
 class StrictWhatsappRetrySafetyTest extends TestCase
 {
     use OutreachConsentFixtures;
@@ -42,8 +42,8 @@ class StrictWhatsappRetrySafetyTest extends TestCase
 
     private function waiting(bool $requireOpen = true): array
     {
-        if ($requireOpen && ! OutreachSendGate::sendsEnabledInCode()) {
-            $this->markTestSkipped('Solo banco aislado sends-open: nunca se abre la constante del árbol compartido.');
+        if ($requireOpen) {
+            $this->app->instance(WhatsappRetrySafety::class, new WhatsappRetrySafety(static fn (): bool => true));
         }
         $p = $this->plannedWhatsappJob(self::utcAt(self::NOW));
         $ref = PhoneRef::fromRaw('3001234567');

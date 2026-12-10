@@ -124,7 +124,7 @@ final class FactPass
         $ids = $this->leadIds();
         if ($ids !== []) {
             $filas = DB::table('marketing_leads')->whereIn('id', $ids)->orderBy('id')
-                ->get(['id', 'member_id', 'channel', 'phone', 'temperature', 'consent_status', 'do_not_contact']);
+                ->get(['id', 'member_id', 'channel', 'phone', 'meta_user_id', 'temperature', 'consent_status', 'do_not_contact']);
             foreach ($filas as $f) {
                 $this->leadRows[(int) $f->id] = $f;
             }
@@ -237,6 +237,14 @@ final class FactPass
     public function primaryPhoneOf(Subject $s): ?string
     {
         $leads = $this->leadRows();
+        if (WhatsappDestination::enabled()) {
+            $verified = WhatsappDestination::verified($s->leadIds, $s->memberIds);
+            if ($verified !== []) {
+                $id = WhatsappDestination::lead($s, $leads, [], $verified);
+
+                return $id === null ? null : PhoneKey::normalize($leads[$id]->phone);
+            }
+        }
         foreach (array_reverse($s->leadIds) as $id) {
             $n = isset($leads[$id]) ? PhoneKey::normalize($leads[$id]->phone) : null;
             if ($n !== null) {

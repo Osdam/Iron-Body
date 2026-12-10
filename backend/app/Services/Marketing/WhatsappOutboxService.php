@@ -11,7 +11,9 @@ use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Meta\MetaMediaService;
 use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Run\OutreachConsentConfig;
+use App\Services\Outreach\Run\WhatsappC9Authorization;
 use App\Services\Outreach\Run\WhatsappRetrySafety;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -849,10 +851,25 @@ class WhatsappOutboxService
      */
     private function outreachTemplateRefusal(MarketingMessage $message, string $to): ?string
     {
-        if (! OutreachTemplateMessage::isTemplate($message->metadata) || (int) $message->send_attempts < 1) {
+        $profile = WhatsappDestination::enabled();
+        if (! OutreachTemplateMessage::isTemplate($message->metadata) || ((int) $message->send_attempts < 1 && ! $profile)) {
             return null;
         }
-        if (OutreachConsentConfig::requiresConfirmedCommercialWhatsapp()) {
+        $lead = $message->conversation?->lead;
+        $confirmedCommercial = false;
+        if ($profile) {
+            $uuid = data_get($message->metadata, 'outreach_job_uuid');
+            $hash = data_get($message->metadata, 'template.hash');
+            if ($lead === null || ! is_string($uuid) || ! is_string($hash)) {
+                return 'outreach_dispatch_unverifiable';
+            }
+            $authority = app(WhatsappC9Authorization::class);
+            if (($reason = $authority->refusal($uuid, $lead, $to, $hash, now()->toDateTimeImmutable())) !== null) {
+                return $reason;
+            }
+            $confirmedCommercial = $authority->commercialJob($uuid);
+        }
+        if ((int) $message->send_attempts >= 1 && OutreachConsentConfig::requiresConfirmedCommercialWhatsapp()) {
             $uuid = data_get($message->metadata, 'outreach_job_uuid');
             $reason = is_string($uuid) ? app(WhatsappRetrySafety::class)->refusal($uuid, (int) $message->id, $to, now()->toDateTimeImmutable()) : 'outreach_retry_unverifiable';
             if ($reason !== null) {
@@ -860,14 +877,13 @@ class WhatsappOutboxService
             }
         }
 
-        $lead = $message->conversation?->lead;
         if ($lead === null) {
             return 'no_proactive_consent';
         }
         if (! $lead->canReplyReactively()) {
             return 'do_not_contact';
         }
-        if (! $lead->canContactProactively()) {
+        if (! $confirmedCommercial && ! $lead->canContactProactively()) {
             return 'no_proactive_consent';
         }
 

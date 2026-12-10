@@ -67,7 +67,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class OutreachConsentFacts
 {
-    public const TABLES = ['outreach_consents', 'marketing_conversations'];
+    public const TABLES = ['outreach_consents', 'marketing_conversations', WhatsappDestination::TABLE];
 
     /** No da hechos escalares de la foto: solo política. */
     public const FACTS = [];
@@ -268,19 +268,11 @@ final class OutreachConsentFacts
      * @param  array<int, object>  $leadRows  filas de `marketing_leads` (`FactPass::leadRows()`)
      * @param  array<int, true>  $whatsappLeads  prospectos con alguna conversación de WhatsApp
      */
-    public static function whatsappDestination(Subject $s, array $leadRows, array $whatsappLeads): ?string
+    public static function whatsappDestination(Subject $s, array $leadRows, array $whatsappLeads, ?array $verified = null): ?string
     {
-        $ids = array_map('intval', $s->leadIds);
-        sort($ids);
-        $elegido = null;
-        foreach ($ids as $id) {
-            $n = isset($leadRows[$id], $whatsappLeads[$id]) ? PhoneKey::normalize($leadRows[$id]->phone) : null;
-            if ($n !== null) {
-                $elegido = $n;
-            }
-        }
+        $id = WhatsappDestination::lead($s, $leadRows, $whatsappLeads, $verified ?? WhatsappDestination::verified($s->leadIds, $s->memberIds));
 
-        return $elegido;
+        return $id === null ? null : PhoneKey::normalize($leadRows[$id]->phone);
     }
 
     /**
@@ -340,10 +332,11 @@ final class OutreachConsentFacts
         }
         $filas = $b->leadRows();
         $conWhatsapp = self::whatsappLeads(array_keys($leads));
+        $verified = WhatsappDestination::verified(array_keys($leads), $b->memberIds());
         $clave = SubjectRef::appKey();
         $salida = [];
         foreach ($personas as $persona => $s) {
-            $numero = self::whatsappDestination($s, $filas, $conWhatsapp);
+            $numero = self::whatsappDestination($s, $filas, $conWhatsapp, $verified);
             $salida[$persona] = $numero === null ? null : PhoneRef::withKey($numero, $clave);
         }
 
