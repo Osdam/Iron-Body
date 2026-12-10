@@ -48,6 +48,29 @@ return [
         return array_values(array_unique($valid));
     })(),
 
+    // Preparación individual de C9 y registro canario. No confirma consentimientos
+    // ni autoriza canarios; no abre canales ni concede permisos al rol entero.
+    'outreach_preparer_admin_uuids' => (static function (): array {
+        $raw = env('OUTREACH_PREPARER_ADMIN_UUIDS', '');
+        if (! is_string($raw) || strlen($raw) > 739 || trim($raw) === '') {
+            return [];
+        }
+        $uuids = explode(',', $raw);
+        if (count($uuids) > 20) {
+            return [];
+        }
+        $valid = [];
+        foreach ($uuids as $uuid) {
+            $uuid = trim($uuid);
+            if (preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $uuid) !== 1) {
+                return [];
+            }
+            $valid[] = strtolower($uuid);
+        }
+
+        return array_values(array_unique($valid));
+    })(),
+
     // Interruptor general del copiloto del CRM.
     'enabled' => filter_var(env('IRON_CRM_AI_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
 

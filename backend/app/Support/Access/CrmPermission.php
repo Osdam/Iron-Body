@@ -526,17 +526,28 @@ final class CrmPermission
         // tampoco sortea una revocación explícita del rol.
         if (in_array(self::STRATEGY_VIEW_PERMISSION, $permissions, true)
             && ! in_array(self::STRATEGY_EDIT_PERMISSION, $permissions, true)
-            && self::isStrategyEditor($admin)
+            && self::isIndividuallyListed($admin, 'iron_crm.strategy_editor_admin_uuids')
             && ! $policy->explicitlyDenies($admin->role, self::STRATEGY_EDIT_PERMISSION)) {
             $permissions[] = self::STRATEGY_EDIT_PERMISSION;
+        }
+
+        // Preparación de contactos/canarios, separada de confirmar o autorizar.
+        // La lista vacía conserva exactamente las facultades anteriores.
+        if (in_array(self::STRATEGY_VIEW_PERMISSION, $permissions, true)
+            && self::isIndividuallyListed($admin, 'iron_crm.outreach_preparer_admin_uuids')) {
+            foreach (['commercial_automation.consents_record', 'ultron.canary_manage'] as $permission) {
+                if (! in_array($permission, $permissions, true) && ! $policy->explicitlyDenies($admin->role, $permission)) {
+                    $permissions[] = $permission;
+                }
+            }
         }
 
         return $permissions;
     }
 
-    private static function isStrategyEditor(Admin $admin): bool
+    private static function isIndividuallyListed(Admin $admin, string $configKey): bool
     {
-        $uuids = config('iron_crm.strategy_editor_admin_uuids', []);
+        $uuids = config($configKey, []);
         if (! is_array($uuids) || ! array_is_list($uuids) || count($uuids) > 20) {
             return false;
         }
