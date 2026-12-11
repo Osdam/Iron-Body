@@ -18,6 +18,7 @@ use App\Services\Outreach\Facts\Candidate;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\SubjectFacts;
 use App\Services\Outreach\Facts\SubjectKey;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -340,6 +341,7 @@ final class OutreachPlanner
      */
     public function planDue(DateTimeInterface $now, int $limit = 500): array
     {
+        app(CanaryAuthorization::class)->enforceCohortSafety();
         $ahora = self::utc($now);
         if (! OutreachConfig::active()) {
             return ['skipped' => true, 'reason' => OutreachConfig::enabled() ? 'mode_off' : 'master_flag_off'];

@@ -12,6 +12,7 @@ use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Support\Access\CrmPermission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -100,8 +101,14 @@ class OperationsState
             self::MODE_GENERAL => $actor->require('ultron.mode_general'),
             default => throw OperationsException::validation(['mode' => ['El modo no es válido.']]),
         };
+        $authorization = app(CanaryAuthorization::class);
+        if ($mode === self::MODE_OFF) {
+            $authorization->requestEmergency('marketing_agent_paused', $actor->adminId());
+        }
         if ($this->replayed($actor, 'mode.changed', $clientRequestId)) {
-            return ['changed' => false];
+            return $mode === self::MODE_OFF
+                ? $authorization->withEmergencyFence(static fn (): array => ['changed' => false])
+                : ['changed' => false];
         }
 
         if ($mode === self::MODE_GENERAL) {
@@ -117,7 +124,7 @@ class OperationsState
             }
         }
 
-        return DB::transaction(function () use ($actor, $mode, $reason, $clientRequestId): array {
+        $change = fn (): array => DB::transaction(function () use ($actor, $mode, $reason, $clientRequestId): array {
             $fila = $this->lockedRow();
             $antes = self::modeLabel($fila);
 
@@ -155,6 +162,8 @@ class OperationsState
 
             return ['changed' => true];
         });
+
+        return $mode === self::MODE_OFF ? $authorization->withEmergencyFence($change) : $change();
     }
 
     // ── Ajustes ─────────────────────────────────────────────────────────────
@@ -288,26 +297,31 @@ class OperationsState
     {
         $actor->require('ultron.brake_engage');
         $clientRequestId = strtolower($clientRequestId);
-        if ($this->replayed($actor, 'brake.engaged', $clientRequestId)) {
-            return ['changed' => false];
-        }
+        $authorization = app(CanaryAuthorization::class);
+        $authorization->requestEmergency('ultron_abort_latch', $actor->adminId());
 
-        return DB::transaction(function () use ($actor, $reason, $clientRequestId): array {
-            $fila = $this->lockedRow();
-            if ($this->latch->engaged()) {
+        return $authorization->withEmergencyFence(function () use ($actor, $reason, $clientRequestId): array {
+            if ($this->replayed($actor, 'brake.engaged', $clientRequestId)) {
                 return ['changed' => false];
             }
-            $parada = $this->latch->engage(UltronAbort::REASON_MANUAL, $actor->name, [
-                'note' => mb_substr($reason, 0, 500),
-                'admin_id' => $actor->adminId(),
-                'source' => 'operations',
-            ]);
-            $this->bump($fila);
-            $this->event('brake.engaged', $actor, $reason, ['abort_id' => (int) $parada->id, 'client_request_id' => $clientRequestId]);
-            $actor->audit('Echó el freno de ULTRON', 'ultron_operations', MarketingAgentSwitch::ROW_ID, 'brake.engaged',
-                [['field' => 'freno', 'from' => 'suelto', 'to' => 'echado']], ['reason' => mb_substr($reason, 0, 500), 'abort_id' => (int) $parada->id]);
 
-            return ['changed' => true];
+            return DB::transaction(function () use ($actor, $reason, $clientRequestId): array {
+                $fila = $this->lockedRow();
+                if ($this->latch->engaged()) {
+                    return ['changed' => false];
+                }
+                $parada = $this->latch->engage(UltronAbort::REASON_MANUAL, $actor->name, [
+                    'note' => mb_substr($reason, 0, 500),
+                    'admin_id' => $actor->adminId(),
+                    'source' => 'operations',
+                ]);
+                $this->bump($fila);
+                $this->event('brake.engaged', $actor, $reason, ['abort_id' => (int) $parada->id, 'client_request_id' => $clientRequestId]);
+                $actor->audit('Echó el freno de ULTRON', 'ultron_operations', MarketingAgentSwitch::ROW_ID, 'brake.engaged',
+                    [['field' => 'freno', 'from' => 'suelto', 'to' => 'echado']], ['reason' => mb_substr($reason, 0, 500), 'abort_id' => (int) $parada->id]);
+
+                return ['changed' => true];
+            });
         });
     }
 

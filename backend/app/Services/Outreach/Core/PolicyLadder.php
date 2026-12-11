@@ -115,7 +115,10 @@ final class PolicyLadder
     /** Observación explícita de la pausa, solo WhatsApp automático en sombra con Gate cerrado. */
     public const SHADOW_MARKETING_PAUSE_OBSERVATION = 'shadowMarketingPauseObservationV1';
 
-    public const OPTIONAL = ['phone', self::SHADOW_MARKETING_PAUSE_OBSERVATION];
+    /** Prueba derivada del servidor; la autoridad persistente se revalida antes de cada HTTP. */
+    public const LIVE_CANARY_AUTHORIZATION = 'liveCanaryAuthorizationV1';
+
+    public const OPTIONAL = ['phone', self::SHADOW_MARKETING_PAUSE_OBSERVATION, self::LIVE_CANARY_AUTHORIZATION];
 
     public const SPEC = [
         'now' => 'instant',
@@ -180,6 +183,11 @@ final class PolicyLadder
             throw new InvalidArgumentException($observation.' tiene que ser booleano.');
         }
         $in[$observation] = $input[$observation] ?? false;
+        $authorization = self::LIVE_CANARY_AUTHORIZATION;
+        if (array_key_exists($authorization, $input) && ! is_bool($input[$authorization])) {
+            throw new InvalidArgumentException($authorization.' tiene que ser booleano.');
+        }
+        $in[$authorization] = $input[$authorization] ?? false;
         $ahora = RelativeTime::parseInstant($in['now']);
         $medio = OutreachCatalog::mediumOf($in['channel']);
         $modo = in_array($in['flags']['mode'], ['shadow', 'live'], true) ? $in['flags']['mode'] : 'off';
@@ -313,6 +321,11 @@ final class PolicyLadder
                 && ! $f['sendsEnabledInCode'] && $in[self::SHADOW_MARKETING_PAUSE_OBSERVATION]) {
                 // No levanta la pausa real: sólo permite un trabajo simulated,
                 // sin reserva ni proveedor. Los demás frenos N2 siguen negando.
+                $avisos[] = 'marketing_agent_paused';
+            } elseif ($modo === 'live' && $in['channel'] === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE
+                && $f['sendsEnabledInCode'] && $in[self::LIVE_CANARY_AUTHORIZATION]) {
+                // El permiso de ejecución no reanuda General ni quita ningún
+                // otro freno. Una entrada histórica sin esta prueba niega igual.
                 $avisos[] = 'marketing_agent_paused';
             } else {
                 $motivos[] = 'marketing_agent_paused';

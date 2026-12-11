@@ -7,6 +7,7 @@ use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\SubjectFacts;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Closure;
 use DateTimeImmutable;
 
@@ -150,6 +151,14 @@ final class LadderInputBuilder
             && is_array($global['brakes'] ?? null) && is_bool($global['brakes']['marketing_agent_paused'] ?? null)
             && is_array($global['unreadable'] ?? null) && ! in_array('marketing_agent_paused', $global['unreadable'], true)) {
             $entrada[PolicyLadder::SHADOW_MARKETING_PAUSE_OBSERVATION] = true;
+        }
+
+        if ($mode === OutreachConfig::MODE_LIVE && OutreachConfig::isLive()
+            && $stepChannel === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE && $banderas['sendsEnabledInCode']
+            && is_array($global['brakes'] ?? null) && is_bool($global['brakes']['marketing_agent_paused'] ?? null)
+            && is_array($global['unreadable'] ?? null) && ! in_array('marketing_agent_paused', $global['unreadable'], true)
+            && app(CanaryAuthorization::class)->allowsPlanning($live, $s, $stepChannel, $now)) {
+            $entrada[PolicyLadder::LIVE_CANARY_AUTHORIZATION] = true;
         }
 
         return $entrada;

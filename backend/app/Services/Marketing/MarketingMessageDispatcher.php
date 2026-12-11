@@ -13,6 +13,8 @@ use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Meta\MetaAuthService;
 use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
+use App\Services\Outreach\Run\Canary\CanaryAuthorizationDenied;
 use App\Services\Outreach\Run\WhatsappC9Authorization;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -360,54 +362,68 @@ class MarketingMessageDispatcher
             return array_merge($base, ['reason' => $refusal]);
         }
 
-        return Cache::lock('marketing:outreach-template:'.$jobUuid, 30)->block(10, function () use ($base, $template, $jobUuid, $lead, $metadata, $to): array {
+        $dispatch = fn (): array => Cache::lock('marketing:outreach-template:'.$jobUuid, 30)->block(10, function () use ($base, $template, $jobUuid, $lead, $metadata, $to): array {
             // Además del cerrojo por trabajo, el lead serializa trabajos
             // distintos que abren su primer hilo; el mensaje se comprueba
             // DESPUÉS del bloqueo, también entre procesos sin caché compartida.
-            $prepared = DB::transaction(function () use ($base, $template, $jobUuid, $lead, $metadata, $to): MarketingMessage|array {
-                $fresh = MarketingLead::query()->whereKey($lead->id)->lockForUpdate()->first();
-                if ($fresh === null || $this->normalizePhone($fresh->phone) !== $to) {
-                    return array_merge($base, ['reason' => 'whatsapp_identity_changed']);
-                }
-                if (($refusal = $this->templateRefusal($fresh, $template, $jobUuid, $to)) !== null) {
-                    return array_merge($base, ['reason' => $refusal]);
-                }
-                $previous = MarketingMessage::query()->where('correlation_id', $jobUuid)
-                    ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)->orderBy('id')->first();
-                if ($previous !== null) {
-                    return array_merge($base, [
-                        'replayed' => true, 'sent' => ! empty($previous->meta_message_id),
-                        'dry_run' => $previous->status === WhatsappOutboxService::STATUS_DRY_RUN,
-                        'safe_to_send' => true, 'message_id' => $previous->id,
-                        'provider_message_id' => $previous->meta_message_id,
-                        'conversation_id' => $previous->conversation_id, 'reason' => 'already_dispatched',
-                        'status' => $previous->status, 'provider_error_code' => $previous->last_error_code,
-                    ]);
-                }
-
-                $conversation = $this->templateConversation($fresh);
-                $newThread = false;
-                if ($conversation === null) {
-                    // Solo una identidad explícita H9 con C9 vigente, job
-                    // real y puerta abierta puede iniciar un hilo genuino.
-                    // Sin Meta configurado NO se inventa un hilo de simulacro.
-                    if (! WhatsappDestination::enabled() || ! app(WhatsappC9Authorization::class)->commercialJob($jobUuid)) {
-                        return array_merge($base, ['reason' => 'no_whatsapp_conversation']);
+            try {
+                $prepared = DB::transaction(function () use ($base, $template, $jobUuid, $lead, $metadata, $to): MarketingMessage|array {
+                    $fresh = MarketingLead::query()->whereKey($lead->id)->lockForUpdate()->first();
+                    if ($fresh === null || $this->normalizePhone($fresh->phone) !== $to) {
+                        return array_merge($base, ['reason' => 'whatsapp_identity_changed']);
                     }
-                    if (! $this->auth->isConfigured()) {
-                        return array_merge($base, ['reason' => 'meta_disabled_or_unconfigured']);
+                    if (($refusal = $this->templateRefusal($fresh, $template, $jobUuid, $to)) !== null) {
+                        return array_merge($base, ['reason' => $refusal]);
                     }
-                    $conversation = MarketingConversation::create([
-                        'lead_id' => $fresh->id, 'channel' => 'whatsapp', 'status' => 'open',
-                        'ai_enabled' => false, 'human_takeover' => false, 'last_inbound_at' => null,
-                    ]);
-                    $newThread = true;
-                }
-                $messageMetadata = array_merge($metadata, ['recipient' => $to], $newThread ? ['outreach_initiated_thread' => true] : []);
-                $status = $this->auth->isConfigured() ? WhatsappOutboxService::STATUS_QUEUED : WhatsappOutboxService::STATUS_DRY_RUN;
+                    $previous = MarketingMessage::query()->where('correlation_id', $jobUuid)
+                        ->where('direction', MarketingMessage::DIRECTION_OUTBOUND)->orderBy('id')->first();
+                    if ($previous !== null) {
+                        return array_merge($base, [
+                            'replayed' => true, 'sent' => ! empty($previous->meta_message_id),
+                            'dry_run' => $previous->status === WhatsappOutboxService::STATUS_DRY_RUN,
+                            'safe_to_send' => true, 'message_id' => $previous->id,
+                            'provider_message_id' => $previous->meta_message_id,
+                            'conversation_id' => $previous->conversation_id, 'reason' => 'already_dispatched',
+                            'status' => $previous->status, 'provider_error_code' => $previous->last_error_code,
+                        ]);
+                    }
 
-                return $this->withCorrelation($jobUuid, fn (): MarketingMessage => $this->recordOutbound($conversation, $template->body, $status, null, $messageMetadata));
-            }, 3);
+                    $conversation = $this->templateConversation($fresh);
+                    $newThread = false;
+                    if ($conversation === null) {
+                        // Solo una identidad explícita H9 con C9 vigente, job
+                        // real y puerta abierta puede iniciar un hilo genuino.
+                        // Sin Meta configurado NO se inventa un hilo de simulacro.
+                        if (! WhatsappDestination::enabled() || ! app(WhatsappC9Authorization::class)->commercialJob($jobUuid)) {
+                            return array_merge($base, ['reason' => 'no_whatsapp_conversation']);
+                        }
+                        if (! $this->auth->isConfigured()) {
+                            return array_merge($base, ['reason' => 'meta_disabled_or_unconfigured']);
+                        }
+                        $conversation = MarketingConversation::create([
+                            'lead_id' => $fresh->id, 'channel' => 'whatsapp', 'status' => 'open',
+                            'ai_enabled' => false, 'human_takeover' => false, 'last_inbound_at' => null,
+                        ]);
+                        $newThread = true;
+                    }
+                    $messageMetadata = array_merge($metadata, ['recipient' => $to], $newThread ? ['outreach_initiated_thread' => true] : []);
+                    $status = $this->auth->isConfigured() ? WhatsappOutboxService::STATUS_QUEUED : WhatsappOutboxService::STATUS_DRY_RUN;
+                    $requiresCanaryAuthorization = $this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $metadata);
+                    if ($requiresCanaryAuthorization) {
+                        // Esta marca sólo obliga a revalidar: no concede permiso.
+                        // La autoridad liga el ID real al trabajo dentro del commit.
+                        $messageMetadata['canary_authorization_required'] = true;
+                    }
+                    $created = $this->withCorrelation($jobUuid, fn (): MarketingMessage => $this->recordOutbound($conversation, $template->body, $status, null, $messageMetadata));
+                    if ($requiresCanaryAuthorization && ! app(CanaryAuthorization::class)->bindMessage($jobUuid, $created, $to, now()->toDateTimeImmutable())) {
+                        throw new CanaryAuthorizationDenied('canary_authorization_unverifiable');
+                    }
+
+                    return $created;
+                }, 3);
+            } catch (CanaryAuthorizationDenied $exception) {
+                return array_merge($base, ['reason' => $exception->reason]);
+            }
 
             if (is_array($prepared)) {
                 return $prepared;
@@ -431,6 +447,13 @@ class MarketingMessageDispatcher
                 'status' => $message->status, 'provider_error_code' => $message->last_error_code,
             ]);
         });
+        // Mantener el orden fence → filas; el outbox concilia bajo ese mismo
+        // fence y puede bloquear lead/member. bindMessage es reentrante.
+        $authorization = app(CanaryAuthorization::class);
+
+        return $authorization->requiresJobAuthorization($jobUuid)
+            ? $authorization->withEmergencyFence($dispatch)
+            : $dispatch();
     }
 
     /** Guardas compartidas antes y después del bloqueo; nunca eleva el granted legado. */
@@ -449,8 +472,11 @@ class MarketingMessageDispatcher
         if ($this->phoneOptedOut($to, (int) $lead->id)) {
             return 'do_not_contact_sibling';
         }
-        if ($this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $template->metadata($jobUuid))) {
-            return MarketingAgentSwitch::REASON;
+        $authorization = app(CanaryAuthorization::class);
+        $paused = $this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $template->metadata($jobUuid));
+        if (($paused || $authorization->requiresJobAuthorization($jobUuid))
+            && ! $authorization->allowsJob($jobUuid, $to, $template->templateHash, null, now()->toDateTimeImmutable())) {
+            return $paused ? MarketingAgentSwitch::REASON : 'canary_authorization_unverifiable';
         }
         if ($profile) {
             $c9 = app(WhatsappC9Authorization::class);

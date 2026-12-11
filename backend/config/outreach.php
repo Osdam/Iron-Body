@@ -68,6 +68,11 @@ return [
     // `off` | `shadow` (todo simulado: decide y registra, nada sale) | `live`.
     'mode' => in_array($modo, ['off', 'shadow', 'live'], true) ? $modo : 'off',
 
+    // Sólo autoriza el ejercicio temporal aprobado; no abre Gate ni cambia General.
+    'canary_authorization' => [
+        'enabled' => filter_var(env('OUTREACH_CANARY_AUTHORIZATION_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     // El bloque propio de routes/console.php (OPS9) solo programa con esto encendido.
     'scheduler' => [
         'enabled' => filter_var(env('COMMERCIAL_AUTOMATION_SCHEDULER_ENABLED', false), FILTER_VALIDATE_BOOLEAN),

@@ -10,6 +10,7 @@ use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\FactSelection;
 use App\Services\Outreach\Facts\WhatsappRecipient;
 use App\Services\Outreach\Facts\WhatsappSignals;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Services\Outreach\Run\LiveStrategy;
 use App\Services\Outreach\Run\OutreachConfig;
 use App\Services\Outreach\Run\OutreachPublishedStrategies;
@@ -113,6 +114,10 @@ final class WhatsappTemplateChannel implements OutreachChannel
 
     public function attempt(object $job, object $enrollment, LiveStrategy $live, DateTimeImmutable $now): ChannelAttempt
     {
+        $authorization = app(CanaryAuthorization::class);
+        if ($authorization->requiresJobAuthorization((string) $job->uuid)) {
+            $authorization->enforceCohortSafety();
+        }
         // 1 · La constante de código (protección 2).
         if (($this->sendsEnabledInCode)() !== true) {
             return ChannelAttempt::failed(self::SENDS_CLOSED);
@@ -200,6 +205,11 @@ final class WhatsappTemplateChannel implements OutreachChannel
         if (($r['dry_run'] ?? false) === true) {
             // Meta apagado o sin credenciales: el mensaje quedó como simulacro y no llegó a nadie.
             return ChannelAttempt::failed('meta_disabled_or_unconfigured');
+        }
+        if (($r['reason'] ?? null) === 'delivery_outcome_unknown') {
+            // El outbox no sabe si Meta lo aceptó. Conservar ambas reservas y
+            // su referencia: nunca convertirlo en fallo cierto ni reintentarlo.
+            return new ChannelAttempt(ChannelAttempt::AMBIGUOUS, 'delivery_outcome_unknown', ['marketing_message_id' => $id]);
         }
         if (($r['replayed'] ?? false) === true) {
             // El mismo trabajo ya pasó por la puerta (no debería: el despachador lo ejecuta una vez).

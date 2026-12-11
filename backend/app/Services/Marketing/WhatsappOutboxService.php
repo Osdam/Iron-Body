@@ -12,6 +12,8 @@ use App\Services\Meta\MetaMediaService;
 use App\Services\Meta\MetaMessagingService;
 use App\Services\Observability\ChannelLog;
 use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
+use App\Services\Outreach\Run\Canary\CanaryAuthorizationDenied;
 use App\Services\Outreach\Run\OutreachConsentConfig;
 use App\Services\Outreach\Run\OutreachWhatsappProviderIdentities;
 use App\Services\Outreach\Run\WhatsappC9Authorization;
@@ -150,7 +152,16 @@ class WhatsappOutboxService
             if ($current === null) {
                 return self::notSent('message_not_found');
             }
-            $result = $this->deliverLocked($current, $to);
+            $authorization = app(CanaryAuthorization::class);
+            if ($authorization->requiresMessageAuthorization($current)) {
+                $authorization->enforceCohortSafety();
+            }
+            $deliver = fn (): array => $this->deliverLocked($current, $to);
+            // El mismo fence de las paradas abarca también la persistencia de
+            // la recepción. El fence HTTP interior es reentrante, no otro envío.
+            $result = $authorization->requiresMessageAuthorization($current)
+                ? $authorization->withEmergencyFence($deliver)
+                : $deliver();
             $message->setRawAttributes($current->getAttributes(), true);
 
             return $result;
@@ -161,6 +172,18 @@ class WhatsappOutboxService
 
     private function deliverLocked(MarketingMessage $message, string $to): array
     {
+        // Meta pudo aceptar y persistirse la recepción del permiso antes de
+        // fallar el save del Inbox. Reparar ese ID no necesita permiso vigente
+        // y nunca vuelve a llamar al proveedor, tampoco después de una parada.
+        $authorization = app(CanaryAuthorization::class);
+        if (empty($message->meta_message_id) && $authorization->requiresMessageAuthorization($message)
+            && ($accepted = $authorization->acceptedReceipt($message)) !== null) {
+            $message->forceFill([
+                'status' => self::STATUS_SENT, 'meta_message_id' => $accepted,
+                'last_error_code' => null, 'last_error_message' => null,
+                'next_attempt_at' => null, 'metadata' => $this->deliveryMetadata($message, 'accepted'),
+            ])->save();
+        }
         // Ya salió. Este es el punto que impide el doble envío.
         if (! empty($message->meta_message_id)) {
             $this->reconcileReceipt($message);
@@ -219,6 +242,19 @@ class WhatsappOutboxService
             ];
         }
 
+        $canaryAuthorization = app(CanaryAuthorization::class);
+        if ($canaryAuthorization->requiresMessageAuthorization($message)
+            && ! $canaryAuthorization->allowsMessage($message, $to)) {
+            // Un mensaje ligado al ejercicio nunca vuelve a la ruta Legacy al
+            // apagar la bandera, reanudar General o alterar sus metadatos.
+            $message->forceFill([
+                'status' => self::STATUS_DEAD, 'last_error_code' => null,
+                'last_error_message' => 'canary_authorization_unverifiable', 'next_attempt_at' => null,
+            ])->save();
+
+            return self::notSent('canary_authorization_unverifiable');
+        }
+
         /*
          * El agente pausado, también hacia atrás: un saliente de la máquina que
          * esperaba su reintento, o que se redactó justo antes de pausar, no sale
@@ -230,7 +266,7 @@ class WhatsappOutboxService
             (string) $message->sender_type,
             is_array($message->metadata) ? $message->metadata : null,
             $message->created_at,
-        )) {
+        ) && ! app(CanaryAuthorization::class)->allowsMessage($message, $to)) {
             $message->forceFill([
                 'status' => self::STATUS_DEAD,
                 // Sin el código ni el fallo de Meta de un intento anterior: a
@@ -355,10 +391,10 @@ class WhatsappOutboxService
         }
         $attempt = (int) $message->send_attempts;
 
-        // El «resultado desconocido», sin reintento, es solo del camino diferido
-        // del asesor. En cualquier otro saliente un fallo de transporte se
-        // reintenta (recordFailure) y una excepción llega a quien llamó.
+        // Un resultado desconocido del asesor diferido o del canario temporal
+        // nunca se reintenta. Los demás salientes conservan su contrato legado.
         $deferred = data_get($message->metadata, 'outbox_deferred') === true;
+        $canaryFenced = app(CanaryAuthorization::class)->requiresMessageAuthorization($message);
 
         // Un mensaje con archivo no viaja como texto: hay que subir el binario a
         // Meta, obtener su id y mandar ESE id. Si la subida falla, el envío no
@@ -375,16 +411,28 @@ class WhatsappOutboxService
             $result = $template ?? ($attachment === null
                 ? $this->messaging->sendWhatsappText($to, (string) $message->body, $this->quotedIdFor($message))
                 : $this->deliverMedia($message, $attachment, $to));
+        } catch (CanaryAuthorizationDenied $e) {
+            if ($e->reason === 'canary_delivery_ambiguous') {
+                return $this->unknown($message);
+            }
+            // La autoridad denegó antes del HTTP: fallo definitivo, no una
+            // aceptación desconocida. La plaza del ejercicio no se recicla.
+            $message->forceFill([
+                'status' => self::STATUS_DEAD, 'last_error_code' => null,
+                'last_error_message' => $e->reason, 'next_attempt_at' => null,
+            ])->save();
+
+            return self::notSent($e->reason);
         } catch (Throwable $e) {
             ChannelLog::warning('outbox.delivery_exception', ['message_id' => $message->id, 'error_class' => class_basename($e)]);
-            if (! $deferred) {
+            if (! $deferred && ! $canaryFenced) {
                 throw $e;
             }
 
             return $this->unknown($message);
         }
 
-        if ($deferred && (($result['reason'] ?? null) === 'transport_error'
+        if (($deferred || $canaryFenced) && (($result['reason'] ?? null) === 'transport_error'
             || (($result['ok'] ?? false) && (! is_string($result['message_id'] ?? null) || trim($result['message_id']) === '')))) {
             return $this->unknown($message);
         }
@@ -859,8 +907,13 @@ class WhatsappOutboxService
             ];
         }
 
-        return $this->messaging->sendWhatsappTemplate($to, $template->name, $template->language, $template->components(),
+        $send = fn (): array => $this->messaging->sendWhatsappTemplate($to, $template->name, $template->language, $template->components(),
             WhatsappDestination::preparationEnabled() || WhatsappDestination::enabled());
+        $authorization = app(CanaryAuthorization::class);
+
+        return $authorization->requiresMessageAuthorization($message)
+            ? $authorization->withHttpFence($message, $to, $send)
+            : $send();
     }
 
     /**

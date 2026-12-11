@@ -17,6 +17,7 @@ use App\Services\Outreach\Facts\SubjectResolver;
 use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Facts\WhatsappRecipient;
 use App\Services\Outreach\Facts\WhatsappSignals;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,11 @@ final class WhatsappRetrySafety
         // transaccionales y los canales ajenos conservan sus propias puertas.
         if ($e->purpose !== 'commercial') {
             return null;
+        }
+        $authorization = app(CanaryAuthorization::class);
+        if ($authorization->requiresJobAuthorization($jobUuid)
+            && ! $authorization->allowsJob($jobUuid, $to, (string) $j->template_hash, $messageId > 0 ? $messageId : null, $now)) {
+            return 'canary_authorization_unverifiable';
         }
         if (($this->sendsEnabled)() !== true) {
             return 'sends_disabled_in_code';
@@ -159,7 +165,9 @@ final class WhatsappRetrySafety
         if ($policy['subject']['isMinor'] === true || $policy['optOut']['commercial'] !== false || $policy['optOut']['doNotContact'] !== false || $policy['optOut']['siblingDoNotContact'] !== false) {
             return 'do_not_contact';
         }
-        if ($policy['conversation']['humanInControl'] !== false || $policy['brakes']['ultronAbortLatch'] || $policy['brakes']['marketingAgentPaused'] || $policy['flags']['legacyAutonomy']) {
+        $canaryPermit = ! $policy['brakes']['marketingAgentPaused']
+            || app(CanaryAuthorization::class)->allowsJob($jobUuid, $to, (string) $j->template_hash, $messageId > 0 ? $messageId : null, $now);
+        if ($policy['conversation']['humanInControl'] !== false || $policy['brakes']['ultronAbortLatch'] || ! $canaryPermit || $policy['flags']['legacyAutonomy']) {
             return 'outreach_brake_active';
         }
         if ($policy['flags']['legacyFollowupsScheduler'] && $live->triggerEvent() === 'lead.followup_due') {

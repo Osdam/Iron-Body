@@ -7,6 +7,7 @@ use App\Models\Incident;
 use App\Rules\PlainText;
 use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Outreach\Core\OutreachCatalog;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -196,7 +197,10 @@ final class OutreachStop
         $scopeRef = $scope === self::SCOPE_GLOBAL ? null : ($scope === self::SCOPE_STRATEGY ? strtolower((string) $scopeRef) : $scopeRef);
         $persona = $by === null ? null : $this->bridge->personOf((int) $by->id);
 
-        return DB::transaction(function () use ($scope, $scopeRef, $reason, $note, $by, $clientRequestId, $persona): array {
+        app(CanaryAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope, $by === null ? null : (int) $by->id);
+
+        return app(CanaryAuthorization::class)->withEmergencyFence(fn (): array => DB::transaction(function () use ($scope, $scopeRef, $reason, $note, $by, $clientRequestId, $persona): array {
+            app(CanaryAuthorization::class)->revokeForScope($scope, $scopeRef, 'outreach_brake_'.$scope, $by === null ? null : (int) $by->id);
             $previo = DB::table(OutreachTables::BRAKES)->where('client_request_id', strtolower($clientRequestId))->first();
             if ($previo !== null) {
                 return ['brake' => self::dto($previo), 'replayed' => true, 'retainedJobs' => $this->retainedJobs($scope, $scopeRef)];
@@ -233,7 +237,7 @@ final class OutreachStop
             Log::info('outreach.brake.opened', ['scope' => $scope, 'scope_ref' => $scopeRef, 'reason' => $reason, 'by' => $fila['opened_by_admin_id']]);
 
             return ['brake' => self::dto(DB::table(OutreachTables::BRAKES)->where('id', $id)->first()), 'replayed' => false, 'retainedJobs' => $this->retainedJobs($scope, $scopeRef)];
-        });
+        }));
     }
 
     /** La PARADA GLOBAL (`outreach:stop --all`, el botón del panel). @return array{brake: array<string, mixed>, replayed: bool, retainedJobs: int} */
@@ -257,34 +261,40 @@ final class OutreachStop
             throw new \InvalidArgumentException('Causa o alcance del freno fuera de su forma.');
         }
         $scopeRef = $scope === self::SCOPE_GLOBAL ? null : ($scope === self::SCOPE_STRATEGY ? strtolower((string) $scopeRef) : $scopeRef);
-        if ($this->openRow($scope, $scopeRef) !== null) {
-            return null;
-        }
-        $uuid = (string) Str::uuid();
-        try {
-            DB::table(OutreachTables::BRAKES)->insert([
-                'uuid' => $uuid,
-                'client_request_id' => null,
-                'scope' => $scope,
-                'scope_ref' => $scopeRef,
-                'reason' => $reason,
-                'note' => null,
-                'opened_by_type' => 'system',
-                'opened_by_admin_id' => null,
-                'opened_by_name' => 'Sistema (monitor outreach)',
-                'opened_by_person_id' => null,
-                'opened_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        } catch (UniqueConstraintViolationException) {
-            // Otra pasada lo abrió a la vez: idempotente.
-            return null;
-        }
-        Log::warning('outreach.brake.opened_by_system', ['scope' => $scope, 'scope_ref' => $scopeRef, 'reason' => $reason, 'brake_uuid' => $uuid]);
-        $this->incident($scope, $scopeRef, $reason, $uuid, $evidence);
 
-        return self::dto(DB::table(OutreachTables::BRAKES)->where('uuid', $uuid)->first());
+        app(CanaryAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope);
+
+        return app(CanaryAuthorization::class)->withEmergencyFence(function () use ($scope, $scopeRef, $reason, $evidence): ?array {
+            app(CanaryAuthorization::class)->revokeForScope($scope, $scopeRef, 'outreach_brake_'.$scope);
+            if ($this->openRow($scope, $scopeRef) !== null) {
+                return null;
+            }
+            $uuid = (string) Str::uuid();
+            try {
+                DB::table(OutreachTables::BRAKES)->insert([
+                    'uuid' => $uuid,
+                    'client_request_id' => null,
+                    'scope' => $scope,
+                    'scope_ref' => $scopeRef,
+                    'reason' => $reason,
+                    'note' => null,
+                    'opened_by_type' => 'system',
+                    'opened_by_admin_id' => null,
+                    'opened_by_name' => 'Sistema (monitor outreach)',
+                    'opened_by_person_id' => null,
+                    'opened_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                // Otra pasada lo abrió a la vez: idempotente.
+                return null;
+            }
+            Log::warning('outreach.brake.opened_by_system', ['scope' => $scope, 'scope_ref' => $scopeRef, 'reason' => $reason, 'brake_uuid' => $uuid]);
+            $this->incident($scope, $scopeRef, $reason, $uuid, $evidence);
+
+            return self::dto(DB::table(OutreachTables::BRAKES)->where('uuid', $uuid)->first());
+        });
     }
 
     // ── Soltar ──────────────────────────────────────────────────────────────

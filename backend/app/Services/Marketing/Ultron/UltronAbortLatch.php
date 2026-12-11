@@ -6,6 +6,7 @@ use App\Models\Incident;
 use App\Models\UltronAbort;
 use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Illuminate\Database\QueryException;
 use Throwable;
 
@@ -80,24 +81,29 @@ class UltronAbortLatch
      */
     public function engage(string $reason, string $by, array $evidence = []): UltronAbort
     {
-        if ($vigente = $this->current()) {
-            return $vigente;
-        }
+        app(CanaryAuthorization::class)->requestEmergency('ultron_abort_latch');
 
-        $abort = UltronAbort::create([
-            'reason' => $reason,
-            'engaged_by' => $by,
-            'engaged_at' => now(),
-            'evidence' => $evidence ?: null,
-        ]);
+        return app(CanaryAuthorization::class)->withEmergencyFence(function () use ($reason, $by, $evidence): UltronAbort {
+            app(CanaryAuthorization::class)->revokeAll('ultron_abort_latch');
+            if ($vigente = $this->current()) {
+                return $vigente;
+            }
 
-        ChannelLog::warning('ultron.abort.engaged', [
-            'abort_id' => $abort->id,
-            'reason' => $reason,
-            'engaged_by' => $by,
-        ]);
+            $abort = UltronAbort::create([
+                'reason' => $reason,
+                'engaged_by' => $by,
+                'engaged_at' => now(),
+                'evidence' => $evidence ?: null,
+            ]);
 
-        return $abort;
+            ChannelLog::warning('ultron.abort.engaged', [
+                'abort_id' => $abort->id,
+                'reason' => $reason,
+                'engaged_by' => $by,
+            ]);
+
+            return $abort;
+        });
     }
 
     /**

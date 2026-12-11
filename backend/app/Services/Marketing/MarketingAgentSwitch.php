@@ -11,6 +11,7 @@ use App\Services\Marketing\Ultron\ScopeDecision;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Support\Access\AdminActor;
 use App\Support\Access\CrmPermission;
 use Carbon\CarbonInterface;
@@ -170,7 +171,12 @@ class MarketingAgentSwitch
      */
     public function set(bool $paused, Request $request, bool $fromOperations = false): array
     {
-        return DB::transaction(function () use ($paused, $request, $fromOperations): array {
+        if ($paused) {
+            // La intención se confirma antes de esperar un HTTP en curso:
+            // ningún transporte que espere el mismo cerrojo puede adelantarla.
+            app(CanaryAuthorization::class)->requestEmergency('marketing_agent_paused', AdminActor::from($request)?->id);
+        }
+        $change = fn (): array => DB::transaction(function () use ($paused, $request, $fromOperations): array {
             $fila = MarketingAgentSetting::query()->lockForUpdate()->find(self::ROW_ID)
                 ?? MarketingAgentSetting::query()->create(['id' => self::ROW_ID, 'paused' => false, 'version' => 0]);
 
@@ -181,12 +187,17 @@ class MarketingAgentSwitch
                 );
             }
 
+            $actor = AdminActor::from($request);
+            if ($paused) {
+                // También si General ya estaba pausado: una nueva orden de
+                // parada revoca el ejercicio, sin retocar su fila por un noop.
+                app(CanaryAuthorization::class)->revokeAll('marketing_agent_paused', $actor?->id);
+            }
             $antes = (bool) $fila->paused;
             if ($antes === $paused) {
                 return ['changed' => false, 'setting' => $fila];
             }
 
-            $actor = AdminActor::from($request);
             $ahora = now();
 
             $fila->forceFill([
@@ -223,6 +234,8 @@ class MarketingAgentSwitch
 
             return ['changed' => true, 'setting' => $fila];
         });
+
+        return $paused ? app(CanaryAuthorization::class)->withEmergencyFence($change) : $change();
     }
 
     /**
