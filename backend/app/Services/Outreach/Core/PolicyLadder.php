@@ -112,7 +112,10 @@ final class PolicyLadder
      * diario por teléfono de N1 (L9-27, L9-30; la forma la valida
      * {@see ContactBudget}).
      */
-    public const OPTIONAL = ['phone'];
+    /** Observación explícita de la pausa, solo WhatsApp automático en sombra con Gate cerrado. */
+    public const SHADOW_MARKETING_PAUSE_OBSERVATION = 'shadowMarketingPauseObservationV1';
+
+    public const OPTIONAL = ['phone', self::SHADOW_MARKETING_PAUSE_OBSERVATION];
 
     public const SPEC = [
         'now' => 'instant',
@@ -169,6 +172,14 @@ final class PolicyLadder
         if ($in['phone'] !== null && ! is_array($in['phone'])) {
             throw new InvalidArgumentException('phone tiene que ser {refs, contacts} o null.');
         }
+        // La ausencia conserva exactamente la semántica de las trazas antiguas.
+        // El servidor guarda esta opción en cada nueva entrada: replay no depende
+        // del estado actual de General ni de una reinterpretación de su pausa.
+        $observation = self::SHADOW_MARKETING_PAUSE_OBSERVATION;
+        if (array_key_exists($observation, $input) && ! is_bool($input[$observation])) {
+            throw new InvalidArgumentException($observation.' tiene que ser booleano.');
+        }
+        $in[$observation] = $input[$observation] ?? false;
         $ahora = RelativeTime::parseInstant($in['now']);
         $medio = OutreachCatalog::mediumOf($in['channel']);
         $modo = in_array($in['flags']['mode'], ['shadow', 'live'], true) ? $in['flags']['mode'] : 'off';
@@ -298,7 +309,14 @@ final class PolicyLadder
             $motivos[] = 'ultron_abort_latch';
         }
         if ($medio === OutreachCatalog::MEDIUM_WHATSAPP && $b['marketingAgentPaused']) {
-            $motivos[] = 'marketing_agent_paused';
+            if ($modo === 'shadow' && $in['channel'] === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE
+                && ! $f['sendsEnabledInCode'] && $in[self::SHADOW_MARKETING_PAUSE_OBSERVATION]) {
+                // No levanta la pausa real: sólo permite un trabajo simulated,
+                // sin reserva ni proveedor. Los demás frenos N2 siguen negando.
+                $avisos[] = 'marketing_agent_paused';
+            } else {
+                $motivos[] = 'marketing_agent_paused';
+            }
         }
         if ($medio === OutreachCatalog::MEDIUM_VOICE && $b['voiceBrake']) {
             $motivos[] = 'voice_braked';

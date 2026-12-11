@@ -3,6 +3,7 @@
 namespace App\Services\Outreach\Run;
 
 use App\Services\Outreach\Core\OutreachCatalog;
+use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\SubjectFacts;
@@ -140,6 +141,16 @@ final class LadderInputBuilder
         // L9-33: el teléfono SIEMPRE (desconocido = `refs: []`), con los contactos de hoy a esos números.
         $refs = CoreProjection::phoneKeys($s) ?? [];
         $entrada['phone'] = ['refs' => $refs, 'contacts' => $refs === [] ? [] : $this->store->phoneContactsToday($refs, $dia)];
+
+        // En sombra se observa qué impediría un contacto real sin reactivar el
+        // agente global. La marca es del servidor, queda en la traza y no aplica
+        // a LIVE, asistido, voz, Gate abierto o una lectura ilegible del freno.
+        if ($mode === OutreachConfig::MODE_SHADOW && OutreachConfig::isShadow()
+            && $stepChannel === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE && ! $banderas['sendsEnabledInCode']
+            && is_array($global['brakes'] ?? null) && is_bool($global['brakes']['marketing_agent_paused'] ?? null)
+            && is_array($global['unreadable'] ?? null) && ! in_array('marketing_agent_paused', $global['unreadable'], true)) {
+            $entrada[PolicyLadder::SHADOW_MARKETING_PAUSE_OBSERVATION] = true;
+        }
 
         return $entrada;
     }
