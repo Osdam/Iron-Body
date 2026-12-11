@@ -19,8 +19,11 @@ use Illuminate\Support\Facades\DB;
  */
 final class WhatsappPreparationConsent
 {
-    public function forMember(int $memberId): array
+    public function forMember(int $memberId, ?string $legalProfile = null): array
     {
+        if ($legalProfile !== null && $legalProfile !== OutreachConsentConfig::TOTAL_ACCESS_PROFILE) {
+            throw OutreachException::invalid(['legalProfile' => ['invalid']]);
+        }
         $member = DB::table('members')->where('id', $memberId)->first();
         $key = SubjectKey::member($memberId);
         $subject = (new SubjectResolver)->forKeys([$key])[$key] ?? null;
@@ -36,7 +39,8 @@ final class WhatsappPreparationConsent
         if ($phone === null) {
             return array_replace($out, ['status' => 'blocked', 'reason' => 'destination_phone_required']);
         }
-        if (OutreachConsentConfig::legalText('commercial') === null) {
+        $legal = OutreachConsentConfig::legalText('commercial', $legalProfile);
+        if ($legal === null) {
             return array_replace($out, ['status' => 'blocked', 'reason' => OutreachConsentConfig::CODE_LEGAL_TEXT_MISSING]);
         }
         if (! (new OutreachConsentFacts)->hasLedger()) {
@@ -44,7 +48,7 @@ final class WhatsappPreparationConsent
         }
         $pass = new FactPass(now()->toDateTimeImmutable(), [$key => $subject]);
         $refs = array_values(array_unique([$ref, ...array_map(PhoneRef::fromRaw(...), $pass->phonesOf($subject))]));
-        $ledger = OutreachConsentFacts::read([$key => OutreachConsentFacts::keysOf($subject)], [$key => $refs]);
+        $ledger = OutreachConsentFacts::read([$key => OutreachConsentFacts::keysOf($subject)], [$key => $refs], $legalProfile === null ? null : $legal);
         $winner = $ledger['own'][$key]['commercial'] ?? null;
         if (isset($ledger['byNumber'][$key]['commercial']) || ($winner['kind'] ?? null) === 'revoked') {
             return array_replace($out, ['status' => 'revoked', 'reason' => 'consent_revoked']);
@@ -66,6 +70,6 @@ final class WhatsappPreparationConsent
             return array_replace($out, ['status' => 'blocked', 'reason' => 'destination_contact_blocked']);
         }
 
-        return array_replace($out, ['status' => 'confirmed', 'confirmed' => true, 'grantUuid' => $grant->uuid, 'requestUuid' => $grant->request_uuid, 'reason' => null]);
+        return array_replace($out, ['status' => 'confirmed', 'confirmed' => true, 'grantUuid' => $grant->uuid, 'requestUuid' => $grant->request_uuid, 'reason' => null] + ($legalProfile === null ? [] : ['legalProfile' => $legalProfile, 'legalVersion' => $legal['version'], 'legalHash' => $legal['hash']]));
     }
 }

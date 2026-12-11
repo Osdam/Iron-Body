@@ -5,6 +5,8 @@ namespace App\Services\UltronStudio;
 use App\Exceptions\UltronStudioException;
 use App\Models\UltronStudio\StudioAuditEvent;
 use App\Models\UltronStudio\StudioCanaryNumber;
+use App\Services\Outreach\Run\OutreachException;
+use App\Services\Outreach\Run\WhatsappCanaryConsentProof;
 use App\Support\Privacy\PhoneFingerprint;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -133,6 +135,7 @@ final class StudioCanaryNumbers
                 'maxLivePerChannel' => StudioIntegrations::canaryMaxLive(),
                 'countryCodes' => StudioIntegrations::countryCodes(),
                 'writesEnabled' => StudioIntegrations::writesEnabled(),
+                'consentGrantProofSupported' => true,
             ],
             'numbers' => $pagina->setCollection(collect($this->dtos($access, $pagina->getCollection(), $coherencia))),
         ];
@@ -147,7 +150,7 @@ final class StudioCanaryNumbers
      *
      * @return array{number:array<string,mixed>,replayed:bool}
      */
-    public function register(StudioAccess $access, Request $request, string $clientRequestId, string $channel, #[\SensitiveParameter] string $phone, #[\SensitiveParameter] string $alias, ?string $expectedVersionUuid): array
+    public function register(StudioAccess $access, Request $request, string $clientRequestId, string $channel, #[\SensitiveParameter] string $phone, #[\SensitiveParameter] string $alias, ?string $expectedVersionUuid, ?string $consentGrantUuid = null): array
     {
         $access->require(StudioAccess::CANARY_MANAGE);
         if (! StudioIntegrations::writesEnabled()) {
@@ -168,16 +171,23 @@ final class StudioCanaryNumbers
 
         $esperada = $expectedVersionUuid === null ? null : strtolower($expectedVersionUuid);
         $cuerpo = ['channel' => $channel, 'phoneHash' => $huella, 'alias' => $alias, 'expectedVersionUuid' => $esperada];
+        if ($consentGrantUuid !== null) {
+            if ($channel !== StudioCanaryPhone::CHANNEL_WHATSAPP) {
+                throw OutreachException::invalid(['consentGrantUuid' => ['whatsapp_only']]);
+            }
+            $consentGrantUuid = strtolower($consentGrantUuid);
+            $cuerpo['consentGrantUuid'] = $consentGrantUuid;
+        }
         if ($previa = $this->registerReplay($access, $clientRequestId, $cuerpo)) {
-            return ['number' => $this->dtoOf($access, $previa), 'replayed' => true];
+            return $this->registrationResult($access, $previa, true);
         }
 
         try {
-            return $this->registerGated($access, $request, $clientRequestId, $channel, $huella, $ultimos, $pais, $cifrar, $alias, $esperada);
+            return $this->registerGated($access, $request, $clientRequestId, $channel, $huella, $ultimos, $pais, $cifrar, $alias, $esperada, $consentGrantUuid);
         } catch (UltronStudioException $e) {
             // H-1 del Hito 5: la gemela pudo confirmarse mientras tanto.
             if ($previa = $this->registerReplay($access, $clientRequestId, $cuerpo)) {
-                return ['number' => $this->dtoOf($access, $previa), 'replayed' => true];
+                return $this->registrationResult($access, $previa, true);
             }
 
             throw $e;
@@ -185,14 +195,18 @@ final class StudioCanaryNumbers
     }
 
     /** @return array{number:array<string,mixed>,replayed:bool} */
-    private function registerGated(StudioAccess $access, Request $request, string $clientRequestId, string $channel, #[\SensitiveParameter] string $huella, #[\SensitiveParameter] string $ultimos, string $pais, #[\SensitiveParameter] ?string $cifrar, #[\SensitiveParameter] string $alias, ?string $esperada): array
+    private function registerGated(StudioAccess $access, Request $request, string $clientRequestId, string $channel, #[\SensitiveParameter] string $huella, #[\SensitiveParameter] string $ultimos, string $pais, #[\SensitiveParameter] ?string $cifrar, #[\SensitiveParameter] string $alias, ?string $esperada, ?string $consentGrantUuid): array
     {
         $version = $esperada === null ? null : StudioCampaignLinks::linkableVersion($esperada);
         $cuerpo = ['channel' => $channel, 'phoneHash' => $huella, 'alias' => $alias, 'expectedVersionUuid' => $esperada];
+        if ($consentGrantUuid !== null) {
+            $cuerpo['consentGrantUuid'] = $consentGrantUuid;
+        }
 
         try {
-            $numero = DB::transaction(function () use ($access, $request, $clientRequestId, $channel, $huella, $ultimos, $pais, $cifrar, $alias, $version): StudioCanaryNumber {
+            $numero = DB::transaction(function () use ($access, $request, $clientRequestId, $channel, $huella, $ultimos, $pais, $cifrar, $alias, $version, $consentGrantUuid): StudioCanaryNumber {
                 StudioIntegrations::lock('ultron_studio_canary_live:'.$channel);
+                $proof = $consentGrantUuid === null ? null : app(WhatsappCanaryConsentProof::class)->verify($consentGrantUuid, $huella);
                 $max = StudioIntegrations::canaryMaxLive();
                 $vivos = StudioCanaryNumber::query()->where('channel', $channel)->whereIn('status', StudioCanaryNumber::LIVE)->count();
                 if ($vivos >= $max) {
@@ -232,8 +246,12 @@ final class StudioCanaryNumbers
                 $this->audit->record($request, $access->actor, 'canary_number.registered', StudioAuditEvent::SUBJECT_CANARY_NUMBER, $numero->uuid,
                     'Número canario registrado ('.self::CHANNEL_LABELS[$channel].')', [
                         'toStatus' => StudioCanaryNumber::STATUS_PENDING,
-                        'diff' => ['channel' => $channel, 'expectedVersionUuid' => $version?->uuid],
+                        'diff' => ['channel' => $channel, 'expectedVersionUuid' => $version?->uuid] + ($proof === null ? [] : ['consentProof' => $proof]),
                     ]);
+
+                if ($consentGrantUuid !== null) {
+                    app(WhatsappCanaryConsentProof::class)->verify($consentGrantUuid, $huella);
+                }
 
                 return $numero;
             });
@@ -241,7 +259,7 @@ final class StudioCanaryNumbers
             // La misma llave dos veces a la vez, o el mismo teléfono ya vivo en
             // el canal (`uscn_one_live`): FUERA de la transacción abortada.
             if ($previa = $this->registerReplay($access, $clientRequestId, $cuerpo)) {
-                return ['number' => $this->dtoOf($access, $previa), 'replayed' => true];
+                return $this->registrationResult($access, $previa, true);
             }
 
             throw UltronStudioException::canaryNumberExists();
@@ -257,7 +275,7 @@ final class StudioCanaryNumbers
         }
         unset($cifrar);
 
-        return ['number' => $this->dtoOf($access, $this->findOrFail($numero->id)), 'replayed' => false];
+        return $this->registrationResult($access, $this->findOrFail($numero->id), false);
     }
 
     // ── 50–54 · las transiciones ────────────────────────────────────────────
@@ -709,7 +727,22 @@ final class StudioCanaryNumbers
             || $esperada !== $cuerpo['expectedVersionUuid']) {
             throw UltronStudioException::clientRequestReused();
         }
+        $proof = StudioAuditEvent::query()->where('event', 'canary_number.registered')->where('subject_uuid', $previa->uuid)->value('diff');
+        $originalGrant = is_array($proof) ? ($proof['consentProof']['grantUuid'] ?? null) : null;
+        if ($originalGrant !== ($cuerpo['consentGrantUuid'] ?? null)) {
+            throw UltronStudioException::clientRequestReused();
+        }
 
         return $previa;
+    }
+
+    private function registrationResult(StudioAccess $access, StudioCanaryNumber $number, bool $replayed): array
+    {
+        $diff = StudioAuditEvent::query()->where('event', 'canary_number.registered')->where('subject_uuid', $number->uuid)->value('diff');
+        $proof = is_array($diff) ? ($diff['consentProof'] ?? null) : null;
+
+        return ['number' => $this->dtoOf($access, $number), 'replayed' => $replayed]
+            + (is_array($proof) && is_string($proof['grantUuid'] ?? null) && ($proof['legalProfile'] ?? null) === 'total_access_offer'
+                ? ['consentProof' => ['grantUuid' => $proof['grantUuid'], 'legalProfile' => $proof['legalProfile']]] : []);
     }
 }

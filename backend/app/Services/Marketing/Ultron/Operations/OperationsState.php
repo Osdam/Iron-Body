@@ -12,6 +12,7 @@ use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Marketing\MarketingAgentSwitch;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Support\Access\CrmPermission;
 use Illuminate\Support\Facades\DB;
@@ -104,6 +105,7 @@ class OperationsState
         $authorization = app(CanaryAuthorization::class);
         if ($mode === self::MODE_OFF) {
             $authorization->requestEmergency('marketing_agent_paused', $actor->adminId());
+            app(CampaignSendAuthorization::class)->requestEmergency('marketing_agent_paused', $actor->adminId());
         }
         if ($this->replayed($actor, 'mode.changed', $clientRequestId)) {
             return $mode === self::MODE_OFF
@@ -299,6 +301,7 @@ class OperationsState
         $clientRequestId = strtolower($clientRequestId);
         $authorization = app(CanaryAuthorization::class);
         $authorization->requestEmergency('ultron_abort_latch', $actor->adminId());
+        app(CampaignSendAuthorization::class)->requestEmergency('ultron_abort_latch', $actor->adminId());
 
         return $authorization->withEmergencyFence(function () use ($actor, $reason, $clientRequestId): array {
             if ($this->replayed($actor, 'brake.engaged', $clientRequestId)) {

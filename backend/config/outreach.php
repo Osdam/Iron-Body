@@ -74,6 +74,9 @@ return [
     ],
 
     // Sólo previsualización RO de campañas fechadas; no cambia catálogo, modo ni envíos.
+    // Extensión operativa de campañas fechadas; preparar un preview no la enciende.
+    'dated_campaigns' => ['enabled' => env('OUTREACH_DATED_CAMPAIGNS_ENABLED', false) === true],
+
     'campaign_preparation' => [
         'enabled' => filter_var(env('OUTREACH_CAMPAIGN_PREPARATION_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],

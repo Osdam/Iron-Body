@@ -56,6 +56,13 @@ final class OutreachCatalog
      */
     public const VERSION = 'outreach-catalog/2026-11-22.1';
 
+    /** Extensión explícita; la exportación/huella de las versiones anteriores no cambia. */
+    public const CAMPAIGN_VERSION = 'outreach-catalog/2026-12-11.1';
+
+    public const DATED_CAMPAIGN_EVENT = 'campaign.scheduled_paid_plan_cohort';
+
+    public const DATED_CAMPAIGN_KEY = 'total-access-clases-2-semanas-20261214';
+
     /** La forma de {@see export()}. */
     public const EXPORT_CONTRACT = 'outreach-catalog-export/1';
 
@@ -316,6 +323,44 @@ final class OutreachCatalog
         return CanonicalJson::hash(self::export());
     }
 
+    /** Catálogo versionado para la campaña fechada; nunca reescribe el contrato legado. */
+    public static function exportVersion(string $version): array
+    {
+        if ($version === self::VERSION) {
+            return self::export();
+        }
+        if ($version !== self::CAMPAIGN_VERSION) {
+            throw new \InvalidArgumentException('unknown_catalog_version');
+        }
+        $catalog = self::export();
+        $catalog['version'] = self::CAMPAIGN_VERSION;
+        $catalog['events'][] = self::datedCampaignEvent();
+        $catalog['events'] = self::sortByKey($catalog['events']);
+
+        return $catalog;
+    }
+
+    public static function hashVersion(string $version): string
+    {
+        return CanonicalJson::hash(self::exportVersion($version));
+    }
+
+    public static function versionForContent(?array $content): string
+    {
+        return ($content['trigger']['event'] ?? null) === self::DATED_CAMPAIGN_EVENT ? self::CAMPAIGN_VERSION : self::VERSION;
+    }
+
+    private static function datedCampaignEvent(): array
+    {
+        return [
+            'attrs' => [], 'available' => true, 'cadenceMinutes' => 15, 'class' => self::CLASS_PERIODIC,
+            'conditionUsable' => false, 'cost' => 'cheap', 'cycleKey' => 'campaign:{campaign_key}',
+            'key' => self::DATED_CAMPAIGN_EVENT, 'keyVersion' => 1, 'paramConstraints' => [],
+            'params' => [['max' => 2147483647, 'min' => 1, 'name' => 'offer_id', 'required' => true, 'type' => self::TYPE_INT, 'unit' => 'count']],
+            'purposes' => [self::PURPOSE_COMMERCIAL], 'subject' => 'member', 'triggerable' => true,
+        ];
+    }
+
     /** @return array<string,mixed>|null la entrada del hecho, o null si no está en el catálogo */
     public static function fact(string $key): ?array
     {
@@ -327,6 +372,9 @@ final class OutreachCatalog
     /** @return array<string,mixed>|null */
     public static function event(string $key): ?array
     {
+        if ($key === self::DATED_CAMPAIGN_EVENT) {
+            return self::datedCampaignEvent();
+        }
         self::$events ??= array_column(self::export()['events'], null, 'key');
 
         return self::$events[$key] ?? null;
@@ -426,6 +474,7 @@ final class OutreachCatalog
             'membership_end_date', 'session_date' => is_string($valor) && preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $valor, $f) === 1 && checkdate((int) $f[2], (int) $f[3], (int) $f[1]),
             'bogota_iso_week' => is_string($valor) && preg_match('/^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$/D', $valor) === 1,
             'generation' => is_int($valor) && $valor >= 0,
+            'campaign_key' => $valor === self::DATED_CAMPAIGN_KEY,
             'outreach_job_uuid' => is_string($valor) && preg_match(self::UUID_PATTERN, $valor) === 1,
             'status' => is_string($valor) && preg_match('/^[a-z_]{1,32}$/D', $valor) === 1,
             default => is_int($valor) && $valor >= 1,

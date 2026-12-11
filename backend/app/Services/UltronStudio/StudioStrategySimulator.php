@@ -106,7 +106,7 @@ final class StudioStrategySimulator
             'at' => RelativeTime::format($now),
             'contentHash' => $contentHash,
             'evaluatorVersion' => ConditionEvaluator::VERSION,
-            'catalogVersion' => OutreachCatalog::VERSION,
+            'catalogVersion' => OutreachCatalog::versionForContent($content),
             'people' => $personas,
             'counts' => $recuentos,
             'findings' => self::findings($content, $recuentos, $personas, $context),
@@ -134,7 +134,7 @@ final class StudioStrategySimulator
 
         if (! $puerta['enroll']) {
             $decision = ['kind' => 'exclude', 'level' => null, 'reasons' => [$puerta['reason']], 'retryAt' => null];
-            $traza = DecisionTrace::build($decision, $foto, $now, $condiciones, ['gate' => ['reason' => $puerta['reason']]]);
+            $traza = DecisionTrace::build($decision, $foto, $now, $condiciones, ['gate' => ['reason' => $puerta['reason']]], OutreachCatalog::versionForContent($content));
 
             return [
                 'ref' => $p['ref'],
@@ -183,7 +183,7 @@ final class StudioStrategySimulator
             'gate' => ['reason' => $puerta['reason']],
             'policy' => self::ladderForTrace($principal),
             'channel' => $eleccion,
-        ]);
+        ], OutreachCatalog::versionForContent($content));
 
         return [
             'ref' => $p['ref'],

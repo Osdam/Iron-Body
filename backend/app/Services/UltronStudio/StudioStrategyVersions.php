@@ -104,7 +104,7 @@ final class StudioStrategyVersions
                     'number' => $numero,
                     'content_json' => $v['json'],
                     'content_hash' => $v['contentHash'],
-                    'catalog_version' => OutreachCatalog::VERSION,
+                    'catalog_version' => OutreachCatalog::versionForContent($v['canonical']),
                     'evaluator_version' => ConditionEvaluator::VERSION,
                     'studio_ref_kind' => $ref['kind'],
                     'studio_version_uuid' => $ref['kind'] === StudioStrategyVersion::STUDIO_REF_VERSION ? strtolower($ref['uuid']) : null,

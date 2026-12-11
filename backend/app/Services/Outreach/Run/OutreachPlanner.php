@@ -18,6 +18,7 @@ use App\Services\Outreach\Facts\Candidate;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\SubjectFacts;
 use App\Services\Outreach\Facts\SubjectKey;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -139,11 +140,11 @@ final class OutreachPlanner
             try {
                 // I-4: cada pasada sigue donde acabó la última completada de esta estrategia, disparador y modo.
                 $desde = $this->runs->sweepPosition($live->strategyId, $disparador, $modo);
-                $pagina = $this->prefilters->pageFrom($live->trigger(), $ahora, $desde, OutreachConfig::sweepBatch()) ?? ['candidates' => [], 'next' => ''];
+                $pagina = $this->prefilters->pageFrom($live->trigger(), $ahora, $desde, OutreachConfig::sweepBatch(), $live) ?? ['candidates' => [], 'next' => ''];
                 if ($desde !== '' && $pagina['candidates'] === [] && $pagina['next'] === '') {
                     // Lo que quedaba de la vuelta ya no está (salió de la ventana): esta misma pasada empieza la siguiente.
                     $desde = '';
-                    $pagina = $this->prefilters->pageFrom($live->trigger(), $ahora, $desde, OutreachConfig::sweepBatch()) ?? ['candidates' => [], 'next' => ''];
+                    $pagina = $this->prefilters->pageFrom($live->trigger(), $ahora, $desde, OutreachConfig::sweepBatch(), $live) ?? ['candidates' => [], 'next' => ''];
                 }
                 $recuentos = $this->evaluateCandidates($live, $pagina['candidates'], $ahora, $run, $modo);
                 $recuentos['more'] = $pagina['next'] !== '';
@@ -280,6 +281,11 @@ final class OutreachPlanner
 
                     continue;
                 }
+                if (app(DatedCampaignSource::class)->reasonForLive($live, $s, $now, $mode) !== null) {
+                    $r['campaign_source_denied'] = ($r['campaign_source_denied'] ?? 0) + 1;
+
+                    continue;
+                }
                 $clave = $s->canonicalKey;
                 $ciclo = $ciclos[$pedida];
                 if ($this->store->occurrenceEnrolled($live->strategyId, $clave, $ciclo, $mode)) {
@@ -342,6 +348,7 @@ final class OutreachPlanner
     public function planDue(DateTimeInterface $now, int $limit = 500): array
     {
         app(CanaryAuthorization::class)->enforceCohortSafety();
+        app(CampaignSendAuthorization::class)->enforceCohortSafety();
         $ahora = self::utc($now);
         if (! OutreachConfig::active()) {
             return ['skipped' => true, 'reason' => OutreachConfig::enabled() ? 'mode_off' : 'master_flag_off'];
@@ -454,6 +461,11 @@ final class OutreachPlanner
      */
     private function plan(object $e, LiveStrategy $live, SubjectFacts $s, ?array $global, DateTimeImmutable $ahora, string $modo, array $abiertos, ?string $finalidadDeHoy, array $arbitraje): string
     {
+        if (($reason = app(DatedCampaignSource::class)->reasonForLive($live, $s, $ahora, $modo)) !== null) {
+            $this->cancelEnrollment($e, $reason, 'N3', $ahora);
+
+            return 'denied';
+        }
         $indice = (int) $e->step_index;
         $paso = $live->step($indice);
         if ($paso === null) {

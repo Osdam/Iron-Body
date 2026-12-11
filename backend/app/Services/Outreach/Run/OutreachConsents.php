@@ -178,7 +178,7 @@ final class OutreachConsents
                     'ownRequest' => (int) $f->recorded_by_admin_id === $access->id(),
                     'superseded' => $this->superseded($f, $claves),
                 ], array_values(array_filter($pendientes, static fn (object $f): bool => $f->purpose === 'commercial' && OutreachConsentConfig::isOfferVersion((string) $f->legal_version)))),
-                'confirmedForCurrentPhone' => $grant !== null && $grant['kind'] === 'granted' && $hoy !== null && $grant['phone_ref'] === $hoy && $identidad && ! isset($scope['byNumber']['p']['commercial']),
+                'confirmedForCurrentPhone' => $grant !== null && $grant['kind'] === 'granted' && $hoy !== null && $grant['phone_ref'] === $hoy && ! isset($scope['byNumber']['p']['commercial']),
             ];
         }
 

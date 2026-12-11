@@ -118,7 +118,10 @@ final class PolicyLadder
     /** Prueba derivada del servidor; la autoridad persistente se revalida antes de cada HTTP. */
     public const LIVE_CANARY_AUTHORIZATION = 'liveCanaryAuthorizationV1';
 
-    public const OPTIONAL = ['phone', self::SHADOW_MARKETING_PAUSE_OBSERVATION, self::LIVE_CANARY_AUTHORIZATION];
+    /** Fuente de ENVÍO independiente de8dd y de la mera aprobación comercial R-02. */
+    public const LIVE_CAMPAIGN_AUTHORIZATION = 'liveApprovedCampaignAuthorizationV1';
+
+    public const OPTIONAL = ['phone', self::SHADOW_MARKETING_PAUSE_OBSERVATION, self::LIVE_CANARY_AUTHORIZATION, self::LIVE_CAMPAIGN_AUTHORIZATION];
 
     public const SPEC = [
         'now' => 'instant',
@@ -188,6 +191,11 @@ final class PolicyLadder
             throw new InvalidArgumentException($authorization.' tiene que ser booleano.');
         }
         $in[$authorization] = $input[$authorization] ?? false;
+        $campaignAuthorization = self::LIVE_CAMPAIGN_AUTHORIZATION;
+        if (array_key_exists($campaignAuthorization, $input) && ! is_bool($input[$campaignAuthorization])) {
+            throw new InvalidArgumentException($campaignAuthorization.' tiene que ser booleano.');
+        }
+        $in[$campaignAuthorization] = $input[$campaignAuthorization] ?? false;
         $ahora = RelativeTime::parseInstant($in['now']);
         $medio = OutreachCatalog::mediumOf($in['channel']);
         $modo = in_array($in['flags']['mode'], ['shadow', 'live'], true) ? $in['flags']['mode'] : 'off';
@@ -323,7 +331,7 @@ final class PolicyLadder
                 // sin reserva ni proveedor. Los demás frenos N2 siguen negando.
                 $avisos[] = 'marketing_agent_paused';
             } elseif ($modo === 'live' && $in['channel'] === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE
-                && $f['sendsEnabledInCode'] && $in[self::LIVE_CANARY_AUTHORIZATION]) {
+                && $f['sendsEnabledInCode'] && ($in[self::LIVE_CANARY_AUTHORIZATION] || $in[self::LIVE_CAMPAIGN_AUTHORIZATION])) {
                 // El permiso de ejecución no reanuda General ni quita ningún
                 // otro freno. Una entrada histórica sin esta prueba niega igual.
                 $avisos[] = 'marketing_agent_paused';
@@ -371,8 +379,12 @@ final class PolicyLadder
             $motivos[] = 'template_violates_restriction';
         }
         if ($s['canaryOnly'] && $in['strategy']['inCanaryScope'] !== true) {
-            // D9-11.6: en sombra se evalúa la audiencia entera y se anota quién quedaría fuera (`would_scope`); fuera de la sombra, niega.
-            $sombra ? $avisos[] = 'canary_only_declared' : $motivos[] = 'canary_only_declared';
+            // La promoción propia de esta campaña tiene una autorización GENERAL
+            // independiente; no modifica la declaración ni la ejecución de General.
+            $campaignGeneral = $in[self::LIVE_CAMPAIGN_AUTHORIZATION] && $in['flags']['mode'] === 'live' && $in['flags']['sendsEnabledInCode']
+                && $in['channel'] === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE && $in['strategy']['part'] === 'rest'
+                && $in['strategy']['trigger'] === OutreachCatalog::DATED_CAMPAIGN_EVENT;
+            ($sombra || $campaignGeneral) ? $avisos[] = 'canary_only_declared' : $motivos[] = 'canary_only_declared';
         }
 
         return ['reasons' => $motivos, 'release' => [], 'warnings' => $avisos];

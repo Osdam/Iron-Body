@@ -7,6 +7,8 @@ use App\Services\Outreach\Facts\BatchSnapshotBuilder;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\FactSelection;
 use App\Services\Outreach\Facts\HistoricalPaidPlanAudience;
+use App\Services\Outreach\Facts\OutreachConsentFacts;
+use App\Services\Outreach\Facts\SubjectResolver;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -36,13 +38,49 @@ final class DatedCampaignPreparation
         $ids = array_column($history['subjects'], 'canonical_member_id');
         $keys = array_map(static fn (int $id): string => 'm:'.$id, array_values(array_unique([...$ids, ...self::CANARIES])));
         $facts = [];
+        $persons = (new SubjectResolver)->forKeys($keys);
+        $offerLegal = OutreachConsentConfig::legalText('commercial', OutreachConsentConfig::TOTAL_ACCESS_PROFILE);
         foreach (array_chunk($keys, 100) as $chunk) {
             $snapshot = (new BatchSnapshotBuilder)->build($chunk, $asOf, new FactSelection(
-                ['subject.is_minor', 'membership.active', 'membership.frozen', 'subject.has_whatsapp_identity'], policy: true,
+                ['subject.is_minor', 'membership.active', 'membership.frozen', 'subject.has_whatsapp_identity', 'conversation.human_in_control'],
+                events: ['human_requested', 'complaint_created', 'complaint_dismissed'], policy: true,
             ));
             foreach ($chunk as $key) {
                 $s = $snapshot->subject($key);
                 $minor = $s?->fact('subject.is_minor');
+                $offerConfirmed = false;
+                $person = $persons[$key] ?? null;
+                if ($offerLegal !== null && $person?->resolved() && $s?->resolved() && $s->phoneRef !== null && $s->phoneRefs !== null) {
+                    $scope = OutreachConsentFacts::read([$key => OutreachConsentFacts::keysOf($person)], [$key => $s->phoneRefs], $offerLegal);
+                    $grant = $scope['own'][$key]['commercial'] ?? null;
+                    $offerConfirmed = ($grant['kind'] ?? null) === 'granted' && ($grant['phone_ref'] ?? null) === $s->phoneRef
+                        && ! isset($scope['byNumber'][$key]['commercial']);
+                }
+                $exclusions = [];
+                foreach (['lead.consent_denied', 'lead.commercial_opt_out', 'lead.do_not_contact', 'lead.do_not_contact_sibling'] as $negative) {
+                    if ($s?->policy($negative) === true) {
+                        $exclusions[] = $negative;
+                        $offerConfirmed = false;
+                    }
+                }
+                if ($minor !== false) {
+                    $exclusions[] = $minor === true ? 'minor' : 'age_unknown';
+                }
+                if ($s?->fact('subject.has_whatsapp_identity') !== true) {
+                    $exclusions[] = 'whatsapp_identity_unverified';
+                }
+                if (! $offerConfirmed) {
+                    $exclusions[] = 'offer_consent_missing';
+                }
+                if ($s?->fact('conversation.human_in_control') === true) {
+                    $exclusions[] = 'human_in_control';
+                }
+                if (LadderInputBuilder::humanRequestedRecently($s?->events, $asOf) === true) {
+                    $exclusions[] = 'human_requested_recently';
+                }
+                if (LadderInputBuilder::complaintRecently($s?->events, $asOf, 'commercial') === true) {
+                    $exclusions[] = 'complaint_recently';
+                }
                 $facts[$key] = [
                     'adult' => is_bool($minor) ? ! $minor : null,
                     'membership_active' => $s?->fact('membership.active'),
@@ -50,7 +88,10 @@ final class DatedCampaignPreparation
                     'current_c9_policy_granted' => $s?->policy('c9.whatsapp.commercial.granted') === true
                         && $s?->policy('c9.whatsapp.commercial.revoked') === false
                         && CoreProjection::consentFor($s->policy, 'whatsapp', 'commercial') === 'granted',
-                    'offer_consent_verified' => false,
+                    'offer_consent_verified' => $offerConfirmed,
+                    'exclusions' => $exclusions,
+                    'contact_preparation_complete' => $exclusions === [],
+                    'send_authorized' => false,
                 ];
             }
         }
@@ -62,6 +103,7 @@ final class DatedCampaignPreparation
             }]++;
             $counts['whatsapp_identity_prepared'] += (int) ($subject['whatsapp_identity_prepared'] === true);
             $counts['current_c9_policy_granted'] += (int) $subject['current_c9_policy_granted'];
+            $counts['offer_consent_verified'] += (int) $subject['offer_consent_verified'];
         }
         unset($subject);
         $audienceHash = hash('sha256', json_encode(['plans' => $history['plan_ids'], 'members' => $ids], JSON_THROW_ON_ERROR));

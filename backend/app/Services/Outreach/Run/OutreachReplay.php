@@ -7,6 +7,7 @@ use App\Services\Outreach\Core\ConditionEvaluator;
 use App\Services\Outreach\Core\DecisionTrace;
 use App\Services\Outreach\Core\EnrollmentGate;
 use App\Services\Outreach\Core\FactSnapshot;
+use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\CatalogDomains;
@@ -132,7 +133,9 @@ final class OutreachReplay
         $decision = $traza['decision'] ?? ['kind' => (string) $d->kind];
         try {
             $rehecha = DecisionTrace::build(['kind' => (string) $decision['kind'], 'level' => $decision['level'] ?? null, 'reasons' => $decision['reasons'] ?? [], 'retryAt' => $decision['retryAt'] ?? null],
-                $hechos, $ahora, $condiciones, $partes);
+                $hechos, $ahora, $condiciones, $partes,
+                ($traza['catalogVersion'] ?? null) === OutreachCatalog::CAMPAIGN_VERSION
+                    ? OutreachCatalog::CAMPAIGN_VERSION : OutreachCatalog::VERSION);
         } catch (Throwable) {
             return ['reason' => 'rebuild_failed'] + $salida;
         }

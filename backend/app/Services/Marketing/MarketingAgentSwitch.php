@@ -11,6 +11,7 @@ use App\Services\Marketing\Ultron\ScopeDecision;
 use App\Services\Marketing\Ultron\UltronAbortLatch;
 use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Support\Access\AdminActor;
 use App\Support\Access\CrmPermission;
@@ -175,6 +176,7 @@ class MarketingAgentSwitch
             // La intención se confirma antes de esperar un HTTP en curso:
             // ningún transporte que espere el mismo cerrojo puede adelantarla.
             app(CanaryAuthorization::class)->requestEmergency('marketing_agent_paused', AdminActor::from($request)?->id);
+            app(CampaignSendAuthorization::class)->requestEmergency('marketing_agent_paused', AdminActor::from($request)?->id);
         }
         $change = fn (): array => DB::transaction(function () use ($paused, $request, $fromOperations): array {
             $fila = MarketingAgentSetting::query()->lockForUpdate()->find(self::ROW_ID)

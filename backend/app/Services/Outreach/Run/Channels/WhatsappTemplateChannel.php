@@ -13,6 +13,7 @@ use App\Services\Outreach\Facts\WhatsappSignals;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Services\Outreach\Run\LiveStrategy;
 use App\Services\Outreach\Run\OfferConsentAuthorization;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use App\Services\Outreach\Run\OutreachConfig;
 use App\Services\Outreach\Run\OutreachPublishedStrategies;
 use App\Services\Outreach\Run\OutreachSendGate;
@@ -169,7 +170,7 @@ final class WhatsappTemplateChannel implements OutreachChannel
             return ChannelAttempt::failed('reply_pending');
         }
         // 8 · Los marcadores y el texto compuesto.
-        $mensaje = $this->compose($plantilla, $clave, $leadId, $now);
+        $mensaje = $this->compose($plantilla, $clave, $leadId, $now, $live);
         if (is_string($mensaje)) {
             return ChannelAttempt::failed($mensaje);
         }
@@ -289,7 +290,7 @@ final class WhatsappTemplateChannel implements OutreachChannel
      *
      * @param  array{id: int, hash: string, content: array<string, mixed>}  $plantilla
      */
-    private function compose(array $plantilla, string $subjectKey, int $leadId, DateTimeImmutable $now): OutreachTemplateMessage|string
+    private function compose(array $plantilla, string $subjectKey, int $leadId, DateTimeImmutable $now, ?LiveStrategy $live = null): OutreachTemplateMessage|string
     {
         $c = $plantilla['content'];
         $variables = array_values(array_filter((array) ($c['variables'] ?? []), 'is_string'));
@@ -300,8 +301,12 @@ final class WhatsappTemplateChannel implements OutreachChannel
         }
         $parametros = array_map(static fn (string $m): string => $r['values'][$m], $variables);
         $texto = (string) preg_replace_callback('/\{\{(\d+)\}\}/u', static fn (array $m): string => $parametros[(int) $m[1] - 1] ?? $m[0], (string) ($c['bodyPreview'] ?? ''));
-        if (OutreachPublishedStrategies::restrictionViolations($texto) !== []) {
-            return 'template_violates_restriction';
+        $authority = app(ApprovedOfferAuthorization::class);
+        if (OutreachPublishedStrategies::restrictionViolations($texto) !== [] || $authority->templateIsOffer((string) ($plantilla['uuid'] ?? '')) || ($live && $authority->strategyIsOffer($live))) {
+            $context = $authority->contextForTemplate((string) ($plantilla['uuid'] ?? ''), $plantilla['hash'], 'whatsapp', 'commercial', $c);
+            if (! $live || ! $context || ! $authority->permitsStrategy($live, (string) ($plantilla['uuid'] ?? ''), $plantilla['hash']) || ! $context->permitsRendered($texto, $parametros)) {
+                return 'template_violates_restriction';
+            }
         }
         try {
             return new OutreachTemplateMessage((string) ($c['metaName'] ?? ''), (string) ($c['language'] ?? ''), (string) ($c['category'] ?? ''), $plantilla['hash'], $parametros, $texto);

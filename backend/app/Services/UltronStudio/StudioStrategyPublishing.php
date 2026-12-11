@@ -9,6 +9,7 @@ use App\Models\UltronStudio\StudioStrategyVersion;
 use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\StrategyContent;
 use App\Services\Outreach\Facts\CatalogDomains;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use App\Support\Access\CrmPermission;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -206,6 +207,11 @@ final class StudioStrategyPublishing
         // El estado se lee antes de la ventana (es solo lectura) para saber QUÉ se reanuda: la autoridad va antes que el reloj.
         $estado = StudioStrategyPublications::stateOf($estrategia);
         $this->assertVoiceAuthority($access, $request, StudioStrategyPublication::ACTION_RESUME, StudioStrategyConfig::SUBJECT_STRATEGY, (string) $estrategia->uuid, self::liveVersions($estrategia, $estado));
+        foreach (self::liveVersions($estrategia, $estado) as $liveVersion) {
+            if ($liveVersion !== null) {
+                self::assertOfferSource($liveVersion);
+            }
+        }
         StudioStrategyConfig::assertWindow(now());
         self::assertReadable($estado);
         if ($estado['status'] !== StudioStrategyPublications::STATUS_PAUSED) {
@@ -335,7 +341,11 @@ final class StudioStrategyPublishing
         }
         $r = StrategyContent::fromStored((string) $candidata->content_json, (string) $candidata->content_hash, (new CatalogDomains)->read());
 
-        return $r['canonical'] === null ? null : $candidata;
+        if ($r['canonical'] === null || app(ApprovedOfferAuthorization::class)->publicationRefusal((string) $candidata->strategy?->uuid, (string) $candidata->uuid, (string) $candidata->content_hash, $r['canonical']) !== null) {
+            return null;
+        }
+
+        return $candidata;
     }
 
     private function strategyOf(StudioStrategyVersion $v): StudioStrategy
@@ -482,9 +492,20 @@ final class StudioStrategyPublishing
     private static function assertIntegrity(StudioStrategyVersion $v): void
     {
         $c = StudioStrategyVersions::reread($v);
+        self::assertOfferSource($v, $c);
         $ref = StudioStrategyValidator::studioReference($c['studio'], false);
         if (! $ref['valid']) {
             throw new UltronStudioException('La versión comercial del Studio que referencia esta versión ya no cuadra con su huella: no se publica.', StudioStrategyValidator::STUDIO_REFERENCE_INVALID, 409, ['reason' => $ref['reason']]);
+        }
+    }
+
+    /** The new source obligation does not change legacy resume validation. */
+    private static function assertOfferSource(StudioStrategyVersion $v, ?array $content = null): void
+    {
+        $decoded = $content ?? json_decode((string) $v->content_json, true);
+        $source = app(ApprovedOfferAuthorization::class);
+        if (($reason = $source->publicationRefusal((string) $v->strategy?->uuid, (string) $v->uuid, (string) $v->content_hash, is_array($decoded) ? $decoded : [])) !== null) {
+            throw new UltronStudioException('La fuente comercial no permite publicar o reactivar esta versión.', $reason, 409);
         }
     }
 

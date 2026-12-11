@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Outreach;
 
 use App\Models\Admin;
+use App\Services\Outreach\Run\DatedCampaignDraft;
 use App\Services\Outreach\Run\DatedCampaignPreparation;
 use App\Services\UltronStudio\StudioPersonBindings;
 use App\Support\Access\CrmPermission;
@@ -19,7 +20,9 @@ final class OutreachCampaignPreparationCommand extends Command
         {--campaign-key= : Clave propuesta de campaña, sin inventar su contenido}
         {--on= : Fecha de preparación de campaña YYYY-MM-DD en Bogotá}
         {--plans=15,22 : IDs históricos de planes, no modifica su catálogo vendible}
-        {--include-ids : Incluye IDs internos y pagos fuente; guardar sólo en archivo privado}';
+        {--include-ids : Incluye IDs internos y pagos fuente; guardar sólo en archivo privado}
+        {--offer-id= : ID real de la fuente de oferta para preparar su borrador}
+        {--draft-input= : JSON privado de decisiones auténticas de estrategia; no activa nada}';
 
     protected $description = 'Previsualiza una cohorte histórica y fecha sin publicar, planificar trabajos ni enviar.';
 
@@ -57,6 +60,24 @@ final class OutreachCampaignPreparationCommand extends Command
             $ids = array_map('intval', explode(',', $raw));
             $result = $preparation->preview((string) $this->option('campaign-key'), (string) $this->option('on'), $ids, now()->toDateTimeImmutable());
             $result['generated_at_utc'] = now()->utc()->toIso8601String();
+            if ($this->option('offer-id') !== null || $this->option('draft-input') !== null) {
+                $offerId = $this->option('offer-id');
+                if ($offerId !== null && (! is_string($offerId) || ! ctype_digit($offerId) || (int) $offerId < 1)) {
+                    throw new InvalidArgumentException('campaign_offer_id_invalid');
+                }
+                $path = $this->option('draft-input');
+                $choices = [];
+                if ($path !== null) {
+                    if (! is_string($path) || ! is_file($path) || is_link($path) || realpath($path) !== $path || filesize($path) > 32768 || (fileperms($path) & 0007) !== 0) {
+                        throw new InvalidArgumentException('campaign_draft_private_input_required');
+                    }
+                    $choices = json_decode(file_get_contents($path), true, 64, JSON_THROW_ON_ERROR);
+                    if (! is_array($choices) || array_is_list($choices)) {
+                        throw new InvalidArgumentException('campaign_draft_input_invalid');
+                    }
+                }
+                $result['strategy_draft'] = app(DatedCampaignDraft::class)->prepare($offerId === null ? null : (int) $offerId, $choices);
+            }
             if (! $this->option('include-ids')) {
                 unset($result['history']['subjects']);
             }

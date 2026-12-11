@@ -13,6 +13,7 @@ use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\BatchSnapshotBuilder;
 use App\Services\Outreach\Facts\CoreProjection;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Services\Outreach\Run\Channels\AssistedChannel;
 use App\Services\Outreach\Run\Channels\ChannelAttempt;
@@ -123,6 +124,7 @@ final class OutreachDispatcher
     public function dispatch(DateTimeInterface $now, ?int $limit = null, bool $inline = false): array
     {
         app(CanaryAuthorization::class)->enforceCohortSafety();
+        app(CampaignSendAuthorization::class)->enforceCohortSafety();
         $ahora = RelativeTime::utc($now);
         if (! OutreachConfig::active()) {
             return ['skipped' => true, 'reason' => OutreachConfig::enabled() ? 'mode_off' : 'master_flag_off', 'claimed' => 0, 'results' => []];
@@ -208,6 +210,7 @@ final class OutreachDispatcher
     public function process(int $jobId, DateTimeInterface $now): string
     {
         app(CanaryAuthorization::class)->enforceCohortSafety();
+        app(CampaignSendAuthorization::class)->enforceCohortSafety();
         $ahora = RelativeTime::utc($now);
         $trabajo = $this->store->job($jobId);
         if ($trabajo === null) {

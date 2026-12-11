@@ -2,10 +2,12 @@
 
 namespace App\Services\Outreach\Run;
 
+use App\Models\MarketingMessage;
 use App\Services\Outreach\Core\ConditionEvaluator;
 use App\Services\Outreach\Core\ContactBudget;
 use App\Services\Outreach\Core\ContactCalendar;
 use App\Services\Outreach\Core\EnrollmentGate;
+use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\PolicyLadder;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\BatchSnapshotBuilder;
@@ -17,7 +19,9 @@ use App\Services\Outreach\Facts\SubjectResolver;
 use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Facts\WhatsappRecipient;
 use App\Services\Outreach\Facts\WhatsappSignals;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +74,14 @@ final class WhatsappRetrySafety
         // transaccionales y los canales ajenos conservan sus propias puertas.
         if ($e->purpose !== 'commercial') {
             return null;
+        }
+        $stored = $messageId > 0 ? MarketingMessage::find($messageId) : null;
+        if (($offerDenial = app(ApprovedOfferAuthorization::class)->jobRefusal($jobUuid, $stored)) !== null) {
+            return $offerDenial;
+        }
+        $campaign = app(CampaignSendAuthorization::class);
+        if ($campaign->requiresJob($jobUuid) && ! $campaign->allowsJob($jobUuid, $to, $now)) {
+            return 'campaign_authorization_unverifiable';
         }
         $authorization = app(CanaryAuthorization::class);
         if ($authorization->requiresJobAuthorization($jobUuid)
@@ -173,14 +185,17 @@ final class WhatsappRetrySafety
             return 'do_not_contact';
         }
         $canaryPermit = ! $policy['brakes']['marketingAgentPaused']
-            || app(CanaryAuthorization::class)->allowsJob($jobUuid, $to, (string) $j->template_hash, $messageId > 0 ? $messageId : null, $now);
+            || app(CanaryAuthorization::class)->allowsJob($jobUuid, $to, (string) $j->template_hash, $messageId > 0 ? $messageId : null, $now)
+            || ($campaign->requiresJob($jobUuid) && $campaign->allowsJob($jobUuid, $to, $now));
         if ($policy['conversation']['humanInControl'] !== false || $policy['brakes']['ultronAbortLatch'] || ! $canaryPermit || $policy['flags']['legacyAutonomy']) {
             return 'outreach_brake_active';
         }
         if ($policy['flags']['legacyFollowupsScheduler'] && $live->triggerEvent() === 'lead.followup_due') {
             return 'legacy_followups_active';
         }
-        if (($live->isCanary() || $live->studio['canaryOnly']) && $s->policy('canary.whatsapp') !== true) {
+        $campaignGeneral = $live->part === 'rest' && $live->triggerEvent() === OutreachCatalog::DATED_CAMPAIGN_EVENT
+            && $campaign->requiresJob($jobUuid) && $campaign->allowsJob($jobUuid, $to, $now);
+        if (($live->isCanary() || ($live->studio['canaryOnly'] && ! $campaignGeneral)) && $s->policy('canary.whatsapp') !== true) {
             return 'canary_scope_mismatch';
         }
         if (app(SubjectSuppressions::class)->isSuppressed((string) ($s->canonicalKey ?? $s->key), 'commercial', 'whatsapp')) {

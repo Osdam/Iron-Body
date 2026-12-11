@@ -7,6 +7,7 @@ use App\Models\Incident;
 use App\Rules\PlainText;
 use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Outreach\Core\OutreachCatalog;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -198,6 +199,7 @@ final class OutreachStop
         $persona = $by === null ? null : $this->bridge->personOf((int) $by->id);
 
         app(CanaryAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope, $by === null ? null : (int) $by->id);
+        app(CampaignSendAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope, $by === null ? null : (int) $by->id);
 
         return app(CanaryAuthorization::class)->withEmergencyFence(fn (): array => DB::transaction(function () use ($scope, $scopeRef, $reason, $note, $by, $clientRequestId, $persona): array {
             app(CanaryAuthorization::class)->revokeForScope($scope, $scopeRef, 'outreach_brake_'.$scope, $by === null ? null : (int) $by->id);
@@ -263,6 +265,7 @@ final class OutreachStop
         $scopeRef = $scope === self::SCOPE_GLOBAL ? null : ($scope === self::SCOPE_STRATEGY ? strtolower((string) $scopeRef) : $scopeRef);
 
         app(CanaryAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope);
+        app(CampaignSendAuthorization::class)->requestEmergencyForScope($scope, $scopeRef, 'outreach_brake_'.$scope);
 
         return app(CanaryAuthorization::class)->withEmergencyFence(function () use ($scope, $scopeRef, $reason, $evidence): ?array {
             app(CanaryAuthorization::class)->revokeForScope($scope, $scopeRef, 'outreach_brake_'.$scope);

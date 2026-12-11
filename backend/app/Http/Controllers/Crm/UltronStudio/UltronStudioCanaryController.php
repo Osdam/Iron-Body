@@ -67,6 +67,7 @@ class UltronStudioCanaryController extends Controller
             'alias' => ['required', 'string', self::aliasRule(), new PlainText(strict: true)],
             'consentAttested' => ['required', 'boolean:strict', 'accepted'],
             'expectedVersionUuid' => ['sometimes', 'nullable', 'uuid'],
+            'consentGrantUuid' => ['sometimes', 'nullable', 'uuid'],
         ]);
 
         $resultado = $canaries->register(
@@ -77,6 +78,7 @@ class UltronStudioCanaryController extends Controller
             $data['phone'],
             $data['alias'],
             $data['expectedVersionUuid'] ?? null,
+            $data['consentGrantUuid'] ?? null,
         );
         unset($data);
 

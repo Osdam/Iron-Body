@@ -16,6 +16,7 @@ use App\Services\Meta\Templates\WhatsappTemplateClientFactory;
 use App\Services\Meta\Templates\WhatsappTemplateProbe;
 use App\Services\Outreach\Core\CanonicalJson;
 use App\Services\Outreach\Core\RelativeTime;
+use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -738,6 +739,9 @@ final class StudioMetaTemplates
         if (! hash_equals(hash('sha256', (string) $t->content_json), (string) $t->content_hash)) {
             return UltronStudioException::integrityMismatch('La huella de la plantilla no coincide con su contenido: no se puede enviar a Meta.');
         }
+        if (StudioMessageTemplates::violationsForRecord($t) !== []) {
+            return new UltronStudioException('La oferta comercial no tiene una autorización vigente para este contenido.', 'approved_offer_unavailable', 409);
+        }
         if (self::sameAuthorAndReviewer($t)) {
             return new UltronStudioException('Quien escribió la plantilla y quien la aprobó resultan ser la misma persona: no se envía.', self::CODE_FOUR_EYES, 409);
         }
@@ -810,7 +814,18 @@ final class StudioMetaTemplates
     private function createAtMeta(Submission $envio, string $waba, array $payload, StudioMessageTemplate $t, ?Request $request, ?Admin $actor): TemplateApiResult
     {
         try {
-            return $this->client()->create($waba, $payload);
+            $send = function () use ($t, $waba, $payload): TemplateApiResult {
+                if (StudioMessageTemplates::violationsForRecord($t) !== []) {
+                    return TemplateApiResult::failure(TemplateApiResult::OP_CREATE, TemplateApiResult::FAILED, TemplateApiErrors::VALIDATION, 'not_sent');
+                }
+
+                return $this->client()->create($waba, $payload);
+            };
+            $content = self::content($t);
+
+            return in_array(StudioMessageTemplates::R02_DISCOUNT, StudioMessageTemplates::violationsOf($content), true)
+                ? app(CanaryAuthorization::class)->withEmergencyFence($send)
+                : $send();
         } catch (InvalidArgumentException $e) {
             // El cliente rechazó la plantilla ANTES de la red (no salió nada): es
             // un contenido que el validador del Studio dejó pasar. Se cierra el

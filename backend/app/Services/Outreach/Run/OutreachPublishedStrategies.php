@@ -6,6 +6,7 @@ use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\StrategyChainSignature;
 use App\Services\Outreach\Core\StrategyContent;
 use App\Services\Outreach\Facts\CatalogDomains;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use App\Services\UltronStudio\StudioMessageTemplates;
 use App\Services\UltronStudio\StudioStrategyValidator;
 use Illuminate\Support\Facades\DB;
@@ -313,7 +314,7 @@ final class OutreachPublishedStrategies
             'approved' => $t['status'] === 'APPROVED' && $t['integrity'] && hash_equals($t['hash'], (string) ($ref['hash'] ?? '')) && $deSuCanal,
             'categoryMatches' => $t['purpose'] === $purpose && $categoria,
             'usesPaymentLink' => StudioMessageTemplates::usesPaymentLink($t['content']),
-            'violations' => StudioMessageTemplates::violationsOf($t['content']),
+            'violations' => app(ApprovedOfferAuthorization::class)->violationsForTemplate($uuid, $t['hash'], $t['channel'], $t['purpose'], $t['content']),
             'medium' => is_string($t['content']['medium'] ?? null) ? $t['content']['medium'] : null,
             'category' => is_string($t['content']['category'] ?? null) ? $t['content']['category'] : (is_string($t['category']) ? $t['category'] : null),
         ];
@@ -367,6 +368,10 @@ final class OutreachPublishedStrategies
         $contenido = json_decode((string) $fila->content_json, true);
         if (! is_array($contenido) || (string) $fila->purpose !== $purpose
             || ($contenido['category'] ?? null) !== (StudioMessageTemplates::CATEGORY_BY_PURPOSE[$purpose] ?? null)) {
+            return null;
+        }
+
+        if (app(ApprovedOfferAuthorization::class)->violationsForTemplate((string) $fila->uuid, (string) $fila->content_hash, (string) $fila->channel, (string) $fila->purpose, $contenido) !== []) {
             return null;
         }
 

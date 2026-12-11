@@ -5,6 +5,7 @@ namespace App\Services\Outreach\Run;
 use App\Services\Outreach\Core\CanonicalJson;
 use App\Services\Outreach\Core\DecisionTrace;
 use App\Services\Outreach\Core\FactSnapshot;
+use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\RelativeTime;
 use App\Services\Outreach\Facts\SubjectKey;
 use DateTimeImmutable;
@@ -369,6 +370,10 @@ final class OutreachStore
         FactSnapshot $facts, array $trace, DateTimeImmutable $now, ?int $runId = null, ?int $enrollmentId = null, ?int $jobId = null, ?int $templateVersionId = null, ?string $templateHash = null): array
     {
         $hechos = self::factsForStorage($facts);
+        if (($seal['catalog_version'] ?? null) === OutreachCatalog::CAMPAIGN_VERSION) {
+            $trace['catalogVersion'] = OutreachCatalog::CAMPAIGN_VERSION;
+            $trace['catalogHash'] = OutreachCatalog::hashVersion($trace['catalogVersion']);
+        }
         if ($hechos['truncated']) {
             $trace['factsTruncated'] = true;
         }

@@ -2,8 +2,10 @@
 
 namespace App\Services\Outreach\Run;
 
+use App\Models\AuditLog;
 use App\Models\MarketingLead;
 use App\Services\Audit\AuditTrail;
+use App\Services\Outreach\Facts\OutreachConsentFacts;
 use App\Services\Outreach\Facts\PhoneKey;
 use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Facts\WhatsappSignals;
@@ -22,11 +24,11 @@ final class OutreachWhatsappDestinationPreparation
         private readonly AuditTrail $audit = new AuditTrail,
     ) {}
 
-    public function status(Request $request, int $memberId): array
+    public function status(Request $request, int $memberId, ?string $legalProfile = null): array
     {
         $access = OutreachAccess::require($request, OutreachAccess::VIEW);
         $this->assertVisible($access, $memberId);
-        $state = $this->consents->forMember($memberId);
+        $state = $this->consents->forMember($memberId, $legalProfile);
         $member = $state['member'];
         $subject = $state['subject'];
         $rows = $this->matchingLeads($state['phone']);
@@ -68,7 +70,7 @@ final class OutreachWhatsappDestinationPreparation
         return [
             'ok' => true, 'can' => ['prepare' => $this->canPrepare($access)],
             'member' => ['id' => $memberId, 'label' => $member->full_name, 'phoneMasked' => self::masked($state['phone']), 'phoneRef' => $state['phoneRef']],
-            'consent' => ['status' => $state['status'], 'confirmed' => $state['confirmed']],
+            'consent' => ['status' => $state['status'], 'confirmed' => $state['confirmed']] + ($legalProfile === null ? [] : ['legalProfile' => $legalProfile, 'grantUuid' => $state['grantUuid'], 'requestUuid' => $state['requestUuid']]),
             'destination' => $destination === null ? null : [
                 'uuid' => $destination->uuid, 'leadId' => (int) $destination->lead_id, 'revoked' => $destination->revoked_at !== null,
                 'providerIdentity' => $destinationLead === null ? 'pending' : self::providerState($destination, $destinationLead, $state['phone']),
@@ -103,17 +105,20 @@ final class OutreachWhatsappDestinationPreparation
             || self::obviousContactReference($in['authorizationReference'])) {
             $errors['authorizationReference'] = ['invalid'];
         }
-        if (array_diff(array_keys($in), ['mode', 'memberId', 'leadId', 'phoneRef', 'clientRequestId', 'authorizationReference', 'evidence', 'identityAttested', 'numberOwnershipAttested']) !== []) {
+        if (array_diff(array_keys($in), ['mode', 'memberId', 'leadId', 'phoneRef', 'clientRequestId', 'authorizationReference', 'evidence', 'identityAttested', 'numberOwnershipAttested', 'legalProfile']) !== []) {
             $errors['destination'] = ['unsupported_fields'];
         }
         if ($errors !== []) {
             throw OutreachException::invalid($errors);
         }
+        if (($in['legalProfile'] ?? null) !== null && $in['legalProfile'] !== OutreachConsentConfig::TOTAL_ACCESS_PROFILE) {
+            throw OutreachException::invalid(['legalProfile' => ['invalid']]);
+        }
         $person = (new OutreachPublishedStrategies)->personOf($access->id());
         $requestHash = hash('sha256', json_encode([
             'actor' => $access->id(), 'person' => $person['identityId'], 'mode' => $in['mode'], 'member' => $in['memberId'],
             'lead' => $in['leadId'] ?? null, 'phoneRef' => $in['phoneRef'], 'reference' => $in['authorizationReference'], 'evidence' => $in['evidence'],
-        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        ] + (($in['legalProfile'] ?? null) === null ? [] : ['legalProfile' => $in['legalProfile']]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         try {
             return DB::transaction(function () use ($request, $access, $person, $in, $requestHash): array {
                 // Un mismo número y sus operaciones se serializan antes de member→lead→destino.
@@ -124,7 +129,7 @@ final class OutreachWhatsappDestinationPreparation
                 if ($member === null) {
                     throw OutreachException::notFound('member');
                 }
-                $state = $this->consents->forMember($in['memberId']);
+                $state = $this->consents->forMember($in['memberId'], $in['legalProfile'] ?? null);
                 if (! hash_equals((string) $state['phoneRef'], $in['phoneRef'])) {
                     throw OutreachException::conflict('destination_phone_changed', self::blocker('destination_phone_changed')['message']);
                 }
@@ -146,7 +151,7 @@ final class OutreachWhatsappDestinationPreparation
                         throw OutreachException::conflict('destination_identity_changed', 'La pareja de socio y contacto cambió; requiere revisión humana.');
                     }
 
-                    return ['http' => 200, 'ok' => true, 'prepared' => self::present($previous, $lead, $state['phone']), 'replayed' => true];
+                    return ['http' => 200, 'ok' => true, 'prepared' => self::present($previous, $lead, $state['phone']), 'replayed' => true] + $this->consentProof($previous, $in['legalProfile'] ?? null);
                 }
                 if (DB::table(WhatsappDestination::TABLE)->whereIn('member_id', $state['subject']->memberIds)->orWhere('phone_ref', $in['phoneRef'])->exists()) {
                     throw OutreachException::conflict('destination_already_registered', self::blocker('destination_already_registered')['message']);
@@ -197,7 +202,7 @@ final class OutreachWhatsappDestinationPreparation
                     'preparation_mode' => 'member_first_contact', 'consent_uuid' => $state['grantUuid'], 'preparation_request_hash' => $requestHash,
                 ]);
                 // C9 puede retirarse mientras se verifica: si ya llegó su retirada, se revierte toda el alta.
-                $current = $this->consents->forMember($in['memberId']);
+                $current = $this->consents->forMember($in['memberId'], $in['legalProfile'] ?? null);
                 if (! $current['confirmed'] || $current['phoneRef'] !== $in['phoneRef']) {
                     throw OutreachException::conflict('consent_changed', 'La autorización cambió durante la operación. No se guardó la preparación.');
                 }
@@ -206,11 +211,11 @@ final class OutreachWhatsappDestinationPreparation
                     'summary' => $in['mode'] === 'create' ? 'Contacto WhatsApp creado y vinculado explícitamente; sin mensajes.' : 'Destino WhatsApp de contacto existente preparado explícitamente; sin mensajes.',
                     'changes' => $linkChanged ? [['field' => 'member_id', 'from' => $linkBefore, 'to' => (string) $in['memberId']]] : [],
                     'metadata' => ['mode' => $in['mode'], 'member_id' => $in['memberId'], 'lead_id' => $lead->id, 'phone_ref' => $in['phoneRef'],
-                        'consent_uuid' => $state['grantUuid'], 'authorization_reference' => $in['authorizationReference']],
+                        'consent_uuid' => $state['grantUuid'], 'authorization_reference' => $in['authorizationReference']] + (($in['legalProfile'] ?? null) === null ? [] : ['legal_profile' => $in['legalProfile']]),
                 ]);
                 $row = DB::table(WhatsappDestination::TABLE)->where('uuid', $uuid)->first();
 
-                return ['http' => 201, 'ok' => true, 'prepared' => self::present($row, $lead, $state['phone']), 'replayed' => false];
+                return ['http' => 201, 'ok' => true, 'prepared' => self::present($row, $lead, $state['phone']), 'replayed' => false] + $this->consentProof($row, $in['legalProfile'] ?? null);
             }, 3);
         } catch (QueryException $e) {
             if (in_array((string) $e->getCode(), ['23505', '23000'], true)) {
@@ -233,6 +238,21 @@ final class OutreachWhatsappDestinationPreparation
         if ($access->actor->isScopedTrainer() && ! app(TrainerMemberScope::class)->allowsMember($memberId)) {
             throw OutreachException::notFound('member');
         }
+    }
+
+    private function consentProof(object $destination, ?string $profile): array
+    {
+        if ($profile === null) {
+            return [];
+        }
+        $metadata = AuditLog::query()->where('entity', 'whatsapp_destination')->where('entity_id', $destination->uuid)->where('action', 'create')->value('metadata');
+        $grant = DB::table(OutreachConsentFacts::TABLE)->where('uuid', $destination->consent_uuid)->where('kind', 'granted')->first(['uuid', 'request_uuid']);
+        if (! is_array($metadata) || ($metadata['legal_profile'] ?? null) !== $profile
+            || ($metadata['consent_uuid'] ?? null) !== $destination->consent_uuid || $grant === null || $grant->request_uuid === null) {
+            throw OutreachException::conflict('destination_consent_proof_missing', 'No se pudo comprobar el alcance auditado de esta preparación.');
+        }
+
+        return ['consentProof' => ['legalProfile' => $profile, 'grantUuid' => $grant->uuid, 'requestUuid' => $grant->request_uuid]];
     }
 
     private function canPrepare(OutreachAccess $access): bool

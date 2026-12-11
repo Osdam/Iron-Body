@@ -11,6 +11,8 @@ use App\Services\Outreach\Core\DecisionTraceText;
 use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\StrategyContent;
 use App\Services\Outreach\Facts\CatalogDomains;
+use App\Services\Outreach\Run\DatedCampaignPreparation;
+use App\Services\Outreach\Run\DatedCampaignSource;
 use App\Services\UltronStudio\StudioAccess;
 use App\Services\UltronStudio\StudioCanaryPhone;
 use App\Services\UltronStudio\StudioCatalog;
@@ -114,7 +116,11 @@ class UltronStudioStrategyController extends Controller
         $access = StudioAccess::requirePerson($request);
         StudioStrategyConfig::assertEnabled();
 
-        return response()->json(['ok' => true, 'data' => [
+        return response()->json(['ok' => true, 'data' => (DatedCampaignPreparation::enabled() ? [
+            'campaignCatalog' => OutreachCatalog::exportVersion(OutreachCatalog::CAMPAIGN_VERSION),
+            'campaignCatalogHash' => OutreachCatalog::hashVersion(OutreachCatalog::CAMPAIGN_VERSION),
+            'campaignRuntimeEnabled' => DatedCampaignSource::enabled(),
+        ] : []) + [
             'catalog' => OutreachCatalog::export(),
             'catalogHash' => OutreachCatalog::hash(),
             'dynamicDomains' => (new CatalogDomains)->read(),

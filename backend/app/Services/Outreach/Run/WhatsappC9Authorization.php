@@ -8,6 +8,8 @@ use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\PhoneRef;
 use App\Services\Outreach\Facts\WhatsappDestination;
 use App\Services\Outreach\Facts\WhatsappRecipient;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,13 @@ final class WhatsappC9Authorization
 
     private function check(string $uuid, MarketingLead $lead, string $to, string $hash, DateTimeImmutable $now): ?string
     {
+        if (($offerDenial = app(ApprovedOfferAuthorization::class)->jobRefusal($uuid)) !== null) {
+            return $offerDenial;
+        }
+        $campaign = app(CampaignSendAuthorization::class);
+        if ($campaign->requiresJob($uuid) && ! $campaign->allowsJob($uuid, $to, $now)) {
+            return 'campaign_authorization_unverifiable';
+        }
         if (($this->sendsEnabled)() !== true) {
             return 'sends_disabled_in_code';
         }

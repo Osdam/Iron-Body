@@ -40,9 +40,9 @@ final class OutreachWhatsappDestinationController extends Controller
     public function show(Request $request, OutreachWhatsappDestinationPreparation $preparation): JsonResponse
     {
         OutreachAccess::require($request, OutreachAccess::VIEW);
-        $data = self::validated($request->query(), ['memberId' => ['required', 'integer', 'min:1', 'max:999999999999']]);
+        $data = self::validated($request->query(), ['memberId' => ['required', 'integer', 'min:1', 'max:999999999999'], 'legalProfile' => ['sometimes', 'nullable', 'in:total_access_offer']]);
 
-        return response()->json($preparation->status($request, (int) $data['memberId']));
+        return response()->json($preparation->status($request, (int) $data['memberId'], $data['legalProfile'] ?? null));
     }
 
     public function store(Request $request, OutreachWhatsappDestinationPreparation $preparation): JsonResponse
@@ -50,6 +50,7 @@ final class OutreachWhatsappDestinationController extends Controller
         OutreachAccess::require($request, OutreachAccess::CONSENTS_CONFIRM);
         $data = self::validated($request->all(), [
             'memberId' => ['required', 'integer', 'min:1', 'max:999999999999'],
+            'legalProfile' => ['sometimes', 'nullable', 'in:total_access_offer'],
             'mode' => ['required', 'in:create,reuse'],
             'leadId' => ['sometimes', 'required_if:mode,reuse', 'integer', 'min:1', 'max:999999999999'],
             'phoneRef' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],

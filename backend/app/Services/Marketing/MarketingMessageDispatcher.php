@@ -13,8 +13,11 @@ use App\Services\Marketing\Ultron\UltronScope;
 use App\Services\Marketing\Ultron\UltronSource;
 use App\Services\Meta\MetaAuthService;
 use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
+use App\Services\Outreach\Run\Campaigns\CampaignSendDenied;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorizationDenied;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use App\Services\Outreach\Run\WhatsappC9Authorization;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -408,7 +411,7 @@ class MarketingMessageDispatcher
                     }
                     $messageMetadata = array_merge($metadata, ['recipient' => $to], $newThread ? ['outreach_initiated_thread' => true] : []);
                     $status = $this->auth->isConfigured() ? WhatsappOutboxService::STATUS_QUEUED : WhatsappOutboxService::STATUS_DRY_RUN;
-                    $requiresCanaryAuthorization = $this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $metadata);
+                    $requiresCanaryAuthorization = app(CanaryAuthorization::class)->requiresJobAuthorization($jobUuid);
                     if ($requiresCanaryAuthorization) {
                         // Esta marca sólo obliga a revalidar: no concede permiso.
                         // La autoridad liga el ID real al trabajo dentro del commit.
@@ -419,9 +422,14 @@ class MarketingMessageDispatcher
                         throw new CanaryAuthorizationDenied('canary_authorization_unverifiable');
                     }
 
+                    $campaign = app(CampaignSendAuthorization::class);
+                    if ($campaign->requiresJob($jobUuid) && ! $campaign->bindMessage($jobUuid, $created, $to)) {
+                        throw new CampaignSendDenied('campaign_slot_not_reserved');
+                    }
+
                     return $created;
                 }, 3);
-            } catch (CanaryAuthorizationDenied $exception) {
+            } catch (CanaryAuthorizationDenied|CampaignSendDenied $exception) {
                 return array_merge($base, ['reason' => $exception->reason]);
             }
 
@@ -451,7 +459,7 @@ class MarketingMessageDispatcher
         // fence y puede bloquear lead/member. bindMessage es reentrante.
         $authorization = app(CanaryAuthorization::class);
 
-        return $authorization->requiresJobAuthorization($jobUuid)
+        return ($authorization->requiresJobAuthorization($jobUuid) || app(ApprovedOfferAuthorization::class)->requiresJob($jobUuid) || app(CampaignSendAuthorization::class)->requiresJob($jobUuid))
             ? $authorization->withEmergencyFence($dispatch)
             : $dispatch();
     }
@@ -472,11 +480,24 @@ class MarketingMessageDispatcher
         if ($this->phoneOptedOut($to, (int) $lead->id)) {
             return 'do_not_contact_sibling';
         }
+        if (($offerDenial = app(ApprovedOfferAuthorization::class)->jobRefusal($jobUuid)) !== null) {
+            return $offerDenial;
+        }
         $authorization = app(CanaryAuthorization::class);
         $paused = $this->agentSwitch->holdsOutbound(MarketingMessage::SENDER_AI, $template->metadata($jobUuid));
-        if (($paused || $authorization->requiresJobAuthorization($jobUuid))
-            && ! $authorization->allowsJob($jobUuid, $to, $template->templateHash, null, now()->toDateTimeImmutable())) {
-            return $paused ? MarketingAgentSwitch::REASON : 'canary_authorization_unverifiable';
+        $campaign = app(CampaignSendAuthorization::class);
+        $oldRequired = $authorization->requiresJobAuthorization($jobUuid);
+        $newRequired = $campaign->requiresJob($jobUuid);
+        $oldAllowed = ($paused || $oldRequired) && $authorization->allowsJob($jobUuid, $to, $template->templateHash, null, now()->toDateTimeImmutable());
+        $newAllowed = $newRequired && $campaign->allowsJob($jobUuid, $to, now()->toDateTimeImmutable());
+        if ($oldRequired && ! $oldAllowed) {
+            return 'canary_authorization_unverifiable';
+        }
+        if ($newRequired && ! $newAllowed) {
+            return 'campaign_authorization_unverifiable';
+        }
+        if ($paused && ! $oldAllowed && ! $newAllowed) {
+            return MarketingAgentSwitch::REASON;
         }
         if ($profile) {
             $c9 = app(WhatsappC9Authorization::class);

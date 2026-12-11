@@ -8,6 +8,9 @@ use App\Rules\PlainText;
 use App\Services\Outreach\Core\CanonicalJson;
 use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Facts\WhatsappSignals;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
+use App\Services\Outreach\Run\Offers\ApprovedOfferContext;
+use App\Services\Outreach\Run\Offers\ApprovedOfferDenied;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -283,7 +286,28 @@ final class StudioMessageTemplates
      *
      * @return array{canonical: array<string,mixed>|null, json: string|null, hash: string|null, errors: list<array{key:string,code:string}>, usesPaymentLink: bool}
      */
-    public static function content(string $channel, string $purpose, mixed $raw): array
+    public static function content(string $channel, string $purpose, mixed $raw, ?ApprovedOfferContext $offer = null): array
+    {
+        return self::contentInternal($channel, $purpose, $raw, $offer !== null && is_array($raw) && $offer->accepts($raw));
+    }
+
+    /** Proposal validation does NOT issue permission: only the authority can approve and bind it. */
+    public static function offerProposalContent(mixed $raw): array
+    {
+        $text = is_array($raw) ? ($raw['bodyPreview'] ?? null) : null;
+        $plain = is_string($text) ? mb_strtolower($text) : '';
+        if (! is_array($raw) || ($raw['variables'] ?? null) !== ['first_name'] || ($raw['category'] ?? null) !== 'marketing'
+            || preg_match('/\b(?:dos|2)\s+semanas\b/u', $plain) !== 1
+            || preg_match('/\bclases?\s+gratis\b/u', $plain) !== 1
+            || ! str_contains($plain, 'total access') || preg_match_all('/\bgratis\b/u', $plain) !== 1
+            || preg_match('/(?:\b2\s*x\s*1\b|precio\s+especial|descuentos?|rebajas?|\d+\s*%|\bdcto\b)/u', $plain) === 1) {
+            return self::result(null, [['key' => 'content', 'code' => 'restriction_violated']]);
+        }
+
+        return self::contentInternal(self::CHANNEL_WHATSAPP, 'commercial', $raw, true);
+    }
+
+    private static function contentInternal(string $channel, string $purpose, mixed $raw, bool $offerR02): array
     {
         $errores = [];
         $falla = static function (string $clave, string $codigo) use (&$errores): void {
@@ -301,7 +325,7 @@ final class StudioMessageTemplates
             return self::result(null, $errores);
         }
         $canonico = match ($channel) {
-            self::CHANNEL_WHATSAPP => self::whatsapp($raw, $purpose, $falla),
+            self::CHANNEL_WHATSAPP => self::whatsapp($raw, $purpose, $falla, $offerR02),
             self::CHANNEL_ASSISTED => self::assisted($raw, $falla),
             self::CHANNEL_VOICE => self::voice($raw, $falla),
             default => null,
@@ -370,11 +394,20 @@ final class StudioMessageTemplates
      * @param  array<string,mixed>  $content
      * @return list<string>
      */
-    public static function violationsOf(array $content): array
+    public static function violationsOf(array $content, ?ApprovedOfferContext $offer = null): array
     {
         $texto = (string) ($content['bodyPreview'] ?? $content['script'] ?? '');
 
-        return $texto === '' ? [] : self::restrictionViolations($texto);
+        return $texto === '' ? [] : ($offer !== null && $offer->accepts($content) ? $offer->bodyViolations($texto) : self::restrictionViolations($texto));
+    }
+
+    /** Server lookup for persisted records; never accepts an exception from request metadata. */
+    public static function violationsForRecord(StudioMessageTemplate $template): array
+    {
+        $content = json_decode((string) $template->content_json, true);
+        $content = is_array($content) ? $content : [];
+
+        return app(ApprovedOfferAuthorization::class)->violationsForTemplate((string) $template->uuid, (string) $template->content_hash, (string) $template->channel, (string) $template->purpose, $content);
     }
 
     /**
@@ -710,7 +743,9 @@ final class StudioMessageTemplates
     {
         $access->require(self::CREATE);
         $llave = strtolower($clientRequestId);
-        $c = self::content($channel, $purpose, $content);
+        $offerAuthority = app(ApprovedOfferAuthorization::class);
+        $offer = is_array($content) ? $offerAuthority->contextForContent($channel, $purpose, $content) : null;
+        $c = self::content($channel, $purpose, $content, $offer);
         if ($c['canonical'] === null) {
             throw self::invalid($c['errors']);
         }
@@ -730,7 +765,7 @@ final class StudioMessageTemplates
         }
 
         try {
-            $fila = DB::transaction(function () use ($access, $request, $llave, $key, $channel, $purpose, $c, $persona): StudioMessageTemplate {
+            $fila = DB::transaction(function () use ($access, $request, $llave, $key, $channel, $purpose, $c, $persona, $offerAuthority): StudioMessageTemplate {
                 // Las altas de una MISMA clave, en serie (PG: cerrojo consultivo y READ COMMITTED; `FOR UPDATE`
                 // no vale con un agregado). La base garantiza además el número (`usmt_number_next` y el UNIQUE).
                 StudioIntegrations::lock('ultron_studio_template:'.$key);
@@ -758,6 +793,8 @@ final class StudioMessageTemplates
                 $this->audit->record($request, $access->actor, 'message_template.created', StudioStrategyConfig::SUBJECT_MESSAGE_TEMPLATE, $t->uuid,
                     "Creó la versión {$numero} de la plantilla «{$key}»", ['toStatus' => StudioMessageTemplate::STATUS_DRAFT, 'contentHash' => $c['hash'],
                         'diff' => ['key' => $key, 'number' => $numero, 'channel' => $channel, 'purpose' => $purpose]]);
+
+                $offerAuthority->bindTemplate($t);
 
                 return $t;
             });
@@ -800,6 +837,12 @@ final class StudioMessageTemplates
         }
 
         return DB::transaction(function () use ($access, $request, $t, $estado, $note, $persona): StudioMessageTemplate {
+            if ($estado === StudioMessageTemplate::STATUS_APPROVED) {
+                app(ApprovedOfferAuthorization::class)->assertTemplateForApproval($t);
+            }
+            if ($estado === StudioMessageTemplate::STATUS_APPROVED && self::violationsForRecord($t) !== []) {
+                throw new ApprovedOfferDenied('approved_offer_unavailable');
+            }
             $ahora = now();
             $yo = $access->snapshot();
             $hechas = StudioMessageTemplate::query()->whereKey($t->id)->where('status', StudioMessageTemplate::STATUS_DRAFT)->update([
@@ -968,7 +1011,7 @@ final class StudioMessageTemplates
      * @param  callable(string,string):void  $falla
      * @return array<string,mixed>|null
      */
-    private static function whatsapp(array $raw, string $purpose, callable $falla): ?array
+    private static function whatsapp(array $raw, string $purpose, callable $falla, bool $offerR02 = false): ?array
     {
         // Lo ampliado es OPCIONAL: ausente, `null` o vacío (`[]`/`{}`) es lo mismo y no se guarda (los bytes de siempre).
         foreach (['buttons', 'examples', 'footer', 'header'] as $opcional) {
@@ -1021,7 +1064,7 @@ final class StudioMessageTemplates
             }
         }
         if (array_key_exists('bodyPreview', $raw)) {
-            $texto = self::text($raw['bodyPreview'], 'content.bodyPreview', self::BODY_MAX, $falla);
+            $texto = self::text($raw['bodyPreview'], 'content.bodyPreview', self::BODY_MAX, $falla, $offerR02);
             if ($texto === null) {
                 $bien = false;
             } else {
@@ -1531,7 +1574,7 @@ final class StudioMessageTemplates
      *
      * @param  callable(string,string):void  $falla
      */
-    private static function text(mixed $v, string $clave, int $max, callable $falla): ?string
+    private static function text(mixed $v, string $clave, int $max, callable $falla, bool $offerR02 = false): ?string
     {
         if (! is_string($v) || trim($v) === '') {
             $falla($clave, is_string($v) ? 'missing_key' : 'invalid_type');
@@ -1554,7 +1597,8 @@ final class StudioMessageTemplates
 
             return null;
         }
-        if (self::restrictionViolations($v) !== []) {
+        $violations = self::restrictionViolations($v);
+        if (($offerR02 ? array_values(array_diff($violations, [self::R02_DISCOUNT])) : $violations) !== []) {
             $falla($clave, 'restriction_violated');
 
             return null;

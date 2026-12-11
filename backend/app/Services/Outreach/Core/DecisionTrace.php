@@ -56,7 +56,7 @@ final class DecisionTrace
      *
      * @throws InvalidArgumentException si algo no es derivado o la decisión no es del conjunto cerrado
      */
-    public static function build(array $decision, FactSnapshot $facts, DateTimeInterface $now, array $conditions = [], array $extra = []): array
+    public static function build(array $decision, FactSnapshot $facts, DateTimeInterface $now, array $conditions = [], array $extra = [], string $catalogVersion = OutreachCatalog::VERSION): array
     {
         if (! in_array($decision['kind'] ?? null, self::KINDS, true)) {
             throw new InvalidArgumentException('Tipo de decisión fuera del conjunto cerrado.');
@@ -64,8 +64,8 @@ final class DecisionTrace
         $traza = [
             'format' => self::FORMAT,
             'evaluatorVersion' => ConditionEvaluator::VERSION,
-            'catalogVersion' => OutreachCatalog::VERSION,
-            'catalogHash' => OutreachCatalog::hash(),
+            'catalogVersion' => $catalogVersion,
+            'catalogHash' => OutreachCatalog::hashVersion($catalogVersion),
             'factsHash' => $facts->hash(),
             'evaluatedAt' => RelativeTime::format($now),
             'decision' => [

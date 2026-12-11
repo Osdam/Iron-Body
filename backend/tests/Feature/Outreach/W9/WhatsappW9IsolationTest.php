@@ -177,11 +177,15 @@ class WhatsappW9IsolationTest extends TestCase
             'app/Services/Marketing/WhatsappOutboxService.php',
             'app/Services/Outreach/Run/Canary/CanaryAuthorization.php',
             'app/Services/Outreach/Run/Channels/WhatsappTemplateChannel.php',
+            'app/Services/Outreach/Run/Offers/ApprovedOfferAuthorization.php',
             'app/Services/Outreach/Run/OutreachWhatsappProviderIdentities.php',
         ], $quien, 'la puerta de plantillas solo la define Marketing y solo la llama el canal: ni rutas, ni controladores internos, ni órdenes');
         // La autoridad sólo reconstruye el DTO para verificar su hash; no inicia envíos.
         $authority = (string) file_get_contents(app_path('Services/Outreach/Run/Canary/CanaryAuthorization.php'));
         $this->assertSame(0, preg_match_all('/->dispatchWhatsappTemplate\\s*\\(/', $authority));
+        $offer = (string) file_get_contents(app_path('Services/Outreach/Run/Offers/ApprovedOfferAuthorization.php'));
+        $this->assertSame(0, preg_match_all('/->dispatchWhatsapp(?:Template)?\\s*\\(/', $offer), 'la fuente comercial únicamente relee el DTO, no despacha');
+        $this->assertStringNotContainsString('MetaMessagingService', $offer);
         $identities = (string) file_get_contents(app_path('Services/Outreach/Run/OutreachWhatsappProviderIdentities.php'));
         $this->assertSame(0, preg_match_all('/->dispatchWhatsappTemplate\s*\(/', $identities), 'el lector de identidad no inicia envíos');
         $this->assertSame(0, preg_match_all('/->dispatchWhatsapp\s*\(/', $identities), 'el lector de identidad tampoco inicia texto libre');

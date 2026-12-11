@@ -41,6 +41,7 @@ use DateTimeInterface;
 final class TriggerPrefilters
 {
     public const PERIODIC = [
+        OutreachCatalog::DATED_CAMPAIGN_EVENT,
         'class.upcoming_with_capacity', 'lead.followup_due', 'member.inactive', 'membership.expired_window',
         'membership.expiring_window', 'payment_link.abandoned', 'receivable.overdue', 'valuation.outdated',
     ];
@@ -84,13 +85,14 @@ final class TriggerPrefilters
      * @param  array{event: string, params?: array<string, int>}  $trigger
      * @return array{candidates: list<Candidate>, next: int|null}|null null = sin prefiltro
      */
-    public function page(array $trigger, DateTimeInterface $now, int $limit = self::PAGE, int $after = 0): ?array
+    public function page(array $trigger, DateTimeInterface $now, int $limit = self::PAGE, int $after = 0, ?LiveStrategy $live = null): ?array
     {
         $p = is_array($trigger['params'] ?? null) ? $trigger['params'] : [];
         $limite = max(1, min(self::PAGE, $limit));
         $n = static fn (string $k, int $default = 0): int => is_int($p[$k] ?? null) ? $p[$k] : $default;
 
         return match ((string) ($trigger['event'] ?? '')) {
+            OutreachCatalog::DATED_CAMPAIGN_EVENT => app(DatedCampaignSource::class)->page($n('offer_id'), $now, $limite, $after, $live),
             'membership.expiring_window' => $this->membership->endingBetween($now, 0, $n('daysBefore'), $limite, $after),
             'membership.expired_window' => $this->membership->endedBetween($now, $n('daysAfterMin', 1), $n('daysAfterMax', 1), $limite, $after),
             'member.inactive' => $this->attendance->inactiveSince($now, $n('days', 7), $limite, $after),
@@ -123,7 +125,7 @@ final class TriggerPrefilters
      * @param  array{event: string, params?: array<string, int>}  $trigger
      * @return array{candidates: list<Candidate>, next: string}|null null = sin prefiltro
      */
-    public function pageFrom(array $trigger, DateTimeInterface $now, string $position, int $limit = self::PAGE): ?array
+    public function pageFrom(array $trigger, DateTimeInterface $now, string $position, int $limit = self::PAGE, ?LiveStrategy $live = null): ?array
     {
         $evento = (string) ($trigger['event'] ?? '');
         if ($evento === 'class.upcoming_with_capacity') {
@@ -133,7 +135,7 @@ final class TriggerPrefilters
 
             return ['candidates' => $r['candidates'], 'next' => $r['next'] ?? ''];
         }
-        $r = $this->page($trigger, $now, $limit, preg_match(self::ID_POSITION, $position) === 1 ? (int) $position : 0);
+        $r = $this->page($trigger, $now, $limit, preg_match(self::ID_POSITION, $position) === 1 ? (int) $position : 0, $live);
 
         return $r === null ? null : ['candidates' => $r['candidates'], 'next' => $r['next'] === null ? '' : (string) $r['next']];
     }

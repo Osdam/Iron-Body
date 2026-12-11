@@ -6,11 +6,13 @@ use App\Models\Admin;
 use App\Models\MarketingLead;
 use App\Models\MemberTrainerAssignment;
 use App\Models\RolePermission;
+use App\Models\UltronStudio\StudioAuditEvent;
 use App\Services\Audit\AuditTrail;
 use App\Services\Outreach\Facts\CoreProjection;
 use App\Services\Outreach\Facts\OutreachConsentFacts;
 use App\Services\Outreach\Facts\PhoneRef;
 use App\Services\Outreach\Facts\WhatsappDestination;
+use App\Services\Outreach\Run\DatedCampaignSampleConsent;
 use App\Services\Outreach\Run\OutreachAccess;
 use App\Services\Outreach\Run\OutreachSendGate;
 use App\Services\Outreach\Run\OutreachWhatsappDestinationPreparation;
@@ -92,6 +94,103 @@ class WhatsappNewContactPreparationApiTest extends TestCase
         $this->assertSame(0, DB::table('outreach_jobs')->count());
         $this->assertFalse(OutreachSendGate::sendsEnabledInCode());
         Http::assertNothingSent();
+    }
+
+    private function offerGrant(array $p): array
+    {
+        $text = 'Autorización sintética de QA para oferta TOTAL ACCESS; no representa consentimiento real.';
+        $version = 'c9-wa-total-access/2026-12-11.qa';
+        config(['outreach_consents.profiles.enabled' => true, 'outreach_consents.profiles.total_access_offer' => ['version' => $version, 'text' => $text, 'strategies' => []]]);
+
+        return $this->resolveConsent($this->requestConsent(['member_id' => $p['member'], 'phone_ref' => PhoneRef::fromRaw(self::PHONE),
+            'legal_version' => $version, 'legal_hash' => hash('sha256', $text), 'created_at' => now()]), 'granted', ['created_at' => now()]);
+    }
+
+    public function test_c9_de_oferta_permite_preparar_contacto_nuevo_sin_identidad_ni_conversacion_previa(): void
+    {
+        $p = $this->world('missing');
+        $grant = $this->offerGrant($p);
+        $this->getJson('/api/admin/commercial-automation/consents?personType=member&personId='.$p['user'], $p['headers'])->assertOk()
+            ->assertJsonPath('data.whatsappIdentity', false)->assertJsonPath('data.legalProfiles.total_access_offer.confirmedForCurrentPhone', true)
+            ->assertJsonPath('data.legalProfiles.total_access_offer.doesNotEstablishSendingEligibility', true);
+        $this->getJson(self::URL.'?memberId='.$p['member'], $p['headers'])->assertOk()->assertJsonPath('consent.confirmed', false);
+        $this->getJson(self::URL.'?memberId='.$p['member'].'&legalProfile=total_access_offer', $p['headers'])->assertOk()
+            ->assertJsonPath('consent.confirmed', true)->assertJsonPath('consent.grantUuid', $grant['uuid']);
+        $body = $p['body'] + ['legalProfile' => 'total_access_offer'];
+        $this->postJson(self::URL, $body, $p['headers'])->assertCreated()->assertJsonPath('consentProof.legalProfile', 'total_access_offer')->assertJsonPath('consentProof.grantUuid', $grant['uuid']);
+        $this->postJson(self::URL, $body, $p['headers'])->assertOk()->assertJsonPath('replayed', true)->assertJsonPath('consentProof.grantUuid', $grant['uuid']);
+        $row = DB::table(WhatsappDestination::TABLE)->sole();
+        $this->assertSame($grant['uuid'], $row->consent_uuid);
+        $this->assertTrue(WhatsappDestination::hasPreparationProof($row));
+        config(['ultron_studio.integrations.writes_enabled' => true]);
+        $this->postJson('/api/admin/ultron-studio/integrations/canaries', [
+            'clientRequestId' => (string) Str::uuid(), 'channel' => 'whatsapp', 'phone' => '+57'.self::PHONE,
+            'alias' => 'Canario nuevo sintético QA', 'consentAttested' => true, 'consentGrantUuid' => $grant['uuid'],
+        ], $p['headers'])->assertCreated()->assertJsonPath('data.number.status', 'pending');
+        $this->assertNoDelivery();
+    }
+
+    public function test_canario_de_oferta_acredita_grant_actual_sin_recrear_identidad_legada_y_sin_activar(): void
+    {
+        $p = $this->world();
+        $this->postJson(self::URL, $p['body'], $p['headers'])->assertCreated();
+        $legacyIdentity = DB::table(WhatsappDestination::TABLE)->sole();
+        $grant = $this->offerGrant($p);
+        config(['ultron_studio.integrations.writes_enabled' => true]);
+        $body = ['clientRequestId' => (string) Str::uuid(), 'channel' => 'whatsapp', 'phone' => '+57'.self::PHONE,
+            'alias' => 'Canario sintético QA', 'consentAttested' => true, 'consentGrantUuid' => $grant['uuid']];
+        $url = '/api/admin/ultron-studio/integrations/canaries';
+        $this->getJson($url, $p['headers'])->assertOk()->assertJsonPath('data.limits.consentGrantProofSupported', true);
+        $created = $this->postJson($url, $body, $p['headers'])->assertCreated()->assertJsonPath('data.number.status', 'pending')
+            ->assertJsonPath('data.consentProof.grantUuid', $grant['uuid'])->assertJsonPath('data.consentProof.legalProfile', 'total_access_offer');
+        $this->postJson($url, $body, $p['headers'])->assertOk()->assertJsonPath('data.replayed', true)->assertJsonPath('data.consentProof.grantUuid', $grant['uuid']);
+        $this->postJson($url, array_diff_key($body, ['consentGrantUuid' => true]), $p['headers'])->assertConflict()->assertJsonPath('code', 'client_request_reused');
+        $this->postJson($url, array_replace($body, ['consentGrantUuid' => (string) Str::uuid()]), $p['headers'])->assertConflict()->assertJsonPath('code', 'client_request_reused');
+        $this->assertSame($legacyIdentity->consent_uuid, DB::table(WhatsappDestination::TABLE)->sole()->consent_uuid);
+        $event = StudioAuditEvent::query()->where('subject_uuid', $created->json('data.number.uuid'))->where('event', 'canary_number.registered')->sole();
+        $this->assertSame($grant['uuid'], $event->diff['consentProof']['grantUuid']);
+        $this->assertSame('total_access_offer', $event->diff['consentProof']['legalProfile']);
+        $this->assertSame(0, DB::table('ultron_studio_canary_numbers')->where('status', 'active')->count());
+        $this->assertNoDelivery();
+    }
+
+    public function test_canario_de_oferta_rechaza_otro_numero_y_baja_actual(): void
+    {
+        $p = $this->world('missing');
+        $grant = $this->offerGrant($p);
+        $this->postJson(self::URL, $p['body'] + ['legalProfile' => 'total_access_offer'], $p['headers'])->assertCreated();
+        config(['ultron_studio.integrations.writes_enabled' => true]);
+        $body = ['clientRequestId' => (string) Str::uuid(), 'channel' => 'whatsapp', 'phone' => '+573005550192',
+            'alias' => 'Canario sintético QA', 'consentAttested' => true, 'consentGrantUuid' => $grant['uuid']];
+        $url = '/api/admin/ultron-studio/integrations/canaries';
+        $this->postJson($url, $body, $p['headers'])->assertConflict()->assertJsonPath('code', 'canary_consent_required');
+        $this->revokeConsent(['member_id' => $p['member'], 'phone_ref' => PhoneRef::fromRaw(self::PHONE), 'created_at' => now()]);
+        $body['phone'] = '+57'.self::PHONE;
+        $this->postJson($url, $body, $p['headers'])->assertConflict()->assertJsonPath('code', 'canary_consent_required');
+        $this->assertSame(0, DB::table('ultron_studio_canary_numbers')->count());
+        $this->assertNoDelivery();
+    }
+
+    public function test_muestra_real_lee_c9_de_oferta_sin_conceder_identidad_y_reacciona_a_baja(): void
+    {
+        $p = $this->world('missing');
+        $this->offerGrant($p);
+        $key = 'm:'.$p['member'];
+        $reader = app(DatedCampaignSampleConsent::class);
+        $subject = $this->snap([$key], now()->format('Y-m-d H:i:s'), CoreProjection::selectionFor([]))->subject($key);
+        $this->assertSame('missing', $reader->read($subject)['consent']);
+        $this->postJson(self::URL, $p['body'] + ['legalProfile' => 'total_access_offer'], $p['headers'])->assertCreated();
+        config(['outreach.whatsapp.verified_destinations_enabled' => true]);
+        $subject = $this->snap([$key], now()->format('Y-m-d H:i:s'), CoreProjection::selectionFor([]))->subject($key);
+        $granted = $reader->read($subject);
+        $this->assertTrue($subject->fact('subject.has_whatsapp_identity'));
+        $this->assertSame('granted', $granted['consent']);
+        $this->assertNotSame('granted', CoreProjection::consentFor($subject->policy, 'whatsapp', 'commercial'), 'La proyección genérica no autoriza la oferta.');
+        $this->revokeConsent(['member_id' => $p['member'], 'phone_ref' => PhoneRef::fromRaw(self::PHONE), 'created_at' => now()]);
+        $denied = $reader->read($subject);
+        $this->assertSame('denied', $denied['consent']);
+        $this->assertNotSame($granted['evidenceHash'], $denied['evidenceHash']);
+        $this->assertNoDelivery();
     }
 
     public function test_alta_autorizada_sin_conversacion_ni_waid_conserva_c9_y_es_idempotente(): void

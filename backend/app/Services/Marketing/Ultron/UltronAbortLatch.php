@@ -6,6 +6,7 @@ use App\Models\Incident;
 use App\Models\UltronAbort;
 use App\Services\IronGuard\IncidentRecorder;
 use App\Services\Observability\ChannelLog;
+use App\Services\Outreach\Run\Campaigns\CampaignSendAuthorization;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use Illuminate\Database\QueryException;
 use Throwable;
@@ -82,6 +83,7 @@ class UltronAbortLatch
     public function engage(string $reason, string $by, array $evidence = []): UltronAbort
     {
         app(CanaryAuthorization::class)->requestEmergency('ultron_abort_latch');
+        app(CampaignSendAuthorization::class)->requestEmergency('ultron_abort_latch');
 
         return app(CanaryAuthorization::class)->withEmergencyFence(function () use ($reason, $by, $evidence): UltronAbort {
             app(CanaryAuthorization::class)->revokeAll('ultron_abort_latch');

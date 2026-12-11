@@ -11,6 +11,7 @@ use App\Services\Outreach\Core\ConditionCanonicalizer;
 use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Core\StrategyContent;
 use App\Services\Outreach\Facts\CatalogDomains;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use Closure;
 
 /**
@@ -81,6 +82,8 @@ final class StudioStrategyValidator
 
     public const PURPOSE_IMMUTABLE = 'purpose_immutable';
 
+    public const APPROVED_OFFER_UNAVAILABLE = 'approved_offer_unavailable';
+
     public const MESSAGES = [
         self::TEMPLATE_NOT_FOUND => 'La plantilla no existe.',
         self::TEMPLATE_NOT_APPROVED => 'La plantilla no está aprobada.',
@@ -95,6 +98,7 @@ final class StudioStrategyValidator
         self::CANARY_ONLY_DECLARED => 'La versión comercial referenciada declara «solo canario»: la estrategia queda limitada a su alcance canario.',
         self::CHANNEL_NOT_LIVE => 'Este canal todavía no sale solo hacia las personas (W9/V9): se simula.',
         self::PURPOSE_IMMUTABLE => 'La finalidad de una estrategia no cambia.',
+        self::APPROVED_OFFER_UNAVAILABLE => 'La campaña requiere su fuente comercial aprobada, vigente y su plantilla exacta de WhatsApp.',
     ];
 
     /**
@@ -108,6 +112,7 @@ final class StudioStrategyValidator
     {
         return [
             'dynamicDomains' => (new CatalogDomains)->read(),
+            'approvedOffer' => static fn (array $content): ?string => app(ApprovedOfferAuthorization::class)->validationRefusal($content),
             'template' => static function (string $uuid): ?array {
                 $t = StudioMessageTemplate::query()->where('uuid', strtolower($uuid))->first();
                 if ($t === null) {
@@ -123,6 +128,8 @@ final class StudioStrategyValidator
                     'channel' => (string) $t->channel,
                     'purpose' => (string) $t->purpose,
                     'content' => is_array($contenido) ? $contenido : [],
+                    'offerContext' => is_array($contenido) ? app(ApprovedOfferAuthorization::class)->contextForTemplate((string) $t->uuid, (string) $t->content_hash, (string) $t->channel, (string) $t->purpose, $contenido) : null,
+                    'offerViolations' => is_array($contenido) ? app(ApprovedOfferAuthorization::class)->violationsForTemplate((string) $t->uuid, (string) $t->content_hash, (string) $t->channel, (string) $t->purpose, $contenido) : null,
                 ];
             },
             'studio' => static fn (array $ref): array => self::studioReference($ref),
@@ -201,7 +208,7 @@ final class StudioStrategyValidator
             'errors' => array_map(static fn (array $e): array => $e + ['message' => self::message($e['code'])], ConditionCanonicalizer::sortErrors($errores)),
             'blocking' => [],
             'warnings' => [],
-            'catalogVersion' => OutreachCatalog::VERSION,
+            'catalogVersion' => OutreachCatalog::versionForContent($r['canonical'] ?? null),
             'studioRef' => null,
             'templates' => [],
         ];
@@ -213,6 +220,14 @@ final class StudioStrategyValidator
         $hallazgo = static function (string $code, string $key, string $level) use (&$hallazgos): void {
             $hallazgos["{$code}@{$key}"] = ['id' => "{$code}@{$key}", 'code' => $code, 'key' => $key, 'level' => $level, 'message' => self::MESSAGES[$code] ?? $code];
         };
+
+        if (isset($context['approvedOffer'])) {
+            if (($context['approvedOffer'])($c) !== null) {
+                $hallazgo(self::APPROVED_OFFER_UNAVAILABLE, 'content.trigger', self::LEVEL_BLOCKING);
+            }
+        } elseif (($c['trigger']['event'] ?? null) === OutreachCatalog::DATED_CAMPAIGN_EVENT) {
+            $hallazgo(self::APPROVED_OFFER_UNAVAILABLE, 'content.trigger', self::LEVEL_BLOCKING);
+        }
 
         // La referencia del Studio (N3).
         $studio = ($context['studio'])($c['studio']);
@@ -255,7 +270,7 @@ final class StudioStrategyValidator
                 if ($t['channel'] === StudioMessageTemplates::CHANNEL_WHATSAPP && ($t['content']['category'] ?? null) !== StudioMessageTemplates::CATEGORY_BY_PURPOSE[$c['purpose']]) {
                     $hallazgo(self::TEMPLATE_CATEGORY_MISMATCH, $clave, self::LEVEL_BLOCKING);
                 }
-                $violaciones = StudioMessageTemplates::violationsOf($t['content']);
+                $violaciones = $t['offerViolations'] ?? StudioMessageTemplates::violationsOf($t['content'], $t['offerContext'] ?? null);
                 if ($violaciones !== []) {
                     $hallazgo(self::TEMPLATE_VIOLATES_RESTRICTION, $clave, self::LEVEL_BLOCKING);
                 }

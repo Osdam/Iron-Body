@@ -2,9 +2,11 @@
 
 namespace App\Services\Outreach\Run;
 
+use App\Services\Outreach\Core\OutreachCatalog;
 use App\Services\Outreach\Facts\OutreachConsentFacts;
 use App\Services\Outreach\Facts\SubjectFacts;
 use App\Services\Outreach\Facts\SubjectResolver;
+use App\Services\Outreach\Run\Offers\ApprovedOfferAuthorization;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -24,7 +26,7 @@ final class OfferConsentAuthorization
     /** null conserva otros contratos históricos. Una decisión gestionada nunca recurre al granted genérico. */
     public function decision(LiveStrategy $live, SubjectFacts $subject): ?array
     {
-        if ($live->purpose !== 'commercial' || ! $this->required($subject)) {
+        if ($live->purpose !== 'commercial' || (! $this->required($subject) && ! $this->managed($live))) {
             return null;
         }
         try {
@@ -70,17 +72,21 @@ final class OfferConsentAuthorization
     /** El trabajo se vuelve a vincular a su versión viva; metadata no selecciona perfiles. */
     public function forJob(string $jobUuid, SubjectFacts $subject): ?array
     {
-        if (! $this->required($subject)) {
-            return null;
-        }
+        $required = $this->required($subject);
         try {
             $job = DB::table(OutreachTables::JOBS)->where('uuid', $jobUuid)->first(['strategy_version_id', 'part']);
             $live = $job === null ? null : app(OutreachPublishedStrategies::class)->liveVersion((int) $job->strategy_version_id, (string) $job->part);
 
-            return $live === null ? $this->deny('consent_scope_unverifiable') : $this->decision($live, $subject);
+            return $live === null ? ($required ? $this->deny('consent_scope_unverifiable') : null) : $this->decision($live, $subject);
         } catch (Throwable) {
             return $this->deny('consent_scope_unverifiable');
         }
+    }
+
+    private function managed(LiveStrategy $live): bool
+    {
+        return $live->triggerEvent() === OutreachCatalog::DATED_CAMPAIGN_EVENT
+            || app(ApprovedOfferAuthorization::class)->strategyIsOffer($live);
     }
 
     private function required(SubjectFacts $subject): bool
@@ -119,6 +125,12 @@ final class OfferConsentAuthorization
         if ($live->strategyUuid === self::EXPIRY_STRATEGY_UUID || $live->versionUuid === self::EXPIRY_VERSION_UUID) {
             return $live->strategyUuid === self::EXPIRY_STRATEGY_UUID && $live->versionUuid === self::EXPIRY_VERSION_UUID && $live->contentHash === self::EXPIRY_CONTENT_HASH
                 ? null : false;
+        }
+        $source = app(ApprovedOfferAuthorization::class);
+        $ref = $live->steps()[0]['templates']['whatsapp_template'] ?? null;
+        if ($source->strategyIsOffer($live)) {
+            return is_array($ref) && is_string($ref['uuid'] ?? null) && is_string($ref['hash'] ?? null)
+                && $source->permitsStrategy($live, $ref['uuid'], $ref['hash']) ? OutreachConsentConfig::TOTAL_ACCESS_PROFILE : false;
         }
         $binding = $this->bindings()[$live->strategyUuid] ?? null;
         if (! is_array($binding) || ($binding['version_uuid'] ?? null) !== $live->versionUuid || ($binding['content_hash'] ?? null) !== $live->contentHash

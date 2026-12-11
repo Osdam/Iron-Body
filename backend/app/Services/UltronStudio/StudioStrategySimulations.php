@@ -27,6 +27,8 @@ use App\Services\Outreach\Facts\MembershipFacts;
 use App\Services\Outreach\Facts\PaymentFacts;
 use App\Services\Outreach\Facts\ReceivableFacts;
 use App\Services\Outreach\Facts\ValuationFacts;
+use App\Services\Outreach\Run\DatedCampaignSampleConsent;
+use App\Services\Outreach\Run\DatedCampaignSource;
 use App\Services\Outreach\Run\OutreachConfig;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -153,7 +155,7 @@ final class StudioStrategySimulations
                 'result_json' => $resultado,
                 'result_hash' => $huellaResultado,
                 'blocking_findings' => $bloqueantes,
-                'catalog_version' => OutreachCatalog::VERSION,
+                'catalog_version' => OutreachCatalog::versionForContent($v['canonical']),
                 'evaluator_version' => ConditionEvaluator::VERSION,
                 'created_by_admin_id' => $yo['id'],
                 'created_by_person_id' => StudioPersonBindings::personOf($yo['id'])['identityId'] ?? null,
@@ -403,12 +405,18 @@ final class StudioStrategySimulations
         $seleccion = new FactSelection($base->facts, array_values(array_unique([...$base->events, 'complaint_created', 'human_requested'])), $base->contacts, $base->policy, $base->global, $base->transitions);
         $foto = $this->snapshots->build($muestra, $now, $seleccion);
         $personas = [];
+        $offerConsentEvidence = [];
         foreach ($muestra as $clave) {
             $s = $foto->subject($clave);
             if ($s === null) {
                 continue;
             }
             $politica = CoreProjection::policyInput($s, (string) $c['purpose'], $foto->global);
+            if (($c['trigger']['event'] ?? null) === OutreachCatalog::DATED_CAMPAIGN_EVENT) {
+                $scope = app(DatedCampaignSampleConsent::class)->read($s);
+                $politica['consent']['whatsapp'] = $scope['consent'];
+                $offerConsentEvidence[] = $scope['evidenceHash'];
+            }
             $personas[] = [
                 'ref' => (string) ($s->ref ?? ''),
                 'snapshot' => CoreProjection::snapshot($s, (string) $strategy->uuid),
@@ -431,6 +439,9 @@ final class StudioStrategySimulations
         // La audiencia estimada: la tasa de la muestra sobre los candidatos del prefiltro (como mucho una página, ≥ si hay más).
         $fuente['estimatedAudience'] = count($personas) === 0 ? 0 : (int) ceil($inscritos * count($claves) / count($personas));
         $fuente['sources'] = $foto->sources;
+        if (($c['trigger']['event'] ?? null) === OutreachCatalog::DATED_CAMPAIGN_EVENT) {
+            $fuente['offerConsentSnapshotHash'] = CanonicalJson::hash($offerConsentEvidence);
+        }
 
         return [$personas, $foto, $fuente];
     }
@@ -448,6 +459,7 @@ final class StudioStrategySimulations
     {
         $p = $trigger['params'] ?? [];
         $pagina = match ($trigger['event']) {
+            OutreachCatalog::DATED_CAMPAIGN_EVENT => app(DatedCampaignSource::class)->page((int) ($p['offer_id'] ?? 0), $now),
             'membership.expiring_window' => (new MembershipFacts)->endingBetween($now, 0, (int) $p['daysBefore']),
             'membership.expired_window' => (new MembershipFacts)->endedBetween($now, (int) $p['daysAfterMin'], (int) $p['daysAfterMax']),
             'member.inactive' => (new AttendanceFacts)->inactiveSince($now, (int) $p['days']),
