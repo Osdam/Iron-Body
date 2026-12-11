@@ -75,11 +75,12 @@ use Tests\TestCase;
  *     el árbol compartido lleva el cierre del H8 sin confirmar, L9-34).
  *  4. Dentro de la ejecución, los lectores de las tablas del Studio son una
  *     LISTA CERRADA (L9-51, que enmienda D9-2 «el puente es el único fichero»):
- *     versiones, publicaciones, plantillas y vínculos SOLO por el puente;
+ *     el puente conserva los lectores por constantes; las autoridades auditadas
+ *     y el preparador fechado tienen lectores literales exactos por tabla;
  *     `ultron_studio_strategies` la pueden leer, solo para joins de lectura
  *     (uuid/estado), los ficheros de {@see STUDIO_TABLE_READERS}. La prueba cae
  *     si aparece uno más, si alguno escribe sobre una tabla del Studio o si
- *     alguien nombra una tabla del Studio por su cuenta.
+ *     alguien nombra una tabla del Studio fuera de su lista explícita.
  *
  * TEST9-b (B-T9; L9-68, L9-73): {@see exercise()} recorre además las 13
  * rutas de la ejecución (`UltronStudioOutreachController::ROUTES`) y TODAS
@@ -109,21 +110,31 @@ class OutreachIsolationTest extends TestCase
     /** Las tablas en las que el H9 NUNCA escribe (protecciones 5, 6, 8, 9 y 10; §9.3). */
     private const FORBIDDEN_WRITES = '/^(commercial_|marketing_|automation_|otp_|voice_|ultron_studio_voice_|ultron_studio_publications$|ultron_studio_versions$|ultron_studio_drafts$|ultron_studio_rules$|ultron_aborts$|users$|members$|membership_|payments$|payment_transactions$|receivables?$|receivable_payments$|identities$|staff_profiles$|admins$|classes$|class_|valuation_|physical_evaluations$|attendances$|plans$)/';
 
-    /** Donde SÍ puede escribir lo que se recorre: las 15 tablas del H9, el libro, los incidentes de IRON GUARD y la sesión del CRM. */
+    /** Autoridades auditadas: gobierno, envío y parada tienen tablas y responsabilidades distintas. */
+    private const OFFER_AUTHORITY_TABLES = ['outreach_approved_offers', 'outreach_approved_offer_events'];
+
+    private const SEND_AUTHORITY_TABLES = ['outreach_campaign_send_authorizations', 'outreach_campaign_send_targets', 'outreach_campaign_send_claims', 'outreach_campaign_send_events'];
+
+    private const STOP_AUTHORITY_TABLES = ['outreach_canary_authorizations', 'outreach_canary_events', 'outreach_campaign_send_authorizations', 'outreach_campaign_send_events'];
+
+    /** Tablas propias del H9 y autoridades, libro, incidentes y sesión; cada tramo conserva su subconjunto. */
     private const ALLOWED_WRITES = [
         'ultron_studio_strategies', 'ultron_studio_strategy_versions', 'ultron_studio_strategy_simulations', 'ultron_studio_strategy_reviews',
         'ultron_studio_strategy_publications', 'ultron_studio_message_templates', 'ultron_studio_person_bindings', 'ultron_studio_audit_events',
         'outreach_runs', 'outreach_cursors', 'outreach_enrollments', 'outreach_jobs', 'outreach_decisions', 'outreach_outcomes', 'outreach_brakes', 'outreach_budget_counters',
         'incidents', 'incident_events', 'admin_sessions',
+        ...self::OFFER_AUTHORITY_TABLES, ...self::SEND_AUTHORITY_TABLES,
+        'outreach_canary_authorizations', 'outreach_canary_targets', 'outreach_canary_claims', 'outreach_canary_events',
     ];
 
-    /** Lo único que escribe la ejecución (B9-run): sus ocho tablas `outreach_*` y los incidentes de IRON GUARD. */
+    /** Ejecución: tablas del motor e incidentes; la parada sólo revoca autoridades y añade sus eventos. */
     private const RUN_WRITES = ['outreach_runs', 'outreach_cursors', 'outreach_enrollments', 'outreach_jobs', 'outreach_decisions', 'outreach_outcomes', 'outreach_brakes', 'outreach_budget_counters',
-        'incidents', 'incident_events'];
+        'incidents', 'incident_events', ...self::STOP_AUTHORITY_TABLES];
 
     /**
      * Dónde puede escribir CADA tramo (D9-2, D9-11 «copiado sin compartir
      * tablas»): el gobierno (S9) solo en sus siete tablas, el libro y la sesión;
+     * Las autoridades CLI se consultan en un segmento separado de SOLO LECTURA.
      * la ejecución (B9-run: la parada, las órdenes `outreach:*` y las cuatro
      * escrituras de su API) solo en `outreach_*` y en los incidentes; los
      * hechos, el puente, el canal SSE y las nueve lecturas de la API de la
@@ -133,11 +144,12 @@ class OutreachIsolationTest extends TestCase
      */
     private const ALLOWED_WRITES_BY_SEGMENT = [
         's9' => ['ultron_studio_strategies', 'ultron_studio_strategy_versions', 'ultron_studio_strategy_simulations', 'ultron_studio_strategy_reviews',
-            'ultron_studio_strategy_publications', 'ultron_studio_message_templates', 'ultron_studio_person_bindings', 'ultron_studio_audit_events', 'admin_sessions'],
+            'ultron_studio_strategy_publications', 'ultron_studio_message_templates', 'ultron_studio_person_bindings', 'ultron_studio_audit_events', 'admin_sessions', ...self::OFFER_AUTHORITY_TABLES],
         'run' => self::RUN_WRITES,
         'run-cli' => self::RUN_WRITES,
         'run-api' => self::RUN_WRITES,
         'run-read' => [],
+        'authority-read' => [],
         'facts' => [],
         'bridge' => [],
         'sse' => [],
@@ -162,6 +174,19 @@ class OutreachIsolationTest extends TestCase
         'app/Services/Automation', 'config/automation.php',
         'app/Services/Commercial', 'app/Jobs/Commercial', 'app/Observers/Commercial', 'config/commercial.php',
         'app/Services/Otp', 'app/Services/Sms', 'config/otp.php',
+    ];
+
+    /** Únicas diferencias autorizadas del motor previo: revocar la nueva autoridad al parar. */
+    private const STOP_HOOK_LINES = [
+        'app/Services/Marketing/Ultron/Operations/OperationsState.php' => [
+            "use App\\Services\\Outreach\\Run\\Campaigns\\CampaignSendAuthorization;\n",
+            "            app(CampaignSendAuthorization::class)->requestEmergency('marketing_agent_paused', \$actor->adminId());\n",
+            "        app(CampaignSendAuthorization::class)->requestEmergency('ultron_abort_latch', \$actor->adminId());\n",
+        ],
+        'app/Services/Marketing/Ultron/UltronAbortLatch.php' => [
+            "use App\\Services\\Outreach\\Run\\Campaigns\\CampaignSendAuthorization;\n",
+            "        app(CampaignSendAuthorization::class)->requestEmergency('ultron_abort_latch');\n",
+        ],
     ];
 
     private const VOICE_NO_NEW_FILES = ['app/Services/Voice', 'app/Services/Telephony', 'app/Models/Voice', 'app/Jobs/Voice', 'config/voice.php'];
@@ -193,6 +218,31 @@ class OutreachIsolationTest extends TestCase
             'app/Services/Outreach/Run/OutreachReadModels.php',
             'app/Services/Outreach/Run/OutreachReconciler.php',
             'app/Services/Outreach/Run/OutreachStop.php',
+        ],
+    ];
+
+    /** Lectores literales revisados; ninguna autoridad puede escribir o bloquear Studio. */
+    private const DIRECT_STUDIO_READERS = [
+        'ultron_studio_canary_numbers' => [
+            'app/Services/Outreach/Facts/CanaryFacts.php',
+            'app/Services/Outreach/Run/Canary/CanaryAuthorization.php',
+        ],
+        'ultron_studio_message_templates' => [
+            'app/Services/Outreach/Run/Canary/CanaryAuthorization.php',
+            'app/Services/Outreach/Run/DatedCampaignDraft.php',
+            'app/Services/Outreach/Run/Offers/ApprovedOfferAuthorization.php',
+        ],
+        'ultron_studio_strategies' => [
+            'app/Services/Outreach/Facts/ContactHistoryFacts.php',
+            'app/Services/Outreach/Facts/SubjectTimeline.php',
+            'app/Services/Outreach/Run/Canary/CanaryAuthorization.php',
+            'app/Services/Outreach/Run/Offers/ApprovedOfferAuthorization.php',
+        ],
+        'ultron_studio_strategy_versions' => [
+            'app/Services/Outreach/Facts/SubjectTimeline.php',
+            'app/Services/Outreach/Run/Campaigns/CampaignSendAuthorization.php',
+            'app/Services/Outreach/Run/Canary/CanaryAuthorization.php',
+            'app/Services/Outreach/Run/Offers/ApprovedOfferAuthorization.php',
         ],
     ];
 
@@ -262,7 +312,7 @@ class OutreachIsolationTest extends TestCase
         $tramos = $this->exercise($mundo);
 
         $this->assertWritesStayHome($tramos);
-        foreach (['facts', 'bridge', 'sse', 'run-read'] as $tramo) {
+        foreach (['facts', 'bridge', 'sse', 'run-read', 'authority-read'] as $tramo) {
             $this->assertReadOnly($tramos[$tramo], $tramo);
         }
         $this->assertSame($antes, $this->counts(), 'Alguna tabla ajena cambió de filas mientras el H9 trabajaba.');
@@ -345,6 +395,7 @@ class OutreachIsolationTest extends TestCase
             [$codigo, $salida] = $this->orden('outreach:suppress-subject', ['subject' => 'm:1', '--apply' => true, '--json' => true]);
             $this->assertSame(0, $codigo, $salida);
             $this->assertSame(0, json_decode($salida, true, 512, JSON_THROW_ON_ERROR)['liveJobs']);
+            $this->authorityReadCommands();
         });
 
         $this->assertReadOnly($sql, 'banderas por defecto');
@@ -371,7 +422,23 @@ class OutreachIsolationTest extends TestCase
 
         $base = $this->gitBase();
         $cambiados = $this->git(['diff', '--name-only', $base, '--', ...self::DIFF_GATE]);
-        $this->assertSame('', $cambiados, "La puerta de diff del H9 no está vacía frente a {$base} (ULTRON Legacy, n8n, OTP o motor comercial tocados):\n{$cambiados}");
+        $prefix = $this->git(['rev-parse', '--show-prefix']);
+        $pending = array_filter(explode("\n", $cambiados));
+        foreach (self::STOP_HOOK_LINES as $path => $lines) {
+            $process = new Process(['git', 'show', $base.':'.$prefix.$path], base_path());
+            $process->mustRun();
+            $previous = $process->getOutput();
+            $current = (string) file_get_contents(base_path($path));
+            foreach ($lines as $line) {
+                $current = str_replace($line, '', $current, $currentCount);
+                $previous = str_replace($line, '', $previous, $previousCount);
+                $this->assertSame(1, $currentCount, "Hook de parada exacto ausente o duplicado en {$path}");
+                $this->assertLessThanOrEqual(1, $previousCount);
+            }
+            $this->assertSame($previous, $current, "{$path} cambia bytes ajenos a los hooks de revocación revisados.");
+            $pending = array_values(array_diff($pending, [$prefix.$path, $path]));
+        }
+        $this->assertSame([], $pending, 'La puerta de diff del H9 cambia fuera de los hooks exactos de parada: '.implode(', ', $pending));
         $nuevos = $this->git(['ls-files', '--others', '--exclude-standard', '--', ...self::DIFF_GATE]);
         $this->assertSame('', $nuevos, "Ficheros nuevos sin seguimiento en las zonas protegidas:\n{$nuevos}");
 
@@ -391,6 +458,7 @@ class OutreachIsolationTest extends TestCase
     public function test_los_lectores_de_las_tablas_del_studio_dentro_de_outreach_son_una_lista_cerrada(): void
     {
         $vistos = array_fill_keys(array_keys(self::STUDIO_TABLE_READERS), []);
+        $directos = array_fill_keys(array_keys(self::DIRECT_STUDIO_READERS), []);
         $ficheros = [];
         foreach (self::OUTREACH_ROOTS as $raiz) {
             if (is_dir(base_path($raiz))) {
@@ -406,11 +474,19 @@ class OutreachIsolationTest extends TestCase
             }
             // L9-51: leer, nunca escribir ni bloquear una tabla del Studio desde la ejecución.
             $this->assertNoStudioWritesInStatements($codigo, $relativa);
-            // Y nadie nombra una tabla del Studio por su cuenta fuera de OutreachTables y de los tres lectores de Facts.
-            if (! in_array($relativa, ['app/Services/Outreach/Run/OutreachTables.php', 'app/Services/Outreach/Facts/CanaryFacts.php',
-                'app/Services/Outreach/Facts/ContactHistoryFacts.php', 'app/Services/Outreach/Facts/SubjectTimeline.php'], true)) {
-                $this->assertStringNotContainsString("'ultron_studio_", $codigo, "{$relativa} nombra una tabla del Studio por su cuenta.");
+            if ($relativa !== 'app/Services/Outreach/Run/OutreachTables.php') {
+                preg_match_all("~(['\"])(ultron_studio_[a-z_]*)(?:\\s+as\\s+[a-z_]+)?\\1~i", $codigo, $matches);
+                foreach (array_unique($matches[2]) as $table) {
+                    $table = strtolower($table);
+                    $this->assertArrayHasKey($table, self::DIRECT_STUDIO_READERS, "{$relativa} nombra una tabla no declarada del Studio: {$table}");
+                    $this->assertContains($relativa, self::DIRECT_STUDIO_READERS[$table], "{$relativa} no es lector autorizado de {$table}");
+                    $directos[$table][] = $relativa;
+                }
             }
+        }
+        foreach (self::DIRECT_STUDIO_READERS as $table => $readers) {
+            sort($directos[$table]);
+            $this->assertSame($readers, $directos[$table], "Lectores literales de {$table}: lista cerrada, sin escritores ni bloqueos.");
         }
         foreach (self::STUDIO_TABLE_READERS as $constante => $permitidos) {
             sort($vistos[$constante]);
@@ -474,6 +550,8 @@ class OutreachIsolationTest extends TestCase
 
             $estado = ['template' => $t, 'strategy' => $s, 'version' => $v];
         });
+
+        $tramos['authority-read'] = $this->capture(fn () => $this->authorityReadCommands());
 
         // B9-facts: la foto completa, el historial, los contactos, los canarios, los frenos y los dominios.
         $tramos['facts'] = $this->capture(function () use ($claves): void {
@@ -928,6 +1006,20 @@ class OutreachIsolationTest extends TestCase
         return $r;
     }
 
+    /** Status de cada autoridad y preview OFF: lecturas reales, jamás prepare/approve/LIVE. */
+    private function authorityReadCommands(): void
+    {
+        foreach (['outreach:approved-offer', 'outreach:campaign-send-authorization', 'outreach:canary-authorization'] as $command) {
+            [$code, $output] = $this->orden($command, ['action' => 'status']);
+            $this->assertSame(0, $code, $output);
+            $this->assertIsArray(json_decode($output, true, 512, JSON_THROW_ON_ERROR));
+        }
+        [$code, $output] = $this->orden('outreach:campaign-preparation');
+        $this->assertSame(0, $code, $output);
+        $this->assertFalse(json_decode($output, true, 512, JSON_THROW_ON_ERROR)['enabled']);
+        $this->assertFalse(OutreachSendGate::sendsEnabledInCode());
+    }
+
     /**
      * Una orden `outreach:*` (queda anotada para {@see assertExercisedEverything()}).
      * Lo que imprime no lleva datos personales sembrados.
@@ -1028,6 +1120,11 @@ class OutreachIsolationTest extends TestCase
             if (preg_match(self::STUDIO_WRITE_IN_STATEMENT, $sentencia, $m) === 1) {
                 $this->fail("{$relativa} escribe o bloquea una tabla del Studio desde la ejecución (OutreachTables::{$m[1]} → {$m[2]}): L9-51 solo admite lecturas.");
             }
+            $write = '(insert|insertGetId|insertOrIgnore|insertUsing|update|updateOrInsert|upsert|delete|truncate|increment|decrement|lockForUpdate|sharedLock)';
+            $this->assertDoesNotMatchRegularExpression("~(['\"])ultron_studio_[a-z_]+(?:\\s+as\\s+[a-z_]+)?\\1[^;]*->{$write}\\s*\\(~i", $sentencia, "{$relativa} escribe o bloquea Studio por literal.");
+            $this->assertDoesNotMatchRegularExpression("~(?:StudioStrategyVersion|StudioMessageTemplate|StudioPersonBinding)::[^;]*->{$write}\\s*\\(~", $sentencia, "{$relativa} escribe o bloquea un modelo del Studio.");
+            $this->assertDoesNotMatchRegularExpression('~DB::(?:statement|unprepared|affectingStatement|insert|update|delete)\\s*\\([^;]*ultron_studio_~i', $sentencia, "{$relativa} envía SQL mutador de Studio.");
+            $this->assertDoesNotMatchRegularExpression('~ultron_studio_[a-z_]+[^;]*\\bfor\\s+(?:update|share|no\\s+key\\s+update|key\\s+share)\\b~i', $sentencia, "{$relativa} bloquea Studio mediante SQL literal.");
         }
         $this->assertTrue(true);
     }

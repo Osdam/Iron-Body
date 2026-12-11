@@ -756,7 +756,8 @@ final class CampaignSendAuthorization
             $close = $this->utcInput($p['friday_close_observed_at_utc'] ?? null);
             $open = $this->utcInput($p['saturday_open_observed_at_utc'] ?? null);
             $zone = new DateTimeZone('America/Bogota');
-            if ($close->setTimezone($zone)->format('Y-m-d') !== '2026-12-11' || ($close->setTimezone($zone)->format('H:i:s') < '17:00:00' || $close->setTimezone($zone)->format('H:i:s') >= '18:00:00')
+            if ($this->instant($first) >= new DateTimeImmutable('2026-12-11T17:00:00-05:00')
+                || $close->setTimezone($zone)->format('Y-m-d') !== '2026-12-11' || ($close->setTimezone($zone)->format('H:i:s') < '17:00:00' || $close->setTimezone($zone)->format('H:i:s') >= '18:00:00')
                 || $open->setTimezone($zone)->format('Y-m-d') !== '2026-12-12' || ($open->setTimezone($zone)->format('H:i:s') < '10:00:00' || $open->setTimezone($zone)->format('H:i:s') >= '11:00:00')
                 || $this->instant($first) > $close || $close >= $open || $open > $complete) {
                 throw new CampaignSendDenied('campaign_boundary_observation_missing');
