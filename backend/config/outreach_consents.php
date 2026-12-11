@@ -29,6 +29,17 @@ return [
     // ilegible exige prueba, nunca rebaja el control. No afecta ULTRON General.
     'require_confirmed_whatsapp_commercial' => env('OUTREACH_CONSENT_REQUIRE_CONFIRMED_WHATSAPP_COMMERCIAL', false) !== false,
 
+    // Perfil independiente: nunca hereda el texto ni las autorizaciones de vencimiento.
+    'profiles' => [
+        'enabled' => env('OUTREACH_CONSENT_PROFILES_ENABLED', false) === true,
+        'total_access_offer' => [
+            'version' => env('OUTREACH_CONSENT_TOTAL_ACCESS_VERSION'),
+            'text' => env('OUTREACH_CONSENT_TOTAL_ACCESS_TEXT'),
+            // Registro de servidor aprobado, UUID de estrategia -> versión y hash exactos.
+            'strategies' => json_decode((string) env('OUTREACH_CONSENT_TOTAL_ACCESS_STRATEGIES_JSON', '{}'), true),
+        ],
+    ],
+
     'legal' => [
         'commercial' => [
             'version' => env('OUTREACH_CONSENT_LEGAL_COMMERCIAL_VERSION'),

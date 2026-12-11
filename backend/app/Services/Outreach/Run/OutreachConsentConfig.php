@@ -21,6 +21,10 @@ final class OutreachConsentConfig
 
     public const TEXT_MAX = 4000;
 
+    public const TOTAL_ACCESS_PROFILE = 'total_access_offer';
+
+    public const OFFER_VERSION_PREFIX = 'c9-wa-total-access/';
+
     /** La ruta acelerada exige prueba C9; solo false desactiva este perfil. */
     public static function requiresConfirmedCommercialWhatsapp(): bool
     {
@@ -32,15 +36,20 @@ final class OutreachConsentConfig
      *
      * @return array{version: string, text: string, hash: string}|null
      */
-    public static function legalText(string $purpose): ?array
+    public static function legalText(string $purpose, ?string $profile = null): ?array
     {
         if (! in_array($purpose, OutreachConsent::PURPOSES, true)) {
             return null;
         }
-        $c = config("outreach_consents.legal.{$purpose}");
+        if ($profile !== null && ($purpose !== 'commercial' || $profile !== self::TOTAL_ACCESS_PROFILE || ! self::profilesEnabled())) {
+            return null;
+        }
+        $c = $profile === null ? config("outreach_consents.legal.{$purpose}") : config('outreach_consents.profiles.total_access_offer');
         $version = is_array($c) ? ($c['version'] ?? null) : null;
         $texto = is_array($c) ? ($c['text'] ?? null) : null;
-        if (! is_string($version) || preg_match(self::VERSION_PATTERN, $version) !== 1) {
+        if (! is_string($version) || preg_match(self::VERSION_PATTERN, $version) !== 1
+            || ($profile !== null && ! self::isOfferVersion($version))
+            || ($profile === null && self::isOfferVersion($version))) {
             return null;
         }
         if (! is_string($texto) || trim($texto) === '' || ! mb_check_encoding($texto, 'UTF-8') || mb_strlen($texto, 'UTF-8') > self::TEXT_MAX
@@ -48,7 +57,27 @@ final class OutreachConsentConfig
             return null;
         }
 
-        return ['version' => $version, 'text' => $texto, 'hash' => hash('sha256', $texto)];
+        $hash = hash('sha256', $texto);
+        if ($profile !== null && $hash === OfferConsentAuthorization::EXPIRY_LEGAL_HASH) {
+            return null; // Copiar el aviso estrecho no amplía su alcance.
+        }
+
+        return ['version' => $version, 'text' => $texto, 'hash' => $hash];
+    }
+
+    public static function profilesEnabled(): bool
+    {
+        return config('outreach_consents.profiles.enabled', false) === true;
+    }
+
+    public static function isOfferVersion(string $version): bool
+    {
+        return str_starts_with($version, self::OFFER_VERSION_PREFIX);
+    }
+
+    public static function profileOfVersion(string $version): ?string
+    {
+        return self::isOfferVersion($version) ? self::TOTAL_ACCESS_PROFILE : null;
     }
 
     /** ¿Hay texto legal para alguna finalidad? Sin ninguno, registrar y confirmar dan 409 antes de leer el cuerpo. */
@@ -60,7 +89,7 @@ final class OutreachConsentConfig
             }
         }
 
-        return false;
+        return self::legalText('commercial', self::TOTAL_ACCESS_PROFILE) !== null;
     }
 
     /**

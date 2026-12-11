@@ -81,8 +81,12 @@ final class WhatsappC9Authorization
         if (! $lead->canReplyReactively()) {
             return 'do_not_contact';
         }
-        if ($subject->policy('c9.whatsapp.commercial.granted') !== true || $subject->policy('c9.whatsapp.commercial.revoked') !== false
-            || CoreProjection::consentFor($subject->policy, 'whatsapp', 'commercial') !== 'granted') {
+        $scope = app(OfferConsentAuthorization::class)->forJob($uuid, $subject);
+        if ($scope !== null && $scope['consent'] !== 'granted') {
+            return $scope['reason'];
+        }
+        if ($scope === null && ($subject->policy('c9.whatsapp.commercial.granted') !== true || $subject->policy('c9.whatsapp.commercial.revoked') !== false
+            || CoreProjection::consentFor($subject->policy, 'whatsapp', 'commercial') !== 'granted')) {
             return 'no_consent_for_purpose_channel';
         }
 

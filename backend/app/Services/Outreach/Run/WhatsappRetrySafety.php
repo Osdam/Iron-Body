@@ -152,10 +152,17 @@ final class WhatsappRetrySafety
         if ($phone === null || $s->phoneRef !== $phone || $j->phone_ref !== $phone) {
             return 'whatsapp_identity_changed';
         }
-        if ($s->policy('c9.whatsapp.commercial.granted') !== true || $s->policy('c9.whatsapp.commercial.revoked') !== false) {
+        $scope = app(OfferConsentAuthorization::class)->decision($live, $s);
+        if ($scope !== null && $scope['consent'] !== 'granted') {
+            return $scope['reason'];
+        }
+        if ($scope === null && ($s->policy('c9.whatsapp.commercial.granted') !== true || $s->policy('c9.whatsapp.commercial.revoked') !== false)) {
             return 'no_consent_for_purpose_channel';
         }
         $policy = CoreProjection::policyInput($s, 'commercial', $batch->global);
+        if ($scope !== null) {
+            $policy['consent']['whatsapp'] = $scope['consent'];
+        }
         if ($policy['consent']['whatsapp'] !== 'granted') {
             return 'no_consent_for_purpose_channel';
         }

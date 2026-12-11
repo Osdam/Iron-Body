@@ -73,6 +73,11 @@ return [
         'enabled' => filter_var(env('OUTREACH_CANARY_AUTHORIZATION_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    // Sólo previsualización RO de campañas fechadas; no cambia catálogo, modo ni envíos.
+    'campaign_preparation' => [
+        'enabled' => filter_var(env('OUTREACH_CAMPAIGN_PREPARATION_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     // El bloque propio de routes/console.php (OPS9) solo programa con esto encendido.
     'scheduler' => [
         'enabled' => filter_var(env('COMMERCIAL_AUTOMATION_SCHEDULER_ENABLED', false), FILTER_VALIDATE_BOOLEAN),

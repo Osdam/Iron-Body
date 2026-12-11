@@ -149,7 +149,7 @@ final class OutreachConsents
             $g = $ganadores[$finalidad] ?? null;
             $vigente = $g !== null && $g['kind'] === OutreachConsent::KIND_GRANTED && $g['phone_ref'] !== null && $hoy !== null && hash_equals($hoy, $g['phone_ref']);
             $legal = OutreachConsentConfig::legalText($finalidad);
-            $suyas = array_values(array_filter($pendientes, static fn (object $f): bool => $f->purpose === $finalidad));
+            $suyas = array_values(array_filter($pendientes, static fn (object $f): bool => $f->purpose === $finalidad && ! OutreachConsentConfig::isOfferVersion((string) $f->legal_version)));
             $finalidades[$finalidad] = [
                 'state' => $g === null ? 'none' : (string) $g['kind'],
                 'numberCurrent' => $g !== null && $g['kind'] === OutreachConsent::KIND_GRANTED ? $vigente : null,
@@ -165,7 +165,24 @@ final class OutreachConsents
             ];
         }
 
-        return [
+        $profiles = [];
+        if (OutreachConsentConfig::profilesEnabled()) {
+            $legalOffer = OutreachConsentConfig::legalText('commercial', OutreachConsentConfig::TOTAL_ACCESS_PROFILE);
+            $scope = $legalOffer === null ? null : OutreachConsentFacts::read(['p' => $claves], ['p' => $numeros['all']], $legalOffer);
+            $grant = $scope['own']['p']['commercial'] ?? null;
+            $profiles[OutreachConsentConfig::TOTAL_ACCESS_PROFILE] = [
+                'legal' => $legalOffer === null ? null : self::legalView($legalOffer),
+                'doesNotEstablishSendingEligibility' => true,
+                'purpose' => 'commercial',
+                'pending' => array_map(fn (object $f): array => self::present($f, $hoy) + [
+                    'ownRequest' => (int) $f->recorded_by_admin_id === $access->id(),
+                    'superseded' => $this->superseded($f, $claves),
+                ], array_values(array_filter($pendientes, static fn (object $f): bool => $f->purpose === 'commercial' && OutreachConsentConfig::isOfferVersion((string) $f->legal_version)))),
+                'confirmedForCurrentPhone' => $grant !== null && $grant['kind'] === 'granted' && $hoy !== null && $grant['phone_ref'] === $hoy && $identidad && ! isset($scope['byNumber']['p']['commercial']),
+            ];
+        }
+
+        return ($profiles === [] ? [] : ['legalProfiles' => $profiles]) + [
             'person' => ['type' => $p['type'], 'id' => $p['id'], 'recordsAs' => $p['recordsAs'], 'canonicalMemberId' => $p['subject']->memberId],
             'whatsappIdentity' => $identidad,
             'hasPhone' => $hoy !== null,
@@ -190,7 +207,8 @@ final class OutreachConsents
      */
     public function record(OutreachAccess $access, array $in): array
     {
-        $legal = OutreachConsentConfig::legalText($in['purpose']);
+        $profile = $in['legalProfile'] ?? null;
+        $legal = OutreachConsentConfig::legalText($in['purpose'], $profile);
         if ($legal === null) {
             throw self::legalMissing();
         }
@@ -213,7 +231,7 @@ final class OutreachConsents
             return self::replay($previa, $mismo, $this->currentPhoneRef($p['subject']), $legal);
         }
         if (! hash_equals($legal['version'], $in['legalVersion']) || ! hash_equals($legal['hash'], strtolower($in['legalHash']))) {
-            throw OutreachException::conflict('consent_legal_text_changed', 'El texto legal cambió mientras registrabas: enséñale a la persona el vigente y vuelve a registrar.', ['legal' => self::legalView($legal)]);
+            throw OutreachException::conflict('consent_legal_text_changed', 'El texto legal cambió mientras registrabas: enséñale a la persona el vigente y vuelve a registrar.', ($profile === null ? [] : ['legalProfile' => $profile]) + ['legal' => self::legalView($legal)]);
         }
         $hoy = $this->currentPhoneRef($p['subject']);
         if ($hoy === null) {
@@ -221,6 +239,13 @@ final class OutreachConsents
         }
         $pendiente = DB::table(self::TABLE.' as c')->whereIn('c.subject_key', OutreachConsentFacts::keysOf($p['subject']))
             ->where('c.kind', OutreachConsent::KIND_REQUESTED)->where('c.purpose', $in['purpose'])
+            ->where(function ($q) use ($profile, $legal): void {
+                if ($profile !== null) {
+                    $q->where('c.legal_version', $legal['version'])->where('c.legal_hash', $legal['hash']);
+                } else {
+                    $q->where('c.legal_version', 'not like', OutreachConsentConfig::OFFER_VERSION_PREFIX.'%');
+                }
+            })
             ->whereNotExists(fn ($q) => $q->from(self::TABLE.' as r')->whereColumn('r.request_uuid', 'c.uuid'))
             ->value('c.uuid');
         if ($pendiente !== null) {
@@ -285,12 +310,13 @@ final class OutreachConsents
 
             throw new OutreachException('Nadie confirma una autorización que registró: tiene que confirmarla otra persona, con otra cuenta.', 'four_eyes_required', 403);
         }
-        $legal = OutreachConsentConfig::legalText((string) $f->purpose);
+        $profile = OutreachConsentConfig::profileOfVersion((string) $f->legal_version);
+        $legal = OutreachConsentConfig::legalText((string) $f->purpose, $profile);
         if ($legal === null) {
             throw self::legalMissing();
         }
         if ($legal['version'] !== $f->legal_version || $legal['hash'] !== trim((string) $f->legal_hash)) {
-            throw OutreachException::conflict('consent_legal_text_changed', 'El texto legal cambió después de registrar esta autorización: hay que registrarla otra vez con el vigente.', ['legal' => self::legalView($legal)]);
+            throw OutreachException::conflict('consent_legal_text_changed', 'El texto legal cambió después de registrar esta autorización: hay que registrarla otra vez con el vigente.', ($profile === null ? [] : ['legalProfile' => $profile]) + ['legal' => self::legalView($legal)]);
         }
         $claves = OutreachConsentFacts::keysOf($subject);
         if ($this->superseded($f, $claves)) {
@@ -746,7 +772,7 @@ final class OutreachConsents
         // `numberCurrent` es de una autorización (petición o confirmación); el número de una retirada no se enseña.
         $ref = $f->phone_ref !== null && $f->kind !== OutreachConsent::KIND_REVOKED ? trim((string) $f->phone_ref) : null;
 
-        return [
+        return (OutreachConsentConfig::isOfferVersion((string) ($f->legal_version ?? '')) ? ['legalProfile' => OutreachConsentConfig::TOTAL_ACCESS_PROFILE] : []) + [
             'uuid' => (string) $f->uuid,
             'kind' => (string) $f->kind,
             'purpose' => (string) $f->purpose,

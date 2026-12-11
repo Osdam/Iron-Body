@@ -59,6 +59,9 @@ final class LadderInputBuilder
     public function build(LiveStrategy $live, SubjectFacts $s, ?array $global, string $stepChannel, DateTimeImmutable $now, string $mode, array $ctx): array
     {
         $persona = CoreProjection::policyInput($s, $live->purpose, $global);
+        if ($stepChannel === OutreachCatalog::CHANNEL_WHATSAPP_TEMPLATE && ($scope = app(OfferConsentAuthorization::class)->decision($live, $s)) !== null) {
+            $persona['consent']['whatsapp'] = $scope['consent'];
+        }
         $medio = OutreachCatalog::mediumOf($stepChannel) ?? OutreachCatalog::MEDIUM_WHATSAPP;
         $canalTrabajo = OutreachSendGate::jobChannelOf($stepChannel);
         $banderas = OutreachSendGate::channelFlags($stepChannel);

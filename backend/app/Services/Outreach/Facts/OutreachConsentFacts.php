@@ -190,8 +190,20 @@ final class OutreachConsentFacts
      * @param  array<string, list<string>>  $numeros  persona → los seudónimos de sus números de hoy
      * @return array{own: array<string, array<string, array{kind: string, phone_ref: ?string, id: int}>>, byNumber: array<string, array<string, true>>}
      */
-    public static function read(array $personas, array $numeros): array
+    public static function read(array $personas, array $numeros, ?array $commercialLegal = null): array
     {
+        if ($commercialLegal !== null && (! is_string($commercialLegal['version'] ?? null) || ! is_string($commercialLegal['hash'] ?? null)
+            || preg_match('/^[a-f0-9]{64}$/D', $commercialLegal['hash']) !== 1)) {
+            throw new \InvalidArgumentException('Perfil legal ilegible.');
+        }
+        // El libro global legado nunca convierte un permiso de la oferta en
+        // permiso de vencimiento, tampoco si la bandera vuelve a OFF.
+        $ownLegal = $commercialLegal === null
+            ? " AND (c.purpose <> 'commercial' OR c.kind = 'revoked' OR c.legal_version NOT LIKE 'c9-wa-total-access/%')"
+            : " AND (c.purpose <> 'commercial' OR c.kind = 'revoked' OR (c.legal_version = ? AND c.legal_hash = ?))";
+        $siblingLegal = $commercialLegal === null
+            ? " AND (g.purpose <> 'commercial' OR g.legal_version NOT LIKE 'c9-wa-total-access/%')"
+            : " AND (g.purpose <> 'commercial' OR (g.legal_version = ? AND g.legal_hash = ?))";
         $tramos = [];
         $tramo = [];
         $enTramo = 0;
@@ -224,7 +236,10 @@ final class OutreachConsentFacts
                     array_push($bindings, (string) $persona, (string) $clave);
                 }
             }
-            $sql = str_replace('{values}', implode(', ', $valores), self::BATCH_SQL);
+            $sql = str_replace(['{values}', '{legal}'], [implode(', ', $valores), $ownLegal], self::BATCH_SQL);
+            if ($commercialLegal !== null) {
+                array_push($bindings, $commercialLegal['version'], $commercialLegal['hash']);
+            }
             $deNumeros = [];
             foreach ($t as $persona => [, $suyos]) {
                 foreach ($suyos as $ref) {
@@ -233,7 +248,10 @@ final class OutreachConsentFacts
                 }
             }
             if ($deNumeros !== []) {
-                $sql .= ' UNION ALL '.str_replace('{numbers}', implode(', ', $deNumeros), self::SIBLINGS_SQL);
+                $sql .= ' UNION ALL '.str_replace(['{numbers}', '{legal}'], [implode(', ', $deNumeros), $siblingLegal], self::SIBLINGS_SQL);
+                if ($commercialLegal !== null) {
+                    array_push($bindings, $commercialLegal['version'], $commercialLegal['hash']);
+                }
             }
             foreach (DB::select($sql.' ORDER BY via, person, purpose, channel, id', $bindings) as $f) {
                 $persona = (string) $f->person;
@@ -362,7 +380,7 @@ final class OutreachConsentFacts
                   FROM (VALUES {values}) AS s
                   JOIN outreach_consents c ON c.subject_key = s.column2
                   LEFT JOIN outreach_consents r ON c.kind = 'granted' AND r.uuid = c.request_uuid
-                 WHERE c.channel = 'whatsapp' AND c.kind IN ('granted', 'revoked')
+                 WHERE c.channel = 'whatsapp' AND c.kind IN ('granted', 'revoked'){legal}
               ) AS ev
           ) AS ranked
          WHERE n = 1
@@ -388,7 +406,7 @@ final class OutreachConsentFacts
                   FROM outreach_consents g
                   JOIN outreach_consents r ON r.uuid = g.request_uuid
                  WHERE g.subject_key = v.subject_key AND g.purpose = v.purpose AND g.channel = v.channel
-                   AND g.kind = 'granted' AND g.phone_ref = v.phone_ref AND r.id > v.id
+                   AND g.kind = 'granted' AND g.phone_ref = v.phone_ref AND r.id > v.id{legal}
            )
         SQL;
 }

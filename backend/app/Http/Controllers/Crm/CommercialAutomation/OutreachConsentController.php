@@ -103,12 +103,14 @@ class OutreachConsentController extends Controller
             'purpose' => ['required', 'string', 'in:'.implode(',', OutreachConsent::PURPOSES)],
             'source' => ['required', 'string', 'max:20'],
             'evidence' => ['required', 'string', 'max:'.OutreachConsents::EVIDENCE_MAX],
+            'legalProfile' => ['sometimes', 'nullable', 'string', 'in:'.OutreachConsentConfig::TOTAL_ACCESS_PROFILE],
             'legalVersion' => ['required', 'string', 'max:48'],
             'legalHash' => ['required', 'string', 'regex:/^[0-9a-fA-F]{64}$/D'],
         ]);
         $r = $consents->record($access, [
             'clientRequestId' => (string) $d['clientRequestId'], 'personType' => (string) $d['personType'], 'personId' => (int) $d['personId'],
             'purpose' => (string) $d['purpose'], 'source' => (string) $d['source'], 'evidence' => (string) $d['evidence'],
+            'legalProfile' => $d['legalProfile'] ?? null,
             'legalVersion' => (string) $d['legalVersion'], 'legalHash' => (string) $d['legalHash'],
         ]);
 

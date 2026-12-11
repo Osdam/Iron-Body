@@ -12,6 +12,7 @@ use App\Services\Outreach\Facts\WhatsappRecipient;
 use App\Services\Outreach\Facts\WhatsappSignals;
 use App\Services\Outreach\Run\Canary\CanaryAuthorization;
 use App\Services\Outreach\Run\LiveStrategy;
+use App\Services\Outreach\Run\OfferConsentAuthorization;
 use App\Services\Outreach\Run\OutreachConfig;
 use App\Services\Outreach\Run\OutreachPublishedStrategies;
 use App\Services\Outreach\Run\OutreachSendGate;
@@ -151,7 +152,7 @@ final class WhatsappTemplateChannel implements OutreachChannel
         }
         // 6 · El consentimiento del hecho y el prospecto de WhatsApp.
         $clave = (string) $enrollment->subject_key;
-        $persona = $this->personState($clave, $live->purpose, $now);
+        $persona = $this->personState($clave, $live->purpose, $now, $live);
         if ($persona !== null) {
             return ChannelAttempt::failed($persona);
         }
@@ -237,7 +238,7 @@ final class WhatsappTemplateChannel implements OutreachChannel
      * el número de hoy; gana la negativa de cualquiera de los dos) sin ninguna
      * negativa suya; si no, el código por el que no se le escribe.
      */
-    private function personState(string $subjectKey, string $purpose, DateTimeImmutable $now): ?string
+    private function personState(string $subjectKey, string $purpose, DateTimeImmutable $now, ?LiveStrategy $live = null): ?string
     {
         $s = $this->snapshots->build([$subjectKey], $now, new FactSelection(['subject.has_whatsapp_identity'], policy: true))->subject($subjectKey);
         if ($s === null || ! $s->resolved()) {
@@ -245,6 +246,10 @@ final class WhatsappTemplateChannel implements OutreachChannel
         }
         if ($s->fact('subject.has_whatsapp_identity') !== true) {
             return 'no_whatsapp_identity';
+        }
+
+        if ($live !== null && ($scope = app(OfferConsentAuthorization::class)->decision($live, $s)) !== null) {
+            return $scope['consent'] === 'granted' ? null : $scope['reason'];
         }
 
         return CoreProjection::consentFor($s->policy, 'whatsapp', $purpose) === 'granted'

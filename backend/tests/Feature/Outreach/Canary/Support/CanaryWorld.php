@@ -44,8 +44,9 @@ trait CanaryWorld
             'outreach.whatsapp.verified_destinations_enabled' => true,
             'outreach.whatsapp.contact_preparation_enabled' => true,
             'outreach_consents.require_confirmed_whatsapp_commercial' => true,
+            // Texto y versión QA: no se atribuye otro alcance al aviso real .2.
             'outreach_consents.legal.commercial' => [
-                'version' => 'c9-wa-comercial/2026-12-10.2',
+                'version' => 'c9-qa-commercial/2026-12-11.1',
                 'text' => 'Autorización sintética QA para comunicaciones comerciales. No representa consentimiento real.',
             ],
             'outreach.own_hours' => '10:00-14:00',
@@ -85,7 +86,7 @@ trait CanaryWorld
             $ref = PhoneRef::fromRaw($phone);
             $grant = $this->resolveConsent($this->requestConsent([
                 'subject_key' => 'm:'.$id, 'member_id' => $id, 'phone_ref' => $ref,
-                'legal_version' => 'c9-wa-comercial/2026-12-10.2', 'created_at' => now(),
+                'legal_version' => 'c9-qa-commercial/2026-12-11.1', 'created_at' => now(),
                 'legal_hash' => hash('sha256', config('outreach_consents.legal.commercial.text')),
             ]), 'granted', ['created_at' => now()]);
             $request = Request::create('/ops/qa/verified-destination', 'POST');
